@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HELLEROID</title>
+
+<link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cousine:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+
+/* RESET */
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  background:#050505;
+  color:#f2f2f2;
+  font-family:'Cousine', monospace;
+  overflow-x:hidden;
+  line-height:1.7;
+}
+
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  opacity:.03;
+  pointer-events:none;
+  background-image:url('https://grainy-gradients.vercel.app/noise.svg');
+}
+
+a{
+  color:#f2f2f2;
+  text-decoration:none;
+  border-bottom:1px solid rgba(255,255,255,.2);
+}
+
+a:hover{
+  opacity:.7;
+}
+
+section{
+  padding:120px 6vw;
+}
+
+/* TYPOGRAPHY */
+
+h1,h2,h3{
+  font-family:'MedievalSharp', cursive;
+  font-weight:400;
+}
+
+h1{
+  font-size:7rem;
+  line-height:.9;
+  margin-bottom:20px;
+}
+
+h2{
+  font-size:3.5rem;
+  margin-bottom:60px;
+}
+
+h3{
+  font-size:1.8rem;
+  margin-bottom:20px;
+}
+
+p{
+  opacity:.7;
+}
+
+.small-label{
+  opacity:.4;
+  text-transform:uppercase;
+  letter-spacing:.18em;
+  font-size:.75rem;
+  margin-bottom:20px;
+}
+
+/* HERO */
+
+<section class="hero">
+
+<div class="small-label">
+HELLEROID / emotional architecture 
+</div>
+
+<h1>HELLEROID</h1>
+
+<p>
+multidisciplinary artist exploring the invisible, sound practice,
+ritual listening, memory systems and transformation through sound.
+</p>
+
+</section>
+
+<!-- SELECTED TRANSMISSIONS (NOW FIRST AFTER HERO) -->
+
+<section>
+
+<h2>selected transmissions</h2>
+
+<div class="release">
+
+<div class="small-label">May 2024 / MYSTICTRAX</div>
+
+<h3>free transmission</h3>
+
+<p>Multi-genre exploration of sound fragmentation and psychodynamics.</p>
+
+<iframe style="height:620px;"
+src="https://bandcamp.com/EmbeddedPlayer/album=2290233678/size=large/bgcol=181a1b/linkcol=056cc4/tracklist=true/transparent=true/"
+seamless>
+</iframe>
+
+</div>
+
+<div class="release">
+
+<div class="small-label">self released EP</div>
+
+<h3>mirror
+/* GRID */
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  gap:24px;
+}
+
+.card{
+  background:#0d0d0d;
+  border:1px solid rgba(255,255,255,.08);
+  padding:28px;
+}
+
+.large{ grid-column:span 7; }
+.medium{ grid-column:span 5; }
+.full{ grid-column:span 12; }
+
+
+
+/* RELEASE */
+
+.release{
+  margin-bottom:120px;
+}
+
+.release iframe{
+  margin-top:30px;
+  width:100%;
+  border:none;
+}
+
+/* TIMELINE */
+
+.timeline-item{
+  border-left:1px solid rgba(255,255,255,.15);
+  padding-left:24px;
+  margin-bottom:70px;
+}
+
+.timeline-item span{
+  opacity:.4;
+  font-size:.8rem;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+}
+
+/* FOOTER */
+
+footer{
+  padding:80px 6vw;
+  border-top:1px solid rgba(255,255,255,.08);
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:20px;
+  opacity:.6;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:900px){
+  h1{ font-size:4rem; }
+  h2{ font-size:2.5rem; }
+  .large,.medium,.full{ grid-column:span 12; }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HERO -->
+
+<section class="hero">
+
+<div class="small-label">
+HELLEROID / feeling through hearing
+</div>
+
+<h1>HELLEROID</h1>
+
+<p>
+multidisciplinary artist exploring the invisible, sound practice,
+ritual listening, memory systems and transformation through sound
+</p>
+
+</section>
+
+<!-- AUDIO CONTROL -->
+
+<section>
+
+<h2>audio control / transmission access</h2>
+
+<div class="grid">
+
+<div class="card full">
+
+<div class="small-label">primary access points</div>
+
+<p><a href="https://bandcamp.com" target="_blank">Bandcamp Releases</a></p>
+<p><a href="https://soundcloud.com" target="_blank">SoundCloud Archive</a></p>
+<p><a href="https://youtube.com" target="_blank">YouTube Works</a></p>
+<p><a href="https://innerinter.net" target="_blank">Innerinter Network</a></p>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- SOUND CLOUD (EMPTY PLACEHOLDER SECTION) -->
+
+<section>
+
+<h2>soundcloud archive</h2>
+
+<div class="release">
+
+<div class="small-label">soundcloud transmission (placeholder)</div>
+
+<!-- SOUND CLOUD EMBED GOES HERE -->
+<!-- replace src with your track or playlist -->
+
+<iframe height="166"
+src=""
+allow="autoplay">
+</iframe>
+
+</div>
+
+<div class="release">
+
+<div class="small-label">unreleased field (placeholder playlist)</div>
+
+<!-- PLAYLIST EMBED GOES HERE -->
+
+<iframe height="450"
+src=""
+allow="autoplay">
+</iframe>
+
+</div>
+
+</section>
+
+<!-- TOP GRID -->
+
+<section>
+
+<div class="grid">
+
+<div class="card large">
+
+<div class="small-label">transmission field</div>
+
+<div class="thought-box">
+<div class="thought">healing through hearing</div>
+</div>
+
+</div>
+
+<div class="card medium">
+
+<div class="small-label">archive note</div>
+
+<p>
+helleroid.space is a personal archive and listening system.
+</p>
+
+<p>
+innerinter.net functions as a collective research space.
+</p>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- BANDCAMP RELEASES -->
+
+<section>
+
+<h2>selected transmissions</h2>
+
+<div class="release">
+
+<div class="small-label">May 2024 / MYSTICTRAX</div>
+
+<h3>free transmission</h3>
+
+<p>Multi-genre exploration of sound fragmentation and psychodynamics.</p>
+
+<iframe style="height:620px;"
+src="https://bandcamp.com/EmbeddedPlayer/album=2290233678/size=large/bgcol=181a1b/linkcol=056cc4/tracklist=true/transparent=true/"
+seamless>
+</iframe>
+
+</div>
+
+<div class="release">
+
+<div class="small-label">self released EP</div>
+
+<h3>mirrorloop</h3>
+
+<p>Recursive emotional structures and mirrored sound states.</p>
+
+<iframe style="height:620px;"
+src="https://bandcamp.com/EmbeddedPlayer/album=33132963/size=large/bgcol=181a1b/linkcol=056cc4/tracklist=true/transparent=true/"
+seamless>
+</iframe>
+
+</div>
+
+<div class="release">
+
+<div class="small-label">December 2023</div>
+
+<h3>mental_filter</h3>
+
+<p>Genre-fluid ambient and emotional rupture study.</p>
+
+<iframe style="height:620px;"
+src="https://bandcamp.com/EmbeddedPlayer/album=112079782/size=large/bgcol=181a1b/linkcol=056cc4/tracklist=true/transparent=true/"
+seamless>
+</iframe>
+
+</div>
+
+</section>
+
+<!-- FOOTER -->
+
+<footer>
+
+<p>HELLEROID.SPACE</p>
+<p>connected to INNERINTER.NET</p>
+
+</footer>
+
+</body>
+</html>
+
