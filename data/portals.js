@@ -14,6 +14,7 @@
    bandcamp  album id + link, for listening and buying
    with      collaborators on this release (names), ready for shared portals later
    episodes  for radio: a list of shows, each with a title, who it was for and its soundcloud link
+             (no soundcloud link yet? give it a link to the station page instead)
    theme     optional: the room takes the look of the cover (cover image link, palette "chrome" or "ceramic", accent colour, background, a recoloured room drawing)
 */
 window.HELLEROID = {
@@ -108,7 +109,9 @@ window.HELLEROID = {
       // add a show: copy one line, paste its soundcloud link
       episodes: [
         { title: "entering the inner", by: "wave channel ep. 17 · dream channel", soundcloud: "https://soundcloud.com/dreamchannel-music/wave-channel-ep-17-helleroid-entering-the-inner" },
-        { title: "rhythms & rituals", by: "inner_inter · the first mix of inner:inter space", soundcloud: "https://soundcloud.com/innerinter/mix-hel-logo" }
+        { title: "rhythms & rituals", by: "inner_inter · the first mix of inner:inter space", soundcloud: "https://soundcloud.com/innerinter/mix-hel-logo" },
+        // no direct recording link yet: the button opens the show page on hkcr. paste a soundcloud link into soundcloud to play it here
+        { title: "zeros + ones w/ helleroid", by: "senaida's show on hkcr, hong kong community radio", note: "electronic music by women and new techno cultures", soundcloud: "", link: "https://hkcr.live/residents/senaida", linkLabel: "listen on hkcr" }
       ]
     },
     {
