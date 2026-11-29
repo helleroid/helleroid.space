@@ -111,6 +111,14 @@ a{color:var(--rose);text-underline-offset:3px}
 #room.themed .tags li{color:var(--accent);border-color:rgba(143,227,255,.4)}
 
 .links{display:flex;flex-wrap:wrap;gap:10px 22px;font:15px var(--type);margin:10px 0 0}
+.eps{list-style:none;padding:0;margin:18px 0 8px}
+.ep{display:grid;grid-template-columns:60px minmax(0,1fr);gap:16px;align-items:center;padding:16px 0;border-top:1px solid rgba(205,184,232,.18)}
+.ep .go{width:60px;height:60px;border-radius:50%;background:var(--glaze);color:var(--void);display:grid;place-items:center}
+.ep .go svg{width:20px;height:20px;fill:currentColor}
+.ep .go[aria-pressed=true]{background:var(--teal)}
+.ep b{display:block;font:400 clamp(22px,2.4vw,30px)/1.05 var(--goth);color:var(--cream)}
+.ep i{display:block;font:normal 13px/1.45 var(--type);color:var(--dim);margin-top:4px}
+.ep a{font:13px var(--type)}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:18px}
 .gallery img{width:100%;aspect-ratio:1;object-fit:contain;background:#f2efea;display:block}
 @media(max-width:760px){
@@ -283,6 +291,7 @@ function setBar(title, src, url){
   if (url){ $('#src').href = url; $('#src').textContent = src; }
 }
 function setPlaying(on){
+  setTimeout(() => typeof markEpisodes === 'function' && markEpisodes(), 0);
   S.playing = on; document.body.classList.toggle('sounding', on);
   $('#ppi').setAttribute('d', on ? ICON.pause : ICON.play); $('#pp').setAttribute('aria-label', on ? 'pause' : 'play');
 }
@@ -294,7 +303,8 @@ async function playSoundcloud(url, title, bpm){
   if (!f){ f = document.createElement('iframe'); f.id = 'sc'; f.allow = 'autoplay'; f.title = 'soundcloud player'; document.body.appendChild(f); }
   if (S.audio) S.audio.pause();
   f.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(url) + '&auto_play=true&visual=false&show_artwork=false';
-  S.kind = 'sc'; S.bpm = bpm || 0; S.widget = SC.Widget(f);
+  if (typeof bcFrames !== 'undefined' && S.bcId && bcFrames[S.bcId]){ bcFrames[S.bcId].src = bcFrames[S.bcId].src; S.bcId = null; }
+  S.kind = 'sc'; S.url = url; S.bpm = bpm || 0; S.widget = SC.Widget(f);
   S.widget.bind(SC.Widget.Events.READY, () => S.widget.play());
   S.widget.bind(SC.Widget.Events.PLAY, () => setPlaying(true));
   S.widget.bind(SC.Widget.Events.PAUSE, () => setPlaying(false));
@@ -366,6 +376,7 @@ function roomHTML(p){
     if (p.bandcamp && p.bandcamp.url) h += '<p class="links"><a href="' + esc(p.bandcamp.url) + '">listen and buy on bandcamp</a></p>';
   }
   if (p.gallery) h += '<div class="gallery">' + p.gallery.map(g => '<img loading="lazy" alt="drawing: ' + esc(g.replace(/-/g,' ')) + '" src="assets/works/' + esc(g) + '.webp">').join('') + '</div>';
+  if (p.episodes) h += '<ul class="eps">' + p.episodes.map((e,i) => '<li class="ep"><button class="go" data-ep="' + i + '" aria-pressed="' + (S.url === e.soundcloud && S.playing) + '" aria-label="play ' + esc(e.title) + '"><svg viewBox="0 0 16 16"><path d="' + (S.url === e.soundcloud && S.playing ? ICON.pause : ICON.play) + '"/></svg></button><span><b>' + esc(e.title) + '</b><i>' + esc([e.by, e.when, e.note].filter(Boolean).join(' · ')) + '</i>' + (e.soundcloud ? '<a href="' + esc(e.soundcloud) + '">open on soundcloud</a>' : '') + '</span></li>').join('') + '</ul>';
   if (p.links) h += '<p class="links">' + p.links.map(l => '<a href="' + esc(l.url) + '">' + esc(l.label) + '</a>').join('') + '</p>';
   return h;
 }
@@ -403,7 +414,13 @@ function closeRoom(){
 }
 $('#back').addEventListener('click', closeRoom);
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#room').hidden) closeRoom(); });
-$('#rbody').addEventListener('click', e => { const b = e.target.closest('[data-play]'); if (b) playPortal(DATA.portals.find(x => x.id === b.dataset.play)); });
+$('#rbody').addEventListener('click', e => {
+  const b = e.target.closest('[data-play]'); if (b) return playPortal(DATA.portals.find(x => x.id === b.dataset.play));
+  const g = e.target.closest('[data-ep]'); if (!g || !current || !current.episodes) return;
+  const ep = current.episodes[+g.dataset.ep]; if (!ep || !ep.soundcloud) return;
+  if (S.url === ep.soundcloud && S.widget) S.widget.toggle(); else playSoundcloud(ep.soundcloud, ep.title, ep.bpm || 0);
+});
+function markEpisodes(){ document.querySelectorAll('#rbody [data-ep]').forEach(g => { const ep = current && current.episodes && current.episodes[+g.dataset.ep]; const on = !!(ep && S.url === ep.soundcloud && S.playing); g.setAttribute('aria-pressed', on); g.querySelector('path').setAttribute('d', on ? ICON.pause : ICON.play); }); }
 $('#stage').addEventListener('click', e => {
   const el = e.target.closest('.portal'); if (el) return openRoom(el.dataset.id, el);
   const a = e.target.closest('#corner a'); if (a){ e.preventDefault(); openRoom(a.dataset.id); }
