@@ -3,7 +3,9 @@
    every entry becomes a portal on the enter page.
 
    kind      "release" (music, filtered by frequency) or "direction" (story, research, works, collaborate)
-   draw      which hand drawing frames the portal: arch, frame, creature, watcher, liquid, friend
+   shape     which portal from the front page draft it lives in:
+             crescent, crystal, quad, oval, square, ring, tile. empty = a small text link in the corner
+   draw      which red/orange drawing frames it inside its room: arch, frame, creature, watcher, liquid, friend
    flip      true mirrors the drawing
    tags      frequencies with a weight from 0 to 1. the filter is built from these automatically,
              so a new tag appears as a new filter the moment you use it
@@ -19,7 +21,7 @@ window.HELLEROID = {
   },
   portals: [
     {
-      id: "mirrorloop", kind: "release", draw: "arch",
+      id: "mirrorloop", kind: "release", shape: "crescent", draw: "arch",
       title: "mirrorloop", when: "2 june 2025", by: "self-released ep",
       line: "why cant we just love each other?",
       text: [
@@ -32,7 +34,7 @@ window.HELLEROID = {
       with: []
     },
     {
-      id: "mental-filter", kind: "release", draw: "frame",
+      id: "mental-filter", kind: "release", shape: "crystal", draw: "frame",
       title: "mental_filter", when: "17 december 2023", by: "inner_inter",
       line: "scream to whisper, growing love within",
       text: [
@@ -44,7 +46,7 @@ window.HELLEROID = {
       with: []
     },
     {
-      id: "free-transmission", kind: "release", draw: "frame", flip: true,
+      id: "free-transmission", kind: "release", shape: "quad", draw: "frame", flip: true,
       title: "free transmission", when: "may 2024", by: "mystictrax",
       line: "sound fragmentation and psychodynamics",
       text: [
@@ -56,7 +58,7 @@ window.HELLEROID = {
       with: []
     },
     {
-      id: "unreleased-field", kind: "release", draw: "arch", flip: true, sealed: true,
+      id: "unreleased-field", kind: "release", shape: "oval", draw: "arch", flip: true, sealed: true,
       title: "unreleased field", when: "in the making", by: "helleroid",
       line: "this portal opens as the tracks are ready",
       text: [
@@ -68,7 +70,7 @@ window.HELLEROID = {
       with: []
     },
     {
-      id: "story", kind: "direction", draw: "creature",
+      id: "story", kind: "direction", shape: "square", draw: "creature",
       title: "story", line: "create, observe, make beauty, explore love",
       text: [
         "i hear the sound around me and turn it into sequences, songs and images. for about twenty years music has been the centre: live performance, experimental electronic music, sound design and voice. around it grow video, drawing, ceramics, writing and poetry. it is one practice.",
@@ -76,7 +78,7 @@ window.HELLEROID = {
       ]
     },
     {
-      id: "research", kind: "direction", draw: "watcher",
+      id: "research", kind: "direction", shape: "ring", draw: "watcher",
       title: "research", line: "artistic and scientific listening",
       text: [
         "emotional architecture: how sound, frequency and space shape what we feel and perceive.",
@@ -86,7 +88,7 @@ window.HELLEROID = {
       links: [{ label: "innerinter.net", url: "https://innerinter.net" }]
     },
     {
-      id: "works", kind: "direction", draw: "liquid",
+      id: "works", kind: "direction", shape: "tile", draw: "liquid",
       title: "visual works", line: "drawings, liquid motion, portals",
       text: [
         "drawings from the sketchbook, liquid animation and video. the gallery grows here, piece by piece."
@@ -94,7 +96,7 @@ window.HELLEROID = {
       gallery: ["red-flow", "paper-creature", "crescents", "priestess", "ribs", "two-dots", "goggles"]
     },
     {
-      id: "collaborate", kind: "direction", draw: "friend",
+      id: "collaborate", kind: "direction", shape: "", draw: "friend",
       title: "collaborate", line: "this space is built to open",
       text: [
         "artists, labels, platforms and researchers can step in here: shared releases, guest portals, listening sessions, research together.",
