@@ -1,374 +1,465 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>HELLEROID</title>
-
-<link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cousine:wght@400;700&display=swap" rel="stylesheet">
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>helleroid space</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%2307060a%27/%3E%3Cellipse cx=%2716%27 cy=%2716%27 rx=%277%27 ry=%2711%27 fill=%27none%27 stroke=%27%23c2a6ff%27 stroke-width=%273%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jacquard+24&display=swap" rel="stylesheet">
+<meta name="description" content="helleroid space: music is everything. every portal opens a piece of the sound.">
 <style>
+/* VOICE   quiet, ritual, a little dangerous. lowercase, no hurry.
+   IDEA    her own front page draft, made alive: the sheet of paper becomes the screen.
+   PICTURE her violet pen portals floating where she drew them, currents between them, fluid glowing inside every opening.
+   COLOUR  ink-black void, her glazed ceramics (lilac, pink, cream, teal pools) for the portals, red-orange portals inside the rooms.
+   TYPE    her handwriting as the title, jacquard 24 (a pixel blackletter from a berlin needlepoint alphabet) for names: medieval futurism.
+           typewriter for everything spoken. all lowercase.
+   LAYOUT  one stage in the proportions of her drawn screen (landscape), re-placed for phones (portrait); rooms open over it. */
+:root{color-scheme:dark;--void:#07060a;--ink:#f3e9e4;--dim:#a99c99;--violet:#c2a6ff;--rose:#ff8f7a;--red:#e2553f;
+  --goth:"Jacquard 24","UnifrakturMaguntia","Old English Text MT",serif;--glaze:#cdb8e8;--teal:#4fd1c5;--cream:#efe6dc;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--type:"Courier New",Courier,"Nimbus Mono PS",monospace}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:hidden}
+body{margin:0;background:var(--void);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+a{color:var(--rose);text-underline-offset:3px}
+:focus-visible{outline:1px dashed var(--rose);outline-offset:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#fluid{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+#grain{position:fixed;inset:-50%;z-index:1;pointer-events:none;opacity:.09;mix-blend-mode:screen;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1s steps(4) infinite}
+@keyframes grain{25%{transform:translate(3%,-2%)}50%{transform:translate(-2%,3%)}75%{transform:translate(2%,2%)}}
+.type{font-family:var(--type);color:var(--dim)}
 
-/* RESET */
+/* sprites: three hand-boiled frames side by side */
+.ink{display:block;width:100%;aspect-ratio:var(--ar);background-size:300% 100%;background-repeat:no-repeat;animation:boil .42s steps(3) infinite}
+@keyframes boil{from{background-position:0 0}to{background-position:150% 0}}
+.flip .ink{transform:scaleX(-1)}
 
-*{
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
+/* the stage: her drawn screen */
+#stage{position:relative;z-index:2;margin:0 auto;width:min(100vw,calc(100svh * 1.558));aspect-ratio:1410/905}
+.port #stage{width:100vw;aspect-ratio:1000/2650;margin-bottom:40px}
+.it{position:absolute;left:calc(var(--l) * 100%);top:calc(var(--t) * 100%);width:calc(var(--w) * 100%)}
+#title{margin:0}
+#title .ink{filter:drop-shadow(0 0 6px rgba(243,233,228,.35))}
+#say{position:absolute;margin:0;font-size:clamp(12px,1.05vw,15px);line-height:1.45;max-width:34ch}
+#currents{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#currents path{fill:none;stroke-linecap:round}
+#currents .base{stroke:var(--glaze);stroke-width:3;opacity:.5;filter:url(#wob)}
+#currents .flow{stroke:var(--teal);stroke-width:3;opacity:.95;stroke-dasharray:18 260;animation:flow var(--fs,9s) linear infinite;filter:url(#wob)}
+.sounding #currents .flow{--fs:3.2s}
+@keyframes flow{to{stroke-dashoffset:-278}}
+
+.portal{display:block;text-align:left;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .8s;transform:scale(var(--s,1));opacity:var(--o,1);transform-origin:50% 45%}
+.portal .ink{filter:drop-shadow(0 8px 12px rgba(0,0,0,.65))}
+.portal:hover .ink,.portal:focus-visible .ink{filter:drop-shadow(0 0 16px rgba(79,209,197,.75))}
+.portal .float{display:block;animation:drift var(--dur,9s) ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(var(--fx,4px),var(--fy,-7px)) rotate(var(--fr,.5deg))}}
+.lab{position:absolute;pointer-events:none;width:max-content;max-width:15ch}
+.lab b{display:block;font:400 clamp(19px,1.75vw,27px)/1 var(--goth);letter-spacing:.01em;color:var(--cream);white-space:nowrap}
+.lab i{display:block;font:normal clamp(11px,.9vw,13px)/1.35 var(--type);color:var(--dim)}
+.lab.below{left:0;top:calc(100% + 6px)}
+.ring .lab.below{left:42%}
+.port .lab{max-width:12ch}
+.port .ring .lab.below{left:0}
+.lab.above{left:0;bottom:calc(100% + 8px)}
+.lab.right{left:calc(100% + 12px);top:40%}
+.sealed .lab b::after{content:" · sealed";font:400 12px var(--type);color:var(--glaze)}
+.portal.through{z-index:5;transition:transform 1s cubic-bezier(.6,0,.3,1),opacity 1s;transform:scale(6);opacity:0}
+
+#freq{position:absolute;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+#freq button{flex:none;font:13px var(--type);padding:8px 12px;min-height:40px;border:1px solid rgba(194,166,255,.3);border-radius:999px;color:var(--dim);transition:.25s;white-space:nowrap}
+#freq button[aria-pressed=true]{color:var(--void);background:var(--glaze);border-color:var(--glaze)}
+#freq button:hover{border-color:var(--rose);color:var(--ink)}
+#resonance{position:absolute;margin:0;font-size:13px;text-align:right}
+#corner{position:absolute;display:flex;gap:18px;font:14px var(--type)}
+#corner a{color:var(--glaze);text-decoration:none;font:22px var(--goth);padding:8px 0}
+#corner a:hover{color:var(--rose)}
+.port #freq{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.port #resonance{text-align:left}
+
+/* room */
+#room{position:fixed;inset:0;z-index:6;overflow:auto;padding:max(3vw,16px) max(5vw,16px) 150px;background:rgba(7,6,10,.84);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .7s}
+#room.on{opacity:1}
+.rin{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,5vw,70px);align-items:start}
+.rtext{grid-column:1;grid-row:1}
+.rdraw{grid-column:2;grid-row:1;position:sticky;top:20px;max-width:420px;justify-self:center;width:100%}
+.rdraw .ink{filter:drop-shadow(0 0 12px rgba(226,85,63,.6))}
+#back{font:14px var(--type);color:var(--dim);min-height:44px}
+#back:hover{color:var(--ink)}
+#room h2{margin:18px 0 0;font:400 clamp(52px,8vw,104px)/.95 var(--goth);letter-spacing:.01em;background:url(assets/ceramic/lilac.webp) 30% 40%/240px;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
+.cren{height:16px;margin:10px 0 18px;opacity:.75;background:linear-gradient(var(--glaze),var(--glaze)) 0 100%/100% 5px no-repeat,repeating-linear-gradient(90deg,var(--glaze) 0 10px,transparent 10px 20px) 0 0/100% 11px no-repeat}
+#rbody p.first::first-letter{float:left;font:400 4.1em/.8 var(--goth);margin:6px 12px 0 0;background:url(assets/ceramic/teal.webp) 40% 45%/180px;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+#room .meta{margin:0 0 16px;font-size:14px}
+#room .lead{font:italic 19px/1.4 var(--type);color:var(--rose);margin:0 0 20px}
+#room p.body{font-size:17px;max-width:62ch;margin:0 0 14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 24px;padding:0;list-style:none}
+.tags li{font:13px var(--type);color:var(--violet);border:1px solid rgba(194,166,255,.35);border-radius:999px;padding:4px 10px}
+.play{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 22px;border-radius:999px;background:var(--rose);color:var(--void);font:16px var(--type)}
+.listen iframe{width:100%;height:470px;border:0;display:block;margin-top:10px;background:rgba(0,0,0,.35)}
+.links{display:flex;flex-wrap:wrap;gap:10px 22px;font:15px var(--type);margin:10px 0 0}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:18px}
+.gallery img{width:100%;aspect-ratio:1;object-fit:contain;background:#f2efea;display:block}
+@media(max-width:760px){
+  .rin{grid-template-columns:minmax(0,1fr)}
+  .rdraw{grid-column:1;grid-row:1;position:static;max-width:210px;justify-self:start}
+  .rtext{grid-row:2}
 }
 
-body{
-  background:#050505;
-  color:#f2f2f2;
-  font-family:'Cousine', monospace;
-  overflow-x:hidden;
-  line-height:1.7;
+/* player bar */
+#player::before{content:"";position:absolute;left:0;right:0;top:10px;height:9px;opacity:.28;background:linear-gradient(var(--glaze),var(--glaze)) 0 100%/100% 3px no-repeat,repeating-linear-gradient(90deg,var(--glaze) 0 8px,transparent 8px 16px) 0 0/100% 7px no-repeat;pointer-events:none}
+#player{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;
+  padding:12px max(4vw,14px) calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(7,6,10,.92) 35%)}
+#pp{width:44px;height:44px;border-radius:50%;border:1px solid rgba(243,233,228,.35);display:grid;place-items:center}
+#pp svg{width:16px;height:16px;fill:var(--ink)}
+#pp:disabled{opacity:.35;cursor:default}
+.now{font:14px/1.35 var(--type);color:var(--dim);overflow:hidden}
+.now b{color:var(--ink);font-weight:400}
+.line{height:1px;background:rgba(243,233,228,.18);margin-top:8px;position:relative}
+.line i{position:absolute;left:0;top:-1px;height:3px;width:var(--p,0%);background:var(--rose)}
+#src{font:13px var(--type);white-space:nowrap}
+#sc{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0}
+@media(max-width:600px){#src{display:none}}
+@media(prefers-reduced-motion:reduce){
+  .ink,.portal .float,#grain,#currents .flow{animation:none}
+  .portal,.portal.through,#room{transition:none}
 }
-
-body::before{
-  content:'';
-  position:fixed;
-  inset:0;
-  opacity:.03;
-  pointer-events:none;
-  background-image:url('https://grainy-gradients.vercel.app/noise.svg');
-}
-
-a{
-  color:#f2f2f2;
-  text-decoration:none;
-  border-bottom:1px solid rgba(255,255,255,.2);
-}
-
-a:hover{
-  opacity:.7;
-}
-
-section{
-  padding:120px 6vw;
-}
-
-/* TYPOGRAPHY */
-
-h1,h2,h3{
-  font-family:'MedievalSharp', cursive;
-  font-weight:400;
-}
-
-h1{
-  font-size:7rem;
-  line-height:.9;
-  margin-bottom:20px;
-}
-
-h2{
-  font-size:3.5rem;
-  margin-bottom:60px;
-}
-
-h3{
-  font-size:1.8rem;
-  margin-bottom:20px;
-}
-
-p{
-  opacity:.7;
-}
-
-.small-label{
-  opacity:.4;
-  text-transform:uppercase;
-  letter-spacing:.18em;
-  font-size:.75rem;
-  margin-bottom:20px;
-}
-
-/* HERO */
-
-<section class="hero">
-
-<div class="small-label">
-HELLEROID / emotional architecture 
-</div>
-
-<h1>HELLEROID</h1>
-
-<p>
-multidisciplinary artist exploring the invisible, sound practice,
-ritual listening, memory systems and transformation through sound.
-</p>
-
-</section>
-
-<!-- SELECTED TRANSMISSIONS (NOW FIRST AFTER HERO) -->
-
-<section>
-
-<h2>selected transmissions</h2>
-
-<div class="release">
-
-<div class="small-label">May 2024 / MYSTICTRAX</div>
-
-<h3>free transmission</h3>
-
-<p>Multi-genre exploration of sound fragmentation and psychodynamics.</p>
-
-<iframe style="height:620px;"
-src="https://bandcamp.com/EmbeddedPlayer/album=2290233678/size=large/bgcol=181a1b/linkcol=056cc4/tracklist=true/transparent=true/"
-seamless>
-</iframe>
-
-</div>
-
-<div class="release">
-
-<div class="small-label">self released EP</div>
-
-<h3>mirror
-/* GRID */
-
-.grid{
-  display:grid;
-  grid-template-columns:repeat(12,1fr);
-  gap:24px;
-}
-
-.card{
-  background:#0d0d0d;
-  border:1px solid rgba(255,255,255,.08);
-  padding:28px;
-}
-
-.large{ grid-column:span 7; }
-.medium{ grid-column:span 5; }
-.full{ grid-column:span 12; }
-
-
-
-/* RELEASE */
-
-.release{
-  margin-bottom:120px;
-}
-
-.release iframe{
-  margin-top:30px;
-  width:100%;
-  border:none;
-}
-
-/* TIMELINE */
-
-.timeline-item{
-  border-left:1px solid rgba(255,255,255,.15);
-  padding-left:24px;
-  margin-bottom:70px;
-}
-
-.timeline-item span{
-  opacity:.4;
-  font-size:.8rem;
-  letter-spacing:.15em;
-  text-transform:uppercase;
-}
-
-/* FOOTER */
-
-footer{
-  padding:80px 6vw;
-  border-top:1px solid rgba(255,255,255,.08);
-  display:flex;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:20px;
-  opacity:.6;
-}
-
-/* RESPONSIVE */
-
-@media(max-width:900px){
-  h1{ font-size:4rem; }
-  h2{ font-size:2.5rem; }
-  .large,.medium,.full{ grid-column:span 12; }
-}
-
 </style>
 </head>
-
 <body>
+<canvas id="fluid" aria-hidden="true"></canvas>
+<div id="grain" aria-hidden="true"></div>
 
-<!-- HERO -->
+<main id="stage">
+  <svg id="currents" aria-hidden="true">
+    <filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="1"><animate attributeName="seed" values="1;2;3" dur=".42s" calcMode="discrete" repeatCount="indefinite"/></feTurbulence>
+      <feDisplacementMap in="SourceGraphic" scale="4"/>
+    </filter>
+    <g id="cpaths"></g>
+  </svg>
+  <h1 id="title" class="it"><span class="ink"></span><span class="sr">helleroid space</span></h1>
+  <p id="say" class="type">music is everything. behind the interface, reality is sound.</p>
+  <div id="freq" role="group" aria-label="filter the portals by frequency"></div>
+  <p id="resonance" class="type" aria-live="polite"></p>
+  <nav id="corner" aria-label="more"></nav>
+</main>
 
-<section class="hero">
-
-<div class="small-label">
-HELLEROID / feeling through hearing
-</div>
-
-<h1>HELLEROID</h1>
-
-<p>
-multidisciplinary artist exploring the invisible, sound practice,
-ritual listening, memory systems and transformation through sound
-</p>
-
+<section id="room" hidden role="dialog" aria-modal="true" aria-labelledby="rtitle">
+  <div class="rin">
+    <div class="rtext"><button id="back">← step back through the portal</button><div id="rbody"></div></div>
+    <div class="rdraw" id="rdraw"></div>
+  </div>
 </section>
 
-<!-- AUDIO CONTROL -->
-
-<section>
-
-<h2>audio control / transmission access</h2>
-
-<div class="grid">
-
-<div class="card full">
-
-<div class="small-label">primary access points</div>
-
-<p><a href="https://bandcamp.com" target="_blank">Bandcamp Releases</a></p>
-<p><a href="https://soundcloud.com" target="_blank">SoundCloud Archive</a></p>
-<p><a href="https://youtube.com" target="_blank">YouTube Works</a></p>
-<p><a href="https://innerinter.net" target="_blank">Innerinter Network</a></p>
-
-</div>
-
-</div>
-
-</section>
-
-<!-- SOUND CLOUD (EMPTY PLACEHOLDER SECTION) -->
-
-<section>
-
-<h2>soundcloud archive</h2>
-
-<div class="release">
-
-<div class="small-label">soundcloud transmission (placeholder)</div>
-
-<!-- SOUND CLOUD EMBED GOES HERE -->
-<!-- replace src with your track or playlist -->
-
-<iframe height="166"
-src=""
-allow="autoplay">
-</iframe>
-
-</div>
-
-<div class="release">
-
-<div class="small-label">unreleased field (placeholder playlist)</div>
-
-<!-- PLAYLIST EMBED GOES HERE -->
-
-<iframe height="450"
-src=""
-allow="autoplay">
-</iframe>
-
-</div>
-
-</section>
-
-<!-- TOP GRID -->
-
-<section>
-
-<div class="grid">
-
-<div class="card large">
-
-<div class="small-label">transmission field</div>
-
-<div class="thought-box">
-<div class="thought">healing through hearing</div>
-</div>
-
-</div>
-
-<div class="card medium">
-
-<div class="small-label">archive note</div>
-
-<p>
-helleroid.space is a personal archive and listening system.
-</p>
-
-<p>
-innerinter.net functions as a collective research space.
-</p>
-
-</div>
-
-</div>
-
-</section>
-
-<!-- BANDCAMP RELEASES -->
-
-<section>
-
-<h2>selected transmissions</h2>
-
-<div class="release">
-
-<div class="small-label">May 2024 / MYSTICTRAX</div>
-
-<h3>free transmission</h3>
-
-<p>Multi-genre exploration of sound fragmentation and psychodynamics.</p>
-
-<iframe style="height:620px;"
-src="https://bandcamp.com/EmbeddedPlayer/album=2290233678/size=large/bgcol=181a1b/linkcol=056cc4/tracklist=true/transparent=true/"
-seamless>
-</iframe>
-
-</div>
-
-<div class="release">
-
-<div class="small-label">self released EP</div>
-
-<h3>mirrorloop</h3>
-
-<p>Recursive emotional structures and mirrored sound states.</p>
-
-<iframe style="height:620px;"
-src="https://bandcamp.com/EmbeddedPlayer/album=33132963/size=large/bgcol=181a1b/linkcol=056cc4/tracklist=true/transparent=true/"
-seamless>
-</iframe>
-
-</div>
-
-<div class="release">
-
-<div class="small-label">December 2023</div>
-
-<h3>mental_filter</h3>
-
-<p>Genre-fluid ambient and emotional rupture study.</p>
-
-<iframe style="height:620px;"
-src="https://bandcamp.com/EmbeddedPlayer/album=112079782/size=large/bgcol=181a1b/linkcol=056cc4/tracklist=true/transparent=true/"
-seamless>
-</iframe>
-
-</div>
-
-</section>
-
-<!-- FOOTER -->
-
-<footer>
-
-<p>HELLEROID.SPACE</p>
-<p>connected to INNERINTER.NET</p>
-
+<footer id="player">
+  <button id="pp" disabled aria-label="play"><svg viewBox="0 0 16 16"><path id="ppi" d="M3 1.5v13l11-6.5z"/></svg></button>
+  <div class="now"><span id="nowt">choose a portal. every portal holds sound.</span><div class="line"><i id="prog"></i></div></div>
+  <a id="src" href="https://helleroid.bandcamp.com">helleroid on bandcamp</a>
 </footer>
 
+<script src="data/portals.js"></script>
+<script>
+{
+const DATA = window.HELLEROID || {entrance:{}, portals:[]};
+/* her front page draft: where each portal sits. land = her landscape screen, port = the same space re-placed for phones.
+   l/t/w are fractions of the stage; open = the drawn opening [cx, cy, rx, ry (fractions of the sprite width), angle] */
+const SHAPE = {
+  crescent:{ar:[470,505], land:[0.683,0.2464,0.2083,'right'], port:[0.45,0.162,0.473,'below'], open:[0.4706,0.529,0.1264,0.2431,-12]},
+  crystal: {ar:[478,652], land:[0.1944,0.3868,0.2119,'below'], port:[0.08,0.634,0.432,'below'], open:[0.4768,0.4405,0.1907,0.3582,23.1]},
+  quad:    {ar:[305,640], land:[0.0497,0.2497,0.1352,'above'], port:[0.07,0.166,0.272,'below'], open:[0.5393,0.4385,0.2514,0.6083,2.9]},
+  oval:    {ar:[432,395], land:[0.6107,0.6177,0.1915,'right'], port:[0.54,0.649,0.412,'below'], open:[0.6059,0.4587,0.1963,0.2642,14.3]},
+  square:  {ar:[235,328], land:[0.2334,0.2199,0.1042,'above'], port:[0.08,0.445,0.212,'below'], open:[0.5062,0.4868,0.1368,0.2724,10.1]},
+  ring:    {ar:[203,280], land:[0.3688,0.2785,0.09,'below'], port:[0.42,0.445,0.182,'below'], open:[0.4459,0.4888,0.1019,0.1863,166.8]},
+  tile:    {ar:[227,203], land:[0.4929,0.2232,0.1006,'below'], port:[0.68,0.405,0.212,'below'], open:[0.4988,0.4235,0.1238,0.2,75.2]}
+};
+const PLACE = {
+  title:{land:[.0284,.0464,.3227], port:[.06,.011,.66]},
+  say:{land:[.03,.142], port:[.06,.06]},
+  freq:{land:[.56,.045,.41], port:[.06,.105,.94]},
+  resonance:{land:[.56,.165,.41], port:[.06,.124,.9]},
+  corner:{land:[.03,.885], port:[.54,.88]}
+};
+const CURRENTS = {
+  land:{vb:'0 0 1410 905', d:["M645 110 C656 108 691 106 710 100 C729 94 750 81 758 77","M521 182 C531 180 555 171 581 168 C607 165 652 168 677 165 C702 162 721 160 734 153 C747 146 752 126 755 121","M1174 181 C1185 184 1223 190 1242 197 C1261 204 1274 224 1290 226 C1306 228 1331 209 1339 206","M1180 215 C1191 218 1227 224 1246 232 C1265 240 1278 259 1294 260 C1310 261 1336 243 1345 240","M1032 314 C1024 316 999 318 984 323 C969 328 958 341 944 347 C930 353 910 356 903 358","M794 413 C802 415 824 418 839 427 C854 436 872 459 884 468 C896 477 897 481 911 481 C925 481 950 476 968 468 C986 460 1008 438 1016 432","M73 645 C80 642 98 630 113 629 C128 628 145 632 161 637 C177 642 197 655 210 656 C223 657 234 647 239 645","M48 705 C55 702 74 689 89 685 C104 681 122 680 137 682 C152 684 170 692 177 694","M435 884 C439 872 444 836 460 815 C476 794 506 770 532 758 C558 746 581 742 613 742 C645 742 691 747 726 758 C761 769 788 794 823 806 C858 818 916 827 935 831","M694 661 C705 668 739 690 758 702 C777 714 790 725 806 734 C822 743 840 754 855 755 C870 756 888 744 895 742","M1161 726 C1172 727 1204 731 1226 734 C1248 737 1270 741 1290 745 C1310 749 1338 756 1347 758","M1161 758 C1174 761 1220 769 1242 774 C1264 779 1272 788 1290 790 C1308 792 1338 788 1347 787"]},
+  port:{vb:'0 0 1000 2650', d:["M720 70 C732 67 767 51 790 50 C813 49 832 67 860 66 C888 65 943 48 960 44", "M600 1110 C617 1107 667 1089 700 1090 C733 1091 757 1116 800 1118 C843 1120 933 1103 960 1100", "M60 1645 C73 1642 112 1624 140 1625 C168 1626 198 1643 230 1650 C262 1657 313 1662 330 1665", "M470 1625 C492 1630 555 1652 600 1655 C645 1658 690 1638 740 1640 C790 1642 873 1661 900 1665", "M560 2300 C580 2297 640 2278 680 2280 C720 2282 757 2308 800 2310 C843 2312 917 2298 940 2295", "M60 2475 C80 2471 140 2449 180 2450 C220 2451 258 2472 300 2480 C342 2488 408 2497 430 2500", "M520 2440 C540 2445 600 2468 640 2470 C680 2472 720 2453 760 2455 C800 2457 860 2476 880 2480"]}
+};
+/* the red-orange drawings that frame the inside of each room, with their openings */
+const DRAW = {arch:[612,1000],frame:[900,965],creature:[532,900],watcher:[362,700],liquid:[480,620],friend:[498,760]};
+const OPEN = {
+  arch:[[2,.185,.39,.095,.215,1],[2,.495,.40,.13,.105,1]],
+  frame:[[0,.345,.22,.23,.105,1],[1,.66,.80,.13,.17,.45]],
+  creature:[[1,.55,.30,.38,.22,.55],[1,.63,.87,.12,.07,.6]],
+  watcher:[[1,.5,.5,.5,.42,.5]], liquid:[[1,.5,.5,.48,.45,.45]], friend:[[1,.5,.45,.45,.42,.5]]
+};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sprite = (el, path, ar) => { el.style.setProperty('--ar', ar); el.style.backgroundImage = 'url(assets/' + path + '.webp)'; };
+sprite($('#title .ink'), 'front/title', '728/126');
+
+/* ---------- portals on the stage ---------- */
+const placed = DATA.portals.filter(p => p.shape && SHAPE[p.shape]);
+const loose = DATA.portals.filter(p => !p.shape || !SHAPE[p.shape]);
+$('#stage').insertAdjacentHTML('beforeend', placed.map((p,i) => {
+  const sub = p.kind === 'release' ? esc(String(p.when).replace(/^.* (\d{4})$/, '$1')) + ' · ' + esc(Object.keys(p.tags || {}).slice(0,2).join(' · ')) : esc(p.line || '');
+  return '<button class="portal it ' + esc(p.shape) + (p.sealed ? ' sealed' : '') + '" data-id="' + esc(p.id) + '" data-shape="' + esc(p.shape) + '" style="--dur:' + (8 + i * 1.3 % 5).toFixed(1) + 's;--fx:' + (i % 2 ? -4 : 5) + 'px;--fy:' + (-5 - i % 4 * 2) + 'px">' +
+    '<span class="float"><span class="ink"></span></span><span class="lab"><b>' + esc(p.title) + '</b><i>' + sub + '</i></span></button>';
+}).join(''));
+document.querySelectorAll('.portal').forEach(el => sprite(el.querySelector('.ink'), 'front/' + el.dataset.shape, SHAPE[el.dataset.shape].ar.join('/')));
+$('#corner').innerHTML = loose.map(p => '<a href="#' + esc(p.id) + '" data-id="' + esc(p.id) + '">~ ' + esc(p.title) + '</a>').join('');
+
+const cur = $('#cpaths');
+let mode = '';
+function layout(){
+  const m = innerWidth / innerHeight < 0.9 ? 'port' : 'land';
+  document.body.classList.toggle('port', m === 'port');
+  if (m === mode) return; mode = m;
+  document.querySelectorAll('.portal').forEach(el => {
+    const [l,t,w,lab] = SHAPE[el.dataset.shape][m];
+    el.style.setProperty('--l', l); el.style.setProperty('--t', t); el.style.setProperty('--w', w);
+    el.querySelector('.lab').className = 'lab ' + lab;
+  });
+  const T = PLACE.title[m]; const tl = $('#title'); tl.style.setProperty('--l', T[0]); tl.style.setProperty('--t', T[1]); tl.style.setProperty('--w', T[2]);
+  for (const k of ['say','freq','resonance','corner']){
+    const P = PLACE[k][m], el = $('#' + k);
+    el.style.left = P[0] * 100 + '%'; el.style.top = P[1] * 100 + '%';
+    if (P[2]) el.style.width = P[2] * 100 + '%';
+  }
+  $('#currents').setAttribute('viewBox', CURRENTS[m].vb);
+  $('#currents').setAttribute('preserveAspectRatio', 'none');
+  cur.innerHTML = CURRENTS[m].d.map((d,i) => '<path class="base" d="' + d + '"/><path class="flow" style="animation-delay:-' + (i * 1.7).toFixed(1) + 's" d="' + d + '"/>').join('');
+}
+layout(); addEventListener('resize', layout);
+
+/* ---------- frequency filter ---------- */
+const releases = DATA.portals.filter(p => p.kind === 'release');
+const weight = {};
+releases.forEach(p => Object.entries(p.tags || {}).forEach(([t,v]) => weight[t] = (weight[t] || 0) + v));
+const FREQS = Object.keys(weight).sort((a,b) => weight[b] - weight[a]);
+const chosen = new Set();
+$('#freq').innerHTML = '<button aria-pressed="true" data-f="">all</button>' + FREQS.map(f => '<button aria-pressed="false" data-f="' + esc(f) + '">' + esc(f) + '</button>').join('');
+function score(p){
+  if (p.kind !== 'release') return chosen.size ? 0.55 : 1;
+  if (!chosen.size) return 1;
+  let s = 0; chosen.forEach(f => s += (p.tags && p.tags[f]) || 0); return s / chosen.size;
+}
+function applyFilter(){
+  let hits = 0;
+  document.querySelectorAll('.portal').forEach(el => {
+    const p = DATA.portals.find(x => x.id === el.dataset.id), s = score(p); p._s = s;
+    el.style.setProperty('--s', (0.7 + 0.3 * s).toFixed(3)); el.style.setProperty('--o', (0.25 + 0.75 * s).toFixed(3));
+    if (p.kind === 'release' && s >= 0.5) hits++;
+  });
+  document.querySelectorAll('#freq button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f ? chosen.has(b.dataset.f) : !chosen.size));
+  $('#resonance').textContent = chosen.size ? hits + (hits === 1 ? ' portal resonates' : ' portals resonate') + ' with ' + [...chosen].join(' + ') : '';
+}
+$('#freq').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const f = b.dataset.f;
+  if (!f) chosen.clear(); else chosen.has(f) ? chosen.delete(f) : chosen.add(f);
+  applyFilter();
+});
+applyFilter();
+
+/* ---------- sound ---------- */
+const S = {kind:null, playing:false, bpm:0, widget:null, audio:null, analyser:null, buf:null};
+const ICON = {play:'M3 1.5v13l11-6.5z', pause:'M3 1.5h3.5v13H3zM9.5 1.5H13v13H9.5z'};
+function setBar(title, src, url){
+  $('#nowt').innerHTML = title ? 'now sounding · <b>' + esc(title) + '</b>' : 'choose a portal. every portal holds sound.';
+  if (url){ $('#src').href = url; $('#src').textContent = src; }
+}
+function setPlaying(on){
+  S.playing = on; document.body.classList.toggle('sounding', on);
+  $('#ppi').setAttribute('d', on ? ICON.pause : ICON.play); $('#pp').setAttribute('aria-label', on ? 'pause' : 'play');
+}
+function loadSC(){ return new Promise(res => { if (window.SC) return res(); const s = document.createElement('script'); s.src = 'https://w.soundcloud.com/player/api.js'; s.onload = res; s.onerror = res; document.head.appendChild(s); }); }
+async function playSoundcloud(url, title, bpm){
+  await loadSC();
+  if (!window.SC){ setBar(title, 'listen on soundcloud', url); return; }
+  let f = $('#sc');
+  if (!f){ f = document.createElement('iframe'); f.id = 'sc'; f.allow = 'autoplay'; f.title = 'soundcloud player'; document.body.appendChild(f); }
+  if (S.audio) S.audio.pause();
+  f.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(url) + '&auto_play=true&visual=false&show_artwork=false';
+  S.kind = 'sc'; S.bpm = bpm || 0; S.widget = SC.Widget(f);
+  S.widget.bind(SC.Widget.Events.READY, () => S.widget.play());
+  S.widget.bind(SC.Widget.Events.PLAY, () => setPlaying(true));
+  S.widget.bind(SC.Widget.Events.PAUSE, () => setPlaying(false));
+  S.widget.bind(SC.Widget.Events.FINISH, () => setPlaying(false));
+  S.widget.bind(SC.Widget.Events.PLAY_PROGRESS, e => $('#prog').style.setProperty('--p', (e.relativePosition * 100).toFixed(2) + '%'));
+  $('#pp').disabled = false; setBar(title, 'listen on soundcloud', url);
+}
+function playAudio(url, title, bpm){
+  if (!S.audio){
+    S.audio = new Audio(); S.audio.crossOrigin = 'anonymous';
+    try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const node = ctx.createMediaElementSource(S.audio);
+      S.analyser = ctx.createAnalyser(); S.analyser.fftSize = 512; node.connect(S.analyser); S.analyser.connect(ctx.destination);
+      S.buf = new Uint8Array(S.analyser.frequencyBinCount); S.ctx = ctx; } catch (e) { S.analyser = null; }
+    S.audio.addEventListener('play', () => setPlaying(true)); S.audio.addEventListener('pause', () => setPlaying(false));
+    S.audio.addEventListener('timeupdate', () => $('#prog').style.setProperty('--p', (100 * S.audio.currentTime / (S.audio.duration || 1)).toFixed(2) + '%'));
+  }
+  if (S.widget) S.widget.pause();
+  S.kind = 'audio'; S.bpm = bpm || 0; S.audio.src = url; S.ctx && S.ctx.resume();
+  S.audio.play().catch(() => setPlaying(false));
+  $('#pp').disabled = false; setBar(title, 'helleroid on bandcamp', 'https://helleroid.bandcamp.com');
+}
+function playPortal(p){ if (p.audio) return playAudio(p.audio, p.title, p.bpm); if (p.soundcloud) return playSoundcloud(p.soundcloud, p.title, p.bpm); }
+$('#pp').addEventListener('click', () => {
+  if (S.kind === 'sc' && S.widget) S.widget.toggle(); else if (S.kind === 'audio' && S.audio) S.audio.paused ? S.audio.play() : S.audio.pause();
+});
+let entered = false;
+function firstGesture(){ if (entered) return; entered = true; if (DATA.entrance && DATA.entrance.soundcloud) playSoundcloud(DATA.entrance.soundcloud, 'helleroid', 0); }
+
+/* ---------- rooms ---------- */
+const bcEmbed = bc => 'https://bandcamp.com/EmbeddedPlayer/album=' + encodeURIComponent(bc.album) + '/size=large/bgcol=0b0a0d/linkcol=ff8f7a/tracklist=true/transparent=true/';
+function roomHTML(p){
+  let h = '<h2 id="rtitle">' + esc(p.title) + '</h2><div class="cren" aria-hidden="true"></div>';
+  if (p.kind === 'release') h += '<p class="type meta">' + esc(p.when) + ' · ' + esc(p.by) + '</p>';
+  if (p.line) h += '<p class="lead">' + esc(p.line) + '</p>';
+  (p.text || []).forEach((t,i) => h += '<p class="body' + (i ? '' : ' first') + '">' + esc(t) + '</p>');
+  if (p.tags) h += '<ul class="tags">' + Object.keys(p.tags).map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+  if (p.kind === 'release' && !p.sealed){
+    h += '<div class="listen">';
+    if (p.soundcloud || p.audio) h += '<button class="play" data-play="' + esc(p.id) + '">▶ let it sound</button>';
+    else if (p.bandcamp && p.bandcamp.album) h += '<iframe title="' + esc(p.title) + ' on bandcamp" loading="lazy" src="' + esc(bcEmbed(p.bandcamp)) + '" seamless></iframe>';
+    h += '</div>';
+    if (p.bandcamp && p.bandcamp.url) h += '<p class="links"><a href="' + esc(p.bandcamp.url) + '">listen and buy on bandcamp</a></p>';
+  }
+  if (p.gallery) h += '<div class="gallery">' + p.gallery.map(g => '<img loading="lazy" alt="drawing: ' + esc(g.replace(/-/g,' ')) + '" src="assets/works/' + esc(g) + '.webp">').join('') + '</div>';
+  if (p.links) h += '<p class="links">' + p.links.map(l => '<a href="' + esc(l.url) + '">' + esc(l.label) + '</a>').join('') + '</p>';
+  return h;
+}
+let flood = 0, floodTo = 0, current = null;
+function openRoom(id, viaEl){
+  const p = DATA.portals.find(x => x.id === id); if (!p) return;
+  current = p; firstGesture();
+  const show = () => {
+    $('#rbody').innerHTML = roomHTML(p);
+    const d = DRAW[p.draw] ? p.draw : 'arch';
+    $('#rdraw').innerHTML = '<span class="' + (p.flip ? 'flip' : '') + '" style="display:block"><span class="ink" data-draw="' + d + '"></span></span>';
+    sprite($('#rdraw .ink'), 'draw/' + d, DRAW[d].join('/'));
+    $('#room').hidden = false; requestAnimationFrame(() => $('#room').classList.add('on'));
+    $('#back').focus({preventScroll:true});
+    floodTo = 0.18;
+    if (location.hash.slice(1) !== p.id) history.replaceState(null, '', '#' + p.id);
+  };
+  floodTo = 1;
+  if (viaEl && !reduce){ viaEl.classList.add('through'); setTimeout(() => { show(); viaEl.classList.remove('through'); }, 850); }
+  else show();
+}
+function closeRoom(){
+  $('#room').classList.remove('on'); floodTo = 0;
+  setTimeout(() => { $('#room').hidden = true; $('#rbody').innerHTML = ''; $('#rdraw').innerHTML = ''; }, reduce ? 0 : 600);
+  const el = current && document.querySelector('[data-id="' + current.id + '"]');
+  current = null; history.replaceState(null, '', location.pathname);
+  el && el.focus({preventScroll:true});
+}
+$('#back').addEventListener('click', closeRoom);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#room').hidden) closeRoom(); });
+$('#rbody').addEventListener('click', e => { const b = e.target.closest('[data-play]'); if (b) playPortal(DATA.portals.find(x => x.id === b.dataset.play)); });
+$('#stage').addEventListener('click', e => {
+  const el = e.target.closest('.portal'); if (el) return openRoom(el.dataset.id, el);
+  const a = e.target.closest('#corner a'); if (a){ e.preventDefault(); openRoom(a.dataset.id); }
+});
+const start = location.hash.slice(1);
+if (start && DATA.portals.some(p => p.id === start)) openRoom(start);
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== (current && current.id) && DATA.portals.some(p => p.id === h)) openRoom(h); });
+
+/* ---------- the fluid behind the interface ---------- */
+const cv = $('#fluid');
+const gl = cv.getContext('webgl', {antialias:false, alpha:false});
+const ptr = {x:innerWidth/2, y:innerHeight/2};
+addEventListener('pointermove', e => { ptr.x = e.clientX; ptr.y = e.clientY; }, {passive:true});
+if (!gl){ document.body.style.background = 'radial-gradient(circle at 60% 40%, #233a3a, #07060a 60%)'; }
+else {
+const FS = `precision highp float;
+uniform vec2 R;uniform float T,L,F,G;uniform vec2 P;uniform vec4 O[24];uniform vec4 K[24];uniform int N;uniform sampler2D M;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fb(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<4;i++){v+=a*n(p);p=m*p;a*=.5;}return v;}
+vec3 pal(float t){
+  vec3 a=vec3(.02,.014,.022),b=vec3(.20,.07,.20),c=vec3(.10,.46,.44),d=vec3(.90,.56,.62),e=vec3(.96,.90,.80);
+  t=clamp(t,0.,1.);vec3 col=mix(a,b,smoothstep(.0,.35,t));col=mix(col,c,smoothstep(.32,.62,t));col=mix(col,d,smoothstep(.62,.85,t));
+  return mix(col,e,smoothstep(.84,1.,t)*.7);}
+void main(){
+  vec2 fc=gl_FragCoord.xy;vec2 q=fc;float m=.05+F*.9;
+  for(int i=0;i<24;i++){if(i>=N)break;vec4 o=O[i];vec4 k=K[i];vec2 d=fc-o.xy;float dist;
+    if(k.x<.5){vec2 a=abs(d/o.zw)-vec2(.75);dist=length(max(a,0.))+min(max(a.x,a.y),0.)-.25;}
+    else if(k.x>2.5){vec2 im=vec2(d.x,-d.y);float c=cos(k.z),s=sin(k.z);vec2 r=vec2(im.x*c+im.y*s,-im.x*s+im.y*c);dist=length(r/o.zw)-1.;}
+    else dist=length(d/o.zw)-1.;
+    float w=(1.-smoothstep(-.35,.15,dist))*k.y;
+    if(k.x>1.5&&k.x<2.5&&w>.05)q.y=o.y-abs(fc.y-o.y);
+    m=max(m,w);}
+  vec2 uv=q/R.y*1.7;float t=T*.045*(1.+L*1.5);
+  vec2 pd=uv-P/R.y*1.7;float pr=exp(-dot(pd,pd)*3.);uv+=vec2(-pd.y,pd.x)*pr*.5;
+  vec2 a=vec2(fb(uv+vec2(0.,t)),fb(uv+vec2(5.2,1.3)-t));
+  vec2 b=vec2(fb(uv+3.*a+vec2(1.7,9.2)+t*1.3),fb(uv+3.*a+vec2(8.3,2.8)-t*.7));
+  float f=fb(uv+3.2*b+L*.4);float v=f*f*1.55+length(b)*.22+L*.18;
+  vec3 col=pal(v*(.8+.6*m)+.05*m);
+  vec3 gz=texture2D(M,q/R.y*.42+b*.42+vec2(t*.6,-t*.3)).rgb;
+  col=mix(col,gz*(.55+.9*f),.62*G);
+  float vein=smoothstep(.47,.5,abs(fract(f*7.)-.5));col+=vein*vec3(.95,.45,.5)*.12*m;
+  gl_FragColor=vec4(col*m,1.);}`;
+const sh = (t,s) => { const o = gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o); return o; };
+const pg = gl.createProgram(); gl.attachShader(pg, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}')); gl.attachShader(pg, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pg); gl.useProgram(pg);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+const ap = gl.getAttribLocation(pg,'p'); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap,2,gl.FLOAT,false,0,0);
+const U = {}; ['R','T','L','F','G','P','O','K','N','M'].forEach(k => U[k] = gl.getUniformLocation(pg, k));
+let glazeOn = 0;
+const img = new Image();
+img.onload = () => { const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.uniform1i(U.M, 0); glazeOn = 1; };
+img.src = 'assets/ceramic/marble.jpg';
+let RS = 1;
+function size(){ RS = Math.min(devicePixelRatio || 1, 2) * (innerWidth < 700 ? .45 : .55); cv.width = Math.round(innerWidth * RS); cv.height = Math.round(innerHeight * RS); gl.viewport(0, 0, cv.width, cv.height); }
+const sizer = new ResizeObserver(size); sizer.observe(document.documentElement); size();
+const Ob = new Float32Array(96), Kb = new Float32Array(96);
+function openings(){
+  let c = 0; const H = innerHeight;
+  const push = (o, k) => { if (c < 24){ Ob.set(o, c * 4); Kb.set(k, c * 4); c++; } };
+  if (!$('#room').hidden){
+    const ink = $('#rdraw .ink'); if (!ink) return 0;
+    const r = ink.getBoundingClientRect(), d = ink.dataset.draw, flip = !!ink.closest('.flip');
+    for (const [s,cx,cy,rx,ry,k] of OPEN[d] || []){
+      const x = r.left + (flip ? 1 - cx : cx) * r.width, y = r.top + cy * r.height;
+      push([x * RS, (H - y) * RS, rx * r.width * RS, ry * r.height * RS], [s, k * (current && current.sealed ? .4 : 1), 0, 0]);
+    }
+    return c;
+  }
+  for (const el of document.querySelectorAll('.portal')){
+    const ink = el.querySelector('.ink'), r = ink.getBoundingClientRect();
+    if (r.bottom < -50 || r.top > H + 50 || !r.width) continue;
+    const p = DATA.portals.find(x => x.id === el.dataset.id), [cx,cy,rx,ry,ang] = SHAPE[el.dataset.shape].open;
+    const hover = el.matches(':hover,:focus-visible') ? 1.3 : 1;
+    const x = r.left + cx * r.width, y = r.top + cy * r.height;
+    push([x * RS, (H - y) * RS, rx * r.width * RS, ry * r.width * RS], [3, (p.sealed ? .35 : 1) * hover * (p._s ?? 1), ang * Math.PI / 180, 0]);
+  }
+  return c;
+}
+let t0 = performance.now(), lvl = 0;
+function frame(now){
+  requestAnimationFrame(frame);
+  if (document.hidden) return;
+  flood += (floodTo - flood) * 0.06;
+  let target = 0;
+  if (S.playing){
+    if (S.kind === 'audio' && S.analyser){ S.analyser.getByteFrequencyData(S.buf); let s = 0; for (let i = 2; i < 48; i++) s += S.buf[i]; target = Math.min(1, s / (46 * 180)); }
+    else { const b = S.bpm || 72; target = .3 + .35 * Math.pow(Math.max(0, Math.sin(now / 1000 * Math.PI * b / 60)), 8); }
+  }
+  lvl += (target - lvl) * 0.15;
+  const n = openings();
+  gl.uniform2f(U.R, cv.width, cv.height); gl.uniform1f(U.T, reduce ? 20 : (now - t0) / 1000);
+  gl.uniform1f(U.L, lvl); gl.uniform1f(U.F, flood); gl.uniform1f(U.G, glazeOn); gl.uniform2f(U.P, ptr.x * RS, (innerHeight - ptr.y) * RS);
+  gl.uniform4fv(U.O, Ob); gl.uniform4fv(U.K, Kb); gl.uniform1i(U.N, n);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+requestAnimationFrame(frame);
+}
+}
+</script>
 </body>
 </html>
-
