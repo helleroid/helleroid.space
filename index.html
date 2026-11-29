@@ -54,7 +54,7 @@ a{color:var(--rose);text-underline-offset:3px}
 
 .portal{display:block;text-align:left;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .8s;transform:scale(var(--s,1));opacity:var(--o,1);transform-origin:50% 45%}
 
-.portal .ink{background-image:var(--img);animation-duration:1.5s}
+.portal .ink{background-image:var(--img)}
 .portal:hover .ink,.portal:focus-visible .ink,.portal.through .ink{background-image:var(--raw);animation-duration:.5s;filter:drop-shadow(0 0 16px rgba(79,209,197,.75))}
 .portal .float{display:block;animation:drift var(--dur,9s) ease-in-out infinite alternate;will-change:transform}
 @keyframes drift{to{transform:translate(var(--fx,4px),var(--fy,-7px)) rotate(var(--fr,.5deg))}}
