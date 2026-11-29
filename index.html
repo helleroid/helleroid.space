@@ -54,7 +54,8 @@ a{color:var(--rose);text-underline-offset:3px}
 
 .portal{display:block;text-align:left;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .8s;transform:scale(var(--s,1));opacity:var(--o,1);transform-origin:50% 45%}
 
-.portal:hover .ink,.portal:focus-visible .ink{filter:drop-shadow(0 0 16px rgba(79,209,197,.75))}
+.portal .ink{background-image:var(--img)}
+.portal:hover .ink,.portal:focus-visible .ink,.portal.through .ink{background-image:var(--raw);animation-duration:.5s;filter:drop-shadow(0 0 16px rgba(79,209,197,.75))}
 .portal .float{display:block;animation:drift var(--dur,9s) ease-in-out infinite alternate;will-change:transform}
 @keyframes drift{to{transform:translate(var(--fx,4px),var(--fy,-7px)) rotate(var(--fr,.5deg))}}
 .lab{position:absolute;pointer-events:none;width:max-content;max-width:15ch}
@@ -180,9 +181,9 @@ const DATA = window.HELLEROID || {entrance:{}, portals:[]};
    l/t/w are fractions of the stage; open = the drawn opening [cx, cy, rx, ry (fractions of the sprite width), angle] */
 const SHAPE = {
   crescent:{ar:[470,505], land:[0.683,0.2464,0.2083,'right'], port:[0.45,0.162,0.473,'below'], open:[0.4706,0.529,0.1264,0.2431,-12]},
-  crystal: {ar:[478,652], land:[0.1944,0.3868,0.2119,'below'], port:[0.08,0.634,0.432,'below'], open:[0.4768,0.4405,0.1907,0.3582,23.1]},
+  crystal: {ar:[478,652], land:[0.1944,0.3868,0.2119,'below'], port:[0.08,0.634,0.432,'below'], open:[0.4768,0.4405,0.1907,0.3582,23.1], glass:[0.4537,0.5102,0.4649,0.6335]},
   quad:    {ar:[305,640], land:[0.0497,0.2497,0.1352,'above'], port:[0.07,0.166,0.272,'below'], open:[0.5393,0.4385,0.2514,0.6083,2.9]},
-  oval:    {ar:[432,395], land:[0.6107,0.6177,0.1915,'right'], port:[0.54,0.649,0.412,'below'], open:[0.6059,0.4587,0.1963,0.2642,14.3]},
+  oval:    {ar:[432,395], land:[0.6107,0.6177,0.1915,'right'], port:[0.54,0.649,0.412,'below'], open:[0.6059,0.4587,0.1963,0.2642,14.3], glass:[0.4601,0.5157,0.3999,0.4053]},
   square:  {ar:[235,328], land:[0.2334,0.2199,0.1042,'above'], port:[0.08,0.445,0.212,'below'], open:[0.5062,0.4868,0.1368,0.2724,10.1]},
   ring:    {ar:[203,280], land:[0.3688,0.2785,0.09,'below'], port:[0.42,0.445,0.182,'below'], open:[0.4459,0.4888,0.1019,0.1863,166.8]},
   tile:    {ar:[227,203], land:[0.4929,0.2232,0.1006,'below'], port:[0.68,0.405,0.212,'below'], open:[0.4988,0.4235,0.1238,0.2,75.2]}
@@ -220,7 +221,13 @@ $('#stage').insertAdjacentHTML('beforeend', placed.map((p,i) => {
   return '<button class="portal it ' + esc(p.shape) + (p.sealed ? ' sealed' : '') + '" data-id="' + esc(p.id) + '" data-shape="' + esc(p.shape) + '" style="--dur:' + (8 + i * 1.3 % 5).toFixed(1) + 's;--fx:' + (i % 2 ? -4 : 5) + 'px;--fy:' + (-5 - i % 4 * 2) + 'px">' +
     '<span class="float"><span class="ink"></span></span><span class="lab"><b>' + esc(p.title) + '</b><i>' + sub + '</i></span></button>';
 }).join(''));
-document.querySelectorAll('.portal').forEach(el => sprite(el.querySelector('.ink'), 'front/' + el.dataset.shape, SHAPE[el.dataset.shape].ar.join('/')));
+document.querySelectorAll('.portal').forEach(el => {
+  const ink = el.querySelector('.ink'), s = el.dataset.shape;
+  ink.style.setProperty('--ar', SHAPE[s].ar.join('/'));
+  ink.style.setProperty('--img', 'url(assets/front/' + s + '.webp)');
+  ink.style.setProperty('--raw', 'url(assets/front/raw/' + s + '.webp)');
+});
+addEventListener('load', () => setTimeout(() => Object.keys(SHAPE).forEach(s => { new Image().src = 'assets/front/raw/' + s + '.webp'; }), 1200));
 $('#corner').innerHTML = loose.map(p => '<a href="#' + esc(p.id) + '" data-id="' + esc(p.id) + '">~ ' + esc(p.title) + '</a>').join('');
 
 const cur = $('#cpaths');
@@ -487,6 +494,8 @@ function openings(){
     const hover = el.matches(':hover,:focus-visible') ? 1.3 : 1;
     const x = r.left + cx * r.width, y = r.top + cy * r.height;
     push([x * RS, (H - y) * RS, rx * r.width * RS, ry * r.width * RS], [3, (p.sealed ? .35 : 1) * hover * (p._s ?? 1), ang * Math.PI / 180, 0]);
+    const g = SHAPE[el.dataset.shape].glass;
+    if (g && hover === 1) push([(r.left + g[0] * r.width) * RS, (H - r.top - g[1] * r.height) * RS, g[2] * r.width * RS, g[3] * r.width * RS], [1, .5 * (p._s ?? 1), 0, 0]);
   }
   return c;
 }
