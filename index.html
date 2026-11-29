@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%2307060a%27/%3E%3Cellipse cx=%2716%27 cy=%2716%27 rx=%277%27 ry=%2711%27 fill=%27none%27 stroke=%27%23c2a6ff%27 stroke-width=%273%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jacquard+24&display=swap" rel="stylesheet">
-<meta name="description" content="helleroid space: music is everything. every portal opens a piece of the sound.">
+<meta name="description" content="helleroid space: every portal opens a piece of the sound.">
 <style>
 /* VOICE   quiet, ritual, a little dangerous. lowercase, no hurry.
    IDEA    her own front page draft, made alive: the sheet of paper becomes the screen.
@@ -44,7 +44,6 @@ a{color:var(--rose);text-underline-offset:3px}
 .it{position:absolute;left:calc(var(--l) * 100%);top:calc(var(--t) * 100%);width:calc(var(--w) * 100%)}
 #title{margin:0}
 
-#say{position:absolute;margin:0;font-size:clamp(12px,1.05vw,15px);line-height:1.45;max-width:34ch}
 #currents,#flows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #currents path,#flows path{fill:none;stroke-linecap:round}
 #currents .base{stroke:var(--glaze);stroke-width:3;opacity:.5;filter:url(#wob)}
@@ -121,7 +120,6 @@ a{color:var(--rose);text-underline-offset:3px}
 }
 
 /* player bar */
-#player::before{content:"";position:absolute;left:0;right:0;top:10px;height:9px;opacity:.28;background:linear-gradient(var(--glaze),var(--glaze)) 0 100%/100% 3px no-repeat,repeating-linear-gradient(90deg,var(--glaze) 0 8px,transparent 8px 16px) 0 0/100% 7px no-repeat;pointer-events:none}
 #player{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;
   padding:12px max(4vw,14px) calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(7,6,10,.92) 35%)}
 #pp{width:44px;height:44px;border-radius:50%;border:1px solid rgba(243,233,228,.35);display:grid;place-items:center}
@@ -154,7 +152,6 @@ a{color:var(--rose);text-underline-offset:3px}
   </svg>
   <svg id="flows" aria-hidden="true"><g id="fpaths"></g></svg>
   <h1 id="title" class="it"><span class="ink"></span><span class="sr">helleroid space</span></h1>
-  <p id="say" class="type">music is everything. behind the interface, reality is sound.</p>
   <div id="freq" role="group" aria-label="filter the portals by frequency"></div>
   <p id="resonance" class="type" aria-live="polite"></p>
   <nav id="corner" aria-label="more"></nav>
@@ -169,7 +166,7 @@ a{color:var(--rose);text-underline-offset:3px}
 
 <footer id="player">
   <button id="pp" disabled aria-label="play"><svg viewBox="0 0 16 16"><path id="ppi" d="M3 1.5v13l11-6.5z"/></svg></button>
-  <div class="now"><span id="nowt">choose a portal. every portal holds sound.</span><div class="line"><i id="prog"></i></div></div>
+  <div class="now"><span id="nowt"></span><div class="line"><i id="prog"></i></div></div>
   <a id="src" href="https://helleroid.bandcamp.com">helleroid on bandcamp</a>
 </footer>
 
@@ -190,7 +187,6 @@ const SHAPE = {
 };
 const PLACE = {
   title:{land:[.0284,.0464,.3227], port:[.06,.011,.66]},
-  say:{land:[.03,.142], port:[.06,.06]},
   freq:{land:[.56,.045,.41], port:[.06,.105,.94]},
   resonance:{land:[.56,.165,.41], port:[.06,.124,.9]},
   corner:{land:[.03,.885], port:[.54,.88]}
@@ -242,7 +238,7 @@ function layout(){
     el.querySelector('.lab').className = 'lab ' + lab;
   });
   const T = PLACE.title[m]; const tl = $('#title'); tl.style.setProperty('--l', T[0]); tl.style.setProperty('--t', T[1]); tl.style.setProperty('--w', T[2]);
-  for (const k of ['say','freq','resonance','corner']){
+  for (const k of ['freq','resonance','corner']){
     const P = PLACE[k][m], el = $('#' + k);
     el.style.left = P[0] * 100 + '%'; el.style.top = P[1] * 100 + '%';
     if (P[2]) el.style.width = P[2] * 100 + '%';
@@ -286,7 +282,7 @@ applyFilter();
 const S = {kind:null, playing:false, bpm:0, widget:null, audio:null, analyser:null, buf:null};
 const ICON = {play:'M3 1.5v13l11-6.5z', pause:'M3 1.5h3.5v13H3zM9.5 1.5H13v13H9.5z'};
 function setBar(title, src, url){
-  $('#nowt').innerHTML = title ? 'now sounding · <b>' + esc(title) + '</b>' : 'choose a portal. every portal holds sound.';
+  $('#nowt').innerHTML = title ? 'now sounding · <b>' + esc(title) + '</b>' : '';
   if (url){ $('#src').href = url; $('#src').textContent = src; }
 }
 function setPlaying(on){
