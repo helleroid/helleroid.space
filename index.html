@@ -27,14 +27,14 @@ a{color:var(--rose);text-underline-offset:3px}
 :focus-visible{outline:1px dashed var(--rose);outline-offset:6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #fluid{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
-#grain{position:fixed;inset:-50%;z-index:1;pointer-events:none;opacity:.09;mix-blend-mode:screen;
+#grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.06;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation:grain 1s steps(4) infinite}
+}
 @keyframes grain{25%{transform:translate(3%,-2%)}50%{transform:translate(-2%,3%)}75%{transform:translate(2%,2%)}}
 .type{font-family:var(--type);color:var(--dim)}
 
 /* sprites: three hand-boiled frames side by side */
-.ink{display:block;width:100%;aspect-ratio:var(--ar);background-size:300% 100%;background-repeat:no-repeat;animation:boil .42s steps(3) infinite}
+.ink{display:block;width:100%;aspect-ratio:var(--ar);background-size:300% 100%;background-repeat:no-repeat;animation:boil .5s steps(3) infinite}
 @keyframes boil{from{background-position:0 0}to{background-position:150% 0}}
 .flip .ink{transform:scaleX(-1)}
 
@@ -43,19 +43,19 @@ a{color:var(--rose);text-underline-offset:3px}
 .port #stage{width:100vw;aspect-ratio:1000/2650;margin-bottom:40px}
 .it{position:absolute;left:calc(var(--l) * 100%);top:calc(var(--t) * 100%);width:calc(var(--w) * 100%)}
 #title{margin:0}
-#title .ink{filter:drop-shadow(0 0 6px rgba(243,233,228,.35))}
+
 #say{position:absolute;margin:0;font-size:clamp(12px,1.05vw,15px);line-height:1.45;max-width:34ch}
-#currents{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-#currents path{fill:none;stroke-linecap:round}
+#currents,#flows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#currents path,#flows path{fill:none;stroke-linecap:round}
 #currents .base{stroke:var(--glaze);stroke-width:3;opacity:.5;filter:url(#wob)}
-#currents .flow{stroke:var(--teal);stroke-width:3;opacity:.95;stroke-dasharray:18 260;animation:flow var(--fs,9s) linear infinite;filter:url(#wob)}
-.sounding #currents .flow{--fs:3.2s}
+#flows .flow{stroke:var(--teal);stroke-width:3;opacity:.95;stroke-dasharray:18 260;animation:flow var(--fs,9s) linear infinite}
+.sounding #flows .flow{--fs:3.2s}
 @keyframes flow{to{stroke-dashoffset:-278}}
 
 .portal{display:block;text-align:left;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .8s;transform:scale(var(--s,1));opacity:var(--o,1);transform-origin:50% 45%}
-.portal .ink{filter:drop-shadow(0 8px 12px rgba(0,0,0,.65))}
+
 .portal:hover .ink,.portal:focus-visible .ink{filter:drop-shadow(0 0 16px rgba(79,209,197,.75))}
-.portal .float{display:block;animation:drift var(--dur,9s) ease-in-out infinite alternate}
+.portal .float{display:block;animation:drift var(--dur,9s) ease-in-out infinite alternate;will-change:transform}
 @keyframes drift{to{transform:translate(var(--fx,4px),var(--fy,-7px)) rotate(var(--fr,.5deg))}}
 .lab{position:absolute;pointer-events:none;width:max-content;max-width:15ch}
 .lab b{display:block;font:400 clamp(19px,1.75vw,27px)/1 var(--goth);letter-spacing:.01em;color:var(--cream);white-space:nowrap}
@@ -81,12 +81,14 @@ a{color:var(--rose);text-underline-offset:3px}
 .port #resonance{text-align:left}
 
 /* room */
-#room{position:fixed;inset:0;z-index:6;overflow:auto;padding:max(3vw,16px) max(5vw,16px) 150px;background:rgba(7,6,10,.84);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .7s}
+#room{position:fixed;inset:0;z-index:6;overflow:auto;padding:max(3vw,16px) max(5vw,16px) 150px;background:rgba(7,6,10,.92);opacity:0;transition:opacity .7s}
 #room.on{opacity:1}
 .rin{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,5vw,70px);align-items:start}
 .rtext{grid-column:1;grid-row:1}
 .rdraw{grid-column:2;grid-row:1;position:sticky;top:20px;max-width:420px;justify-self:center;width:100%}
-.rdraw .ink{filter:drop-shadow(0 0 12px rgba(226,85,63,.6))}
+.inroom #stage{visibility:hidden}
+.inroom .ink,.inroom #flows .flow,.inroom .portal .float{animation-play-state:paused}
+#room .ink{animation-play-state:running}
 #back{font:14px var(--type);color:var(--dim);min-height:44px}
 #back:hover{color:var(--ink)}
 #room h2{margin:18px 0 0;font:400 clamp(52px,8vw,104px)/.95 var(--goth);letter-spacing:.01em;background:url(assets/ceramic/lilac.webp) 30% 40%/240px;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
@@ -98,7 +100,16 @@ a{color:var(--rose);text-underline-offset:3px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 24px;padding:0;list-style:none}
 .tags li{font:13px var(--type);color:var(--violet);border:1px solid rgba(194,166,255,.35);border-radius:999px;padding:4px 10px}
 .play{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 22px;border-radius:999px;background:var(--rose);color:var(--void);font:16px var(--type)}
-.listen iframe{width:100%;height:470px;border:0;display:block;margin-top:10px;background:rgba(0,0,0,.35)}
+.bc{position:relative;width:100%;max-width:460px;aspect-ratio:1;margin-top:12px;background:rgba(0,0,0,.35)}
+#bcdock iframe{position:fixed;border:0;z-index:7;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+#bcdock iframe.show{opacity:1;pointer-events:auto}
+/* a release that wears its cover: the room takes its colours from the artwork */
+#room.themed{--glaze:var(--accent);background:var(--rbg)}
+#room.themed::before{content:"";position:fixed;inset:-60px;z-index:-1;background:var(--cover) center/cover;filter:blur(46px) saturate(1.25);opacity:.5;pointer-events:none}
+#room.themed h2,#room.themed #rbody p.first::first-letter{background-image:var(--cover),linear-gradient(180deg,#eefcff,var(--accent));background-size:cover;background-position:50% 40%}
+#room.themed .lead,#room.themed a{color:var(--accent)}
+#room.themed .tags li{color:var(--accent);border-color:rgba(143,227,255,.4)}
+
 .links{display:flex;flex-wrap:wrap;gap:10px 22px;font:15px var(--type);margin:10px 0 0}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:18px}
 .gallery img{width:100%;aspect-ratio:1;object-fit:contain;background:#f2efea;display:block}
@@ -114,7 +125,7 @@ a{color:var(--rose);text-underline-offset:3px}
   padding:12px max(4vw,14px) calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(7,6,10,.92) 35%)}
 #pp{width:44px;height:44px;border-radius:50%;border:1px solid rgba(243,233,228,.35);display:grid;place-items:center}
 #pp svg{width:16px;height:16px;fill:var(--ink)}
-#pp:disabled{opacity:.35;cursor:default}
+#pp:disabled{opacity:0;pointer-events:none;width:0;border:0}
 .now{font:14px/1.35 var(--type);color:var(--dim);overflow:hidden}
 .now b{color:var(--ink);font-weight:400}
 .line{height:1px;background:rgba(243,233,228,.18);margin-top:8px;position:relative}
@@ -123,7 +134,7 @@ a{color:var(--rose);text-underline-offset:3px}
 #sc{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0}
 @media(max-width:600px){#src{display:none}}
 @media(prefers-reduced-motion:reduce){
-  .ink,.portal .float,#grain,#currents .flow{animation:none}
+  .ink,.portal .float,#flows .flow{animation:none}
   .portal,.portal.through,#room{transition:none}
 }
 </style>
@@ -135,11 +146,12 @@ a{color:var(--rose);text-underline-offset:3px}
 <main id="stage">
   <svg id="currents" aria-hidden="true">
     <filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
-      <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="1"><animate attributeName="seed" values="1;2;3" dur=".42s" calcMode="discrete" repeatCount="indefinite"/></feTurbulence>
+      <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="1"/>
       <feDisplacementMap in="SourceGraphic" scale="4"/>
     </filter>
     <g id="cpaths"></g>
   </svg>
+  <svg id="flows" aria-hidden="true"><g id="fpaths"></g></svg>
   <h1 id="title" class="it"><span class="ink"></span><span class="sr">helleroid space</span></h1>
   <p id="say" class="type">music is everything. behind the interface, reality is sound.</p>
   <div id="freq" role="group" aria-label="filter the portals by frequency"></div>
@@ -228,9 +240,9 @@ function layout(){
     el.style.left = P[0] * 100 + '%'; el.style.top = P[1] * 100 + '%';
     if (P[2]) el.style.width = P[2] * 100 + '%';
   }
-  $('#currents').setAttribute('viewBox', CURRENTS[m].vb);
-  $('#currents').setAttribute('preserveAspectRatio', 'none');
-  cur.innerHTML = CURRENTS[m].d.map((d,i) => '<path class="base" d="' + d + '"/><path class="flow" style="animation-delay:-' + (i * 1.7).toFixed(1) + 's" d="' + d + '"/>').join('');
+  for (const id of ['#currents', '#flows']){ $(id).setAttribute('viewBox', CURRENTS[m].vb); $(id).setAttribute('preserveAspectRatio', 'none'); }
+  cur.innerHTML = CURRENTS[m].d.map(d => '<path class="base" d="' + d + '"/>').join('');
+  $('#fpaths').innerHTML = CURRENTS[m].d.map((d,i) => '<path class="flow" style="animation-delay:-' + (i * 1.7).toFixed(1) + 's" d="' + d + '"/>').join('');
 }
 layout(); addEventListener('resize', layout);
 
@@ -312,7 +324,34 @@ let entered = false;
 function firstGesture(){ if (entered) return; entered = true; if (DATA.entrance && DATA.entrance.soundcloud) playSoundcloud(DATA.entrance.soundcloud, 'helleroid', 0); }
 
 /* ---------- rooms ---------- */
-const bcEmbed = bc => 'https://bandcamp.com/EmbeddedPlayer/album=' + encodeURIComponent(bc.album) + '/size=large/bgcol=0b0a0d/linkcol=ff8f7a/tracklist=true/transparent=true/';
+const bcEmbed = bc => 'https://bandcamp.com/EmbeddedPlayer/album=' + encodeURIComponent(bc.album) + '/size=large/bgcol=0b0a0d/linkcol=8fe3ff/minimal=true/transparent=true/';
+/* bandcamp players live in a dock outside the rooms, so the music keeps playing when a room closes */
+const dock = document.createElement('div'); dock.id = 'bcdock'; document.body.appendChild(dock);
+const bcFrames = {};
+function bcFrame(p){
+  if (!bcFrames[p.id]){ const f = document.createElement('iframe'); f.title = p.title + ' on bandcamp'; f.allow = 'autoplay'; f.dataset.id = p.id; f.src = bcEmbed(p.bandcamp); dock.appendChild(f); bcFrames[p.id] = f; }
+  return bcFrames[p.id];
+}
+function dockSync(){
+  requestAnimationFrame(dockSync);
+  const slot = !$('#room').hidden && $('#room').classList.contains('on') ? $('#rbody .bc') : null;
+  for (const id in bcFrames){
+    const f = bcFrames[id];
+    if (slot && slot.dataset.bc === id){ const r = slot.getBoundingClientRect(), k = r.left + ',' + r.top + ',' + r.width; if (f._k !== k){ f._k = k; Object.assign(f.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px'}); } f.classList.add('show'); }
+    else if (f.classList.contains('show')){ f.classList.remove('show'); f._k = ''; Object.assign(f.style, {left: '0', top: '0', width: '1px', height: '1px'}); }
+  }
+}
+requestAnimationFrame(dockSync);
+/* a tap on the big play button moves focus into that player: the bar follows, and any other release stops */
+addEventListener('blur', () => setTimeout(() => {
+  const a = document.activeElement;
+  if (!a || a.tagName !== 'IFRAME' || a.parentNode !== dock) return;
+  for (const id in bcFrames) if (id !== a.dataset.id && id === S.bcId) bcFrames[id].src = bcFrames[id].src;
+  const p = DATA.portals.find(x => x.id === a.dataset.id); if (!p) return;
+  if (S.widget) S.widget.pause(); if (S.audio) S.audio.pause();
+  S.kind = 'bc'; S.bcId = p.id; S.bpm = p.bpm || 0; setPlaying(true);
+  setBar(p.title, 'listen and buy on bandcamp', (p.bandcamp && p.bandcamp.url) || 'https://helleroid.bandcamp.com');
+}, 0));
 function roomHTML(p){
   let h = '<h2 id="rtitle">' + esc(p.title) + '</h2><div class="cren" aria-hidden="true"></div>';
   if (p.kind === 'release') h += '<p class="type meta">' + esc(p.when) + ' · ' + esc(p.by) + '</p>';
@@ -322,7 +361,7 @@ function roomHTML(p){
   if (p.kind === 'release' && !p.sealed){
     h += '<div class="listen">';
     if (p.soundcloud || p.audio) h += '<button class="play" data-play="' + esc(p.id) + '">▶ let it sound</button>';
-    else if (p.bandcamp && p.bandcamp.album) h += '<iframe title="' + esc(p.title) + ' on bandcamp" loading="lazy" src="' + esc(bcEmbed(p.bandcamp)) + '" seamless></iframe>';
+    else if (p.bandcamp && p.bandcamp.album) h += '<div class="bc" data-bc="' + esc(p.id) + '"></div>';
     h += '</div>';
     if (p.bandcamp && p.bandcamp.url) h += '<p class="links"><a href="' + esc(p.bandcamp.url) + '">listen and buy on bandcamp</a></p>';
   }
@@ -330,16 +369,22 @@ function roomHTML(p){
   if (p.links) h += '<p class="links">' + p.links.map(l => '<a href="' + esc(l.url) + '">' + esc(l.label) + '</a>').join('') + '</p>';
   return h;
 }
-let flood = 0, floodTo = 0, current = null;
+let flood = 0, floodTo = 0, current = null, chrome = 0, chromeTo = 0;
 function openRoom(id, viaEl){
   const p = DATA.portals.find(x => x.id === id); if (!p) return;
   current = p; firstGesture();
   const show = () => {
     $('#rbody').innerHTML = roomHTML(p);
-    const d = DRAW[p.draw] ? p.draw : 'arch';
+    if ($('#rbody .bc')) bcFrame(p);
+    const th = p.theme, room = $('#room');
+    room.classList.toggle('themed', !!th);
+    if (th){ room.style.setProperty('--cover', 'url("' + th.cover + '")'); room.style.setProperty('--accent', th.accent); room.style.setProperty('--rbg', th.bg); room.style.setProperty('--tint', th.tint); }
+    chromeTo = th && th.palette === 'chrome' ? 1 : 0;
+    const d = DRAW[p.draw] ? p.draw : 'arch', file = (p.theme && p.theme.draw) || d;
     $('#rdraw').innerHTML = '<span class="' + (p.flip ? 'flip' : '') + '" style="display:block"><span class="ink" data-draw="' + d + '"></span></span>';
-    sprite($('#rdraw .ink'), 'draw/' + d, DRAW[d].join('/'));
+    sprite($('#rdraw .ink'), 'draw/' + file, DRAW[d].join('/'));
     $('#room').hidden = false; requestAnimationFrame(() => $('#room').classList.add('on'));
+    setTimeout(() => { if (current === p) document.body.classList.add('inroom'); }, 700);
     $('#back').focus({preventScroll:true});
     floodTo = 0.18;
     if (location.hash.slice(1) !== p.id) history.replaceState(null, '', '#' + p.id);
@@ -349,7 +394,8 @@ function openRoom(id, viaEl){
   else show();
 }
 function closeRoom(){
-  $('#room').classList.remove('on'); floodTo = 0;
+  document.body.classList.remove('inroom');
+  $('#room').classList.remove('on'); floodTo = 0; chromeTo = 0;
   setTimeout(() => { $('#room').hidden = true; $('#rbody').innerHTML = ''; $('#rdraw').innerHTML = ''; }, reduce ? 0 : 600);
   const el = current && document.querySelector('[data-id="' + current.id + '"]');
   current = null; history.replaceState(null, '', location.pathname);
@@ -374,10 +420,12 @@ addEventListener('pointermove', e => { ptr.x = e.clientX; ptr.y = e.clientY; }, 
 if (!gl){ document.body.style.background = 'radial-gradient(circle at 60% 40%, #233a3a, #07060a 60%)'; }
 else {
 const FS = `precision highp float;
-uniform vec2 R;uniform float T,L,F,G;uniform vec2 P;uniform vec4 O[24];uniform vec4 K[24];uniform int N;uniform sampler2D M;
+uniform vec2 R;uniform float T,L,F,G,C;uniform vec2 P;uniform vec4 O[24];uniform vec4 K[24];uniform int N;uniform sampler2D M;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-float fb(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<4;i++){v+=a*n(p);p=m*p;a*=.5;}return v;}
+float fb(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<3;i++){v+=a*n(p);p=m*p;a*=.5;}return v;}
+vec3 pal2(float t){vec3 a=vec3(.008,.02,.04),b=vec3(.02,.10,.20),c=vec3(.10,.42,.62),d=vec3(.62,.88,1.),e=vec3(1.);
+  t=clamp(t,0.,1.);vec3 col=mix(a,b,smoothstep(0.,.35,t));col=mix(col,c,smoothstep(.3,.62,t));col=mix(col,d,smoothstep(.62,.86,t));return mix(col,e,smoothstep(.88,1.,t));}
 vec3 pal(float t){
   vec3 a=vec3(.02,.014,.022),b=vec3(.20,.07,.20),c=vec3(.10,.46,.44),d=vec3(.90,.56,.62),e=vec3(.96,.90,.80);
   t=clamp(t,0.,1.);vec3 col=mix(a,b,smoothstep(.0,.35,t));col=mix(col,c,smoothstep(.32,.62,t));col=mix(col,d,smoothstep(.62,.85,t));
@@ -396,16 +444,17 @@ void main(){
   vec2 a=vec2(fb(uv+vec2(0.,t)),fb(uv+vec2(5.2,1.3)-t));
   vec2 b=vec2(fb(uv+3.*a+vec2(1.7,9.2)+t*1.3),fb(uv+3.*a+vec2(8.3,2.8)-t*.7));
   float f=fb(uv+3.2*b+L*.4);float v=f*f*1.55+length(b)*.22+L*.18;
-  vec3 col=pal(v*(.8+.6*m)+.05*m);
+  vec3 col=mix(pal(v*(.8+.6*m)+.05*m),pal2(v*(.8+.6*m)+.05*m),C);
   vec3 gz=texture2D(M,q/R.y*.42+b*.42+vec2(t*.6,-t*.3)).rgb;
-  col=mix(col,gz*(.55+.9*f),.62*G);
+  col=mix(col,gz*(.55+.9*f),.62*G*(1.-C*.85));
+  col+=C*vec3(.75,.92,1.)*pow(abs(sin(f*16.+b.x*4.)),24.)*.5*m;
   float vein=smoothstep(.47,.5,abs(fract(f*7.)-.5));col+=vein*vec3(.95,.45,.5)*.12*m;
   gl_FragColor=vec4(col*m,1.);}`;
 const sh = (t,s) => { const o = gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o); return o; };
 const pg = gl.createProgram(); gl.attachShader(pg, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}')); gl.attachShader(pg, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pg); gl.useProgram(pg);
 gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
 const ap = gl.getAttribLocation(pg,'p'); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap,2,gl.FLOAT,false,0,0);
-const U = {}; ['R','T','L','F','G','P','O','K','N','M'].forEach(k => U[k] = gl.getUniformLocation(pg, k));
+const U = {}; ['R','T','L','F','G','C','P','O','K','N','M'].forEach(k => U[k] = gl.getUniformLocation(pg, k));
 let glazeOn = 0;
 const img = new Image();
 img.onload = () => { const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
@@ -415,7 +464,8 @@ img.onload = () => { const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D
   gl.uniform1i(U.M, 0); glazeOn = 1; };
 img.src = 'assets/ceramic/marble.jpg';
 let RS = 1;
-function size(){ RS = Math.min(devicePixelRatio || 1, 2) * (innerWidth < 700 ? .45 : .55); cv.width = Math.round(innerWidth * RS); cv.height = Math.round(innerHeight * RS); gl.viewport(0, 0, cv.width, cv.height); }
+let quality = 1;
+function size(){ RS = Math.min(devicePixelRatio || 1, 2) * (innerWidth < 700 ? .34 : .4) * quality; const px = innerWidth * innerHeight * RS * RS; if (px > 6e5) RS *= Math.sqrt(6e5 / px); cv.width = Math.round(innerWidth * RS); cv.height = Math.round(innerHeight * RS); gl.viewport(0, 0, cv.width, cv.height); }
 const sizer = new ResizeObserver(size); sizer.observe(document.documentElement); size();
 const Ob = new Float32Array(96), Kb = new Float32Array(96);
 function openings(){
@@ -441,9 +491,13 @@ function openings(){
   return c;
 }
 let t0 = performance.now(), lvl = 0;
+let last = 0, slow = 0;
 function frame(now){
   requestAnimationFrame(frame);
   if (document.hidden) return;
+  const dt = now - last; if (dt < 31) return;
+  if (last){ slow = slow * .95 + (dt > 50 ? 1 : 0) * .05; if (slow > .5 && quality > .5){ quality *= .8; slow = 0; size(); } }
+  last = now;
   flood += (floodTo - flood) * 0.06;
   let target = 0;
   if (S.playing){
@@ -453,7 +507,7 @@ function frame(now){
   lvl += (target - lvl) * 0.15;
   const n = openings();
   gl.uniform2f(U.R, cv.width, cv.height); gl.uniform1f(U.T, reduce ? 20 : (now - t0) / 1000);
-  gl.uniform1f(U.L, lvl); gl.uniform1f(U.F, flood); gl.uniform1f(U.G, glazeOn); gl.uniform2f(U.P, ptr.x * RS, (innerHeight - ptr.y) * RS);
+  gl.uniform1f(U.L, lvl); gl.uniform1f(U.F, flood); gl.uniform1f(U.G, glazeOn); chrome += (chromeTo - chrome) * 0.05; gl.uniform1f(U.C, chrome); gl.uniform2f(U.P, ptr.x * RS, (innerHeight - ptr.y) * RS);
   gl.uniform4fv(U.O, Ob); gl.uniform4fv(U.K, Kb); gl.uniform1i(U.N, n);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
