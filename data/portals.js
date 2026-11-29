@@ -13,6 +13,7 @@
    audio     a self-hosted mp3 link (later, from r2 or bunny). when it is there, the fluid listens to the music
    bandcamp  album id + link, for listening and buying
    with      collaborators on this release (names), ready for shared portals later
+   theme     optional: the room takes the look of the cover (cover image link, palette "chrome" or "ceramic", accent colour, background, a recoloured room drawing)
 */
 window.HELLEROID = {
   entrance: {
@@ -31,6 +32,8 @@ window.HELLEROID = {
       tags: { "intimate listening": 0.9, "field recording": 0.8, "experimental": 0.7 },
       soundcloud: "", audio: "", bpm: 0,
       bandcamp: { album: 33132963, url: "https://helleroid.bandcamp.com/album/mirrorloop" },
+      // the room wears the cover: blue light, chrome lines
+      theme: { cover: "https://f4.bcbits.com/img/a1433792909_10.jpg", palette: "chrome", accent: "#8fe3ff", bg: "rgba(3,12,22,.92)", draw: "arch-chrome" },
       with: []
     },
     {
