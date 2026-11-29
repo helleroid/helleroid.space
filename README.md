@@ -6,7 +6,8 @@ music is everything. behind the interface, reality is sound.
 
 - `index.html`: the portal page. the front page from helleroid's draft → rooms, the player bar and the fluid
 - `data/portals.js`: every portal and every text. the only file to edit when new music comes
-- `assets/front/`: the front page portals and the handwritten title, cut from the violet pen draft
+- `assets/front/`: the front page portals (cut from the pen draft and glazed with helleroid's ceramics) and the handwritten title
+- `assets/ceramic/`: glaze textures from the ceramics, used for the liquid inside the portals and the room titles
 - `assets/draw/`: the red-orange drawings inside the rooms, as boiling-line sprites (three frames side by side)
 - `assets/works/`: the drawings in the visual works room
 - `previous/index.html`: the old front page, kept as it was
