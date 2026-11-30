@@ -13,7 +13,7 @@
    IDEA    her own front page draft, made alive: the sheet of paper becomes the screen.
    PICTURE her violet pen portals floating where she drew them, currents between them, fluid glowing inside every opening.
    COLOUR  ink-black void, her glazed ceramics (lilac, pink, cream, teal pools) for the portals, red-orange portals inside the rooms.
-   TYPE    her handwriting as the title (_helleroid space, written 30 nov 2026), jacquard 24 (a pixel blackletter from a berlin needlepoint alphabet) for names: medieval futurism.
+   TYPE    her handwriting as the title (from her front page draft, redrawn sharper), jacquard 24 (a pixel blackletter from a berlin needlepoint alphabet) for names: medieval futurism.
            typewriter for everything spoken. all lowercase.
    LAYOUT  one stage in the proportions of her drawn screen (landscape), re-placed for phones (portrait); rooms open over it. */
 :root{color-scheme:dark;--void:#07060a;--ink:#f3e9e4;--dim:#a99c99;--violet:#c2a6ff;--rose:#ff8f7a;--red:#e2553f;
@@ -43,8 +43,6 @@ a{color:var(--rose);text-underline-offset:3px}
 .port #stage{width:100vw;aspect-ratio:1000/2650;margin-bottom:40px}
 .it{position:absolute;left:calc(var(--l) * 100%);top:calc(var(--t) * 100%);width:calc(var(--w) * 100%)}
 #title{margin:0;pointer-events:none}
-#title .ink{background-size:600% 100%;animation:flow 2.4s steps(6) infinite}
-@keyframes flow{from{background-position:0 0}to{background-position:120% 0}}
 
 #currents,#flows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #currents path,#flows path{fill:none;stroke-linecap:round}
@@ -188,7 +186,7 @@ const SHAPE = {
   tile:    {ar:[227,203], land:[0.4929,0.2232,0.1006,'below'], port:[0.68,0.405,0.212,'below'], open:[0.4988,0.4235,0.1238,0.2,75.2]}
 };
 const PLACE = {
-  title:{land:[.0176,.0296,.344], port:[.038,.003,.704]},
+  title:{land:[.0284,.0444,.34], port:[.06,.009,.70]},
   freq:{land:[.56,.045,.41], port:[.06,.105,.94]},
   resonance:{land:[.56,.165,.41], port:[.06,.124,.9]},
   corner:{land:[.03,.885], port:[.54,.88]}
@@ -209,7 +207,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sprite = (el, path, ar) => { el.style.setProperty('--ar', ar); el.style.backgroundImage = 'url(assets/' + path + '.webp)'; };
-sprite($('#title .ink'), 'front/title', '1151/245');
+sprite($('#title .ink'), 'front/title', '1160/190');
 
 /* ---------- portals on the stage ---------- */
 const placed = DATA.portals.filter(p => p.shape && SHAPE[p.shape]);
