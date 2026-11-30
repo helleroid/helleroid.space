@@ -13,7 +13,7 @@
    IDEA    her own front page draft, made alive: the sheet of paper becomes the screen.
    PICTURE her violet pen portals floating where she drew them, currents between them, fluid glowing inside every opening.
    COLOUR  ink-black void, her glazed ceramics (lilac, pink, cream, teal pools) for the portals, red-orange portals inside the rooms.
-   TYPE    her handwriting as the title, jacquard 24 (a pixel blackletter from a berlin needlepoint alphabet) for names: medieval futurism.
+   TYPE    her handwriting as the title (_helleroid space, written 30 nov 2026), jacquard 24 (a pixel blackletter from a berlin needlepoint alphabet) for names: medieval futurism.
            typewriter for everything spoken. all lowercase.
    LAYOUT  one stage in the proportions of her drawn screen (landscape), re-placed for phones (portrait); rooms open over it. */
 :root{color-scheme:dark;--void:#07060a;--ink:#f3e9e4;--dim:#a99c99;--violet:#c2a6ff;--rose:#ff8f7a;--red:#e2553f;
@@ -207,7 +207,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sprite = (el, path, ar) => { el.style.setProperty('--ar', ar); el.style.backgroundImage = 'url(assets/' + path + '.webp)'; };
-sprite($('#title .ink'), 'front/title', '728/126');
+sprite($('#title .ink'), 'front/title', '1079/173');
 
 /* ---------- portals on the stage ---------- */
 const placed = DATA.portals.filter(p => p.shape && SHAPE[p.shape]);
