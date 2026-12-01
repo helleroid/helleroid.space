@@ -13,6 +13,7 @@
    audio     a self-hosted mp3 link (later, from r2 or bunny). when it is there, the fluid listens to the music
    bandcamp  album id + link, for listening and buying
    with      collaborators on this release (names), ready for shared portals later
+   href      a portal that leads straight to its own page (the sound space lab: "lab/")
    episodes  for radio: a list of shows, each with a title, who it was for and its soundcloud link
              (no soundcloud link yet? give it a link to the station page instead)
    theme     optional: the room takes the look of the cover (cover image link, palette "chrome" or "ceramic", accent colour, background, a recoloured room drawing)
@@ -63,14 +64,14 @@ window.HELLEROID = {
       with: []
     },
     {
-      id: "unreleased-field", kind: "release", shape: "oval", draw: "arch", flip: true, sealed: true,
-      title: "unreleased field", when: "in the making", by: "helleroid",
-      line: "this portal opens as the tracks are ready",
+      id: "sound-space-lab", kind: "direction", shape: "oval", draw: "arch", flip: true, href: "lab/",
+      title: "sound space lab", by: "helleroid",
+      line: "tap and draw sounds, hear how space shapes them",
       text: [
-        "new music in the making. the portal is sealed for now and opens when the tracks are ready."
+        "a sound space lab: tap and draw sounds into a space, walk through it, and hear how architecture changes what you hear."
       ],
-      tags: { "techno": 0.8, "experimental": 0.4 },
-      soundcloud: "", audio: "", bpm: 118,
+      tags: {},
+      soundcloud: "", audio: "", bpm: 0,
       bandcamp: null,
       with: []
     },
