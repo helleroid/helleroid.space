@@ -385,6 +385,12 @@ function roomHTML(p){
 }
 let flood = 0, floodTo = 0, current = null, chrome = 0, chromeTo = 0;
 function openRoom(id, viaEl){
+  const pl = DATA.portals.find(x => x.id === id);
+  if (pl && pl.href){   // this portal leads to its own page
+    floodTo = 1;
+    if (viaEl && !reduce){ viaEl.classList.add('through'); setTimeout(() => { location.href = pl.href; }, 800); } else location.href = pl.href;
+    return;
+  }
   const p = DATA.portals.find(x => x.id === id); if (!p) return;
   current = p; firstGesture();
   const show = () => {
@@ -431,6 +437,7 @@ $('#stage').addEventListener('click', e => {
 });
 const start = location.hash.slice(1);
 if (start && DATA.portals.some(p => p.id === start)) openRoom(start);
+addEventListener('pageshow', () => { document.querySelectorAll('.portal.through').forEach(e => e.classList.remove('through')); floodTo = 0; });
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== (current && current.id) && DATA.portals.some(p => p.id === h)) openRoom(h); });
 
 /* ---------- the fluid behind the interface ---------- */
