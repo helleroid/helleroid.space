@@ -91,8 +91,7 @@ a{color:var(--rose);text-underline-offset:3px}
 #room .ink{animation-play-state:running}
 #back{font:14px var(--type);color:var(--dim);min-height:44px}
 #back:hover{color:var(--ink)}
-#room h2{margin:18px 0 0;font:400 clamp(52px,8vw,104px)/.95 var(--goth);letter-spacing:.01em;background:url(assets/ceramic/lilac.webp) 30% 40%/240px;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
-.cren{height:16px;margin:10px 0 18px;opacity:.75;background:linear-gradient(var(--glaze),var(--glaze)) 0 100%/100% 5px no-repeat,repeating-linear-gradient(90deg,var(--glaze) 0 10px,transparent 10px 20px) 0 0/100% 11px no-repeat}
+#room h2{margin:18px 0 16px;font:400 clamp(52px,8vw,104px)/.95 var(--goth);letter-spacing:.01em;background:url(assets/ceramic/lilac.webp) 30% 40%/240px;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
 #rbody p.first::first-letter{float:left;font:400 4.1em/.8 var(--goth);margin:6px 12px 0 0;background:url(assets/ceramic/teal.webp) 40% 45%/180px;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 #room .meta{margin:0 0 16px;font-size:14px}
 #room .lead{font:italic 19px/1.4 var(--type);color:var(--rose);margin:0 0 20px}
@@ -124,6 +123,7 @@ a{color:var(--rose);text-underline-offset:3px}
 @media(max-width:760px){
   .rin{grid-template-columns:minmax(0,1fr)}
   .rdraw{grid-column:1;grid-row:1;position:static;max-width:210px;justify-self:start}
+  .rdraw.wide{max-width:min(100%,360px)}
   .rtext{grid-row:2}
 }
 
@@ -204,11 +204,11 @@ const CURRENTS = {
   port:{vb:'0 0 1000 2650', d:["M720 70 C732 67 767 51 790 50 C813 49 832 67 860 66 C888 65 943 48 960 44", "M600 1110 C617 1107 667 1089 700 1090 C733 1091 757 1116 800 1118 C843 1120 933 1103 960 1100", "M60 1645 C73 1642 112 1624 140 1625 C168 1626 198 1643 230 1650 C262 1657 313 1662 330 1665", "M470 1625 C492 1630 555 1652 600 1655 C645 1658 690 1638 740 1640 C790 1642 873 1661 900 1665", "M560 2300 C580 2297 640 2278 680 2280 C720 2282 757 2308 800 2310 C843 2312 917 2298 940 2295", "M60 2475 C80 2471 140 2449 180 2450 C220 2451 258 2472 300 2480 C342 2488 408 2497 430 2500", "M520 2440 C540 2445 600 2468 640 2470 C680 2472 720 2453 760 2455 C800 2457 860 2476 880 2480"]}
 };
 /* the red-orange drawings that frame the inside of each room, with their openings */
-const DRAW = {arch:[612,1000],frame:[900,965],creature:[532,900],watcher:[362,700],liquid:[480,620],friend:[498,760]};
+const DRAW = {arch:[612,1000],frame:[900,965],creature:[900,532],watcher:[362,700],liquid:[480,620],friend:[498,760]};
 const OPEN = {
   arch:[[2,.185,.39,.095,.215,1],[2,.495,.40,.13,.105,1]],
   frame:[[0,.345,.22,.23,.105,1],[1,.66,.80,.13,.17,.45]],
-  creature:[[1,.55,.30,.38,.22,.55],[1,.63,.87,.12,.07,.6]],
+  creature:[[1,.30,.45,.22,.38,.55],[1,.87,.37,.07,.12,.6]],
   watcher:[[1,.5,.5,.5,.42,.5]], liquid:[[1,.5,.5,.48,.45,.45]], friend:[[1,.5,.45,.45,.42,.5]]
 };
 const $ = s => document.querySelector(s);
@@ -366,7 +366,7 @@ addEventListener('blur', () => setTimeout(() => {
   setBar(p.title, 'listen and buy on bandcamp', (p.bandcamp && p.bandcamp.url) || 'https://helleroid.bandcamp.com');
 }, 0));
 function roomHTML(p){
-  let h = '<h2 id="rtitle">' + esc(p.title) + '</h2><div class="cren" aria-hidden="true"></div>';
+  let h = '<h2 id="rtitle">' + esc(p.title) + '</h2>';
   if (p.kind === 'release') h += '<p class="type meta">' + esc(p.when) + ' · ' + esc(p.by) + '</p>';
   if (p.line) h += '<p class="lead">' + esc(p.line) + '</p>';
   (p.text || []).forEach((t,i) => h += '<p class="body' + (i ? '' : ' first') + '">' + esc(t) + '</p>');
@@ -395,6 +395,7 @@ function openRoom(id, viaEl){
     if (th){ room.style.setProperty('--cover', 'url("' + th.cover + '")'); room.style.setProperty('--accent', th.accent); room.style.setProperty('--rbg', th.bg); room.style.setProperty('--tint', th.tint); }
     chromeTo = th && th.palette === 'chrome' ? 1 : 0;
     const d = DRAW[p.draw] ? p.draw : 'arch', file = (p.theme && p.theme.draw) || d;
+    $('#rdraw').classList.toggle('wide', DRAW[d][0] > DRAW[d][1]);
     $('#rdraw').innerHTML = '<span class="' + (p.flip ? 'flip' : '') + '" style="display:block"><span class="ink" data-draw="' + d + '"></span></span>';
     sprite($('#rdraw .ink'), 'draw/' + file, DRAW[d].join('/'));
     $('#room').hidden = false; requestAnimationFrame(() => $('#room').classList.add('on'));
