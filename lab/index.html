@@ -29,6 +29,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #name{font:400 30px/1 "Jacquard 24",serif;white-space:nowrap;margin-right:6px}
 #home{color:var(--ink);text-decoration:none;font-size:22px;min-width:44px;min-height:44px;display:grid;place-items:center;border:1px solid rgba(239,230,220,.3);border-radius:999px;flex:none}
 #home:hover{border-color:var(--lime)}
+#test{font-size:11px;color:#09080c;background:var(--lime);border-radius:999px;padding:2px 8px;margin-left:-2px;flex:none}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;padding:2px}
 .chips::-webkit-scrollbar{display:none}
 button{font:14px var(--mono);color:var(--ink);background:rgba(10,8,14,.6);border:1px solid rgba(239,230,220,.3);border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer;white-space:nowrap;flex:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -67,7 +68,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
 <canvas id="fx" aria-hidden="true"></canvas>
 <canvas id="ov" aria-label="the plan of the space. tap to place a sound, draw to make it travel, drag the ear to walk."></canvas>
 <div id="grain" aria-hidden="true"></div>
-<div class="bar" id="top"><a id="home" href="../" aria-label="back to helleroid space">←</a><span id="name">sound space lab</span><div class="chips" id="spaces" role="group" aria-label="the space"></div><button id="aboutb">about the lab</button></div>
+<div class="bar" id="top"><a id="home" href="../" aria-label="back to helleroid space">←</a><span id="name">sound space lab</span><span id="test" title="this is a test version">test</span><div class="chips" id="spaces" role="group" aria-label="the space"></div><button id="aboutb">about the lab</button></div>
 <div class="bar" id="bottom">
   <div id="read" aria-live="off"></div>
   <div id="tools"><div class="chips" id="mats" role="group" aria-label="the sound"></div><button id="listen" title="switch between headphones and speakers">headphones</button><button id="erase" aria-pressed="false" title="wipe away lines you drew">eraser</button><button id="undo">undo</button><button id="clear">clear</button><button id="howb">how space shapes sound</button></div>
@@ -76,7 +77,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
 <section class="panel" id="intro">
   <div class="card">
     <h1>sound<br>space<br>lab</h1>
-    <p>by helleroid.</p>
+    <p>by helleroid · test version</p>
     <p>helleroid studied dance, architecture and music. this lab is where the three meet: the body draws, the space shapes, the sound unfolds.</p>
     <ul class="how"><li><b>tap</b> · place a sound somewhere in the space</li><li><b>draw</b> · the sound travels along your gesture, at the speed you drew it</li><li><b>drag the ear</b> · walk through the space and listen</li><li><b>eraser</b> · wipe away a line you drew</li><li><b>+ your sound</b> · bring a track or your voice and hear it in every space</li><li><b>change the space</b> · hear how architecture changes sound</li></ul>
     <div class="btns"><button class="main" id="go">enter with headphones</button><button id="gospk">enter with speakers</button></div>
@@ -90,7 +91,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
     <p>playing is how we learn, adults too. a well designed game lets you hear how sound grows in space and time, and from there, how to make your own music.</p>
     <p>helleroid believes creative practice is a way to explore ourselves, express ourselves and discover ourselves and the world. this is the seed of a creative interdisciplinary lab:</p>
     <ul><li>performances where the audience plays the space</li><li>classes and workshops where people play their way into sound, alone and together</li><li>partnerships with studios, music and tech companies who build the tools</li></ul>
-    <p class="small">a first prototype. everything here is made live in your browser.</p>
+    <p class="small">a test version, still growing. everything here is made live in your browser.</p>
     <div class="btns"><button class="main" data-close>back to the space</button></div>
   </div>
 </section>

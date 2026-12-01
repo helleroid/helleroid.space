@@ -66,7 +66,7 @@ window.HELLEROID = {
     {
       id: "sound-space-lab", kind: "direction", shape: "oval", draw: "arch", flip: true, href: "lab/",
       title: "sound space lab", by: "helleroid",
-      line: "tap and draw sounds, hear how space shapes them",
+      line: "test version · tap and draw sounds, hear how space shapes them",
       text: [
         "a sound space lab: tap and draw sounds into a space, walk through it, and hear how architecture changes what you hear."
       ],
