@@ -52,8 +52,11 @@ button i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-righ
 #read{min-height:40px}
 #snd{display:flex;gap:6px;align-items:center;flex:none;overflow-x:auto;scrollbar-width:none;padding:2px}
 #snd::-webkit-scrollbar{display:none}
-#volw{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);min-height:44px;padding:0 4px 0 10px;border:1px solid rgba(239,230,220,.3);border-radius:999px;background:rgba(10,8,14,.6)}
+#volw{flex:none;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);min-height:44px;padding:0 4px 0 10px;border:1px solid rgba(239,230,220,.3);border-radius:999px;background:rgba(10,8,14,.6)}
 #vol{width:110px;height:44px;margin:0;accent-color:var(--lime);cursor:pointer}
+#tempow{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);min-height:44px;padding:0 12px 0 10px;border:1px solid rgba(159,211,255,.45);border-radius:999px;background:rgba(10,8,14,.6);flex:none}
+#tempo{width:96px;height:44px;margin:0;accent-color:#9fd3ff;cursor:pointer}
+#tempoo{min-width:3ch;color:var(--ink);font-variant-numeric:tabular-nums}
 #note{margin:2px 0 0;font-size:12px;line-height:1.4;color:var(--dim);text-align:center;max-width:110ch}
 #note a{color:var(--ink);text-underline-offset:3px}
 #note a:hover{color:var(--lime)}
@@ -77,18 +80,30 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
 .row{display:flex;align-items:center;gap:10px;margin:6px 0;color:var(--dim);font-size:13px}
 .row input[type=range]{flex:1;height:36px;accent-color:var(--lime)}
 .row output{min-width:4ch;text-align:right;color:var(--ink)}
-#eqc{width:100%;height:180px;display:block;border:1px solid rgba(239,230,220,.2);border-radius:10px;background:rgba(6,5,9,.6);touch-action:none;margin-top:6px}
+#eqc{position:static;inset:auto;width:100%;height:180px;display:block;border:1px solid rgba(239,230,220,.2);border-radius:10px;background:rgba(6,5,9,.6);touch-action:none;margin-top:6px}
 #eqv{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:12px;color:var(--dim);margin-top:6px;text-align:center}
 #eqv b{display:block;color:var(--ink);font-weight:400}
 .steps{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;margin-top:8px}
 .steps button{min-height:38px;min-width:0;padding:0;border-radius:6px}
 .steps button:nth-child(4n+1){border-color:rgba(231,245,132,.55)}
+.steps button.now{box-shadow:0 0 0 2px #9fd3ff inset}
+#elines button{min-height:36px;padding:6px 12px;font-size:13px}
+#en button{min-height:36px;min-width:42px;padding:6px 8px;font-size:13px}
 .chars{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
 .chars button{min-height:64px;border-radius:14px;padding:6px;display:grid;place-items:center;gap:2px;font-size:11px;white-space:normal}
 .chars canvas{width:40px;height:40px;image-rendering:pixelated;position:static}
 #bodytxt{min-height:3em}
 #meb{display:inline-flex;align-items:center;gap:6px;border-color:#9fd3ff;padding-left:8px}
 #meb canvas{position:static;width:26px;height:26px;image-rendering:pixelated}
+#fxb{border-color:#9fd3ff;color:#eaf5ff;box-shadow:0 0 12px rgba(120,190,255,.35);background:rgba(20,30,60,.65)}
+#fxb.on{background:#9fd3ff;color:#05070d}
+.fxcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px}
+.fxcards button{white-space:normal;text-align:left;border-radius:3px;padding:10px 12px;min-height:64px;display:flex;flex-direction:column;gap:2px}
+.fxcards button b{font-weight:400;font-size:14px}
+.fxcards button small{font-size:11px;opacity:.75;line-height:1.3}
+.fxcards button[aria-pressed=true]{background:#9fd3ff;color:#05070d;border-color:#9fd3ff}
+#eqv span{cursor:pointer;border:1px solid rgba(239,230,220,.15);border-radius:3px;padding:4px 2px}
+#eqv span.sel{border-color:#e7f584}
 .who{display:flex;align-items:center;gap:8px}
 .hud .arr{min-height:40px;min-width:40px;padding:0;border-radius:3px;border-color:rgba(159,211,255,.6);color:#d8ecff;background:rgba(5,7,13,.8);font-size:14px}
 .hud .arr:hover{border-color:#9fd3ff;box-shadow:0 0 8px rgba(120,190,255,.4)}
@@ -123,7 +138,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
   .chars{grid-template-columns:repeat(4,1fr)}.steps{gap:2px}.steps button{min-height:34px}
   .subj{grid-template-columns:104px 1fr}.sbox{height:104px}#mebig{width:80px;height:80px}.fields dt,.fields dd{padding:5px 6px;font-size:11px}
   #top{flex-wrap:wrap;row-gap:6px}#name{font-size:20px;flex:1}#aboutb{font-size:12px;padding:8px 10px}#spaces{order:3;flex-basis:100%}
-  #snd,#acts{flex-basis:100%}#vol{width:72px}#volw{font-size:11px;padding-left:8px}
+  #snd,#acts{flex-basis:100%}#vol{width:64px}#volw,#tempow{font-size:11px;padding-left:8px}#tempo{width:64px}#tempow{padding-right:8px}
   #read{font-size:12px;min-height:54px}
   #note{font-size:11px}
   button{padding:8px 12px;font-size:13px}
@@ -139,7 +154,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
 <div class="bar" id="top"><a id="home" href="../" aria-label="back to helleroid space">←</a><span id="name">sound space lab</span><span id="test" title="this is a test version">test</span><div class="chips" id="spaces" role="group" aria-label="the space"></div><button id="aboutb">about the lab</button></div>
 <div class="bar" id="bottom">
   <div id="read" aria-live="off"></div>
-  <div id="tools"><div class="chips" id="mats" role="group" aria-label="the sound"></div><div id="snd" role="group" aria-label="the chosen sound"><label id="volw"><span>volume</span><input type="range" id="vol" min="0" max="1.5" step="0.01" value="1" aria-label="volume of the chosen sound"></label><button id="rhy" title="rhythm, pulse and steps for this sound">rhythm: grid · 1/4</button></div><div class="chips" id="acts"><button id="meb" title="choose who you are in the space"><canvas width="20" height="20" aria-hidden="true"></canvas><span>you</span></button><button id="fxb" title="reverbs, dub delay, warmth and eq for everything">fx · eq</button><button id="erase" aria-pressed="false" title="wipe away lines you drew">eraser</button><button id="undo">undo</button><button id="clear">clear</button><button id="listen" title="switch between headphones and speakers">headphones</button><button id="fullb">full screen</button><button id="howb">how space shapes sound</button></div></div>
+  <div id="tools"><div class="chips" id="mats" role="group" aria-label="the sound"></div><div id="snd" role="group" aria-label="the chosen sound"><label id="volw"><span>volume</span><input type="range" id="vol" min="0" max="1.5" step="0.01" value="1" aria-label="volume of the chosen sound"></label><button id="rhy" title="rhythm, pulse and steps for this sound">rhythm: grid · 1/4</button><label id="tempow"><span>tempo</span><input type="range" id="tempo" min="60" max="180" step="1" value="136" aria-label="tempo in beats per minute"><output id="tempoo">136</output></label></div><div class="chips" id="acts"><button id="meb" title="choose who you are in the space"><canvas width="20" height="20" aria-hidden="true"></canvas><span>you</span></button><button id="fxb" title="reverbs, dub delay, warmth and eq for everything">✦ <span>fx · eq</span></button><button id="erase" aria-pressed="false" title="wipe away lines you drew">eraser</button><button id="undo">undo</button><button id="clear">clear</button><button id="listen" title="switch between headphones and speakers">headphones</button><button id="fullb">full screen</button><button id="howb">how space shapes sound</button></div></div>
   <p id="note">helleroid is adding new sounds right now · which of her tracks would you love to play with? tell her on <a href="https://www.instagram.com/_helleroid/" target="_blank" rel="noopener">instagram</a></p>
 </div>
 
@@ -167,13 +182,14 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
   </div>
 </section>
 <section class="panel" id="fxp" hidden>
-  <div class="sheet">
-    <h2>fx · eq</h2>
-    <p class="small">these shape everything you hear, on top of the space.</p>
+  <div class="sheet hud">
+    <div class="hudh"><span>fx · eq</span><b>✦</b></div>
+    <p class="small">these shape everything you hear, on top of the space. pick a reverb, add echoes, warm it up, then shape the frequencies.</p>
     <h3>reverb</h3>
-    <div class="btns left" id="vtype"><button data-v="off">off</button><button data-v="space">deep space</button><button data-v="spring">spring</button><button data-v="plate">plate</button><button data-v="ice">ice</button></div>
+    <div class="fxcards" id="vtype"><button data-v="off"><b>off</b><small>only the space itself</small></button><button data-v="space"><b>deep space</b><small>a long dark bloom, about 7 seconds</small></button><button data-v="spring"><b>spring</b><small>a drippy boing, like the spring in a guitar amp</small></button><button data-v="plate"><b>plate</b><small>smooth and dense, a classic studio plate</small></button><button data-v="ice"><b>ice</b><small>cold and glassy, about 4 seconds</small></button></div>
     <label class="row"><span>amount</span><input type="range" id="vamt" min="0" max="1" step="0.01" aria-label="reverb amount"><output id="vamto"></output></label>
     <h3>dub delay</h3>
+    <p class="small">echoes in time with the tempo, darker with every repeat. at 0% it is off.</p>
     <label class="row"><span>amount</span><input type="range" id="damt" min="0" max="1" step="0.01" aria-label="delay amount"><output id="damto"></output></label>
     <label class="row"><span>feedback</span><input type="range" id="dfb" min="0" max="0.85" step="0.01" aria-label="delay feedback"><output id="dfbo"></output></label>
     <div class="btns left" id="dtime"><button data-t="0.5">1/8</button><button data-t="0.75">3/16</button><button data-t="1">1/4</button><button data-t="1.5">3/8</button></div>
@@ -183,7 +199,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
     <h3>eq</h3>
     <canvas id="eqc" aria-label="equaliser: drag the points"></canvas>
     <div id="eqv"></div>
-    <p class="small">drag a point: left and right for the frequency, up and down to boost or cut. tap a point twice to set it flat.</p>
+    <p class="small">drag a point: left and right for the frequency, up and down to boost or cut. tap a value below to set that band flat.</p>
     <div class="btns"><button id="eqflat">flat eq</button><button class="main" data-close>back to the space</button></div>
   </div>
 </section>
@@ -191,12 +207,13 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
   <div class="sheet">
     <h2 id="edh">kick</h2>
     <p class="small" id="edsub">every kick line follows these settings</p>
+    <div class="btns left" id="elines" role="tablist" aria-label="the lines of this sound"></div>
     <label class="row"><span>volume</span><input type="range" id="evol" min="0" max="1.5" step="0.01" aria-label="volume"><output id="evolo"></output></label>
     <h3>rhythm</h3>
     <div class="btns left" id="erhy"><button data-r="drawn">line</button><button data-r="grid">grid</button><button data-r="random">random</button><button data-r="steps">steps</button></div>
     <p class="small" id="erhytxt"></p>
     <div id="epulsew"><h3>pulse</h3><div class="btns left" id="epulse"></div></div>
-    <div id="estepw"><h3>steps</h3><div class="steps" id="esteps"></div><p class="small">16 steps make one bar. tap a step to switch it on or off.</p></div>
+    <div id="estepw"><h3>steps</h3><div class="btns left" id="en" aria-label="steps per bar"></div><div class="steps" id="esteps"></div><p class="small" id="entxt"></p></div>
     <div class="btns"><button id="efollow">follow the sound again</button><button id="eremove">remove this line</button><button class="main" data-close>done</button></div>
   </div>
 </section>
@@ -287,7 +304,8 @@ let QP = new Float32Array(15);
 function tint(sp){ const P = sp.pal.map(rgb); QP = new Float32Array(P.flatMap((c, i) => c.map((v, k) => v * .42 + PINK[i][k] * .58))); }
 const SCALE = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33];
 /* tebe nema: short pieces cut from helleroid's track, all playing in time at 136 bpm */
-const BPM = 136, BEAT = 60 / BPM;
+let BPM = 136, BEAT = 60 / BPM;
+try { const b = +localStorage.getItem('ssl-bpm'); if (b >= 60 && b <= 180){ BPM = b; BEAT = 60 / BPM; } } catch (e) {}
 const TRACK = [
   {id:'hat', col:'#8fe3ff', files:['hat'], div:.5, off:.5, gain:.55},
   {id:'clap', col:'#efe6dc', files:['clap'], div:2, off:1, gain:.7},
@@ -356,7 +374,8 @@ const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 const chordAt = t => PROG[Math.floor(Math.max(0, t - A.t0 + .01) / (BEAT * 8)) % PROG.length];
 /* rhythm: from your line, on the grid, by chance, or in 16 steps. pulse: how often */
 const RHY = ['drawn', 'grid', 'random', 'steps'], RHYTXT = {drawn:'rhythm: line', grid:'rhythm: grid', random:'rhythm: random', steps:'rhythm: steps'};
-const PULSES = [[.25, '1/16'], [.5, '1/8'], [1, '1/4'], [2, '1/2'], [4, '1 bar']];
+const PULSES = [[.25, '1/16'], [1 / 3, '1/8 t'], [.5, '1/8'], [2 / 3, '1/4 t'], [.75, '3/16'], [1, '1/4'], [1.5, '3/8'], [2, '1/2'], [4, '1 bar']];
+const NSTEPS = [3, 4, 5, 6, 7, 8, 12, 16];
 const stepsFrom = (div, off) => Array.from({length:16}, (_, i) => { const b = i / 4, g = div, k = b / g - off; return Math.abs(k - Math.round(k)) < 1e-6 ? 1 : 0; });
 const OWNS = [];
 const shown = () => SAMPLED.concat(KIT, LOW, CHORDS, PALETTE, NATURE, MATS, OWNS);
@@ -549,7 +568,7 @@ function applyFX(){
   A.dlSend.gain.setTargetAtTime(FX.damt * .8, t, .05); A.dlFb.gain.setTargetAtTime(FX.dfb, t, .05); A.dl.delayTime.setTargetAtTime(BEAT * FX.dtime, t, .08);
   if (A.warmK !== FX.warm){ A.warmK = FX.warm; const k = 1 + 1.6 * FX.warm; A.sat.curve = Float32Array.from({length:2049}, (_, i) => Math.tanh(k * (i / 1024 - 1)) / k * Math.min(1.25, 1 + .25 * FX.warm)); }
   A.tone.gain.setTargetAtTime(-(1.5 + 7 * FX.warm), t, .05); A.top.frequency.setTargetAtTime(17000 - 8000 * FX.warm, t, .05);
-  FX.eq.forEach((b, i) => { A.eq[i].frequency.setTargetAtTime(b.f, t, .02); A.eq[i].gain.setTargetAtTime(b.g, t, .02); });
+  FX.eq.forEach((b, i) => { A.eq[i].frequency.setTargetAtTime(b.f, t, .012); A.eq[i].gain.setTargetAtTime(b.g, t, .012); });
 }
 function silentWav(){
   const n = 4000, b = new ArrayBuffer(44 + n), v = new DataView(b), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
@@ -829,11 +848,13 @@ function path(pts){
     v.an = C.createAnalyser(); v.an.fftSize = 512; v.lv = new Float32Array(512); v.node.connect(v.src.in); v.node.connect(v.an);
     v.node.start(C.currentTime + .02, mat.off || 0); mat.off = ((mat.off || 0) + 7.3) % mat.buf.duration;   // the next copy starts elsewhere in the track
     rings.push({x: v.x, z: v.z, t: performance.now(), col: mat.col});
-  } else guideDid('draw');
+  } else { guideDid('draw'); if (gi < 0 && (told = (told || 0) + 1) <= 3 && voices.filter(x => x.mat === mat).length >= 2)
+    say(UKR ? 'дві лінії одного звуку: торкнись світла на лінії, щоб дати їй власний ритм, і вийде поліритм' : 'two lines of one sound: tap the light on a line to give it its own rhythm, and they play a polyrhythm', 6000); }
 }
+let told = 0;
 function gridNext(m, from){ const g = BEAT * m.div; return A.t0 + (Math.ceil((from - A.t0) / g - m.off) + m.off) * g; }
 function hit(v, t){
-  strike(v.src, v.mat, v.f, t);
+  strike(v.src, v.mat, v.f, t); v.hits = (v.hits || 0) + 1;
   setTimeout(() => { v.glow = 1; rings.push({x:v.x, z:v.z, t:performance.now(), col:v.mat.col, small:true}); }, Math.max(0, (t - A.ctx.currentTime) * 1000));
 }
 function drop(v){ const i = voices.indexOf(v); if (i >= 0) voices.splice(i, 1); if (v.node){ try { v.node.stop(); } catch (e) {} } voiceDone(v.src); }
@@ -895,7 +916,7 @@ const RHYSAY = {
   drawn: ['your line is the rhythm. faster, longer lines play more, every turn is a hit', 'твоя лінія і є ритм. швидші й довші лінії грають частіше, кожен поворот звучить'],
   grid: ['on the grid, in time with the pulse of tebe nema', 'на сітці, у такт із пульсом tebe nema'],
   random: ['random, it plays when it wants', 'випадково, грає, коли захоче'],
-  steps: ['16 steps in a bar: switch them on and off below', '16 кроків у такті: вмикай і вимикай їх нижче']
+  steps: ['steps in a bar: switch them on and off below. give two lines of one sound a different number of steps and they play a polyrhythm', 'кроки в такті: вмикай і вимикай їх нижче. дай двом лініям одного звуку різну кількість кроків, і вони заграють поліритм']
 };
 function edTarget(){ return ed.v ? ed.v.o : ed.m; }
 function edUI(){
@@ -908,7 +929,16 @@ function edUI(){
   $('#erhytxt').textContent = RHYSAY[S.rhy][UKR ? 1 : 0];
   $('#epulsew').hidden = S.rhy === 'steps'; $('#estepw').hidden = S.rhy !== 'steps';
   $('#epulse').innerHTML = PULSES.map(p => `<button data-d="${p[0]}" aria-pressed="${p[0] === S.div}">${esc(tr(p[1]))}</button>`).join('');
+  const n = S.steps.length;
+  $('#en').innerHTML = NSTEPS.map(k => `<button data-n="${k}" aria-pressed="${k === n}">${k}</button>`).join('');
+  $('#esteps').style.gridTemplateColumns = `repeat(${n <= 8 ? n : n === 12 ? 12 : 16}, 1fr)`;
   $('#esteps').innerHTML = S.steps.map((on, i) => `<button data-i="${i}" aria-pressed="${!!on}" aria-label="${UKR ? 'крок' : 'step'} ${i + 1}"></button>`).join('');
+  $('#entxt').textContent = UKR ? `${n} кроків складають один такт. торкнись кроку, щоб увімкнути чи вимкнути.` : `${n} steps make one bar. tap a step to switch it on or off.`;
+  // every line of this sound gets a tab, so you can give each its own rhythm
+  const mine = voices.filter(v => v.mat === m);
+  $('#elines').innerHTML = `<button data-l="-1" aria-pressed="${!ed.v}">${UKR ? 'усі лінії' : 'all lines'}</button>` +
+    mine.map((v, i) => `<button data-l="${voices.indexOf(v)}" aria-pressed="${ed.v === v}"><i style="background:${v.mat.col}"></i>${UKR ? 'лінія' : 'line'} ${i + 1}${v.o ? ' ◆' : ''}</button>`).join('');
+  $('#elines').hidden = !mine.length;
   $('#efollow').hidden = $('#eremove').hidden = !ed.v;
   sndUI();
 }
@@ -926,7 +956,10 @@ function openEdit(target){
 $('#rhy').onclick = () => openEdit(mat);
 $('#evol').oninput = () => { edTarget().vol = +$('#evol').value; edChanged(); };
 $('#erhy').onclick = e => { const b = e.target.closest('button'); if (!b) return; const S = edTarget(); S.rhy = b.dataset.r; edChanged(); };
-$('#epulse').onclick = e => { const b = e.target.closest('button'); if (!b) return; const S = edTarget(); S.div = +b.dataset.d; S.off = 0; S.steps = stepsFrom(S.div, 0); edChanged(); };
+$('#epulse').onclick = e => { const b = e.target.closest('button'); if (!b) return; const S = edTarget(); S.div = +b.dataset.d; S.off = 0; if (S.steps.length === 16) S.steps = stepsFrom(S.div, 0); edChanged(); };
+$('#en').onclick = e => { const b = e.target.closest('button'); if (!b) return; const S = edTarget(), n = +b.dataset.n; if (n === S.steps.length) return;
+  S.steps = n <= 8 ? Array(n).fill(1) : n === 16 ? stepsFrom(S.div || 1, 0) : Array.from({length:n}, (_, i) => i % 3 === 0 ? 1 : 0); edChanged(); };
+$('#elines').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = +b.dataset.l; openEdit(k < 0 ? (ed.v ? ed.v.mat : ed.m) : voices[k]); };
 $('#esteps').onclick = e => { const b = e.target.closest('button'); if (!b) return; const S = edTarget(), i = +b.dataset.i; S.steps[i] = S.steps[i] ? 0 : 1; b.setAttribute('aria-pressed', !!S.steps[i]); if (ed.v){ ed.v.nextT = undefined; } else resync(ed.m); };
 $('#efollow').onclick = () => { const v = ed.v; v.o = null; v.nextT = undefined; v.px = undefined; if (A.ctx) v.src.in.gain.setTargetAtTime(v.mat.vol, A.ctx.currentTime, .03); ed = {m:v.mat}; sel = null; edUI(); };
 $('#eremove').onclick = () => { const v = ed.v; drop(v); sel = null; $('#edit').hidden = true; };
@@ -953,19 +986,25 @@ function fxUI(){
   $$('#vtype button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === FX.verb));
   $$('#dtime button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.t === FX.dtime));
   [['vamt', 'vamt'], ['damt', 'damt'], ['dfb', 'dfb'], ['warm', 'warm']].forEach(([id, k]) => { $('#' + id).value = FX[k]; $('#' + id + 'o').textContent = pct(FX[k]); });
-  eqVals();
+  if (!FX.damt) $('#damto').textContent = tr('off');
+  eqVals(); fxBtn();
+}
+function fxBtn(){   // the button says what is on
+  const on = [], vn = {space:'deep space', spring:'spring', plate:'plate', ice:'ice'};
+  if (FX.verb !== 'off' && FX.vamt > 0) on.push(tr(vn[FX.verb])); if (FX.damt > 0) on.push(tr('dub delay')); if (FX.eq.some(b => b.g)) on.push('eq');
+  $('#fxb span').textContent = on.length ? on.join(' + ') : 'fx · eq'; $('#fxb').classList.toggle('on', on.length > 0);
 }
 $('#fxb').onclick = () => { $('#fxp').hidden = false; fxUI(); eqLoop(); guideDid('more'); };
-$('#vtype').onclick = e => { const b = e.target.closest('button'); if (!b) return; FX.verb = b.dataset.v; if (FX.verb !== 'off' && FX.vamt < .05) FX.vamt = .35; applyFX(); fxUI(); };
+$('#vtype').onclick = e => { const b = e.target.closest('button'); if (!b) return; FX.verb = b.dataset.v; if (FX.verb !== 'off' && FX.vamt < .05) FX.vamt = .35; applyFX(); fxUI(); say(b.querySelector('b').textContent + ' · ' + b.querySelector('small').textContent, 3000); };
 $('#dtime').onclick = e => { const b = e.target.closest('button'); if (!b) return; FX.dtime = +b.dataset.t; applyFX(); fxUI(); };
-['vamt', 'damt', 'dfb', 'warm'].forEach(k => { $('#' + k).oninput = () => { FX[k] = +$('#' + k).value; $('#' + k + 'o').textContent = pct(FX[k]); applyFX(); }; });
+['vamt', 'damt', 'dfb', 'warm'].forEach(k => { $('#' + k).oninput = () => { FX[k] = +$('#' + k).value; $('#' + k + 'o').textContent = k === 'damt' && !FX[k] ? tr('off') : pct(FX[k]); applyFX(); fxBtn(); }; });
 /* the eq: points on a curve, over a live spectrum of what you hear, coloured with helleroid's frequency palette */
 const EQB = [{n:'low', lo:30, hi:300}, {n:'low mid', lo:120, hi:2000}, {n:'high mid', lo:700, hi:8000}, {n:'high', lo:2500, hi:16000}];
 const EQC = ['#b6362b', '#d0636c', '#a52670', '#3340d2'];
 const BANDS = [['sub', 20, 60, '#6b1f20'], ['bass', 60, 250, '#b6362b'], ['low mid', 250, 800, '#b25321'], ['mid', 800, 2500, '#a52670'], ['presence', 2500, 6000, '#3b2683'], ['air', 6000, 20000, '#3340d2']];
 const hz = f => f >= 1000 ? (Math.round(f / 100) / 10) + ' k' : Math.round(f) + '';
-function eqVals(){ $('#eqv').innerHTML = FX.eq.map((b, i) => `<span><b style="color:${EQC[i]}">${esc(tr(EQB[i].n))}</b>${hz(b.f)} Hz · ${b.g > 0 ? '+' : ''}${b.g.toFixed(1)} dB</span>`).join(''); }
-let eqGeo = null, eqDrag = -1, eqTap = [0, 0, 0, 0];
+function eqVals(){ $('#eqv').innerHTML = FX.eq.map((b, i) => `<span data-b="${i}" class="${i === eqSel ? 'sel' : ''}" role="button" tabindex="0"><b style="color:${EQC[i]}">${esc(tr(EQB[i].n))}</b>${hz(b.f)} Hz · ${b.g > 0 ? '+' : ''}${b.g.toFixed(1)} dB</span>`).join(''); }
+let eqGeo = null, eqDrag = -1, eqSel = -1, eqShow = null;
 function eqDraw(){
   const c = $('#eqc'), r = c.getBoundingClientRect(); if (!r.width) return;
   const d = devicePixelRatio || 1; if (c.width !== Math.round(r.width * d)){ c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); }
@@ -974,7 +1013,7 @@ function eqDraw(){
   const X = f => Math.log(f / 20) / Math.log(1000) * w, Y = db => (top + bot) / 2 - db / 15 * ((bot - top) / 2);
   eqGeo = {w, X, Y, top, bot, F: x => 20 * Math.pow(1000, x / w), G: y => ((top + bot) / 2 - y) / ((bot - top) / 2) * 15};
   // the frequency palette underneath
-  BANDS.forEach(([n, a, b, col]) => { g.fillStyle = col; g.globalAlpha = .55; g.fillRect(X(a), bot + 6, X(b) - X(a) - 1, 5); g.globalAlpha = 1; g.fillStyle = 'rgba(239,230,220,.55)'; g.font = '10px "Anonymous Pro", monospace'; g.fillText(tr(n), X(a) + 3, h - 4); });
+  BANDS.forEach(([n, a, b, col]) => { g.fillStyle = col; g.globalAlpha = .55; g.fillRect(X(a), bot + 6, X(b) - X(a) - 1, 5); g.globalAlpha = 1; g.font = '10px "Anonymous Pro", monospace'; const lb = tr(n); if (g.measureText(lb).width + 6 < X(b) - X(a)){ g.fillStyle = 'rgba(239,230,220,.55)'; g.fillText(lb, X(a) + 3, h - 4); } });
   // grid
   g.strokeStyle = 'rgba(239,230,220,.1)'; g.lineWidth = 1; g.beginPath();
   [50, 100, 200, 500, 1000, 2000, 5000, 10000].forEach(f => { g.moveTo(X(f) + .5, top); g.lineTo(X(f) + .5, bot); }); [-12, -6, 6, 12].forEach(db => { g.moveTo(0, Y(db) + .5); g.lineTo(w, Y(db) + .5); }); g.stroke();
@@ -983,29 +1022,31 @@ function eqDraw(){
   if (A.an){ const n = A.an.frequencyBinCount, buf = A.spec || (A.spec = new Uint8Array(n)), sr = A.ctx.sampleRate; A.an.getByteFrequencyData(buf);
     g.beginPath(); g.moveTo(0, bot); for (let x = 0; x <= w; x += 2){ const f = eqGeo.F(x), i = Math.min(n - 1, Math.round(f / (sr / 2) * n)); g.lineTo(x, bot - buf[i] / 255 * (bot - top) * .9); }
     g.lineTo(w, bot); g.closePath(); const gr = g.createLinearGradient(0, 0, w, 0); BANDS.forEach(([, a, , col]) => gr.addColorStop(Math.min(1, X(a) / w), col)); g.fillStyle = gr; g.globalAlpha = .5; g.fill(); g.globalAlpha = 1; }
-  // the curve
-  if (A.eq){ const N = 160, fr = new Float32Array(N), mag = new Float32Array(N), ph = new Float32Array(N), tot = new Float32Array(N).fill(0);
+  // the curve, drawn from the settings themselves so it never lags behind your finger
+  if (A.ctx){ const N = 160, fr = new Float32Array(N), mag = new Float32Array(N), ph = new Float32Array(N), tot = new Float32Array(N).fill(0);
     for (let i = 0; i < N; i++) fr[i] = 20 * Math.pow(1000, i / (N - 1));
-    A.eq.forEach(b => { b.getFrequencyResponse(fr, mag, ph); for (let i = 0; i < N; i++) tot[i] += 20 * Math.log10(mag[i]); });
+    if (!eqShow) eqShow = [['lowshelf'], ['peaking'], ['peaking'], ['highshelf']].map(([ty]) => { const b = A.ctx.createBiquadFilter(); b.type = ty; b.Q.value = .9; return b; });
+    eqShow.forEach((b, i) => { b.frequency.value = FX.eq[i].f; b.gain.value = FX.eq[i].g; b.getFrequencyResponse(fr, mag, ph); for (let j = 0; j < N; j++) tot[j] += 20 * Math.log10(mag[j]); });
     g.beginPath(); for (let i = 0; i < N; i++){ const x = X(fr[i]), y = Y(Math.max(-15, Math.min(15, tot[i]))); i ? g.lineTo(x, y) : g.moveTo(x, y); }
     g.strokeStyle = '#e7f584'; g.lineWidth = 2; g.stroke(); }
-  FX.eq.forEach((b, i) => { const x = X(b.f), y = Y(b.g); g.beginPath(); g.arc(x, y, 9, 0, 7); g.fillStyle = EQC[i]; g.fill(); g.strokeStyle = '#efe6dc'; g.lineWidth = 1.5; g.stroke(); g.fillStyle = '#efe6dc'; g.font = '11px "Anonymous Pro", monospace'; g.fillText(String(i + 1), x - 3, y + 4); });
+  FX.eq.forEach((b, i) => { const x = X(b.f), y = Y(b.g), on = i === eqSel; g.beginPath(); g.arc(x, y, on ? 12 : 9, 0, 7); g.fillStyle = EQC[i]; g.fill(); g.strokeStyle = on ? '#e7f584' : '#efe6dc'; g.lineWidth = on ? 2.5 : 1.5; g.stroke(); g.fillStyle = '#efe6dc'; g.font = '11px "Anonymous Pro", monospace'; g.fillText(String(i + 1), x - 3, y + 4);
+    if (on && eqDrag === i){ const t = `${hz(b.f)} Hz  ${b.g > 0 ? '+' : ''}${b.g.toFixed(1)} dB`, tw = g.measureText(t).width + 12, bx = Math.max(2, Math.min(w - tw - 2, x - tw / 2)), by = y - 34 < 2 ? y + 18 : y - 34; g.fillStyle = 'rgba(5,7,13,.9)'; g.fillRect(bx, by, tw, 18); g.strokeStyle = '#e7f584'; g.lineWidth = 1; g.strokeRect(bx, by, tw, 18); g.fillStyle = '#eaf5ff'; g.fillText(t, bx + 6, by + 13); } });
 }
 function eqLoop(){ if ($('#fxp').hidden) return; eqDraw(); requestAnimationFrame(eqLoop); }
 const eqc = $('#eqc');
 eqc.addEventListener('pointerdown', e => {
   if (!eqGeo) return; const r = eqc.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-  let best = -1, bd = 40; FX.eq.forEach((b, i) => { const dd = Math.hypot(eqGeo.X(b.f) - x, eqGeo.Y(b.g) - y); if (dd < bd){ bd = dd; best = i; } });
-  if (best < 0) return; const now = performance.now();
-  if (now - eqTap[best] < 320){ FX.eq[best].g = 0; applyFX(); eqVals(); eqTap[best] = 0; return; }
-  eqTap[best] = now; eqDrag = best; eqc.setPointerCapture(e.pointerId);
+  let best = -1, bd = 48; FX.eq.forEach((b, i) => { const dd = Math.hypot(eqGeo.X(b.f) - x, eqGeo.Y(b.g) - y); if (dd < bd){ bd = dd; best = i; } });
+  if (best < 0) return; e.preventDefault(); eqDrag = eqSel = best; eqc.setPointerCapture(e.pointerId); eqVals();
 });
 eqc.addEventListener('pointermove', e => {
   if (eqDrag < 0 || !eqGeo) return; const r = eqc.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, B = EQB[eqDrag];
   FX.eq[eqDrag].f = Math.max(B.lo, Math.min(B.hi, eqGeo.F(x))); FX.eq[eqDrag].g = Math.round(Math.max(-15, Math.min(15, eqGeo.G(y))) * 2) / 2; applyFX(); eqVals();
 });
-['pointerup', 'pointercancel'].forEach(ty => eqc.addEventListener(ty, () => { eqDrag = -1; }));
-$('#eqflat').onclick = () => { FX.eq.forEach(b => { b.g = 0; }); applyFX(); eqVals(); };
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ty => eqc.addEventListener(ty, () => { eqDrag = -1; fxBtn(); }));
+eqc.addEventListener('touchmove', e => e.preventDefault(), {passive:false});   // keep the sheet still while you drag
+$('#eqv').onclick = e => { const c = e.target.closest('[data-b]'); if (!c) return; const i = +c.dataset.b; FX.eq[i].g = 0; eqSel = i; applyFX(); eqVals(); fxBtn(); };
+$('#eqflat').onclick = () => { FX.eq.forEach(b => { b.g = 0; }); applyFX(); eqVals(); fxBtn(); };
 
 /* ---------- who you are: the subject card ---------- */
 const MAT = {helleroid:['skin and bone', 'шкіра й кістки'], kitten:['fur', 'хутро'], crycat:['plush', 'плюш'], spiky:['spikes', 'колючки'], ninja:['cloth', 'тканина'], ufo:['metal', 'метал'],
@@ -1074,8 +1115,17 @@ function guideLine(){
 $('#gnext').onclick = () => guideShow(gi + 1); $('#gskip').onclick = () => guideShow(99);
 $$('.guideb').forEach(b => b.onclick = () => { $$('.panel').forEach(pn => { if (pn.id !== 'intro') pn.hidden = true; }); if (A.ctx) guideShow(0); else pendingGuide = true; });
 
+function setTempo(b){
+  b = Math.max(60, Math.min(180, Math.round(b)));
+  $('#tempo').value = b; $('#tempoo').textContent = b; if (b === BPM) return;
+  if (A.ctx){ const ct = A.ctx.currentTime, pos = (ct - A.t0) / BEAT; BEAT = 60 / b; A.t0 = ct - pos * BEAT; voices.forEach(v => { v.nextT = undefined; }); applyFX(); } else BEAT = 60 / b;
+  BPM = b; try { localStorage.setItem('ssl-bpm', b); } catch (e) {}
+}
+$('#tempo').oninput = () => setTempo(+$('#tempo').value);
+$('#tempoo').ondblclick = () => setTempo(136);
+setTempo(BPM);
 const enter = sp => { $('#intro').hidden = true; try { audioStart(); setListen(sp); } catch (err) { $('#read').textContent = 'sound could not start in this browser.'; }
-  meUI(); let chosen = false, seen = false; try { chosen = !!localStorage.getItem('ssl-me-chosen'); seen = !!localStorage.getItem('ssl-guided'); } catch (e) {}
+  meUI(); fxBtn(); let chosen = false, seen = false; try { chosen = !!localStorage.getItem('ssl-me-chosen'); seen = !!localStorage.getItem('ssl-guided'); } catch (e) {}
   if (!chosen){ meFirst = true; setTimeout(openMe, 300); } else if (!seen || pendingGuide) setTimeout(() => guideShow(0), 900); };
 $('#go').onclick = () => enter(false); $('#gospk').onclick = () => enter(true);
 $('#listen').onclick = () => setListen(!speakers);
@@ -1114,9 +1164,9 @@ function frame(now){
       if (v.nextT === undefined) v.nextT = gridNext(S, ct + .05);
       while (v.nextT < ct + .12){ if (v.nextT > ct - .01) hit(v, v.nextT); v.nextT += grid; }
     } else if (S.rhy === 'steps'){   // a 16-step sequence, one bar long
-      const g16 = BEAT / 4;
-      if (v.nextT === undefined) v.nextT = A.t0 + Math.ceil((ct + .05 - A.t0) / g16) * g16;
-      while (v.nextT < ct + .12){ const k = ((Math.round((v.nextT - A.t0) / g16) % 16) + 16) % 16; if (v.nextT > ct - .01 && S.steps[k]) hit(v, v.nextT); v.nextT += g16; }
+      const n = S.steps.length, gs = BEAT * 4 / n;   // n steps across one bar
+      if (v.nextT === undefined) v.nextT = A.t0 + Math.ceil((ct + .05 - A.t0) / gs) * gs;
+      while (v.nextT < ct + .12){ const k = ((Math.round((v.nextT - A.t0) / gs) % n) + n) % n; if (v.nextT > ct - .01 && S.steps[k]) hit(v, v.nextT); v.nextT += gs; }
     } else {   // by chance: loose gaps around the pulse, sometimes a silence
       const base = BEAT * S.div;
       if (v.nextT === undefined) v.nextT = ct + .05 + Math.random() * base;
@@ -1126,6 +1176,7 @@ function frame(now){
   });
   if (now - lastRead > 150){ lastRead = now; readout(); }
   if (gi >= 0) guideLine();
+  if (ed && A.ctx && !$('#edit').hidden){ const S = edTarget(); if (S && S.rhy === 'steps'){ const n = S.steps.length, k = ((Math.floor((A.ctx.currentTime - A.t0) / (BEAT * 4 / n)) % n) + n) % n; $$('#esteps button').forEach((b, i) => b.classList.toggle('now', i === k)); } }
   draw(now, now / 1000);
 }
 let msg = null;
@@ -1202,6 +1253,9 @@ function draw(now, sec){
     if (v.src){ const [px, py] = toScr(v.x, v.z), r = 5 + 6 * v.glow, g = cx.createRadialGradient(px, py, 0, px, py, r * 3); g.addColorStop(0, v.mat.col); g.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(px, py, r * 3, 0, 7); cx.fill(); }
   });
   if (erasing && rub){ cx.beginPath(); cx.arc(rub[0], rub[1], 20, 0, 7); cx.strokeStyle = 'rgba(239,230,220,.8)'; cx.setLineDash([3, 4]); cx.lineWidth = 1; cx.stroke(); cx.setLineDash([]); }
+  // lines with their own rhythm carry a small tag
+  voices.forEach(v => { if (!v.o) return; const [px, py] = toScr(v.pts[0][0], v.pts[0][1]), t = v.o.rhy === 'steps' ? v.o.steps.length + (UKR ? ' кр.' : ' steps') : v.o.rhy === 'grid' ? tr((PULSES.find(p => p[0] === v.o.div) || PULSES[5])[1]) : tr(v.o.rhy === 'drawn' ? 'line' : 'random');
+    cx.font = '10px "Anonymous Pro", monospace'; cx.fillStyle = v.mat.col; cx.globalAlpha = .85; cx.fillText('◆ ' + t, px + 6, py - 6); cx.globalAlpha = 1; });
   // the line you are editing
   if (sel && voices.includes(sel)){ const [px, py] = toScr(sel.x, sel.z); cx.beginPath(); cx.arc(px, py, 22, 0, 7); cx.strokeStyle = '#e7f584'; cx.setLineDash([3, 4]); cx.lineWidth = 1.5; cx.stroke(); cx.setLineDash([]); }
   // you: a pixel body facing into the space, bobbing like an old game sprite
