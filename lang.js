@@ -67,7 +67,7 @@
     'android': 'android', ': open the browser menu, then "install app" or "add to home screen".': ': відкрий меню браузера, потім «встановити застосунок» або «додати на головний екран».',
     'the lab then opens from your home screen in full screen, without the browser bars, and keeps working offline.': 'тоді лабораторія відкривається з головного екрана на весь екран, без панелей браузера, і працює офлайн.',
     '1/8 t': '1/8 т', '1/4 t': '1/4 т', '3/16': '3/16', '3/8': '3/8', 'steps per bar': 'кроків у такті', 'the lines of this sound': 'лінії цього звуку',
-    'tempo': 'темп', 'tempo in beats per minute': 'темп, ударів на хвилину',
+    'tempo': 'темп', 'tune': 'висота', 'tune: higher or lower, in semitones. tap the number to go back to 0': 'висота: вище чи нижче, у півтонах. торкнись числа, щоб повернути 0', 'tune of the chosen sound in semitones': 'висота вибраного звуку в півтонах', 'tune in semitones': 'висота в півтонах', 'tempo in beats per minute': 'темп, ударів на хвилину',
     'these shape everything you hear, on top of the space. pick a reverb, add echoes, warm it up, then shape the frequencies.': 'вони формують усе, що ти чуєш, поверх простору. обери реверб, додай відлуння, зігрій звук, а тоді сформуй частоти.',
     'only the space itself': 'лише сам простір', 'a long dark bloom, about 7 seconds': 'довге темне розквітання, близько 7 секунд',
     'a drippy boing, like the spring in a guitar amp': 'краплисте «бойнг», як пружина в гітарному підсилювачі', 'smooth and dense, a classic studio plate': 'гладкий і щільний, класична студійна пластина',
@@ -219,10 +219,10 @@
   // every text and label on the page whose english is in the list above turns ukrainian, also when it appears later
   var ATTR = ['title', 'aria-label', 'alt', 'placeholder'];
   function el(n){
-    for (var i = 0; i < ATTR.length; i++){ var v = n.getAttribute(ATTR[i]); if (v && has(v.trim())) n.setAttribute(ATTR[i], UK[v.trim()]); }
+    for (var i = 0; i < ATTR.length; i++){ var v = n.getAttribute(ATTR[i]); if (v && has(v.trim()) && UK[v.trim()] !== v) n.setAttribute(ATTR[i], UK[v.trim()]); }
   }
   function walk(n){
-    if (n.nodeType === 3){ var v = n.nodeValue, k = v.trim(); if (k && has(k)) n.nodeValue = v.replace(k, UK[k]); return; }
+    if (n.nodeType === 3){ var v = n.nodeValue, k = v.trim(); if (k && has(k)){ var nv = v.replace(k, UK[k]); if (nv !== v) n.nodeValue = nv; } return; }   // writing the same text again would wake the observer forever
     if (n.nodeType !== 1 || n.tagName === 'SCRIPT' || n.tagName === 'STYLE') return;
     el(n); for (var c = n.firstChild; c; c = c.nextSibling) walk(c);
   }
