@@ -102,6 +102,9 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
 #meb canvas{position:static;width:26px;height:26px;image-rendering:pixelated}
 #fxb{border-color:#9fd3ff;color:#eaf5ff;box-shadow:0 0 12px rgba(120,190,255,.35);background:rgba(20,30,60,.65)}
 #fxb.on{background:#9fd3ff;color:#05070d}
+#recb{border-color:#ff5f7e;color:#ffd0da}#recb.on{background:#ff5f7e;color:#09080c;animation:recp 1.2s ease-in-out infinite}
+@keyframes recp{50%{box-shadow:0 0 0 6px rgba(255,95,126,.25)}}
+#takev{width:100%;max-height:52vh;display:block;border:1px solid rgba(159,211,255,.4);background:#000;margin-top:12px}
 .fxcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px}
 .fxcards button{white-space:normal;text-align:left;border-radius:3px;padding:10px 12px;min-height:64px;display:flex;flex-direction:column;gap:2px}
 .fxcards button b{font-weight:400;font-size:14px}
@@ -159,7 +162,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
 <div class="bar" id="top"><a id="home" href="../" aria-label="back to helleroid space">←</a><span id="name">sound space lab</span><span id="test" title="this is a test version">test</span><div class="chips" id="spaces" role="group" aria-label="the space"></div><button id="aboutb">about the lab</button></div>
 <div class="bar" id="bottom">
   <div id="read" aria-live="off"></div>
-  <div id="tools"><div class="chips" id="cats" role="tablist" aria-label="sound categories"></div><div class="chips" id="mats" role="group" aria-label="the sound"></div><div id="snd" role="group" aria-label="the chosen sound"><label id="volw"><span>volume</span><input type="range" id="vol" min="0" max="1.5" step="0.01" value="1" aria-label="volume of the chosen sound"></label><button id="rhy" title="rhythm, pulse and steps for this sound">rhythm: grid · 1/4</button><label id="tempow"><span>tempo</span><input type="range" id="tempo" min="60" max="180" step="1" value="136" aria-label="tempo in beats per minute"><output id="tempoo">136</output></label></div><div class="chips" id="acts"><button id="meb" title="choose who you are in the space"><canvas width="20" height="20" aria-hidden="true"></canvas><span>you</span></button><button id="fxb" title="reverbs, dub delay, warmth and eq for everything">✦ <span>fx · eq</span></button><button id="erase" aria-pressed="false" title="wipe away lines you drew">eraser</button><button id="undo">undo</button><button id="clear">clear</button><button id="listen" title="switch between headphones and speakers">headphones</button><button id="fullb">full screen</button><button id="howb">how space shapes sound</button></div></div>
+  <div id="tools"><div class="chips" id="cats" role="tablist" aria-label="sound categories"></div><div class="chips" id="mats" role="group" aria-label="the sound"></div><div id="snd" role="group" aria-label="the chosen sound"><label id="volw"><span>volume</span><input type="range" id="vol" min="0" max="1.5" step="0.01" value="1" aria-label="volume of the chosen sound"></label><button id="rhy" title="rhythm, pulse and steps for this sound">rhythm: grid · 1/4</button><label id="tempow"><span>tempo</span><input type="range" id="tempo" min="60" max="180" step="1" value="136" aria-label="tempo in beats per minute"><output id="tempoo">136</output></label></div><div class="chips" id="acts"><button id="meb" title="choose who you are in the space"><canvas width="20" height="20" aria-hidden="true"></canvas><span>you</span></button><button id="fxb" title="reverbs, dub delay, warmth and eq for everything">✦ <span>fx · eq</span></button><button id="recb" title="record a video of the space with its sound">◉ <span>rec</span></button><button id="erase" aria-pressed="false" title="wipe away lines you drew">eraser</button><button id="undo">undo</button><button id="clear">clear</button><button id="listen" title="switch between headphones and speakers">headphones</button><button id="fullb">full screen</button><button id="howb">how space shapes sound</button></div></div>
   <p id="note">helleroid is adding new sounds right now · which of her tracks would you love to play with? tell her on <a href="https://www.instagram.com/_helleroid/" target="_blank" rel="noopener">instagram</a></p>
 </div>
 
@@ -233,6 +236,14 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
     <p id="story"></p>
     <div class="chars" id="chars"></div>
     <div class="btns"><button class="main" data-close>this is me</button></div>
+  </div>
+</section>
+<section class="panel" id="take" hidden>
+  <div class="sheet hud">
+    <div class="hudh"><span>your take</span><b id="takelen">0:00</b></div>
+    <video id="takev" controls playsinline></video>
+    <p class="small" id="takeinfo"></p>
+    <div class="btns"><a class="main" id="takesave" download style="display:inline-grid;place-items:center;min-height:44px;padding:9px 16px;border-radius:3px;text-decoration:none">save</a><button id="takeshare">share</button><button data-close>back to the space</button></div>
   </div>
 </section>
 <section class="panel" id="app" hidden>
@@ -647,7 +658,7 @@ function audioStart(){
   // warmth: tape-like saturation and the harsh top gently rolled off
   A.sat = C.createWaveShaper(); A.sat.oversample = '2x'; A.tone = C.createBiquadFilter(); A.tone.type = 'highshelf'; A.tone.frequency.value = 6500;
   A.top = C.createBiquadFilter(); A.top.type = 'lowpass'; A.top.Q.value = 0;
-  en.connect(A.sat); A.sat.connect(A.tone); A.tone.connect(A.top); A.top.connect(comp); comp.connect(C.destination);
+  en.connect(A.sat); A.sat.connect(A.tone); A.tone.connect(A.top); A.top.connect(comp); comp.connect(C.destination); A.comp = comp;
   A.an = C.createAnalyser(); A.an.fftSize = 4096; A.an.smoothingTimeConstant = .82; comp.connect(A.an);
   setBody(me); applyFX();
   A.verbIn = C.createGain(); A.verb = C.createConvolver(); A.verbOut = C.createGain(); A.resIn = C.createGain(); A.verbIn.connect(A.verb); A.verb.connect(A.resIn); A.resIn.connect(A.verbOut); A.verbOut.connect(A.out);
@@ -980,6 +991,41 @@ async function recordVoice(){
   r.start(); chips(); recTimer = setInterval(() => { recSec++; if (recSec >= 12) r.stop(); else chips(); }, 1000);
   say(UKR ? 'запис… говори чи співай, до 12 секунд. торкнись «стоп», коли закінчиш.' : 'recording… speak or sing, up to 12 seconds. tap stop when you are done.', 4000);
 }
+/* record the space: a video of the plan and the light, with everything you hear */
+let take = null;
+const tfmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+function recordSpace(){
+  if (take){ take.rec.stop(); return; }
+  if (!A.ctx || !window.MediaRecorder){ say(UKR ? 'цей браузер не вміє записувати.' : 'this browser cannot record.', 5000); return; }
+  const dest = A.ctx.createMediaStreamDestination(); A.comp.connect(dest);
+  const k = Math.min(1, 1080 / (W * DPR)), cv = document.createElement('canvas'); cv.width = Math.round(W * DPR * k / 2) * 2; cv.height = Math.round(H * DPR * k / 2) * 2;
+  const vs = cv.captureStream ? cv.captureStream(30) : null, tracks = (vs ? vs.getVideoTracks() : []).concat(dest.stream.getAudioTracks());
+  const kinds = vs ? ['video/mp4;codecs="avc1.42E01E,mp4a.40.2"', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'] : ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'];
+  const type = kinds.find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+  let rec; try { rec = new MediaRecorder(new MediaStream(tracks), type ? {mimeType:type, videoBitsPerSecond:5e6, audioBitsPerSecond:192e3} : {}); } catch (e){ say(UKR ? 'не вдалося почати запис.' : 'recording could not start.', 5000); return; }
+  const chunks = []; take = {rec, cv, g:cv.getContext('2d'), t0:performance.now(), dest};
+  rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  rec.onstop = () => {
+    const sec = (performance.now() - take.t0) / 1000; try { A.comp.disconnect(take.dest); } catch (e) {} clearInterval(take.tick); take = null;
+    $('#recb').classList.remove('on'); $('#recb span').textContent = tr('rec');
+    const blob = new Blob(chunks, {type: rec.mimeType || type || 'video/webm'}), url = URL.createObjectURL(blob), ext = /mp4/.test(blob.type) ? (vs ? 'mp4' : 'm4a') : 'webm';
+    const d = new Date(), name = `sound-space-lab-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}.${ext}`;
+    $('#takev').src = url; $('#takesave').href = url; $('#takesave').download = name; $('#takelen').textContent = tfmt(sec);
+    $('#takeinfo').textContent = (UKR ? `${space.id} · ${Math.round(blob.size / 1e5) / 10} МБ · збережи або поділися` : `${space.id} · ${Math.round(blob.size / 1e5) / 10} MB · save it or share it`);
+    $('#takeshare').hidden = !(navigator.canShare && navigator.canShare({files:[new File([blob], name, {type: blob.type})]}));
+    $('#takeshare').onclick = () => navigator.share({files:[new File([blob], name, {type: blob.type})], title:'sound space lab · helleroid'}).catch(() => {});
+    $('#take').hidden = false;
+  };
+  rec.start(500); $('#recb').classList.add('on');
+  take.tick = setInterval(() => { if (!take) return; const s2 = (performance.now() - take.t0) / 1000; $('#recb span').textContent = '■ ' + tfmt(s2); if (s2 >= 180) take.rec.stop(); }, 250);
+  say(UKR ? 'записую простір… торкнись ■, щоб зупинити' : 'recording the space… tap ■ to stop', 3000);
+}
+function takeFrame(){   // each frame: the light, the plan, and a small signature
+  if (!take) return; const g = take.g, w = take.cv.width, h = take.cv.height;
+  g.fillStyle = '#060509'; g.fillRect(0, 0, w, h); g.drawImage(fx, 0, 0, w, h); g.drawImage(ov, 0, 0, w, h);
+  g.font = `${Math.round(w / 22)}px "Jacquard 24", serif`; g.fillStyle = 'rgba(239,230,220,.8)'; g.textAlign = 'right'; g.fillText('sound space lab · helleroid', w - w * .04, h - w * .05); g.textAlign = 'left';
+}
+$('#recb').onclick = recordSpace;
 const nm = m => tr(m.full || m.label || m.id);
 const pulseName = d => tr((PULSES.find(p => p[0] === d) || PULSES[2])[1]);
 const rhyName = S => tr(RHYTXT[S.rhy]) + (S.rhy === 'steps' ? '' : ' · ' + pulseName(S.div));
@@ -1281,6 +1327,7 @@ function frame(now){
   if (now - lastRead > 150){ lastRead = now; readout();
     if (space.deep && A.ctx){ const dp = clamp(L.z / space.d), ct = A.ctx.currentTime; A.mf.frequency.setTargetAtTime(700 - 480 * dp, ct, .35); A.lfoG.gain.setTargetAtTime(.0022 + .0025 * dp, ct, .5); } }
   if (gi >= 0) guideLine();
+  takeFrame();
   if (ed && A.ctx && !$('#edit').hidden){ const S = edTarget(); if (S && S.rhy === 'steps'){ const n = S.steps.length, k = ((Math.floor((A.ctx.currentTime - A.t0) / (BEAT * 4 / n)) % n) + n) % n; $$('#esteps button').forEach((b, i) => b.classList.toggle('now', i === k)); } }
   draw(now, now / 1000);
 }
