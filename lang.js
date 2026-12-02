@@ -1,5 +1,5 @@
 /* helleroid.space · english and ukrainian
-   visitors switch with the language link (on the front page in the corner, in the lab on the opening screen).
+   visitors switch with en · uk (on the front page at the bottom, in the lab on the opening screen).
    a browser set to ukrainian opens in ukrainian; the choice is remembered.
    to change a ukrainian text, edit it below. the ukrainian for the portals lives next to the english
    in data/portals.js, in each portal's uk: { ... }. */
