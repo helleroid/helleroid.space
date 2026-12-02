@@ -69,7 +69,9 @@
     'nature': 'природа',
     'synth': 'синтезатор',
     // the sounds
-    'kick': 'бочка', 'hat': 'хет', 'clap': 'клеп', 'bass': 'бас', 'voice': 'голос', 'atmo': 'атмо',
+    'kick': 'бочка', 'dub': 'даб', 'click': 'клік', 'rumble': 'гул',
+    'kick dub': 'бочка даб', 'kick click': 'бочка клік', 'kick 808': 'бочка 808', 'kick digi': 'бочка digi', 'kick rumble': 'бочка гул',
+    'hat': 'хет', 'clap': 'клеп', 'bass': 'бас', 'voice': 'голос', 'atmo': 'атмо',
     'long': 'довгий', 'short': 'короткий', 'deep': 'глибокий', 'slide': 'слайд', 'soft': 'мʼякий',
     'bass long': 'бас довгий', 'bass short': 'бас короткий', 'bass deep': 'бас глибокий', 'bass slide': 'бас слайд', 'bass soft': 'бас мʼякий',
     'bell': 'дзвін', 'drop': 'крапля', 'glass': 'скло', 'breath': 'подих', 'string': 'струна',
@@ -82,7 +84,9 @@
     // opening screen
     'by helleroid · test version': 'від helleroid · тестова версія',
     'helleroid studied dance, architecture and music. this lab is where the three meet: the body draws, the space shapes, the sound unfolds.': 'helleroid вивчала танець, архітектуру й музику. у цій лабораторії вони зустрічаються: тіло малює, простір формує, звук розгортається.',
-    "· kick, hats, claps, bass, voice and atmosphere cut from helleroid's track, all in time at 136 bpm": '· бочка, хети, клепи, бас, голос і атмосфера, вирізані з треку helleroid, усе в такт на 136 bpm',
+    'kicks': 'бочки',
+    '· five kicks: dub, click, 808, digi and rumble': '· пʼять бочок: даб, клік, 808, digi і гул',
+    "· hats, claps, bass, voice and atmosphere cut from helleroid's track, all in time at 136 bpm": '· хети, клепи, бас, голос і атмосфера, вирізані з треку helleroid, усе в такт на 136 bpm',
     "· long, short, deep, sliding and soft bass notes from helleroid's bass intro": '· довгі, короткі, глибокі, ковзні й мʼякі басові ноти з bass intro від helleroid',
     '· birds, wood and water, made live in your browser': '· птахи, дерево й вода, створені наживо у твоєму браузері',
     'tap': 'торкнись',

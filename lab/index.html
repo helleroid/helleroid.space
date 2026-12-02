@@ -92,7 +92,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
     <h1>sound<br>space<br>lab</h1>
     <p>by helleroid · test version</p>
     <p>helleroid studied dance, architecture and music. this lab is where the three meet: the body draws, the space shapes, the sound unfolds.</p>
-    <ul class="how"><li><b>tebe nema</b> · kick, hats, claps, bass, voice and atmosphere cut from helleroid's track, all in time at 136 bpm</li><li><b>bass intro</b> · long, short, deep, sliding and soft bass notes from helleroid's bass intro</li><li><b>nature</b> · birds, wood and water, made live in your browser</li><li><b>tap</b> · place a sound somewhere in the space</li><li><b>draw</b> · the sound travels along your gesture, at the speed you drew it</li><li><b>drag the ear</b> · walk through the space and listen</li><li><b>volume, rhythm, pulse</b> · for each sound: how loud, whether it follows your line, the grid or chance, and how often it plays</li><li><b>eraser</b> · wipe away a line you drew</li><li><b>+ your sound</b> · bring a track or your voice and hear it in every space</li><li><b>change the space</b> · hear how architecture changes sound</li></ul>
+    <ul class="how"><li><b>kicks</b> · five kicks: dub, click, 808, digi and rumble</li><li><b>tebe nema</b> · hats, claps, bass, voice and atmosphere cut from helleroid's track, all in time at 136 bpm</li><li><b>bass intro</b> · long, short, deep, sliding and soft bass notes from helleroid's bass intro</li><li><b>nature</b> · birds, wood and water, made live in your browser</li><li><b>tap</b> · place a sound somewhere in the space</li><li><b>draw</b> · the sound travels along your gesture, at the speed you drew it</li><li><b>drag the ear</b> · walk through the space and listen</li><li><b>volume, rhythm, pulse</b> · for each sound: how loud, whether it follows your line, the grid or chance, and how often it plays</li><li><b>eraser</b> · wipe away a line you drew</li><li><b>+ your sound</b> · bring a track or your voice and hear it in every space</li><li><b>change the space</b> · hear how architecture changes sound</li></ul>
     <div class="btns"><button class="main" id="go">enter with headphones</button><button id="gospk">enter with speakers</button></div>
     <p class="small">headphones make the space real: left, right, near and far. no sound? turn the volume up.</p>
     <p class="small"><a href="../" style="color:var(--dim)">← back to helleroid space</a></p>
@@ -176,7 +176,6 @@ const SCALE = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33];
 /* tebe nema: short pieces cut from helleroid's track, all playing in time at 136 bpm */
 const BPM = 136, BEAT = 60 / BPM;
 const TRACK = [
-  {id:'kick', col:'#e7f584', files:['kick-dub'], div:1, off:0, gain:.6},
   {id:'hat', col:'#8fe3ff', files:['hat'], div:.5, off:.5, gain:.55},
   {id:'clap', col:'#efe6dc', files:['clap'], div:2, off:1, gain:.7},
   {id:'bass', col:'#ff8f7a', files:['bass-1', 'bass-2'], div:1, off:.5, gain:1},
@@ -191,7 +190,15 @@ const BASS = [
   {id:'b-slide', label:'slide', full:'bass slide', col:'#ff6fa0', dir:'bass-intro', files:['slide-1', 'slide-2', 'slide-3', 'slide-4'], div:4, off:.5, gain:.8},
   {id:'b-soft', label:'soft', full:'bass soft', col:'#ffc6d6', dir:'bass-intro', files:['soft-1', 'soft-2'], div:4, off:0, gain:.75}
 ];
-const SAMPLED = TRACK.concat(BASS);
+/* kicks: five kinds, each one its own sound */
+const KICKS = [
+  {id:'kick', label:'dub', full:'kick dub', col:'#e7f584', dir:'kicks', files:['dub'], div:1, off:0, gain:.6},
+  {id:'k-click', label:'click', full:'kick click', col:'#f5f0a8', dir:'kicks', files:['click'], div:1, off:0, gain:.69},
+  {id:'k-808', label:'808', full:'kick 808', col:'#ffd08a', dir:'kicks', files:['808'], div:1, off:0, gain:.53},
+  {id:'k-digi', label:'digi', full:'kick digi', col:'#b8f5d0', dir:'kicks', files:['digi'], div:1, off:0, gain:.66},
+  {id:'k-rumble', label:'rumble', full:'kick rumble', col:'#9fd18a', dir:'kicks', files:['rumble'], div:1, off:0, gain:.94}
+];
+const SAMPLED = KICKS.concat(TRACK, BASS);
 SAMPLED.forEach(m => { m.bufs = []; m.vol = 1; m.rhy = 'grid'; });
 MATS.forEach(m => { m.vol = 1; m.rhy = 'drawn'; });
 /* nature: birds, wood and water, made live in the browser */
@@ -205,7 +212,7 @@ const RHY = ['drawn', 'grid', 'random'], RHYTXT = {drawn:'rhythm: line', grid:'r
 const PULSES = [[.25, '1/16'], [.5, '1/8'], [1, '1/4'], [2, '1/2'], [4, '1 bar']];
 const OWNS = [];
 const shown = () => SAMPLED.concat(NATURE, MATS, OWNS);
-let space = SPACES[1], mat = TRACK[0], note = 0, speakers = false;
+let space = SPACES[1], mat = KICKS[0], note = 0, speakers = false;
 tint(space);
 const L = {x:0, z:2};          // the ear, in metres (z = metres from the near wall)
 const voices = [], rings = [], flash = [];
@@ -472,7 +479,8 @@ $('#spaces').onclick = e => { const b = e.target.closest('button'); if (b) setSp
 const OWN = ['#ff6fa0', '#ffc6d6', '#e2688f', '#c06aa8'];
 function chips(){
   const chip = m => `<button data-id="${esc(m.id)}" aria-pressed="${m === mat}"><i style="background:${m.col}"></i>${esc(m.label || m.id)}</button>`;
-  $('#mats').innerHTML = '<span class="grp">helleroid · tebe nema</span>' + TRACK.map(chip).join('') +
+  $('#mats').innerHTML = '<span class="grp">kicks</span>' + KICKS.map(chip).join('') +
+    '<span class="grp">helleroid · tebe nema</span>' + TRACK.map(chip).join('') +
     '<span class="grp">helleroid · bass intro</span>' + BASS.map(chip).join('') +
     '<span class="grp">nature</span>' + NATURE.map(chip).join('') +
     '<span class="grp">synth</span>' + MATS.map(chip).join('') + OWNS.map(chip).join('') +
@@ -649,7 +657,7 @@ function draw(now, sec){
   cx.fillStyle = 'rgba(239,230,220,.75)'; cx.fillText(tr('you'), lx + 18, ly + 4);
 }
 requestAnimationFrame(frame);
-window.__lab = {voices, L, setSpace, SPACES, A, TRACK, BASS, NATURE, MATS};
+window.__lab = {voices, L, setSpace, SPACES, A, KICKS, TRACK, BASS, NATURE, MATS};
 }
 </script>
 </body>
