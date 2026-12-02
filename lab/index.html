@@ -41,7 +41,15 @@ button[aria-pressed=true]{background:var(--lime);color:#09080c;border-color:var(
 button i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
 #read{font-size:13px;color:var(--dim);text-align:center;min-height:20px;pointer-events:none}
 #read b{color:var(--ink);font-weight:400}
-#tools{display:flex;gap:6px;width:100%;align-items:center}
+#tools{display:flex;gap:6px;width:100%;align-items:center;flex-wrap:wrap}#mats{flex-basis:100%}
+#read{min-height:40px}
+#snd{display:flex;gap:6px;align-items:center;flex:none;overflow-x:auto;scrollbar-width:none;padding:2px}
+#snd::-webkit-scrollbar{display:none}
+#volw{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);min-height:44px;padding:0 4px 0 10px;border:1px solid rgba(239,230,220,.3);border-radius:999px;background:rgba(10,8,14,.6)}
+#vol{width:110px;height:44px;margin:0;accent-color:var(--lime);cursor:pointer}
+#note{margin:2px 0 0;font-size:12px;line-height:1.4;color:var(--dim);text-align:center;max-width:110ch}
+#note a{color:var(--ink);text-underline-offset:3px}
+#note a:hover{color:var(--lime)}
 .panel{position:fixed;z-index:5;inset:0;display:grid;place-items:center;padding:20px;background:rgba(6,5,9,.86);overflow:auto}
 .panel[hidden]{display:none}
 .card{max-width:560px;text-align:center}
@@ -59,8 +67,9 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
 .sheet li{margin:4px 0}
 @media(max-width:640px){
   #top{flex-wrap:wrap;row-gap:6px}#name{font-size:24px;flex:1}#spaces{order:3;flex-basis:100%}
-  #tools{flex-wrap:wrap}#mats{flex-basis:100%}
-  #read{font-size:12px}
+  #snd,#acts{flex-basis:100%}#vol{width:72px}#volw{font-size:11px;padding-left:8px}
+  #read{font-size:12px;min-height:54px}
+  #note{font-size:11px}
   button{padding:8px 12px;font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){#grain{display:none}}
@@ -73,7 +82,8 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
 <div class="bar" id="top"><a id="home" href="../" aria-label="back to helleroid space">←</a><span id="name">sound space lab</span><span id="test" title="this is a test version">test</span><div class="chips" id="spaces" role="group" aria-label="the space"></div><button id="aboutb">about the lab</button></div>
 <div class="bar" id="bottom">
   <div id="read" aria-live="off"></div>
-  <div id="tools"><div class="chips" id="mats" role="group" aria-label="the sound"></div><button id="listen" title="switch between headphones and speakers">headphones</button><button id="erase" aria-pressed="false" title="wipe away lines you drew">eraser</button><button id="undo">undo</button><button id="clear">clear</button><button id="howb">how space shapes sound</button></div>
+  <div id="tools"><div class="chips" id="mats" role="group" aria-label="the sound"></div><div id="snd" role="group" aria-label="the chosen sound"><label id="volw"><span>volume</span><input type="range" id="vol" min="0" max="1.5" step="0.01" value="1" aria-label="volume of the chosen sound"></label><button id="rhy" title="how this sound finds its rhythm: from your line, on the grid, or by chance">rhythm: grid</button><button id="pulse" title="how often this sound plays">pulse 1/4</button></div><div class="chips" id="acts"><button id="listen" title="switch between headphones and speakers">headphones</button><button id="erase" aria-pressed="false" title="wipe away lines you drew">eraser</button><button id="undo">undo</button><button id="clear">clear</button><button id="howb">how space shapes sound</button></div></div>
+  <p id="note">helleroid is adding new sounds right now · which of her tracks would you love to play with? tell her on <a href="https://www.instagram.com/_helleroid/" target="_blank" rel="noopener">instagram</a></p>
 </div>
 
 <section class="panel" id="intro">
@@ -81,7 +91,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
     <h1>sound<br>space<br>lab</h1>
     <p>by helleroid · test version</p>
     <p>helleroid studied dance, architecture and music. this lab is where the three meet: the body draws, the space shapes, the sound unfolds.</p>
-    <ul class="how"><li><b>tebe nema</b> · kick, hats, claps, bass, voice and atmosphere cut from helleroid's track, all in time at 136 bpm</li><li><b>tap</b> · place a sound somewhere in the space</li><li><b>draw</b> · the sound travels along your gesture, at the speed you drew it</li><li><b>drag the ear</b> · walk through the space and listen</li><li><b>eraser</b> · wipe away a line you drew</li><li><b>+ your sound</b> · bring a track or your voice and hear it in every space</li><li><b>change the space</b> · hear how architecture changes sound</li></ul>
+    <ul class="how"><li><b>tebe nema</b> · kick, hats, claps, bass, voice and atmosphere cut from helleroid's track, all in time at 136 bpm</li><li><b>tap</b> · place a sound somewhere in the space</li><li><b>draw</b> · the sound travels along your gesture, at the speed you drew it</li><li><b>drag the ear</b> · walk through the space and listen</li><li><b>volume, rhythm, pulse</b> · for each sound: how loud, whether it follows your line, the grid or chance, and how often it plays</li><li><b>eraser</b> · wipe away a line you drew</li><li><b>+ your sound</b> · bring a track or your voice and hear it in every space</li><li><b>change the space</b> · hear how architecture changes sound</li></ul>
     <div class="btns"><button class="main" id="go">enter with headphones</button><button id="gospk">enter with speakers</button></div>
     <p class="small">headphones make the space real: left, right, near and far. no sound? turn the volume up.</p>
     <p class="small"><a href="../" style="color:var(--dim)">← back to helleroid space</a></p>
@@ -151,8 +161,8 @@ function clampIn(sp, x, z){
 }
 const inside = (sp, x, z) => { const [a, b] = clampIn(sp, x, z); return Math.abs(a - x) < 1e-6 && Math.abs(b - z) < 1e-6; };
 const MATS = [
-  {id:'bell', col:'#e7f584', every:1.5}, {id:'drop', col:'#8fe3ff', every:.38}, {id:'glass', col:'#c9b8ff', every:1.1},
-  {id:'breath', col:'#efe6dc', every:2}, {id:'string', col:'#ff8f7a', every:.95}
+  {id:'bell', col:'#e7f584', div:2, off:0}, {id:'drop', col:'#8fe3ff', div:.5, off:0}, {id:'glass', col:'#c9b8ff', div:1, off:.5},
+  {id:'breath', col:'#efe6dc', div:4, off:0}, {id:'string', col:'#ff8f7a', div:1, off:0}
 ];
 /* every space keeps helleroid's pink fluid; the space only tints it */
 const PINK = ['#070309','#300a20','#a52670','#e2688f','#ffc6d6'].map(rgb);
@@ -169,7 +179,11 @@ const TRACK = [
   {id:'voice', col:'#ff6fa0', files:['voice-1', 'voice-2', 'voice-3', 'voice-4', 'voice-5'], div:4, off:0, gain:.9},
   {id:'atmo', col:'#c9b8ff', files:['atmo'], div:4, off:0, gain:.7}
 ];
-TRACK.forEach(m => m.bufs = []);
+TRACK.forEach(m => { m.bufs = []; m.vol = 1; m.rhy = 'grid'; });
+MATS.forEach(m => { m.vol = 1; m.rhy = 'drawn'; });
+/* rhythm: from your line, on the grid, or by chance. pulse: how often */
+const RHY = ['drawn', 'grid', 'random'], RHYTXT = {drawn:'rhythm: line', grid:'rhythm: grid', random:'rhythm: random'};
+const PULSES = [[.25, '1/16'], [.5, '1/8'], [1, '1/4'], [2, '1/2'], [4, '1 bar']];
 const OWNS = [];
 const shown = () => TRACK.concat(MATS, OWNS);
 let space = SPACES[1], mat = TRACK[0], note = 0, speakers = false;
@@ -182,7 +196,7 @@ let last = null;               // the sound the readout describes
 let W = 0, H = 0, DPR = 1, RSz = .5, view = {s:1, ox:0, oy:0};
 const fx = $('#fx'), ov = $('#ov'), cx = ov.getContext('2d');
 function fit(){
-  const top = W < 640 ? 122 : 70, bot = W < 640 ? 178 : 112, m = W < 640 ? 18 : 40;
+  const top = ($('#top').offsetHeight || 70) + 6, bot = ($('#bottom').offsetHeight || 140) + 6, m = W < 640 ? 18 : 40;
   const aw = W - 2 * m, ah = H - top - bot, s = Math.min(aw / space.w, ah / space.d);
   view = {s, ox: W / 2, oy: top + (ah + space.d * s) / 2};   // oy = screen y of the near wall
 }
@@ -367,21 +381,27 @@ ov.addEventListener('pointerup', release); ov.addEventListener('pointercancel', 
 
 function tap(x, z){
   if (mat.buf) return path([[x, z, 0]]);   // your own sound stays where you tap it and keeps playing
-  const v = source(), f = SCALE[note % SCALE.length], t = A.ctx.currentTime + .01, d = place(v, x, z, true);
-  strike(v, mat, f, t); voiceDone(v); note++;
-  rings.push({x, z, t:performance.now(), col:mat.col}); last = {x, z, mat}; flash.push({x, z, a:1});
+  const v = source(), f = SCALE[note % SCALE.length], now = A.ctx.currentTime + .01, d = place(v, x, z, true);
+  const t = mat.rhy === 'grid' ? gridNext(mat, now) : now, m = mat;   // on the grid, a tap waits for the next pulse
+  v.in.gain.value = mat.vol; strike(v, mat, f, t); voiceDone(v); note++;
+  setTimeout(() => { rings.push({x, z, t:performance.now(), col:m.col}); flash.push({x, z, a:1}); }, Math.max(0, (t - A.ctx.currentTime) * 1000)); last = {x, z, mat};
 }
 function path(pts){
   if (voices.length >= 6) drop(voices[0]);
   const T = Math.max(.6, pts[pts.length - 1][2]), f = SCALE[note % SCALE.length]; note++;
   const v = {pts, T, mat, f, src:source(), x:pts[0][0], z:pts[0][1], born:performance.now(), next:0, glow:0};
-  place(v.src, v.x, v.z, true); voices.push(v); last = {v, mat};
+  v.src.in.gain.value = mat.vol; place(v.src, v.x, v.z, true); voices.push(v); last = {v, mat};
   if (mat.buf){
     const C = A.ctx; v.node = C.createBufferSource(); v.node.buffer = mat.buf; v.node.loop = true;
     v.an = C.createAnalyser(); v.an.fftSize = 512; v.lv = new Float32Array(512); v.node.connect(v.src.in); v.node.connect(v.an);
     v.node.start(C.currentTime + .02, mat.off || 0); mat.off = ((mat.off || 0) + 7.3) % mat.buf.duration;   // the next copy starts elsewhere in the track
     rings.push({x: v.x, z: v.z, t: performance.now(), col: mat.col});
   }
+}
+function gridNext(m, from){ const g = BEAT * m.div; return A.t0 + (Math.ceil((from - A.t0) / g - m.off) + m.off) * g; }
+function hit(v, t){
+  strike(v.src, v.mat, v.f, t);
+  setTimeout(() => { v.glow = 1; rings.push({x:v.x, z:v.z, t:performance.now(), col:v.mat.col, small:true}); }, Math.max(0, (t - A.ctx.currentTime) * 1000));
 }
 function drop(v){ const i = voices.indexOf(v); if (i >= 0) voices.splice(i, 1); if (v.node){ try { v.node.stop(); } catch (e) {} } voiceDone(v.src); }
 $('#undo').onclick = () => { if (voices.length) drop(voices[voices.length - 1]); };
@@ -401,7 +421,7 @@ chips();
 $('#mats').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.add){ $('#ownfile').click(); return; }
-  mat = shown().find(m => m.id === b.dataset.id); $$('#mats button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  mat = shown().find(m => m.id === b.dataset.id); $$('#mats button').forEach(x => x.setAttribute('aria-pressed', x === b)); sndUI();
 };
 $('#mats').addEventListener('change', async e => {
   const f = e.target.files && e.target.files[0]; if (!f || !A.ctx) return;
@@ -409,11 +429,33 @@ $('#mats').addEventListener('change', async e => {
   try {
     const buf = await A.ctx.decodeAudioData(await f.arrayBuffer());
     const n = OWNS.length, label = f.name.replace(/\.[^.]+$/, '').toLowerCase().slice(0, 16);
-    const m = {id: 'own' + Date.now(), label, col: OWN[n % OWN.length], buf, every: 1};
-    OWNS.push(m); mat = m; chips();
+    const m = {id: 'own' + Date.now(), label, col: OWN[n % OWN.length], buf, vol: 1};
+    OWNS.push(m); mat = m; chips(); sndUI();
     say(label + ' is ready: tap to place it in the space, draw to make it travel.');
   } catch (err) { $('#read').textContent = 'this file could not be opened. try an mp3, m4a or wav.'; }
 });
+const nm = m => m.label || m.id;
+function sndUI(){
+  const own = !!mat.buf;
+  $('#vol').value = mat.vol; $('#vol').setAttribute('aria-label', 'volume of ' + nm(mat));
+  $('#rhy').hidden = $('#pulse').hidden = own;
+  if (!own){ $('#rhy').textContent = RHYTXT[mat.rhy]; $('#pulse').textContent = 'pulse ' + (PULSES.find(p => p[0] === mat.div) || PULSES[2])[1]; }
+}
+sndUI();
+const resync = m => voices.forEach(v => { if (v.mat === m){ v.nextT = undefined; v.px = undefined; } });
+$('#vol').oninput = () => {
+  mat.vol = +$('#vol').value;
+  if (A.ctx) voices.forEach(v => { if (v.mat === mat) v.src.in.gain.setTargetAtTime(mat.vol, A.ctx.currentTime, .03); });
+};
+$('#rhy').onclick = () => {
+  mat.rhy = RHY[(RHY.indexOf(mat.rhy) + 1) % RHY.length]; resync(mat); sndUI();
+  say(nm(mat) + (mat.rhy === 'drawn' ? ': your line is the rhythm. faster, longer lines play more, every turn is a hit'
+    : mat.rhy === 'grid' ? ': on the grid, in time with the pulse of tebe nema' : ': random, it plays when it wants'), 5000);
+};
+$('#pulse').onclick = () => {
+  const i = PULSES.findIndex(p => p[0] === mat.div); mat.div = PULSES[(i + 1) % PULSES.length][0]; mat.off = 0; resync(mat); sndUI();
+  say(nm(mat) + ': pulse ' + PULSES.find(p => p[0] === mat.div)[1] + (mat.rhy === 'drawn' ? ', the hits sit closer or further apart along your line' : ', smaller plays more often'));
+};
 const enter = sp => { $('#intro').hidden = true; try { audioStart(); setListen(sp); } catch (err) { $('#read').textContent = 'sound could not start in this browser.'; } };
 $('#go').onclick = () => enter(false); $('#gospk').onclick = () => enter(true);
 $('#listen').onclick = () => setListen(!speakers);
@@ -426,7 +468,8 @@ let lastRead = 0;
 function frame(now){
   requestAnimationFrame(frame);
   if (A.ctx) voices.forEach(v => {
-    const age = (now - v.born) / 1000, ph = age % (2 * v.T), tt = ph < v.T ? ph : 2 * v.T - ph;   // there and back again, at the speed it was drawn
+    const m = v.mat, T = m.rhy === 'grid' && !v.node ? Math.max(BEAT, Math.round(v.T / BEAT) * BEAT) : v.T;   // on the grid, the journey fits the pulse
+    const age = (now - v.born) / 1000, ph = age % (2 * T), leg = ph < T, tt = leg ? ph : 2 * T - ph;   // there and back again, at the speed it was drawn
     if (v.pts.length > 1){
       let i = 1; while (i < v.pts.length - 1 && v.pts[i][2] < tt) i++;
       const a = v.pts[i - 1], b = v.pts[i], k = clamp((tt - a[2]) / Math.max(1e-3, b[2] - a[2]));
@@ -438,17 +481,24 @@ function frame(now){
       if (age >= v.next && lvl > .25){ v.next = age + .45; rings.push({x:v.x, z:v.z, t:now, col:v.mat.col, small:true}); }
       return;
     }
-    if (v.mat.bufs){
-      const C = A.ctx, grid = BEAT * v.mat.div;
-      if (v.nextT === undefined){ const k = Math.ceil((C.currentTime + .05 - A.t0) / grid - v.mat.off); v.nextT = A.t0 + (k + v.mat.off) * grid; }
-      while (v.nextT < C.currentTime + .12){
-        if (v.nextT > C.currentTime - .01){ strike(v.src, v.mat, v.f, v.nextT); const at = v.nextT; setTimeout(() => { v.glow = 1; rings.push({x:v.x, z:v.z, t:performance.now(), col:v.mat.col, small:true}); }, Math.max(0, (at - C.currentTime) * 1000)); }
-        v.nextT += grid;
-      }
-      v.glow = Math.max(0, v.glow - .03); return;
+    const C = A.ctx, ct = C.currentTime;
+    if (m.rhy === 'drawn'){   // the line is the rhythm: a hit every few metres travelled, and at every turn
+      if (v.px === undefined){ v.px = v.x; v.pz = v.z; v.acc = 0; v.leg = leg; v.lastHit = 0; hit(v, ct + .02); v.lastHit = ct; }
+      v.acc += Math.hypot(v.x - v.px, v.z - v.pz); v.px = v.x; v.pz = v.z;
+      const step = 1.6 * m.div; let go = false;
+      if (leg !== v.leg){ v.leg = leg; v.acc = 0; go = true; }
+      else if (v.acc >= step){ v.acc = Math.min(v.acc - step, step); go = true; }
+      if (go && ct - v.lastHit > .07){ v.lastHit = ct; hit(v, ct + .02); }
+    } else if (m.rhy === 'grid'){   // quantised to the pulse
+      const grid = BEAT * m.div;
+      if (v.nextT === undefined) v.nextT = gridNext(m, ct + .05);
+      while (v.nextT < ct + .12){ if (v.nextT > ct - .01) hit(v, v.nextT); v.nextT += grid; }
+    } else {   // by chance: loose gaps around the pulse, sometimes a silence
+      const base = BEAT * m.div;
+      if (v.nextT === undefined) v.nextT = ct + .05 + Math.random() * base;
+      while (v.nextT < ct + .12){ if (v.nextT > ct - .01 && Math.random() > .2) hit(v, v.nextT); v.nextT += base * (.3 + Math.random() * 1.7); }
     }
-    if (age >= v.next){ v.next = age + v.mat.every * (.85 + Math.random() * .3); strike(v.src, v.mat, v.f, A.ctx.currentTime + .02); v.glow = 1; rings.push({x:v.x, z:v.z, t:now, col:v.mat.col, small:true}); }
-    v.glow = Math.max(0, v.glow - .02);
+    v.glow = Math.max(0, v.glow - .03);
   });
   if (now - lastRead > 150){ lastRead = now; readout(); }
   draw(now, now / 1000);
@@ -525,7 +575,7 @@ function draw(now, sec){
   cx.fillStyle = 'rgba(239,230,220,.75)'; cx.fillText('you', lx + 18, ly + 4);
 }
 requestAnimationFrame(frame);
-window.__lab = {voices, L, setSpace, SPACES, A, TRACK};
+window.__lab = {voices, L, setSpace, SPACES, A, TRACK, MATS};
 }
 </script>
 </body>
