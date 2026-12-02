@@ -32,6 +32,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #test{font-size:11px;color:#09080c;background:var(--lime);border-radius:999px;padding:2px 8px;margin-left:-2px;flex:none}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;padding:2px}
 .chips::-webkit-scrollbar{display:none}
+.grp{flex:none;align-self:center;font-size:11px;color:var(--dim);white-space:nowrap;padding:0 2px 0 6px;border-left:1px solid rgba(239,230,220,.25)}
+.grp:first-child{border-left:0;padding-left:2px}
 button{font:14px var(--mono);color:var(--ink);background:rgba(10,8,14,.6);border:1px solid rgba(239,230,220,.3);border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer;white-space:nowrap;flex:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 button:hover{border-color:var(--lime)}
 button:focus-visible{outline:1px dashed var(--lime);outline-offset:3px}
@@ -71,7 +73,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
 <div class="bar" id="top"><a id="home" href="../" aria-label="back to helleroid space">←</a><span id="name">sound space lab</span><span id="test" title="this is a test version">test</span><div class="chips" id="spaces" role="group" aria-label="the space"></div><button id="aboutb">about the lab</button></div>
 <div class="bar" id="bottom">
   <div id="read" aria-live="off"></div>
-  <div id="tools"><div class="chips" id="mats" role="group" aria-label="the sound"></div><button id="listen" title="switch between headphones and speakers">headphones</button><button id="setb" title="switch between sounds from tebe nema and the synth sounds">tebe nema</button><button id="erase" aria-pressed="false" title="wipe away lines you drew">eraser</button><button id="undo">undo</button><button id="clear">clear</button><button id="howb">how space shapes sound</button></div>
+  <div id="tools"><div class="chips" id="mats" role="group" aria-label="the sound"></div><button id="listen" title="switch between headphones and speakers">headphones</button><button id="erase" aria-pressed="false" title="wipe away lines you drew">eraser</button><button id="undo">undo</button><button id="clear">clear</button><button id="howb">how space shapes sound</button></div>
 </div>
 
 <section class="panel" id="intro">
@@ -80,8 +82,6 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
     <p>by helleroid · test version</p>
     <p>helleroid studied dance, architecture and music. this lab is where the three meet: the body draws, the space shapes, the sound unfolds.</p>
     <ul class="how"><li><b>tebe nema</b> · kick, hats, claps, bass, voice and atmosphere cut from helleroid's track, all in time at 136 bpm</li><li><b>tap</b> · place a sound somewhere in the space</li><li><b>draw</b> · the sound travels along your gesture, at the speed you drew it</li><li><b>drag the ear</b> · walk through the space and listen</li><li><b>eraser</b> · wipe away a line you drew</li><li><b>+ your sound</b> · bring a track or your voice and hear it in every space</li><li><b>change the space</b> · hear how architecture changes sound</li></ul>
-    <p class="small" style="margin-top:18px">play with</p>
-    <div class="btns" id="pick" style="margin-top:6px"><button data-set="tebe nema" aria-pressed="true">tebe nema · helleroid's track</button><button data-set="synth" aria-pressed="false">synth sounds</button></div>
     <div class="btns"><button class="main" id="go">enter with headphones</button><button id="gospk">enter with speakers</button></div>
     <p class="small">headphones make the space real: left, right, near and far. no sound? turn the volume up.</p>
     <p class="small"><a href="../" style="color:var(--dim)">← back to helleroid space</a></p>
@@ -171,8 +171,7 @@ const TRACK = [
 ];
 TRACK.forEach(m => m.bufs = []);
 const OWNS = [];
-let set = 'tebe nema';
-const shown = () => (set === 'synth' ? MATS : TRACK).concat(OWNS);
+const shown = () => TRACK.concat(MATS, OWNS);
 let space = SPACES[1], mat = TRACK[0], note = 0, speakers = false;
 tint(space);
 const L = {x:0, z:2};          // the ear, in metres (z = metres from the near wall)
@@ -393,7 +392,9 @@ $('#spaces').innerHTML = SPACES.map(s => `<button data-id="${s.id}" aria-pressed
 $('#spaces').onclick = e => { const b = e.target.closest('button'); if (b) setSpace(SPACES.find(s => s.id === b.dataset.id)); };
 const OWN = ['#ff6fa0', '#ffc6d6', '#e2688f', '#c06aa8'];
 function chips(){
-  $('#mats').innerHTML = shown().map(m => `<button data-id="${esc(m.id)}" aria-pressed="${m === mat}"><i style="background:${m.col}"></i>${esc(m.label || m.id)}</button>`).join('') +
+  const chip = m => `<button data-id="${esc(m.id)}" aria-pressed="${m === mat}"><i style="background:${m.col}"></i>${esc(m.label || m.id)}</button>`;
+  $('#mats').innerHTML = '<span class="grp">helleroid · tebe nema</span>' + TRACK.map(chip).join('') +
+    '<span class="grp">synth</span>' + MATS.map(chip).join('') + OWNS.map(chip).join('') +
     '<button data-add="1" title="use a track or your voice from this device">+ your sound</button><input type="file" id="ownfile" accept="audio/*" hidden>';
 }
 chips();
@@ -414,9 +415,6 @@ $('#mats').addEventListener('change', async e => {
   } catch (err) { $('#read').textContent = 'this file could not be opened. try an mp3, m4a or wav.'; }
 });
 const enter = sp => { $('#intro').hidden = true; try { audioStart(); setListen(sp); } catch (err) { $('#read').textContent = 'sound could not start in this browser.'; } };
-const useSet = v => { set = v; $('#setb').textContent = set; mat = shown()[0]; chips(); $$('#pick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.set === set)); };
-$('#setb').onclick = () => useSet(set === 'synth' ? 'tebe nema' : 'synth');
-$('#pick').onclick = e => { const b = e.target.closest('button'); if (b) useSet(b.dataset.set); };
 $('#go').onclick = () => enter(false); $('#gospk').onclick = () => enter(true);
 $('#listen').onclick = () => setListen(!speakers);
 $('#aboutb').onclick = () => { $('#about').hidden = false; };
