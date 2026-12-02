@@ -59,6 +59,7 @@ a{color:var(--rose);text-underline-offset:3px}
 @keyframes drift{to{transform:translate(var(--fx,4px),var(--fy,-7px)) rotate(var(--fr,.5deg))}}
 .lab{position:absolute;pointer-events:none;width:max-content;max-width:15ch}
 .lab b{display:block;font:400 clamp(19px,1.75vw,27px)/1 var(--goth);letter-spacing:.01em;color:var(--cream);white-space:nowrap}
+html[lang=uk] .lab b{white-space:normal}
 .lab i{display:block;font:normal clamp(11px,.9vw,13px)/1.35 var(--type);color:var(--dim)}
 .lab.below{left:0;top:calc(100% + 6px)}
 .ring .lab.below{left:42%}
@@ -145,6 +146,7 @@ a{color:var(--rose);text-underline-offset:3px}
   .portal,.portal.through,#room{transition:none}
 }
 </style>
+<script src="lang.js"></script>
 </head>
 <body>
 <canvas id="fluid" aria-hidden="true"></canvas>
@@ -182,6 +184,8 @@ a{color:var(--rose);text-underline-offset:3px}
 <script>
 {
 const DATA = window.HELLEROID || {entrance:{}, portals:[]};
+if (window.ukPortals) ukPortals(DATA.portals);
+const tr = window.tr || (s => s), UKR = window.LANG === 'uk';
 /* her front page draft: where each portal sits. land = her landscape screen, port = the same space re-placed for phones.
    l/t/w are fractions of the stage; open = the drawn opening [cx, cy, rx, ry (fractions of the sprite width), angle] */
 const SHAPE = {
@@ -221,7 +225,7 @@ sprite($('#title .ink'), 'front/title', '1160/190');
 const placed = DATA.portals.filter(p => p.shape && SHAPE[p.shape]);
 const loose = DATA.portals.filter(p => !p.shape || !SHAPE[p.shape]);
 $('#stage').insertAdjacentHTML('beforeend', placed.map((p,i) => {
-  const sub = p.kind === 'release' ? esc(String(p.when).replace(/^.* (\d{4})$/, '$1')) + ' · ' + esc(Object.keys(p.tags || {}).slice(0,2).join(' · ')) : esc(p.line || '');
+  const sub = p.kind === 'release' ? esc(String(p.when).replace(/^.* (\d{4})$/, '$1')) + ' · ' + esc(Object.keys(p.tags || {}).slice(0,2).map(tr).join(' · ')) : esc(p.line || '');
   return '<button class="portal it ' + esc(p.shape) + (p.sealed ? ' sealed' : '') + '" data-id="' + esc(p.id) + '" data-shape="' + esc(p.shape) + '" style="--dur:' + (8 + i * 1.3 % 5).toFixed(1) + 's;--fx:' + (i % 2 ? -4 : 5) + 'px;--fy:' + (-5 - i % 4 * 2) + 'px">' +
     '<span class="float"><span class="ink"></span></span><span class="lab"><b>' + esc(p.title) + '</b><i>' + sub + '</i></span></button>';
 }).join(''));
@@ -232,7 +236,8 @@ document.querySelectorAll('.portal').forEach(el => {
   ink.style.setProperty('--raw', 'url(assets/front/raw/' + s + '.webp)');
 });
 addEventListener('load', () => setTimeout(() => Object.keys(SHAPE).forEach(s => { new Image().src = 'assets/front/raw/' + s + '.webp'; }), 1200));
-$('#corner').innerHTML = loose.map(p => '<a href="#' + esc(p.id) + '" data-id="' + esc(p.id) + '">~ ' + esc(p.title) + '</a>').join('');
+$('#corner').innerHTML = loose.map(p => '<a href="#' + esc(p.id) + '" data-id="' + esc(p.id) + '">~ ' + esc(p.title) + '</a>').join('') +
+  (UKR ? '<a href="?lang=en" data-lang="en" lang="en">~ english</a>' : '<a href="?lang=uk" data-lang="uk" lang="uk">~ українською</a>');
 
 const cur = $('#cpaths');
 let mode = '';
@@ -277,7 +282,8 @@ function applyFilter(){
     if (p.kind === 'release' && s >= 0.5) hits++;
   });
   document.querySelectorAll('#freq button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f ? chosen.has(b.dataset.f) : !chosen.size));
-  $('#resonance').textContent = chosen.size ? hits + (hits === 1 ? ' portal resonates' : ' portals resonate') + ' with ' + [...chosen].join(' + ') : '';
+  const ukn = n => n % 10 === 1 && n % 100 !== 11 ? ' портал резонує' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? ' портали резонують' : ' порталів резонують';
+  $('#resonance').textContent = !chosen.size ? '' : UKR ? hits + ukn(hits) + ': ' + [...chosen].map(tr).join(' + ') : hits + (hits === 1 ? ' portal resonates' : ' portals resonate') + ' with ' + [...chosen].join(' + ');
 }
 $('#freq').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const f = b.dataset.f;
@@ -290,7 +296,7 @@ applyFilter();
 const S = {kind:null, playing:false, bpm:0, widget:null, audio:null, analyser:null, buf:null};
 const ICON = {play:'M3 1.5v13l11-6.5z', pause:'M3 1.5h3.5v13H3zM9.5 1.5H13v13H9.5z'};
 function setBar(title, src, url){
-  $('#nowt').innerHTML = title ? 'now sounding · <b>' + esc(title) + '</b>' : '';
+  $('#nowt').innerHTML = title ? esc(tr('now sounding')) + ' · <b>' + esc(title) + '</b>' : '';
   if (url){ $('#src').href = url; $('#src').textContent = src; }
 }
 function setPlaying(on){
@@ -342,7 +348,7 @@ const bcEmbed = bc => 'https://bandcamp.com/EmbeddedPlayer/album=' + encodeURICo
 const dock = document.createElement('div'); dock.id = 'bcdock'; document.body.appendChild(dock);
 const bcFrames = {};
 function bcFrame(p){
-  if (!bcFrames[p.id]){ const f = document.createElement('iframe'); f.title = p.title + ' on bandcamp'; f.allow = 'autoplay'; f.dataset.id = p.id; f.src = bcEmbed(p.bandcamp); dock.appendChild(f); bcFrames[p.id] = f; }
+  if (!bcFrames[p.id]){ const f = document.createElement('iframe'); f.title = p.title + (UKR ? ' на bandcamp' : ' on bandcamp'); f.allow = 'autoplay'; f.dataset.id = p.id; f.src = bcEmbed(p.bandcamp); dock.appendChild(f); bcFrames[p.id] = f; }
   return bcFrames[p.id];
 }
 function dockSync(){
@@ -378,8 +384,8 @@ function roomHTML(p){
     h += '</div>';
     if (p.bandcamp && p.bandcamp.url) h += '<p class="links"><a href="' + esc(p.bandcamp.url) + '">listen and buy on bandcamp</a></p>';
   }
-  if (p.gallery) h += '<div class="gallery">' + p.gallery.map(g => '<img loading="lazy" alt="drawing: ' + esc(g.replace(/-/g,' ')) + '" src="assets/works/' + esc(g) + '.webp">').join('') + '</div>';
-  if (p.episodes) h += '<ul class="eps">' + p.episodes.map((e,i) => '<li class="ep">' + (e.soundcloud ? '<button class="go" data-ep="' + i + '" aria-pressed="' + (S.url === e.soundcloud && S.playing) + '" aria-label="play ' + esc(e.title) + '"><svg viewBox="0 0 16 16"><path d="' + (S.url === e.soundcloud && S.playing ? ICON.pause : ICON.play) + '"/></svg></button>' : '<a class="go" href="' + esc(e.link) + '" aria-label="listen to ' + esc(e.title) + ' on the station"><svg viewBox="0 0 16 16"><path d="M4 2h10v10h-2V5.4l-8.3 8.3-1.4-1.4L10.6 4H4z"/></svg></a>') + '<span><b>' + esc(e.title) + '</b><i>' + esc([e.by, e.when, e.note].filter(Boolean).join(' · ')) + '</i>' + (e.soundcloud ? '<a href="' + esc(e.soundcloud) + '">open on soundcloud</a>' : e.link ? '<a href="' + esc(e.link) + '">' + esc(e.linkLabel || 'listen on the station') + '</a>' : '') + '</span></li>').join('') + '</ul>';
+  if (p.gallery) h += '<div class="gallery">' + p.gallery.map(g => '<img loading="lazy" alt="' + esc(tr('drawing')) + ': ' + esc(g.replace(/-/g,' ')) + '" src="assets/works/' + esc(g) + '.webp">').join('') + '</div>';
+  if (p.episodes) h += '<ul class="eps">' + p.episodes.map((e,i) => '<li class="ep">' + (e.soundcloud ? '<button class="go" data-ep="' + i + '" aria-pressed="' + (S.url === e.soundcloud && S.playing) + '" aria-label="' + esc(tr('play')) + ' ' + esc(e.title) + '"><svg viewBox="0 0 16 16"><path d="' + (S.url === e.soundcloud && S.playing ? ICON.pause : ICON.play) + '"/></svg></button>' : '<a class="go" href="' + esc(e.link) + '" aria-label="' + (UKR ? 'слухати ' + esc(e.title) + ' на станції' : 'listen to ' + esc(e.title) + ' on the station') + '"><svg viewBox="0 0 16 16"><path d="M4 2h10v10h-2V5.4l-8.3 8.3-1.4-1.4L10.6 4H4z"/></svg></a>') + '<span><b>' + esc(e.title) + '</b><i>' + esc([e.by, e.when, e.note].filter(Boolean).join(' · ')) + '</i>' + (e.soundcloud ? '<a href="' + esc(e.soundcloud) + '">open on soundcloud</a>' : e.link ? '<a href="' + esc(e.link) + '">' + esc(e.linkLabel || 'listen on the station') + '</a>' : '') + '</span></li>').join('') + '</ul>';
   if (p.links) h += '<p class="links">' + p.links.map(l => '<a href="' + esc(l.url) + '">' + esc(l.label) + '</a>').join('') + '</p>';
   return h;
 }
@@ -433,7 +439,7 @@ $('#rbody').addEventListener('click', e => {
 function markEpisodes(){ document.querySelectorAll('#rbody [data-ep]').forEach(g => { const ep = current && current.episodes && current.episodes[+g.dataset.ep]; const on = !!(ep && S.url === ep.soundcloud && S.playing); g.setAttribute('aria-pressed', on); g.querySelector('path').setAttribute('d', on ? ICON.pause : ICON.play); }); }
 $('#stage').addEventListener('click', e => {
   const el = e.target.closest('.portal'); if (el) return openRoom(el.dataset.id, el);
-  const a = e.target.closest('#corner a'); if (a){ e.preventDefault(); openRoom(a.dataset.id); }
+  const a = e.target.closest('#corner a'); if (a){ e.preventDefault(); if (a.dataset.lang) return window.setLang ? setLang(a.dataset.lang) : (location.href = a.href); openRoom(a.dataset.id); }
 });
 const start = location.hash.slice(1);
 if (start && DATA.portals.some(p => p.id === start)) openRoom(start);

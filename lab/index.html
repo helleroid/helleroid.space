@@ -66,7 +66,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
 .sheet ul{margin:10px 0 0;padding-left:18px}
 .sheet li{margin:4px 0}
 @media(max-width:640px){
-  #top{flex-wrap:wrap;row-gap:6px}#name{font-size:24px;flex:1}#spaces{order:3;flex-basis:100%}
+  #top{flex-wrap:wrap;row-gap:6px}#name{font-size:20px;flex:1}#aboutb{font-size:12px;padding:8px 10px}#spaces{order:3;flex-basis:100%}
   #snd,#acts{flex-basis:100%}#vol{width:72px}#volw{font-size:11px;padding-left:8px}
   #read{font-size:12px;min-height:54px}
   #note{font-size:11px}
@@ -74,6 +74,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
 }
 @media(prefers-reduced-motion:reduce){#grain{display:none}}
 </style>
+<script src="../lang.js"></script>
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -91,10 +92,11 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
     <h1>sound<br>space<br>lab</h1>
     <p>by helleroid · test version</p>
     <p>helleroid studied dance, architecture and music. this lab is where the three meet: the body draws, the space shapes, the sound unfolds.</p>
-    <ul class="how"><li><b>tebe nema</b> · kick, hats, claps, bass, voice and atmosphere cut from helleroid's track, all in time at 136 bpm</li><li><b>tap</b> · place a sound somewhere in the space</li><li><b>draw</b> · the sound travels along your gesture, at the speed you drew it</li><li><b>drag the ear</b> · walk through the space and listen</li><li><b>volume, rhythm, pulse</b> · for each sound: how loud, whether it follows your line, the grid or chance, and how often it plays</li><li><b>eraser</b> · wipe away a line you drew</li><li><b>+ your sound</b> · bring a track or your voice and hear it in every space</li><li><b>change the space</b> · hear how architecture changes sound</li></ul>
+    <ul class="how"><li><b>tebe nema</b> · kick, hats, claps, bass, voice and atmosphere cut from helleroid's track, all in time at 136 bpm</li><li><b>bass intro</b> · long, short, deep, sliding and soft bass notes from helleroid's bass intro</li><li><b>nature</b> · birds, wood and water, made live in your browser</li><li><b>tap</b> · place a sound somewhere in the space</li><li><b>draw</b> · the sound travels along your gesture, at the speed you drew it</li><li><b>drag the ear</b> · walk through the space and listen</li><li><b>volume, rhythm, pulse</b> · for each sound: how loud, whether it follows your line, the grid or chance, and how often it plays</li><li><b>eraser</b> · wipe away a line you drew</li><li><b>+ your sound</b> · bring a track or your voice and hear it in every space</li><li><b>change the space</b> · hear how architecture changes sound</li></ul>
     <div class="btns"><button class="main" id="go">enter with headphones</button><button id="gospk">enter with speakers</button></div>
     <p class="small">headphones make the space real: left, right, near and far. no sound? turn the volume up.</p>
     <p class="small"><a href="../" style="color:var(--dim)">← back to helleroid space</a></p>
+    <p class="small"><a href="?lang=uk" class="langb" lang="uk" style="color:var(--dim)">українською</a></p>
   </div>
 </section>
 <section class="panel" id="about" hidden>
@@ -104,6 +106,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
     <p>helleroid believes creative practice is a way to explore ourselves, express ourselves and discover ourselves and the world. this is the seed of a creative interdisciplinary lab:</p>
     <ul><li>performances where the audience plays the space</li><li>classes and workshops where people play their way into sound, alone and together</li><li>partnerships with studios, music and tech companies who build the tools</li></ul>
     <p class="small">a test version, still growing. everything here is made live in your browser.</p>
+    <p class="small"><a href="?lang=uk" class="langb" lang="uk" style="color:var(--dim)">українською</a></p>
     <div class="btns"><button class="main" data-close>back to the space</button></div>
   </div>
 </section>
@@ -135,6 +138,7 @@ const $$ = s => [...document.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tr = window.tr || (t => t), UKR = window.LANG === 'uk', num = v => UKR ? String(v).replace('.', ',') : String(v);
 const rgb = h => { const v = parseInt(h.slice(1), 16); return [(v >> 16 & 255) / 255, (v >> 8 & 255) / 255, (v & 255) / 255]; };
 
 /* ---------- spaces: size in metres, echo tail, walls ---------- */
@@ -179,13 +183,28 @@ const TRACK = [
   {id:'voice', col:'#ff6fa0', files:['voice-1', 'voice-2', 'voice-3', 'voice-4', 'voice-5'], div:4, off:0, gain:.9},
   {id:'atmo', col:'#c9b8ff', files:['atmo'], div:4, off:0, gain:.7}
 ];
-TRACK.forEach(m => { m.bufs = []; m.vol = 1; m.rhy = 'grid'; });
+/* bass intro: long, short, deep, sliding and soft bass notes cut from helleroid's bass intro (f and g#) */
+const BASS = [
+  {id:'b-long', label:'long', full:'bass long', col:'#ff8f7a', dir:'bass-intro', files:['long-1', 'long-2', 'long-3', 'long-4'], div:4, off:0, gain:.85},
+  {id:'b-short', label:'short', full:'bass short', col:'#ffb38a', dir:'bass-intro', files:['short-1', 'short-2', 'short-3', 'short-4'], div:1, off:.5, gain:1},
+  {id:'b-deep', label:'deep', full:'bass deep', col:'#e2688f', dir:'bass-intro', files:['deep-1', 'deep-2', 'deep-3'], div:4, off:.5, gain:.9},
+  {id:'b-slide', label:'slide', full:'bass slide', col:'#ff6fa0', dir:'bass-intro', files:['slide-1', 'slide-2', 'slide-3', 'slide-4'], div:4, off:.5, gain:.8},
+  {id:'b-soft', label:'soft', full:'bass soft', col:'#ffc6d6', dir:'bass-intro', files:['soft-1', 'soft-2'], div:4, off:0, gain:.75}
+];
+const SAMPLED = TRACK.concat(BASS);
+SAMPLED.forEach(m => { m.bufs = []; m.vol = 1; m.rhy = 'grid'; });
 MATS.forEach(m => { m.vol = 1; m.rhy = 'drawn'; });
+/* nature: birds, wood and water, made live in the browser */
+const NATURE = [
+  {id:'birds', col:'#bfe8ff', div:2, off:0, vol:1, rhy:'random'},
+  {id:'wood', col:'#d39a6a', div:.5, off:0, vol:1, rhy:'drawn'},
+  {id:'water', col:'#5fd3e6', div:1, off:0, vol:1, rhy:'random'}
+];
 /* rhythm: from your line, on the grid, or by chance. pulse: how often */
 const RHY = ['drawn', 'grid', 'random'], RHYTXT = {drawn:'rhythm: line', grid:'rhythm: grid', random:'rhythm: random'};
 const PULSES = [[.25, '1/16'], [.5, '1/8'], [1, '1/4'], [2, '1/2'], [4, '1 bar']];
 const OWNS = [];
-const shown = () => TRACK.concat(MATS, OWNS);
+const shown = () => SAMPLED.concat(NATURE, MATS, OWNS);
 let space = SPACES[1], mat = TRACK[0], note = 0, speakers = false;
 tint(space);
 const L = {x:0, z:2};          // the ear, in metres (z = metres from the near wall)
@@ -271,7 +290,7 @@ function audioStart(){
   setSpace(space);
   A.t0 = C.currentTime;
   say('loading the sounds of tebe nema…');
-  Promise.all(TRACK.map(m => Promise.all(m.files.map(f => fetch('sounds/tebe-nema/' + f + '.wav').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => C.decodeAudioData(b)))).then(bs => { m.bufs = bs; })))
+  Promise.all(SAMPLED.map(m => Promise.all(m.files.map(f => fetch('sounds/' + (m.dir || 'tebe-nema') + '/' + f + '.wav').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => C.decodeAudioData(b)))).then(bs => { m.bufs = bs; })))
     .then(() => say('tebe nema is ready: tap to place a sound, draw to make it play in time along your line'))
     .catch(() => say('the tebe nema sounds could not load. the synth sounds still work.', 8000));
 }
@@ -332,6 +351,46 @@ function strike(v, m, f, t){
   if (m.id === 'breath'){ const end = env(.6, .35, 1.6); const s = C.createBufferSource(), bp = C.createBiquadFilter(); s.buffer = A.noise; s.loop = true; bp.type = 'bandpass'; bp.frequency.value = f * 4; bp.Q.value = 2.5; s.connect(bp); bp.connect(g); s.start(t, Math.random()); s.stop(end); }
   if (m.id === 'string'){ const end = env(.3, .004, 2.4); const o = C.createOscillator(), o2 = C.createOscillator(), lp = C.createBiquadFilter(); o.type = o2.type = 'sawtooth'; o.frequency.value = f; o2.frequency.value = f * 1.004;
     lp.type = 'lowpass'; lp.frequency.setValueAtTime(4200, t); lp.frequency.exponentialRampToValueAtTime(300, t + 1.8); o.connect(lp); o2.connect(lp); lp.connect(g); o.start(t); o2.start(t); o.stop(end); o2.stop(end); }
+  if (m.id === 'birds'){   // a little phrase of chirps: a trill, a two-note whistle or a falling call
+    g.gain.value = 3.4; const kind = Math.floor(Math.random() * 3), base = 2600 + Math.random() * 2200; let tt = t;
+    const n = kind === 0 ? 6 + Math.floor(Math.random() * 6) : kind === 1 ? 2 : 3 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++){
+      const d = kind === 0 ? .045 : kind === 1 ? .28 : .09 + Math.random() * .06;
+      const f1 = kind === 2 ? base * (1.25 - i * .08) : kind === 1 ? base * (i ? .82 : 1) : base * (1 + .05 * Math.sin(i));
+      const f2 = kind === 0 ? f1 * .7 : kind === 1 ? f1 * (i ? .9 : 1.18) : f1 * .62;
+      const o = C.createOscillator(), og = C.createGain(), vb = C.createOscillator(), vg = C.createGain();
+      o.frequency.setValueAtTime(f1, tt); o.frequency.exponentialRampToValueAtTime(f2, tt + d);
+      vb.frequency.value = 40 + Math.random() * 30; vg.gain.value = f1 * .03; vb.connect(vg); vg.connect(o.frequency);
+      og.gain.setValueAtTime(0, tt); og.gain.linearRampToValueAtTime(.16, tt + .006); og.gain.exponentialRampToValueAtTime(.0004, tt + d);
+      o.connect(og); og.connect(g); o.start(tt); vb.start(tt); o.stop(tt + d + .02); vb.stop(tt + d + .02);
+      tt += d + (kind === 0 ? .018 : .05 + Math.random() * .05);
+    }
+  }
+  if (m.id === 'wood'){   // a knock: a tiny burst of noise ringing in a few wooden modes, sometimes twice
+    g.gain.value = 1.6; const knocks = Math.random() < .25 ? 2 : 1, f0 = 330 + Math.random() * 420;
+    for (let k = 0; k < knocks; k++){
+      const tk = t + k * (.09 + Math.random() * .05), amp = k ? .55 : 1;
+      [[1, .5, .11], [2.57, .3, .06], [4.2, .16, .035], [6.1, .08, .02]].forEach(([r, a, dec]) => {
+        const o = C.createOscillator(), og = C.createGain(); o.frequency.value = f0 * r;
+        og.gain.setValueAtTime(a * amp, tk); og.gain.exponentialRampToValueAtTime(.0004, tk + dec); o.connect(og); og.connect(g); o.start(tk); o.stop(tk + dec + .02);
+      });
+      const s = C.createBufferSource(), bp = C.createBiquadFilter(), ng = C.createGain(); s.buffer = A.noise; bp.type = 'bandpass'; bp.frequency.value = f0 * 3; bp.Q.value = 1.2;
+      ng.gain.setValueAtTime(.5 * amp, tk); ng.gain.exponentialRampToValueAtTime(.0004, tk + .012); s.connect(bp); bp.connect(ng); ng.connect(g); s.start(tk, Math.random()); s.stop(tk + .03);
+    }
+  }
+  if (m.id === 'water'){   // bubbles: tiny tones that rise as they close, sometimes over a soft splash
+    g.gain.value = 2.2; const n = 1 + Math.floor(Math.random() * 4); let tt = t;
+    for (let i = 0; i < n; i++){
+      const fb = 450 + Math.random() * 950, d = .03 + Math.random() * .06, o = C.createOscillator(), og = C.createGain();
+      o.frequency.setValueAtTime(fb, tt); o.frequency.exponentialRampToValueAtTime(fb * (1.6 + Math.random() * .7), tt + d);
+      og.gain.setValueAtTime(0, tt); og.gain.linearRampToValueAtTime(.4, tt + .003); og.gain.exponentialRampToValueAtTime(.0004, tt + d + .03);
+      o.connect(og); og.connect(g); o.start(tt); o.stop(tt + d + .05); tt += .02 + Math.random() * .12;
+    }
+    if (Math.random() < .35){
+      const s = C.createBufferSource(), bp = C.createBiquadFilter(), ng = C.createGain(); s.buffer = A.noise; s.loop = true; bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = .7;
+      ng.gain.setValueAtTime(0, t); ng.gain.linearRampToValueAtTime(.12, t + .02); ng.gain.exponentialRampToValueAtTime(.0004, t + .5); s.connect(bp); bp.connect(ng); ng.connect(g); s.start(t, Math.random()); s.stop(t + .55);
+    }
+  }
   setTimeout(() => g.disconnect(), 4500);
 }
 function listenMode(v){ v.pan.panningModel = speakers ? 'equalpower' : 'HRTF'; v.pan.rolloffFactor = speakers ? .5 : 1.1; }
@@ -414,6 +473,8 @@ const OWN = ['#ff6fa0', '#ffc6d6', '#e2688f', '#c06aa8'];
 function chips(){
   const chip = m => `<button data-id="${esc(m.id)}" aria-pressed="${m === mat}"><i style="background:${m.col}"></i>${esc(m.label || m.id)}</button>`;
   $('#mats').innerHTML = '<span class="grp">helleroid · tebe nema</span>' + TRACK.map(chip).join('') +
+    '<span class="grp">helleroid · bass intro</span>' + BASS.map(chip).join('') +
+    '<span class="grp">nature</span>' + NATURE.map(chip).join('') +
     '<span class="grp">synth</span>' + MATS.map(chip).join('') + OWNS.map(chip).join('') +
     '<button data-add="1" title="use a track or your voice from this device">+ your sound</button><input type="file" id="ownfile" accept="audio/*" hidden>';
 }
@@ -425,21 +486,21 @@ $('#mats').onclick = e => {
 };
 $('#mats').addEventListener('change', async e => {
   const f = e.target.files && e.target.files[0]; if (!f || !A.ctx) return;
-  $('#read').textContent = 'opening ' + f.name + '…';
+  $('#read').textContent = (UKR ? 'відкриваю ' : 'opening ') + f.name + '…';
   try {
     const buf = await A.ctx.decodeAudioData(await f.arrayBuffer());
     const n = OWNS.length, label = f.name.replace(/\.[^.]+$/, '').toLowerCase().slice(0, 16);
     const m = {id: 'own' + Date.now(), label, col: OWN[n % OWN.length], buf, vol: 1};
     OWNS.push(m); mat = m; chips(); sndUI();
-    say(label + ' is ready: tap to place it in the space, draw to make it travel.');
+    say(label + (UKR ? ': готово. торкнись, щоб поставити його в просторі, малюй, щоб він рухався.' : ' is ready: tap to place it in the space, draw to make it travel.'));
   } catch (err) { $('#read').textContent = 'this file could not be opened. try an mp3, m4a or wav.'; }
 });
-const nm = m => m.label || m.id;
+const nm = m => tr(m.full || m.label || m.id);
 function sndUI(){
   const own = !!mat.buf;
-  $('#vol').value = mat.vol; $('#vol').setAttribute('aria-label', 'volume of ' + nm(mat));
+  $('#vol').value = mat.vol; $('#vol').setAttribute('aria-label', (UKR ? 'гучність: ' : 'volume of ') + nm(mat));
   $('#rhy').hidden = $('#pulse').hidden = own;
-  if (!own){ $('#rhy').textContent = RHYTXT[mat.rhy]; $('#pulse').textContent = 'pulse ' + (PULSES.find(p => p[0] === mat.div) || PULSES[2])[1]; }
+  if (!own){ $('#rhy').textContent = RHYTXT[mat.rhy]; $('#pulse').textContent = tr('pulse') + ' ' + tr((PULSES.find(p => p[0] === mat.div) || PULSES[2])[1]); }
 }
 sndUI();
 const resync = m => voices.forEach(v => { if (v.mat === m){ v.nextT = undefined; v.px = undefined; } });
@@ -449,13 +510,18 @@ $('#vol').oninput = () => {
 };
 $('#rhy').onclick = () => {
   mat.rhy = RHY[(RHY.indexOf(mat.rhy) + 1) % RHY.length]; resync(mat); sndUI();
-  say(nm(mat) + (mat.rhy === 'drawn' ? ': your line is the rhythm. faster, longer lines play more, every turn is a hit'
-    : mat.rhy === 'grid' ? ': on the grid, in time with the pulse of tebe nema' : ': random, it plays when it wants'), 5000);
+  say(nm(mat) + (UKR ? (mat.rhy === 'drawn' ? ': твоя лінія і є ритм. швидші й довші лінії грають частіше, кожен поворот звучить'
+    : mat.rhy === 'grid' ? ': на сітці, у такт із пульсом tebe nema' : ': випадково, грає, коли захоче')
+    : (mat.rhy === 'drawn' ? ': your line is the rhythm. faster, longer lines play more, every turn is a hit'
+    : mat.rhy === 'grid' ? ': on the grid, in time with the pulse of tebe nema' : ': random, it plays when it wants')), 5000);
 };
 $('#pulse').onclick = () => {
   const i = PULSES.findIndex(p => p[0] === mat.div); mat.div = PULSES[(i + 1) % PULSES.length][0]; mat.off = 0; resync(mat); sndUI();
-  say(nm(mat) + ': pulse ' + PULSES.find(p => p[0] === mat.div)[1] + (mat.rhy === 'drawn' ? ', the hits sit closer or further apart along your line' : ', smaller plays more often'));
+  const pl = tr(PULSES.find(p => p[0] === mat.div)[1]);
+  say(nm(mat) + (UKR ? ': пульс ' + pl + (mat.rhy === 'drawn' ? ', удари стають ближче чи далі один від одного вздовж лінії' : ', менше значення грає частіше')
+    : ': pulse ' + pl + (mat.rhy === 'drawn' ? ', the hits sit closer or further apart along your line' : ', smaller plays more often')));
 };
+$$('.langb').forEach(a => { if (UKR){ a.textContent = 'english'; a.lang = 'en'; a.href = '?lang=en'; } a.onclick = e => { e.preventDefault(); if (window.setLang) setLang(UKR ? 'en' : 'uk'); }; });
 const enter = sp => { $('#intro').hidden = true; try { audioStart(); setListen(sp); } catch (err) { $('#read').textContent = 'sound could not start in this browser.'; } };
 $('#go').onclick = () => enter(false); $('#gospk').onclick = () => enter(true);
 $('#listen').onclick = () => setListen(!speakers);
@@ -508,13 +574,21 @@ function say(t, ms = 4000){ msg = {t, until: performance.now() + ms}; readout();
 function readout(){
   if (!A.ctx) return;
   if (msg && performance.now() < msg.until){ $('#read').textContent = msg.t; return; }
-  let s = `<b>${space.id}</b> · ${space.shape === 'round' ? 'ø ' + space.w : space.w + ' × ' + space.d} m · ${space.rt ? 'tail ' + space.rt + ' s' : 'no echo'} · ${space.walls}${space.c ? ' · sound at ' + space.c + ' m/s' : ''}`;
+  const dims = space.shape === 'round' ? 'ø ' + space.w : space.w + ' × ' + space.d;
+  let s = UKR ? `<b>${space.id}</b> · ${dims} м · ${space.rt ? 'відлуння ' + num(space.rt) + ' с' : 'без відлуння'} · ${tr(space.walls)}${space.c ? ' · звук летить ' + space.c + ' м/с' : ''}`
+    : `<b>${space.id}</b> · ${dims} m · ${space.rt ? 'tail ' + space.rt + ' s' : 'no echo'} · ${space.walls}${space.c ? ' · sound at ' + space.c + ' m/s' : ''}`;
   const src = last && last.v ? (voices.includes(last.v) ? last.v : null) : last;
   if (src){
     const rx = src.x - L.x, rz = src.z - L.z, d = Math.max(.3, Math.hypot(rx, rz)), ang = Math.round(Math.atan2(rx, rz) * 180 / Math.PI);
     const direct = 1 / (1 + 1.1 * Math.max(0, d - 1)), echo = space.dry ? 0 : (.22 + .5 * clamp(d / 30)) * (space.id === 'open field' ? .3 : 1), dp = Math.round(100 * direct / (direct + echo));
-    const dir = Math.abs(ang) < 6 ? 'straight ahead' : Math.abs(ang) > 174 ? 'behind you' : Math.abs(ang) + '° ' + (ang < 0 ? 'left' : 'right');
-    s += `<br><b>${esc(src.mat.label || src.mat.id)}</b> ${d.toFixed(1)} m away · arrives after ${Math.round(d / (space.c || 343) * 1000)} ms · ${dir} · ${dp}% direct, ${100 - dp}% echo`;
+    const ms = Math.round(d / (space.c || 343) * 1000), nmx = esc(src.mat.full || src.mat.label || src.mat.id);
+    if (UKR){
+      const dir = Math.abs(ang) < 6 ? 'прямо попереду' : Math.abs(ang) > 174 ? 'позаду' : Math.abs(ang) + '° ' + (ang < 0 ? 'ліворуч' : 'праворуч');
+      s += `<br><b>${nmx}</b> за ${num(d.toFixed(1))} м · долітає за ${ms} мс · ${dir} · ${dp}% прямого звуку, ${100 - dp}% відлуння`;
+    } else {
+      const dir = Math.abs(ang) < 6 ? 'straight ahead' : Math.abs(ang) > 174 ? 'behind you' : Math.abs(ang) + '° ' + (ang < 0 ? 'left' : 'right');
+      s += `<br><b>${nmx}</b> ${d.toFixed(1)} m away · arrives after ${ms} ms · ${dir} · ${dp}% direct, ${100 - dp}% echo`;
+    }
   } else s += '<br>tap to place a sound, draw to make it travel, drag the ear to walk';
   $('#read').innerHTML = s;
 }
@@ -552,7 +626,7 @@ function draw(now, sec){
   }
   const sb = step * view.s; cx.strokeStyle = 'rgba(239,230,220,.6)'; cx.lineWidth = 1;
   cx.beginPath(); cx.moveTo(x0, y1 + 14); cx.lineTo(x0 + sb, y1 + 14); cx.moveTo(x0, y1 + 10); cx.lineTo(x0, y1 + 18); cx.moveTo(x0 + sb, y1 + 10); cx.lineTo(x0 + sb, y1 + 18); cx.stroke();
-  cx.fillStyle = 'rgba(239,230,220,.6)'; cx.font = '11px "Anonymous Pro", monospace'; cx.fillText(step + ' m', x0 + sb + 6, y1 + 18);
+  cx.fillStyle = 'rgba(239,230,220,.6)'; cx.font = '11px "Anonymous Pro", monospace'; cx.fillText(step + (UKR ? ' м' : ' m'), x0 + sb + 6, y1 + 18);
   // sound spreading: rings at a slowed-down speed of sound
   for (let j = rings.length - 1; j >= 0; j--){
     const r = rings[j], age = Math.max(0, (now - r.t) / 1000), rad = age * 18 * view.s, a = 1 - age / (r.small ? 1.4 : 2.4);
@@ -572,10 +646,10 @@ function draw(now, sec){
   cx.beginPath(); cx.arc(lx, ly, 11, 0, 7); cx.fillStyle = 'rgba(6,5,9,.7)'; cx.fill(); cx.strokeStyle = '#efe6dc'; cx.lineWidth = 1.5; cx.stroke();
   cx.beginPath(); cx.moveTo(lx - 5, ly - 9); cx.lineTo(lx, ly - 17); cx.lineTo(lx + 5, ly - 9); cx.stroke();
   cx.fillStyle = '#efe6dc'; [-11, 11].forEach(o => { cx.beginPath(); cx.arc(lx + o, ly, 3, 0, 7); cx.fill(); });
-  cx.fillStyle = 'rgba(239,230,220,.75)'; cx.fillText('you', lx + 18, ly + 4);
+  cx.fillStyle = 'rgba(239,230,220,.75)'; cx.fillText(tr('you'), lx + 18, ly + 4);
 }
 requestAnimationFrame(frame);
-window.__lab = {voices, L, setSpace, SPACES, A, TRACK, MATS};
+window.__lab = {voices, L, setSpace, SPACES, A, TRACK, BASS, NATURE, MATS};
 }
 </script>
 </body>
