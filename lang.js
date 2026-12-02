@@ -84,6 +84,11 @@
     'keys': 'клавіші', 'jazzy keys': 'джазові клавіші', 'dub chord': 'даб-акорд', 'aria': 'арія', 'dirty bass': 'брудний бас', 'guitar': 'гітара', 'wind': 'вітер', 'glitch': 'глітч',
     // the characters
     'hvl9000': 'hvl9000',
+    'rec': 'запис', 'record a video of the space with its sound': 'записати відео простору з його звуком', 'your take': 'твій запис', 'save': 'зберегти', 'share': 'поділитися',
+    'drums': 'ударні', 'melodic': 'мелодичні', 'vocals': 'вокал', 'yours': 'твої', 'sound categories': 'категорії звуків', 'bass intro': 'bass intro', 'tebe nema': 'tebe nema',
+    'chops': 'шматочки', 'vocal chops': 'вокальні шматочки', 'record your voice': 'запиши свій голос', 'record your voice with the microphone': 'запиши свій голос мікрофоном',
+    'sounds': 'звуки', '· drums, bass, melodic, vocals, nature, and yours': '· ударні, бас, мелодичні, вокал, природа і твої', '● record': '● запис', '· record your voice and put it in the space': '· запиши свій голос і постав його в простір',
+    'every body resonates differently. every body hears something else.': 'кожне тіло резонує по-своєму. кожне тіло чує щось інше.',
     'kitten': 'кошеня', 'cry cat': 'плаксивий кіт', 'spiky': 'колючка', 'ninja': 'ніндзя', 'ufo': 'нло', 'fleur': 'лілія', 'flower': 'квітка',
     'naruto': 'нарутомакі', 'alien': 'прибулець', 'invader': 'загарбник', 'robot': 'робот', 'oni': 'оні', 'sparkle': 'іскра', 'planet': 'планета', 'phone': 'телефон',
     'the space': 'простір',
@@ -123,6 +128,7 @@
     'birds': 'птахи', 'wood': 'дерево', 'water': 'вода',
     // the spaces and their walls
     'clean': 'чистий', 'nothing added': 'нічого зайвого',
+    'studio': 'студія', 'white cube': 'білий куб', 'concert hall': 'концертна зала', 'treated wood': 'оброблене дерево', 'white plaster': 'біла штукатурка', 'wood and velvet': 'дерево й оксамит',
     'chamber': 'камерна зала', 'hall': 'зала', 'cathedral': 'собор', 'tunnel': 'тунель', 'open field': 'відкрите поле',
     'dome': 'купол', 'silo': 'силосна вежа', 'cave': 'печера', 'canyon': 'каньйон', 'anechoic': 'безлунна камера', 'under water': 'під водою',
     'stone': 'камінь', 'metal': 'метал', 'no walls': 'без стін', 'stone dome': 'камʼяний купол', 'concrete': 'бетон',
