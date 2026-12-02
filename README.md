@@ -24,3 +24,13 @@ music is everything. behind the interface, reality is sound.
 ## publish safely
 
 github pages publishes the `main` branch straight away. work on a branch (for example `portals`), look at it, then merge into `main`.
+
+## control panel
+
+open helleroid.space/?edit (visitors never load it).
+
+- **move objects:** drag portals, the title, the filter and the corner links, and resize them. desktop and phone layouts are separate; "phone layout" previews the phone version on a computer.
+- **fluid & colour:** speed, detail, warp, brightness, glow, ceramic glaze, veins and pointer swirl, plus five colours with presets.
+- **motion & currents:** wobble speed, drift, grain, hover glow, and the lines and pulses between portals.
+- **sound:** effects on your own tracks (drive, filter, delay, reverb, speed, volume, and how much the fluid follows the sound). you can test a file from your device or give a portal its own track.
+- **save to site:** writes `data/settings.js` (and any new tracks to `assets/audio/`) straight to main with a github key kept on your device. the site updates about a minute later.
