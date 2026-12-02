@@ -83,6 +83,7 @@
     'organ': 'орган', 'organ bass': 'органний бас', 'sub bass': 'саб-бас', 'pad': 'пед',
     'keys': 'клавіші', 'jazzy keys': 'джазові клавіші', 'dub chord': 'даб-акорд', 'aria': 'арія', 'dirty bass': 'брудний бас', 'guitar': 'гітара', 'wind': 'вітер', 'glitch': 'глітч',
     // the characters
+    'kokeshi': 'кокеші', 'hvl9000': 'hvl9000',
     'kitten': 'кошеня', 'cry cat': 'плаксивий кіт', 'spiky': 'колючка', 'ninja': 'ніндзя', 'ufo': 'нло', 'fleur': 'лілія', 'flower': 'квітка',
     'naruto': 'нарутомакі', 'alien': 'прибулець', 'invader': 'загарбник', 'robot': 'робот', 'oni': 'оні', 'sparkle': 'іскра', 'planet': 'планета', 'phone': 'телефон',
     'the space': 'простір',
@@ -121,6 +122,7 @@
     'bell': 'дзвін', 'drop': 'крапля', 'glass': 'скло', 'breath': 'подих', 'string': 'струна',
     'birds': 'птахи', 'wood': 'дерево', 'water': 'вода',
     // the spaces and their walls
+    'clean': 'чистий', 'nothing added': 'нічого зайвого',
     'chamber': 'камерна зала', 'hall': 'зала', 'cathedral': 'собор', 'tunnel': 'тунель', 'open field': 'відкрите поле',
     'dome': 'купол', 'silo': 'силосна вежа', 'cave': 'печера', 'canyon': 'каньйон', 'anechoic': 'безлунна камера', 'under water': 'під водою',
     'stone': 'камінь', 'metal': 'метал', 'no walls': 'без стін', 'stone dome': 'камʼяний купол', 'concrete': 'бетон',
@@ -145,6 +147,7 @@
     '· bring a track or your voice and hear it in every space': '· принеси трек або свій голос і послухай його в кожному просторі',
     'change the space': 'зміни простір',
     '· hear how architecture changes sound': '· почуй, як архітектура змінює звук',
+    '· start clean, then hear how architecture changes sound': '· почни з чистого звуку, а тоді почуй, як архітектура його змінює',
     'enter with headphones': 'увійти з навушниками',
     'enter with speakers': 'увійти з динаміками',
     'headphones make the space real: left, right, near and far. no sound? turn the volume up.': 'навушники роблять простір справжнім: ліворуч, праворуч, близько й далеко. немає звуку? додай гучності.',
