@@ -83,7 +83,7 @@
     'organ': 'орган', 'organ bass': 'органний бас', 'sub bass': 'саб-бас', 'pad': 'пед',
     'keys': 'клавіші', 'jazzy keys': 'джазові клавіші', 'dub chord': 'даб-акорд', 'aria': 'арія', 'dirty bass': 'брудний бас', 'guitar': 'гітара', 'wind': 'вітер', 'glitch': 'глітч',
     // the characters
-    'kokeshi': 'кокеші', 'hvl9000': 'hvl9000',
+    'hvl9000': 'hvl9000',
     'kitten': 'кошеня', 'cry cat': 'плаксивий кіт', 'spiky': 'колючка', 'ninja': 'ніндзя', 'ufo': 'нло', 'fleur': 'лілія', 'flower': 'квітка',
     'naruto': 'нарутомакі', 'alien': 'прибулець', 'invader': 'загарбник', 'robot': 'робот', 'oni': 'оні', 'sparkle': 'іскра', 'planet': 'планета', 'phone': 'телефон',
     'the space': 'простір',
