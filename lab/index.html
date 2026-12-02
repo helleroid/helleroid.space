@@ -1327,9 +1327,9 @@ function frame(now){
   if (now - lastRead > 150){ lastRead = now; readout();
     if (space.deep && A.ctx){ const dp = clamp(L.z / space.d), ct = A.ctx.currentTime; A.mf.frequency.setTargetAtTime(700 - 480 * dp, ct, .35); A.lfoG.gain.setTargetAtTime(.0022 + .0025 * dp, ct, .5); } }
   if (gi >= 0) guideLine();
-  takeFrame();
   if (ed && A.ctx && !$('#edit').hidden){ const S = edTarget(); if (S && S.rhy === 'steps'){ const n = S.steps.length, k = ((Math.floor((A.ctx.currentTime - A.t0) / (BEAT * 4 / n)) % n) + n) % n; $$('#esteps button').forEach((b, i) => b.classList.toggle('now', i === k)); } }
   draw(now, now / 1000);
+  takeFrame();   // right after drawing, while the light is still on the canvas
 }
 let msg = null;
 function say(t, ms = 4000){ msg = {t, until: performance.now() + ms}; readout(); }
