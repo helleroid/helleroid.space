@@ -1,0 +1,182 @@
+/* helleroid.space · english and ukrainian
+   visitors switch with the language link (on the front page in the corner, in the lab on the opening screen).
+   a browser set to ukrainian opens in ukrainian; the choice is remembered.
+   to change a ukrainian text, edit it below. the ukrainian for the portals lives next to the english
+   in data/portals.js, in each portal's uk: { ... }. */
+(function(){
+  var q = null, saved = null;
+  try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  try { saved = localStorage.getItem('helleroid-lang'); } catch (e) {}
+  var lang = q || saved || (/^uk/i.test(navigator.language || '') ? 'uk' : 'en');
+  if (lang !== 'uk') lang = 'en';
+  if (q) try { localStorage.setItem('helleroid-lang', lang); } catch (e) {}
+  document.documentElement.lang = lang;
+
+  var UK = {
+    /* ---------- front page ---------- */
+    '← step back through the portal': '← назад крізь портал',
+    'helleroid on bandcamp': 'helleroid на bandcamp',
+    'filter the portals by frequency': 'фільтр порталів за частотами',
+    'more': 'ще',
+    'play': 'грати',
+    'pause': 'пауза',
+    'all': 'усі',
+    'now sounding': 'зараз звучить',
+    'listen on soundcloud': 'слухати на soundcloud',
+    'listen and buy on bandcamp': 'слухати й купити на bandcamp',
+    '▶ let it sound': '▶ нехай звучить',
+    'open on soundcloud': 'відкрити на soundcloud',
+    'listen on the station': 'слухати на станції',
+    'drawing': 'малюнок',
+    'intimate listening': 'інтимне слухання',
+    'field recording': 'польові записи',
+    'experimental': 'експериментальне',
+    'ambient': 'ембієнт',
+    'trip hop': 'тріп-хоп',
+    'techno': 'техно',
+
+    /* ---------- sound space lab ---------- */
+    'back to helleroid space': 'назад до helleroid space',
+    '← back to helleroid space': '← назад до helleroid space',
+    'this is a test version': 'це тестова версія',
+    'test': 'тест',
+    'you': 'ти',
+    'the space': 'простір',
+    'about the lab': 'про лабораторію',
+    'the plan of the space. tap to place a sound, draw to make it travel, drag the ear to walk.': 'план простору. торкнись, щоб поставити звук, малюй, щоб він рухався, тягни вухо, щоб іти.',
+    'the sound': 'звук',
+    'the chosen sound': 'обраний звук',
+    'volume': 'гучність',
+    'volume of the chosen sound': 'гучність обраного звуку',
+    'how this sound finds its rhythm: from your line, on the grid, or by chance': 'як цей звук знаходить ритм: з твоєї лінії, на сітці чи випадково',
+    'how often this sound plays': 'як часто грає цей звук',
+    'switch between headphones and speakers': 'перемкнути навушники й динаміки',
+    'headphones': 'навушники',
+    'speakers': 'динаміки',
+    'wipe away lines you drew': 'стерти намальовані лінії',
+    'eraser': 'гумка',
+    'undo': 'назад',
+    'clear': 'очистити',
+    'how space shapes sound': 'як простір формує звук',
+    'use a track or your voice from this device': 'взяти трек або свій голос із цього пристрою',
+    '+ your sound': '+ твій звук',
+    'helleroid is adding new sounds right now · which of her tracks would you love to play with? tell her on': 'helleroid зараз додає нові звуки · з якими її треками тобі хотілося б погратися? напиши їй в',
+    'rhythm: line': 'ритм: лінія',
+    'rhythm: grid': 'ритм: сітка',
+    'rhythm: random': 'ритм: випадковий',
+    'pulse': 'пульс',
+    '1 bar': '1 такт',
+    'nature': 'природа',
+    'synth': 'синтезатор',
+    // the sounds
+    'kick': 'бочка', 'hat': 'хет', 'clap': 'клеп', 'bass': 'бас', 'voice': 'голос', 'atmo': 'атмо',
+    'long': 'довгий', 'short': 'короткий', 'deep': 'глибокий', 'slide': 'слайд', 'soft': 'мʼякий',
+    'bass long': 'бас довгий', 'bass short': 'бас короткий', 'bass deep': 'бас глибокий', 'bass slide': 'бас слайд', 'bass soft': 'бас мʼякий',
+    'bell': 'дзвін', 'drop': 'крапля', 'glass': 'скло', 'breath': 'подих', 'string': 'струна',
+    'birds': 'птахи', 'wood': 'дерево', 'water': 'вода',
+    // the spaces and their walls
+    'chamber': 'камерна зала', 'hall': 'зала', 'cathedral': 'собор', 'tunnel': 'тунель', 'open field': 'відкрите поле',
+    'dome': 'купол', 'silo': 'силосна вежа', 'cave': 'печера', 'canyon': 'каньйон', 'anechoic': 'безлунна камера', 'under water': 'під водою',
+    'stone': 'камінь', 'metal': 'метал', 'no walls': 'без стін', 'stone dome': 'камʼяний купол', 'concrete': 'бетон',
+    'rock': 'скеля', 'cliffs': 'скелі', 'foam wedges': 'поролонові клини',
+    // opening screen
+    'by helleroid · test version': 'від helleroid · тестова версія',
+    'helleroid studied dance, architecture and music. this lab is where the three meet: the body draws, the space shapes, the sound unfolds.': 'helleroid вивчала танець, архітектуру й музику. у цій лабораторії вони зустрічаються: тіло малює, простір формує, звук розгортається.',
+    "· kick, hats, claps, bass, voice and atmosphere cut from helleroid's track, all in time at 136 bpm": '· бочка, хети, клепи, бас, голос і атмосфера, вирізані з треку helleroid, усе в такт на 136 bpm',
+    "· long, short, deep, sliding and soft bass notes from helleroid's bass intro": '· довгі, короткі, глибокі, ковзні й мʼякі басові ноти з bass intro від helleroid',
+    '· birds, wood and water, made live in your browser': '· птахи, дерево й вода, створені наживо у твоєму браузері',
+    'tap': 'торкнись',
+    '· place a sound somewhere in the space': '· постав звук будь-де в просторі',
+    'draw': 'малюй',
+    '· the sound travels along your gesture, at the speed you drew it': '· звук мандрує вздовж твого жесту з тією ж швидкістю',
+    'drag the ear': 'тягни вухо',
+    '· walk through the space and listen': '· іди крізь простір і слухай',
+    'volume, rhythm, pulse': 'гучність, ритм, пульс',
+    '· for each sound: how loud, whether it follows your line, the grid or chance, and how often it plays': '· для кожного звуку: наскільки гучно, чи йде він за твоєю лінією, сіткою чи випадком, і як часто грає',
+    '· wipe away a line you drew': '· зітри намальовану лінію',
+    '· bring a track or your voice and hear it in every space': '· принеси трек або свій голос і послухай його в кожному просторі',
+    'change the space': 'зміни простір',
+    '· hear how architecture changes sound': '· почуй, як архітектура змінює звук',
+    'enter with headphones': 'увійти з навушниками',
+    'enter with speakers': 'увійти з динаміками',
+    'headphones make the space real: left, right, near and far. no sound? turn the volume up.': 'навушники роблять простір справжнім: ліворуч, праворуч, близько й далеко. немає звуку? додай гучності.',
+    // about the lab
+    'playing is how we learn, adults too. a well designed game lets you hear how sound grows in space and time, and from there, how to make your own music.': 'граючи, ми вчимося, і дорослі теж. добре продумана гра дає почути, як звук росте в просторі й часі, а звідти і як творити власну музику.',
+    'helleroid believes creative practice is a way to explore ourselves, express ourselves and discover ourselves and the world. this is the seed of a creative interdisciplinary lab:': 'helleroid вірить, що творча практика допомагає досліджувати себе, виражати себе і відкривати себе та світ. з цього зерна росте творча міждисциплінарна лабораторія:',
+    'performances where the audience plays the space': 'перформанси, де глядачі грають простором',
+    'classes and workshops where people play their way into sound, alone and together': 'заняття й воркшопи, де люди через гру входять у звук, самі й разом',
+    'partnerships with studios, music and tech companies who build the tools': 'партнерства зі студіями, музичними й технологічними компаніями, які створюють інструменти',
+    'a test version, still growing. everything here is made live in your browser.': 'тестова версія, яка ще росте. усе тут створюється наживо у твоєму браузері.',
+    'back to the space': 'назад до простору',
+    // how space shapes sound
+    'distance': 'відстань',
+    ': further away, a sound gets quieter and darker, because air swallows the high tones first.': ': що далі, то звук тихіший і темніший, бо повітря першими ковтає високі тони.',
+    'time': 'час',
+    ': sound travels about 343 metres a second, so a far sound arrives later. move a sound quickly and its pitch bends as it comes and goes.': ': звук летить приблизно 343 метри за секунду, тож далекий звук приходить пізніше. рухай звук швидко, і його висота вигинається, коли він наближається й віддаляється.',
+    'echo': 'відлуння',
+    ': walls throw the sound back. close sounds are mostly direct, far ones are mostly echo.': ': стіни відкидають звук назад. близькі звуки здебільшого прямі, далекі здебільшого відлуння.',
+    'size': 'розмір',
+    ': the bigger the space, the longer the tail. a chamber rings for half a second, a cathedral for six.': ': що більший простір, то довше звук тягнеться. камерна зала звучить пів секунди, собор шість.',
+    'walls': 'стіни',
+    ': wood and fabric soften the echo, stone and metal keep it bright. a long narrow tunnel answers with fast repeats.': ': дерево й тканина помʼякшують відлуння, камінь і метал тримають його яскравим. довгий вузький тунель відповідає швидкими повторами.',
+    'your ears': 'твої вуха',
+    ': a sound on the left reaches the left ear a little sooner and louder. with headphones you hear the direction.': ': звук ліворуч доходить до лівого вуха трохи раніше й гучніше. у навушниках ти чуєш напрямок.',
+    'round spaces': 'круглі простори',
+    ': a curved wall gathers the sound back towards the middle, so a dome answers with echoes that return to the centre. in some round halls a whisper along the wall travels all the way around.': ': вигнута стіна збирає звук назад до середини, тож купол відповідає відлунням, що повертається в центр. у деяких круглих залах шепіт уздовж стіни обходить усе коло.',
+    'a silo': 'силосна вежа',
+    ': a hard concrete cylinder rings at its own tones and holds a sound for many seconds.': ': твердий бетонний циліндр дзвенить власними тонами й тримає звук багато секунд.',
+    'a cave': 'печера',
+    ': uneven rock scatters the sound into scattered, darker echoes.': ': нерівна скеля розсипає звук на розкидані, темніші відлуння.',
+    'a canyon': 'каньйон',
+    ': distant cliffs send back separate echoes you can count, more than a third of a second later.': ': далекі скелі повертають окремі відлуння, які можна порахувати, більш ніж за третину секунди.',
+    ': foam wedges on every wall swallow almost all echo. what is left is only the sound itself, close and strange.': ': поролонові клини на кожній стіні ковтають майже все відлуння. лишається тільки сам звук, близький і дивний.',
+    ': sound travels about 1,480 metres a second, more than four times faster than in air, and arrives muffled.': ': звук летить приблизно 1480 метрів за секунду, більш ніж учетверо швидше, ніж у повітрі, і приходить приглушеним.',
+    'the rings on the plan show the sound spreading, slowed down so you can see it.': 'кола на плані показують, як звук розходиться, сповільнено, щоб його було видно.',
+    // messages
+    'loading the sounds of tebe nema…': 'завантажую звуки tebe nema…',
+    'tebe nema is ready: tap to place a sound, draw to make it play in time along your line': 'tebe nema готова: торкнись, щоб поставити звук, малюй, щоб він грав у такт уздовж твоєї лінії',
+    'the tebe nema sounds could not load. the synth sounds still work.': 'звуки tebe nema не завантажились. синтезатор працює.',
+    'this file could not be opened. try an mp3, m4a or wav.': 'цей файл не відкривається. спробуй mp3, m4a або wav.',
+    'sound could not start in this browser.': 'звук не запускається в цьому браузері.',
+    'tap to place a sound, draw to make it travel, drag the ear to walk': 'торкнись, щоб поставити звук, малюй, щоб він рухався, тягни вухо, щоб іти'
+  };
+
+  var has = function(k){ return Object.prototype.hasOwnProperty.call(UK, k); };
+  window.LANG = lang;
+  window.tr = function(s){ return lang === 'uk' && has(s) ? UK[s] : s; };
+  window.setLang = function(l){
+    try { localStorage.setItem('helleroid-lang', l); } catch (e) {}
+    var u = new URL(location.href); u.searchParams.set('lang', l); location.replace(u.href);
+  };
+  // the portals: each one may carry uk: { title, when, by, line, text, links, episodes }
+  window.ukPortals = function(list){
+    if (lang !== 'uk') return;
+    (list || []).forEach(function(p){
+      var u = p.uk; if (!u) return;
+      ['title', 'when', 'by', 'line', 'text'].forEach(function(k){ if (u[k] != null) p[k] = u[k]; });
+      ['links', 'episodes'].forEach(function(k){ if (u[k] && p[k]) u[k].forEach(function(x, i){ if (p[k][i]) for (var f in x) p[k][i][f] = x[f]; }); });
+    });
+  };
+  if (lang !== 'uk') return;
+
+  // every text and label on the page whose english is in the list above turns ukrainian, also when it appears later
+  var ATTR = ['title', 'aria-label', 'alt', 'placeholder'];
+  function el(n){
+    for (var i = 0; i < ATTR.length; i++){ var v = n.getAttribute(ATTR[i]); if (v && has(v.trim())) n.setAttribute(ATTR[i], UK[v.trim()]); }
+  }
+  function walk(n){
+    if (n.nodeType === 3){ var v = n.nodeValue, k = v.trim(); if (k && has(k)) n.nodeValue = v.replace(k, UK[k]); return; }
+    if (n.nodeType !== 1 || n.tagName === 'SCRIPT' || n.tagName === 'STYLE') return;
+    el(n); for (var c = n.firstChild; c; c = c.nextSibling) walk(c);
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    walk(document.body);
+    new MutationObserver(function(ms){
+      ms.forEach(function(m){
+        if (m.type === 'childList') m.addedNodes.forEach(walk);
+        else if (m.type === 'characterData') walk(m.target);
+        else if (m.target.nodeType === 1) el(m.target);
+      });
+    }).observe(document.body, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTR});
+  });
+})();

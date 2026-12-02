@@ -16,6 +16,7 @@
    href      a portal that leads straight to its own page (the sound space lab: "lab/")
    episodes  for radio: a list of shows, each with a title, who it was for and its soundcloud link
              (no soundcloud link yet? give it a link to the station page instead)
+   uk        the ukrainian version of the texts (title, when, by, line, text, links, episodes). what is left out stays in english
    theme     optional: the room takes the look of the cover (cover image link, palette "chrome" or "ceramic", accent colour, background, a recoloured room drawing)
 */
 window.HELLEROID = {
@@ -36,6 +37,8 @@ window.HELLEROID = {
       soundcloud: "", audio: "", bpm: 0,
       bandcamp: { album: 33132963, url: "https://helleroid.bandcamp.com/album/mirrorloop" },
       // the room wears the cover: blue light, chrome lines
+      uk: { when: "2 червня 2025", by: "ep, власний реліз", line: "чому ми просто не можемо любити одне одного?",
+        text: ["рекурсивні емоційні структури й віддзеркалені стани звуку.", "tempelhofer cloud записано в русі, крізь берлінські летовища й непомічені коридори."] },
       theme: { cover: "https://f4.bcbits.com/img/a1433792909_10.jpg", palette: "chrome", accent: "#8fe3ff", bg: "rgba(3,12,22,.92)", draw: "arch-chrome" },
       with: []
     },
@@ -49,6 +52,8 @@ window.HELLEROID = {
       tags: { "ambient": 0.8, "trip hop": 0.8, "techno": 0.6, "experimental": 0.6 },
       soundcloud: "", audio: "", bpm: 0,
       bandcamp: { album: 112079782, url: "https://innerinter.bandcamp.com/album/mental-filter" },
+      uk: { when: "17 грудня 2023", line: "від крику до шепоту, любов, що росте всередині",
+        text: ["жанрово-плинна подорож із провідником крізь темний ембієнт, потужний біт і пливучі гармонії, від тріп-хопу до техно, від крику до шепоту, любов, що росте всередині."] },
       with: []
     },
     {
@@ -61,6 +66,7 @@ window.HELLEROID = {
       tags: { "experimental": 1.0 },
       soundcloud: "", audio: "", bpm: 0,
       bandcamp: { album: 2290233678, url: "" },
+      uk: { when: "травень 2024", line: "фрагментація звуку й психодинаміка", text: ["мультижанрове дослідження фрагментації звуку та психодинаміки."] },
       with: []
     },
     {
@@ -70,6 +76,8 @@ window.HELLEROID = {
       text: [
         "a sound space lab: tap and draw sounds into a space, walk through it, and hear how architecture changes what you hear."
       ],
+      uk: { line: "тестова версія · торкайся й малюй звуки, слухай, як простір їх формує",
+        text: ["лабораторія звукового простору: торкайся й малюй звуки в просторі, ходи крізь нього і слухай, як архітектура змінює те, що ти чуєш."] },
       tags: {},
       soundcloud: "", audio: "", bpm: 0,
       bandcamp: null,
@@ -81,7 +89,10 @@ window.HELLEROID = {
       text: [
         "i hear the sound around me and turn it into sequences, songs and images. for about twenty years music has been the centre: live performance, experimental electronic music, sound design and voice. around it grow video, drawing, ceramics, writing and poetry. it is one practice.",
         "i’m here to create, to observe, to make beauty and to explore love."
-      ]
+      ],
+      uk: { title: "історія", line: "творити, спостерігати, робити красу, досліджувати любов",
+        text: ["я чую звук довкола і перетворюю його на послідовності, пісні й образи. уже близько двадцяти років музика в центрі: живі виступи, експериментальна електронна музика, саунд-дизайн і голос. навколо неї ростуть відео, малюнок, кераміка, письмо й поезія. це одна практика.",
+               "я тут, щоб творити, спостерігати, робити красу і досліджувати любов."] }
     },
     {
       id: "research", kind: "direction", shape: "ring", draw: "watcher",
@@ -91,7 +102,11 @@ window.HELLEROID = {
         "intelligent drama: building atmosphere around intense feeling, so a listener can move through extreme states safely.",
         "the collective research space lives at innerinter.net."
       ],
-      links: [{ label: "innerinter.net", url: "https://innerinter.net" }]
+      links: [{ label: "innerinter.net", url: "https://innerinter.net" }],
+      uk: { title: "дослідження", line: "мистецьке й наукове слухання",
+        text: ["емоційна архітектура: як звук, частота й простір формують те, що ми відчуваємо і сприймаємо.",
+               "інтелектуальна драма: атмосфера навколо сильних почуттів, щоб слухач міг безпечно пройти крізь крайні стани.",
+               "колективний дослідницький простір живе на innerinter.net."] }
     },
     {
       id: "works", kind: "direction", shape: "tile", draw: "liquid",
@@ -99,6 +114,7 @@ window.HELLEROID = {
       text: [
         "drawings from the sketchbook, liquid animation and video. the gallery grows here, piece by piece."
       ],
+      uk: { title: "візуальні роботи", line: "малюнки, рідкий рух, портали", text: ["малюнки зі скетчбука, рідка анімація й відео. галерея росте тут, робота за роботою."] },
       gallery: ["red-flow", "paper-creature", "crescents", "priestess", "ribs", "two-dots", "goggles"]
     },
     {
@@ -107,6 +123,10 @@ window.HELLEROID = {
       text: [
         "radio shows and mixes by helleroid. every episode plays through the player bar, so you can keep wandering through the portals while it runs."
       ],
+      uk: { title: "радіо", line: "шоу, мікси й трансляції",
+        text: ["радіошоу й мікси від helleroid. кожен випуск грає через панель плеєра, тож можна блукати порталами, поки він звучить."],
+        episodes: [{}, { by: "inner_inter · перший мікс простору inner:inter" },
+                   { by: "шоу senaida на hkcr, hong kong community radio", note: "електронна музика жінок і нові техно-культури", linkLabel: "слухати на hkcr" }] },
       // add a show: copy one line, paste its soundcloud link
       episodes: [
         { title: "entering the inner", by: "wave channel ep. 17 · dream channel", soundcloud: "https://soundcloud.com/dreamchannel-music/wave-channel-ep-17-helleroid-entering-the-inner" },
@@ -122,7 +142,11 @@ window.HELLEROID = {
         "artists, labels, platforms and researchers can step in here: shared releases, guest portals, listening sessions, research together.",
         "for now you can find and write to helleroid on bandcamp."
       ],
-      links: [{ label: "helleroid on bandcamp", url: "https://helleroid.bandcamp.com" }]
+      links: [{ label: "helleroid on bandcamp", url: "https://helleroid.bandcamp.com" }],
+      uk: { title: "співпраця", line: "цей простір збудований, щоб відкриватися",
+        text: ["артисти, лейбли, платформи й дослідники можуть увійти сюди: спільні релізи, гостьові портали, сесії слухання, спільні дослідження.",
+               "поки що helleroid можна знайти й написати їй на bandcamp."],
+        links: [{ label: "helleroid на bandcamp" }] }
     }
   ]
 };

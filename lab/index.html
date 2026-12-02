@@ -66,7 +66,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
 .sheet ul{margin:10px 0 0;padding-left:18px}
 .sheet li{margin:4px 0}
 @media(max-width:640px){
-  #top{flex-wrap:wrap;row-gap:6px}#name{font-size:24px;flex:1}#spaces{order:3;flex-basis:100%}
+  #top{flex-wrap:wrap;row-gap:6px}#name{font-size:20px;flex:1}#aboutb{font-size:12px;padding:8px 10px}#spaces{order:3;flex-basis:100%}
   #snd,#acts{flex-basis:100%}#vol{width:72px}#volw{font-size:11px;padding-left:8px}
   #read{font-size:12px;min-height:54px}
   #note{font-size:11px}
@@ -74,6 +74,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
 }
 @media(prefers-reduced-motion:reduce){#grain{display:none}}
 </style>
+<script src="../lang.js"></script>
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -95,6 +96,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
     <div class="btns"><button class="main" id="go">enter with headphones</button><button id="gospk">enter with speakers</button></div>
     <p class="small">headphones make the space real: left, right, near and far. no sound? turn the volume up.</p>
     <p class="small"><a href="../" style="color:var(--dim)">← back to helleroid space</a></p>
+    <p class="small"><a href="?lang=uk" class="langb" lang="uk" style="color:var(--dim)">українською</a></p>
   </div>
 </section>
 <section class="panel" id="about" hidden>
@@ -104,6 +106,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
     <p>helleroid believes creative practice is a way to explore ourselves, express ourselves and discover ourselves and the world. this is the seed of a creative interdisciplinary lab:</p>
     <ul><li>performances where the audience plays the space</li><li>classes and workshops where people play their way into sound, alone and together</li><li>partnerships with studios, music and tech companies who build the tools</li></ul>
     <p class="small">a test version, still growing. everything here is made live in your browser.</p>
+    <p class="small"><a href="?lang=uk" class="langb" lang="uk" style="color:var(--dim)">українською</a></p>
     <div class="btns"><button class="main" data-close>back to the space</button></div>
   </div>
 </section>
@@ -135,6 +138,7 @@ const $$ = s => [...document.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tr = window.tr || (t => t), UKR = window.LANG === 'uk', num = v => UKR ? String(v).replace('.', ',') : String(v);
 const rgb = h => { const v = parseInt(h.slice(1), 16); return [(v >> 16 & 255) / 255, (v >> 8 & 255) / 255, (v & 255) / 255]; };
 
 /* ---------- spaces: size in metres, echo tail, walls ---------- */
@@ -482,21 +486,21 @@ $('#mats').onclick = e => {
 };
 $('#mats').addEventListener('change', async e => {
   const f = e.target.files && e.target.files[0]; if (!f || !A.ctx) return;
-  $('#read').textContent = 'opening ' + f.name + '…';
+  $('#read').textContent = (UKR ? 'відкриваю ' : 'opening ') + f.name + '…';
   try {
     const buf = await A.ctx.decodeAudioData(await f.arrayBuffer());
     const n = OWNS.length, label = f.name.replace(/\.[^.]+$/, '').toLowerCase().slice(0, 16);
     const m = {id: 'own' + Date.now(), label, col: OWN[n % OWN.length], buf, vol: 1};
     OWNS.push(m); mat = m; chips(); sndUI();
-    say(label + ' is ready: tap to place it in the space, draw to make it travel.');
+    say(label + (UKR ? ': готово. торкнись, щоб поставити його в просторі, малюй, щоб він рухався.' : ' is ready: tap to place it in the space, draw to make it travel.'));
   } catch (err) { $('#read').textContent = 'this file could not be opened. try an mp3, m4a or wav.'; }
 });
-const nm = m => m.full || m.label || m.id;
+const nm = m => tr(m.full || m.label || m.id);
 function sndUI(){
   const own = !!mat.buf;
-  $('#vol').value = mat.vol; $('#vol').setAttribute('aria-label', 'volume of ' + nm(mat));
+  $('#vol').value = mat.vol; $('#vol').setAttribute('aria-label', (UKR ? 'гучність: ' : 'volume of ') + nm(mat));
   $('#rhy').hidden = $('#pulse').hidden = own;
-  if (!own){ $('#rhy').textContent = RHYTXT[mat.rhy]; $('#pulse').textContent = 'pulse ' + (PULSES.find(p => p[0] === mat.div) || PULSES[2])[1]; }
+  if (!own){ $('#rhy').textContent = RHYTXT[mat.rhy]; $('#pulse').textContent = tr('pulse') + ' ' + tr((PULSES.find(p => p[0] === mat.div) || PULSES[2])[1]); }
 }
 sndUI();
 const resync = m => voices.forEach(v => { if (v.mat === m){ v.nextT = undefined; v.px = undefined; } });
@@ -506,13 +510,18 @@ $('#vol').oninput = () => {
 };
 $('#rhy').onclick = () => {
   mat.rhy = RHY[(RHY.indexOf(mat.rhy) + 1) % RHY.length]; resync(mat); sndUI();
-  say(nm(mat) + (mat.rhy === 'drawn' ? ': your line is the rhythm. faster, longer lines play more, every turn is a hit'
-    : mat.rhy === 'grid' ? ': on the grid, in time with the pulse of tebe nema' : ': random, it plays when it wants'), 5000);
+  say(nm(mat) + (UKR ? (mat.rhy === 'drawn' ? ': твоя лінія і є ритм. швидші й довші лінії грають частіше, кожен поворот звучить'
+    : mat.rhy === 'grid' ? ': на сітці, у такт із пульсом tebe nema' : ': випадково, грає, коли захоче')
+    : (mat.rhy === 'drawn' ? ': your line is the rhythm. faster, longer lines play more, every turn is a hit'
+    : mat.rhy === 'grid' ? ': on the grid, in time with the pulse of tebe nema' : ': random, it plays when it wants')), 5000);
 };
 $('#pulse').onclick = () => {
   const i = PULSES.findIndex(p => p[0] === mat.div); mat.div = PULSES[(i + 1) % PULSES.length][0]; mat.off = 0; resync(mat); sndUI();
-  say(nm(mat) + ': pulse ' + PULSES.find(p => p[0] === mat.div)[1] + (mat.rhy === 'drawn' ? ', the hits sit closer or further apart along your line' : ', smaller plays more often'));
+  const pl = tr(PULSES.find(p => p[0] === mat.div)[1]);
+  say(nm(mat) + (UKR ? ': пульс ' + pl + (mat.rhy === 'drawn' ? ', удари стають ближче чи далі один від одного вздовж лінії' : ', менше значення грає частіше')
+    : ': pulse ' + pl + (mat.rhy === 'drawn' ? ', the hits sit closer or further apart along your line' : ', smaller plays more often')));
 };
+$$('.langb').forEach(a => { if (UKR){ a.textContent = 'english'; a.lang = 'en'; a.href = '?lang=en'; } a.onclick = e => { e.preventDefault(); if (window.setLang) setLang(UKR ? 'en' : 'uk'); }; });
 const enter = sp => { $('#intro').hidden = true; try { audioStart(); setListen(sp); } catch (err) { $('#read').textContent = 'sound could not start in this browser.'; } };
 $('#go').onclick = () => enter(false); $('#gospk').onclick = () => enter(true);
 $('#listen').onclick = () => setListen(!speakers);
@@ -565,13 +574,21 @@ function say(t, ms = 4000){ msg = {t, until: performance.now() + ms}; readout();
 function readout(){
   if (!A.ctx) return;
   if (msg && performance.now() < msg.until){ $('#read').textContent = msg.t; return; }
-  let s = `<b>${space.id}</b> · ${space.shape === 'round' ? 'ø ' + space.w : space.w + ' × ' + space.d} m · ${space.rt ? 'tail ' + space.rt + ' s' : 'no echo'} · ${space.walls}${space.c ? ' · sound at ' + space.c + ' m/s' : ''}`;
+  const dims = space.shape === 'round' ? 'ø ' + space.w : space.w + ' × ' + space.d;
+  let s = UKR ? `<b>${space.id}</b> · ${dims} м · ${space.rt ? 'відлуння ' + num(space.rt) + ' с' : 'без відлуння'} · ${tr(space.walls)}${space.c ? ' · звук летить ' + space.c + ' м/с' : ''}`
+    : `<b>${space.id}</b> · ${dims} m · ${space.rt ? 'tail ' + space.rt + ' s' : 'no echo'} · ${space.walls}${space.c ? ' · sound at ' + space.c + ' m/s' : ''}`;
   const src = last && last.v ? (voices.includes(last.v) ? last.v : null) : last;
   if (src){
     const rx = src.x - L.x, rz = src.z - L.z, d = Math.max(.3, Math.hypot(rx, rz)), ang = Math.round(Math.atan2(rx, rz) * 180 / Math.PI);
     const direct = 1 / (1 + 1.1 * Math.max(0, d - 1)), echo = space.dry ? 0 : (.22 + .5 * clamp(d / 30)) * (space.id === 'open field' ? .3 : 1), dp = Math.round(100 * direct / (direct + echo));
-    const dir = Math.abs(ang) < 6 ? 'straight ahead' : Math.abs(ang) > 174 ? 'behind you' : Math.abs(ang) + '° ' + (ang < 0 ? 'left' : 'right');
-    s += `<br><b>${esc(src.mat.full || src.mat.label || src.mat.id)}</b> ${d.toFixed(1)} m away · arrives after ${Math.round(d / (space.c || 343) * 1000)} ms · ${dir} · ${dp}% direct, ${100 - dp}% echo`;
+    const ms = Math.round(d / (space.c || 343) * 1000), nmx = esc(src.mat.full || src.mat.label || src.mat.id);
+    if (UKR){
+      const dir = Math.abs(ang) < 6 ? 'прямо попереду' : Math.abs(ang) > 174 ? 'позаду' : Math.abs(ang) + '° ' + (ang < 0 ? 'ліворуч' : 'праворуч');
+      s += `<br><b>${nmx}</b> за ${num(d.toFixed(1))} м · долітає за ${ms} мс · ${dir} · ${dp}% прямого звуку, ${100 - dp}% відлуння`;
+    } else {
+      const dir = Math.abs(ang) < 6 ? 'straight ahead' : Math.abs(ang) > 174 ? 'behind you' : Math.abs(ang) + '° ' + (ang < 0 ? 'left' : 'right');
+      s += `<br><b>${nmx}</b> ${d.toFixed(1)} m away · arrives after ${ms} ms · ${dir} · ${dp}% direct, ${100 - dp}% echo`;
+    }
   } else s += '<br>tap to place a sound, draw to make it travel, drag the ear to walk';
   $('#read').innerHTML = s;
 }
@@ -609,7 +626,7 @@ function draw(now, sec){
   }
   const sb = step * view.s; cx.strokeStyle = 'rgba(239,230,220,.6)'; cx.lineWidth = 1;
   cx.beginPath(); cx.moveTo(x0, y1 + 14); cx.lineTo(x0 + sb, y1 + 14); cx.moveTo(x0, y1 + 10); cx.lineTo(x0, y1 + 18); cx.moveTo(x0 + sb, y1 + 10); cx.lineTo(x0 + sb, y1 + 18); cx.stroke();
-  cx.fillStyle = 'rgba(239,230,220,.6)'; cx.font = '11px "Anonymous Pro", monospace'; cx.fillText(step + ' m', x0 + sb + 6, y1 + 18);
+  cx.fillStyle = 'rgba(239,230,220,.6)'; cx.font = '11px "Anonymous Pro", monospace'; cx.fillText(step + (UKR ? ' м' : ' m'), x0 + sb + 6, y1 + 18);
   // sound spreading: rings at a slowed-down speed of sound
   for (let j = rings.length - 1; j >= 0; j--){
     const r = rings[j], age = Math.max(0, (now - r.t) / 1000), rad = age * 18 * view.s, a = 1 - age / (r.small ? 1.4 : 2.4);
@@ -629,7 +646,7 @@ function draw(now, sec){
   cx.beginPath(); cx.arc(lx, ly, 11, 0, 7); cx.fillStyle = 'rgba(6,5,9,.7)'; cx.fill(); cx.strokeStyle = '#efe6dc'; cx.lineWidth = 1.5; cx.stroke();
   cx.beginPath(); cx.moveTo(lx - 5, ly - 9); cx.lineTo(lx, ly - 17); cx.lineTo(lx + 5, ly - 9); cx.stroke();
   cx.fillStyle = '#efe6dc'; [-11, 11].forEach(o => { cx.beginPath(); cx.arc(lx + o, ly, 3, 0, 7); cx.fill(); });
-  cx.fillStyle = 'rgba(239,230,220,.75)'; cx.fillText('you', lx + 18, ly + 4);
+  cx.fillStyle = 'rgba(239,230,220,.75)'; cx.fillText(tr('you'), lx + 18, ly + 4);
 }
 requestAnimationFrame(frame);
 window.__lab = {voices, L, setSpace, SPACES, A, TRACK, BASS, NATURE, MATS};
