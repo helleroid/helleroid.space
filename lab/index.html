@@ -57,6 +57,7 @@ button i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-righ
 #volw{flex:none;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);min-height:44px;padding:0 4px 0 10px;border:1px solid rgba(239,230,220,.3);border-radius:999px;background:rgba(10,8,14,.6)}
 #vol{width:110px;height:44px;margin:0;accent-color:var(--lime);cursor:pointer}
 #tempow{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);min-height:44px;padding:0 12px 0 10px;border:1px solid rgba(159,211,255,.45);border-radius:999px;background:rgba(10,8,14,.6);flex:none}
+#tunew{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);min-height:44px;padding:0 12px 0 10px;border:1px solid rgba(255,158,207,.45);border-radius:999px;background:rgba(10,8,14,.6);flex:none}#tune{width:80px;height:44px;margin:0;accent-color:#ff9ecf;cursor:pointer}#tuneo,#etuneo{min-width:2.4em;text-align:right;cursor:pointer}
 #tempo{width:96px;height:44px;margin:0;accent-color:#9fd3ff;cursor:pointer}
 #tempoo{min-width:3ch;color:var(--ink);font-variant-numeric:tabular-nums}
 #note{margin:2px 0 0;font-size:12px;line-height:1.4;color:var(--dim);text-align:center;max-width:110ch}
@@ -147,7 +148,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
   .chars{grid-template-columns:repeat(4,1fr)}.steps{gap:2px}.steps button{min-height:34px}
   .subj{grid-template-columns:104px 1fr}.sbox{height:104px}#mebig{width:80px;height:80px}.fields dt,.fields dd{padding:5px 6px;font-size:11px}
   #top{flex-wrap:wrap;row-gap:6px}#name{font-size:20px;flex:1}#aboutb{font-size:12px;padding:8px 10px}#spaces{order:3;flex-basis:100%}
-  #snd,#acts{flex-basis:100%}#vol{width:64px}#volw,#tempow{font-size:11px;padding-left:8px}#tempo{width:64px}#tempow{padding-right:8px}
+  #snd,#acts{flex-basis:100%}#vol{width:64px}#volw,#tempow,#tunew{font-size:11px;padding-left:8px}#tune{width:56px}#tunew{padding-right:8px}#tempo{width:64px}#tempow{padding-right:8px}
   #read{font-size:12px;min-height:54px}
   #note{font-size:11px}
   button{padding:8px 12px;font-size:13px}
@@ -164,7 +165,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
 <div class="bar" id="top"><a id="home" href="../" aria-label="back to helleroid space">←</a><span id="name">sound space lab</span><span id="test" title="this is a test version">test</span><div class="chips" id="spaces" role="group" aria-label="the space"></div><button id="aboutb">about the lab</button></div>
 <div class="bar" id="bottom">
   <div id="read" aria-live="off"></div>
-  <div id="tools"><div class="chips" id="cats" role="tablist" aria-label="sound categories"></div><div class="chips" id="mats" role="group" aria-label="the sound"></div><div id="snd" role="group" aria-label="the chosen sound"><label id="volw"><span>volume</span><input type="range" id="vol" min="0" max="1.5" step="0.01" value="1" aria-label="volume of the chosen sound"></label><button id="rhy" title="rhythm, pulse and steps for this sound">rhythm: grid · 1/4</button><label id="tempow"><span>tempo</span><input type="range" id="tempo" min="1" max="200" step="1" value="136" aria-label="tempo in beats per minute"><output id="tempoo">136</output></label></div><div class="chips" id="acts"><button id="meb" title="choose who you are in the space"><canvas width="20" height="20" aria-hidden="true"></canvas><span>you</span></button><button id="fxb" title="reverbs, dub delay, warmth and eq for everything">✦ <span>fx · eq</span></button><button id="recb" title="record a video of the space with its sound">◉ <span>rec</span></button><button id="erase" aria-pressed="false" title="wipe away lines you drew">eraser</button><button id="undo">undo</button><button id="clear">clear</button><button id="listen" title="switch between headphones and speakers">headphones</button><button id="fullb">full screen</button><button id="howb">how space shapes sound</button></div></div>
+  <div id="tools"><div class="chips" id="cats" role="tablist" aria-label="sound categories"></div><div class="chips" id="mats" role="group" aria-label="the sound"></div><div id="snd" role="group" aria-label="the chosen sound"><label id="volw"><span>volume</span><input type="range" id="vol" min="0" max="1.5" step="0.01" value="1" aria-label="volume of the chosen sound"></label><label id="tunew" title="tune: higher or lower, in semitones. tap the number to go back to 0"><span>tune</span><input type="range" id="tune" min="-12" max="12" step="1" value="0" aria-label="tune of the chosen sound in semitones"><output id="tuneo">0</output></label><button id="rhy" title="rhythm, pulse and steps for this sound">rhythm: grid · 1/4</button><label id="tempow"><span>tempo</span><input type="range" id="tempo" min="1" max="200" step="1" value="136" aria-label="tempo in beats per minute"><output id="tempoo">136</output></label></div><div class="chips" id="acts"><button id="meb" title="choose who you are in the space"><canvas width="20" height="20" aria-hidden="true"></canvas><span>you</span></button><button id="fxb" title="reverbs, dub delay, warmth and eq for everything">✦ <span>fx · eq</span></button><button id="recb" title="record a video of the space with its sound">◉ <span>rec</span></button><button id="erase" aria-pressed="false" title="wipe away lines you drew">eraser</button><button id="undo">undo</button><button id="clear">clear</button><button id="listen" title="switch between headphones and speakers">headphones</button><button id="fullb">full screen</button><button id="howb">how space shapes sound</button></div></div>
   <p id="note">helleroid is adding new sounds right now · which of her tracks would you love to play with? tell her on <a href="https://www.instagram.com/_helleroid/" target="_blank" rel="noopener">instagram</a></p>
 </div>
 
@@ -219,6 +220,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
     <p class="small" id="edsub">every kick line follows these settings</p>
     <div class="btns left" id="elines" role="tablist" aria-label="the lines of this sound"></div>
     <label class="row"><span>volume</span><input type="range" id="evol" min="0" max="1.5" step="0.01" aria-label="volume"><output id="evolo"></output></label>
+    <label class="row"><span>tune</span><input type="range" id="etune" min="-12" max="12" step="1" aria-label="tune in semitones"><output id="etuneo"></output></label>
     <h3>rhythm</h3>
     <div class="btns left" id="erhy"><button data-r="drawn">line</button><button data-r="grid">grid</button><button data-r="random">random</button><button data-r="steps">steps</button></div>
     <p class="small" id="erhytxt"></p>
@@ -741,7 +743,19 @@ function place(v, x, z, now){
   set(v.delay.delayTime, Math.min(.95, d / (space.c || 343))); set(v.air.frequency, 11000 / (1 + d / 9)); set(v.send.gain, .22 + .5 * clamp(d / 30));
   return d;
 }
-function strike(v, m, f, t){
+/* tune: while a sound is struck, every oscillator, sample and filter it makes is moved by the same number of semitones */
+const stTxt = n => (n > 0 ? '+' : '') + n;
+function strike(v, m, f, t, st){
+  st = st != null ? st : (m.tune || 0); const C = A.ctx;
+  if (!st || !C.createConstantSource) return strike0(v, m, f, t);
+  const cs = C.createConstantSource(); cs.offset.value = st * 100; cs.start(); cs.stop(Math.max(C.currentTime, t) + 12);
+  const o1 = C.createOscillator, b1 = C.createBufferSource, f1 = C.createBiquadFilter;
+  C.createOscillator = () => { const n = o1.call(C); cs.connect(n.detune); return n; };
+  C.createBufferSource = () => { const n = b1.call(C); if (n.detune) cs.connect(n.detune); else n.playbackRate.value = Math.pow(2, st / 12); return n; };
+  C.createBiquadFilter = () => { const n = f1.call(C); cs.connect(n.detune); return n; };
+  try { strike0(v, m, f, t); } finally { delete C.createOscillator; delete C.createBufferSource; delete C.createBiquadFilter; }
+}
+function strike0(v, m, f, t){
   if (m.bufs){
     if (!m.bufs.length) return;
     const C = A.ctx, s = C.createBufferSource(), g = C.createGain();
@@ -926,7 +940,7 @@ function path(pts){
   const v = {pts, T, mat, f, src:source(), x:pts[0][0], z:pts[0][1], born:performance.now(), next:0, glow:0};
   v.src.in.gain.value = mat.vol; place(v.src, v.x, v.z, true); voices.push(v); last = {v, mat};
   if (mat.buf){
-    const C = A.ctx; v.node = C.createBufferSource(); v.node.buffer = mat.buf; v.node.loop = true;
+    const C = A.ctx; v.node = C.createBufferSource(); v.node.buffer = mat.buf; v.node.loop = true; v.node.playbackRate.value = Math.pow(2, (mat.tune || 0) / 12);
     v.an = C.createAnalyser(); v.an.fftSize = 512; v.lv = new Float32Array(512); v.node.connect(v.src.in); v.node.connect(v.an);
     v.node.start(C.currentTime + .02, mat.off || 0); mat.off = ((mat.off || 0) + 7.3) % mat.buf.duration;   // the next copy starts elsewhere in the track
     rings.push({x: v.x, z: v.z, t: performance.now(), col: mat.col});
@@ -936,7 +950,7 @@ function path(pts){
 let told = 0;
 function gridNext(m, from){ const g = BEAT * m.div; return A.t0 + (Math.ceil((from - A.t0) / g - m.off) + m.off) * g; }
 function hit(v, t){
-  strike(v.src, v.mat, v.f, t); v.hits = (v.hits || 0) + 1;
+  strike(v.src, v.mat, v.f, t, v.o ? v.o.tune : undefined); v.hits = (v.hits || 0) + 1;
   setTimeout(() => { v.glow = 1; rings.push({x:v.x, z:v.z, t:performance.now(), col:v.mat.col, small:true}); }, Math.max(0, (t - A.ctx.currentTime) * 1000));
 }
 function drop(v){ const i = voices.indexOf(v); if (i >= 0) voices.splice(i, 1); if (v.node){ try { v.node.stop(); } catch (e) {} } voiceDone(v.src); }
@@ -989,11 +1003,25 @@ let recording = null, recSec = 0, recTimer = 0;
 async function recordVoice(){
   if (recording){ recording.stop(); return; }
   if (!A.ctx) return;
+  const inapp = /Instagram|FBAN|FBAV|TikTok|Telegram|Line\//i.test(navigator.userAgent), ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!window.isSecureContext && location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostname)){   // the microphone only opens on the secure address
+    say(UKR ? 'мікрофон працює лише за захищеною адресою. відкриваю https://… торкнись запису ще раз там.' : 'the microphone only works on the secure address. opening https://… tap record again there.', 4000);
+    setTimeout(() => location.replace('https:' + location.href.slice(5)), 1600); return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
-    say(UKR ? 'запис голосу працює лише за захищеною адресою (https) і в сучасному браузері.' : 'recording needs the secure address (https) and a recent browser.', 6000); return; }
+    say(inapp ? (UKR ? 'цей вбудований браузер не дає мікрофон. відкрий лабораторію в safari чи chrome: ··· → відкрити в браузері.' : 'this in-app browser keeps the microphone closed. open the lab in safari or chrome: ··· → open in browser.')
+      : (UKR ? 'цей браузер не вміє записувати голос. спробуй safari чи chrome.' : 'this browser cannot record a voice. try safari or chrome.'), 8000); return; }
   let st;
   try { st = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); }
-  catch (e){ say(UKR ? 'мікрофон недоступний. дозволь доступ до мікрофона в браузері.' : 'the microphone is not available. allow it for this page in your browser.', 6000); return; }
+  catch (e){
+    const no = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError'), none = e && (e.name === 'NotFoundError' || e.name === 'OverconstrainedError');
+    if (none){ try { st = await navigator.mediaDevices.getUserMedia({audio:true}); } catch (e2) {} }   // some phones refuse the raw settings, so ask again plainly
+    if (!st){
+      say(inapp ? (UKR ? 'цей вбудований браузер не дає мікрофон. відкрий лабораторію в safari чи chrome: ··· → відкрити в браузері.' : 'this in-app browser keeps the microphone closed. open the lab in safari or chrome: ··· → open in browser.')
+        : no && ios ? (UKR ? 'мікрофон заблоковано. у safari: торкнись «аА» в адресному рядку → налаштування вебсайту → мікрофон → дозволити. потім спробуй ще раз.' : 'the microphone is blocked. in safari: tap “aA” in the address bar → website settings → microphone → allow. then try again.')
+        : no ? (UKR ? 'мікрофон заблоковано. торкнись замочка біля адреси → мікрофон → дозволити. потім спробуй ще раз.' : 'the microphone is blocked. tap the lock next to the address → microphone → allow. then try again.')
+        : (UKR ? 'мікрофон не знайдено або він зайнятий іншим застосунком.' : 'no microphone found, or another app is using it.'), 10000);
+      return; }
+  }
   const chunks = [], r = new MediaRecorder(st); recording = r; recSec = 0;
   r.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
   r.onstop = async () => {
@@ -1114,12 +1142,16 @@ const pulseName = d => tr((PULSES.find(p => p[0] === d) || PULSES[2])[1]);
 const rhyName = S => tr(RHYTXT[S.rhy]) + (S.rhy === 'steps' ? '' : ' · ' + pulseName(S.div));
 function sndUI(){
   const own = !!mat.buf;
-  $('#vol').value = mat.vol; $('#vol').setAttribute('aria-label', (UKR ? 'гучність: ' : 'volume of ') + nm(mat));
+  $('#vol').value = mat.vol; $('#tune').value = mat.tune || 0; $('#tuneo').textContent = stTxt(mat.tune || 0); $('#vol').setAttribute('aria-label', (UKR ? 'гучність: ' : 'volume of ') + nm(mat));
   $('#rhy').hidden = own; if (!own) $('#rhy').textContent = rhyName(mat);
 }
 sndUI();
 const resync = m => voices.forEach(v => { if (v.mat === m && !v.o){ v.nextT = undefined; v.px = undefined; } });
 const volOf = v => v.o ? v.o.vol : v.mat.vol;
+const loopTune = v => { if (v.node && A.ctx) v.node.playbackRate.setTargetAtTime(Math.pow(2, ((v.o ? v.o.tune : v.mat.tune) || 0) / 12), A.ctx.currentTime, .02); };
+const setTune = n => { mat.tune = n; $('#tune').value = n; $('#tuneo').textContent = stTxt(n); voices.forEach(v => { if (v.mat === mat && !v.o) loopTune(v); }); };
+$('#tune').oninput = () => setTune(+$('#tune').value);
+$('#tuneo').onclick = e => { e.preventDefault(); setTune(0); };
 $('#vol').oninput = () => {
   mat.vol = +$('#vol').value;
   if (A.ctx) voices.forEach(v => { if (v.mat === mat && !v.o) v.src.in.gain.setTargetAtTime(mat.vol, A.ctx.currentTime, .03); });
@@ -1139,6 +1171,7 @@ function edUI(){
   $('#edsub').textContent = ed.v ? (UKR ? 'лише ця лінія, окремо від інших' : 'just this line, on its own')
     : (UKR ? 'усі лінії цього звуку, крім тих, що ти змінила окремо' : 'every line of this sound, except the ones you changed on their own');
   $('#evol').value = S.vol; $('#evolo').textContent = Math.round(S.vol * 100) + '%';
+  $('#etune').value = S.tune || 0; $('#etuneo').textContent = stTxt(S.tune || 0);
   $$('#erhy button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === S.rhy));
   $('#erhytxt').textContent = RHYSAY[S.rhy][UKR ? 1 : 0];
   $('#epulsew').hidden = S.rhy === 'steps'; $('#estepw').hidden = S.rhy !== 'steps';
@@ -1163,12 +1196,15 @@ function edChanged(){
   edUI();
 }
 function openEdit(target){
-  if (target.pts){ if (!target.o){ const m = target.mat; target.o = {vol:m.vol, rhy:m.rhy, div:m.div || 1, off:m.off || 0, steps:(m.steps || stepsFrom(1, 0)).slice()}; } ed = {v:target}; sel = target; }
+  if (target.pts){ if (!target.o){ const m = target.mat; target.o = {vol:m.vol, tune:m.tune || 0, rhy:m.rhy, div:m.div || 1, off:m.off || 0, steps:(m.steps || stepsFrom(1, 0)).slice()}; } ed = {v:target}; sel = target; }
   else { ed = {m:target}; sel = null; }
   edUI(); $('#edit').hidden = false; guideDid('edit');
 }
 $('#rhy').onclick = () => openEdit(mat);
 $('#evol').oninput = () => { edTarget().vol = +$('#evol').value; edChanged(); };
+const eTune = n => { edTarget().tune = n; $('#etune').value = n; $('#etuneo').textContent = stTxt(n); if (ed.v) loopTune(ed.v); else voices.forEach(v => { if (v.mat === ed.m && !v.o) loopTune(v); }); if (ed.m === mat){ $('#tune').value = n; $('#tuneo').textContent = stTxt(n); } };
+$('#etune').oninput = () => eTune(+$('#etune').value);
+$('#etuneo').onclick = e => { e.preventDefault(); eTune(0); };
 $('#erhy').onclick = e => { const b = e.target.closest('button'); if (!b) return; const S = edTarget(); S.rhy = b.dataset.r; edChanged(); };
 $('#epulse').onclick = e => { const b = e.target.closest('button'); if (!b) return; const S = edTarget(); S.div = +b.dataset.d; S.off = 0; if (S.steps.length === 16) S.steps = stepsFrom(S.div, 0); edChanged(); };
 $('#en').onclick = e => { const b = e.target.closest('button'); if (!b) return; const S = edTarget(), n = +b.dataset.n; if (n === S.steps.length) return;
@@ -1510,7 +1546,6 @@ function draw(now, sec){
   const [lx, ly] = toScr(L.x, L.z), c = CH[me], k = Math.floor(now / 420), fr = c.cv[k % c.cv.length], bob = c.cv.length === 1 && k % 2 ? -2 : 0;
   cx.imageSmoothingEnabled = false; cx.drawImage(fr, lx - 20, ly - 20 + bob, 40, 40); cx.imageSmoothingEnabled = true;
   cx.beginPath(); cx.moveTo(lx - 4, ly - 24); cx.lineTo(lx, ly - 29); cx.lineTo(lx + 4, ly - 24); cx.strokeStyle = '#e7f584'; cx.lineWidth = 1.5; cx.stroke();
-  cx.fillStyle = 'rgba(239,230,220,.75)'; cx.font = '11px "Anonymous Pro", monospace'; cx.fillText(tr('you'), lx + 23, ly + 4);
 }
 requestAnimationFrame(frame);
 window.__lab = {voices, L, setSpace, SPACES, A, KICKS, TRACK, BASS, NATURE, MATS, KIT, LOW, CHORDS, PALETTE, strike, FX, applyFX, CH, guideShow, openEdit, toScr: (x, z) => toScr(x, z)};
