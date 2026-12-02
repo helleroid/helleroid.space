@@ -87,6 +87,11 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
 .chars button{min-height:64px;border-radius:14px;padding:6px;display:grid;place-items:center;gap:2px;font-size:11px;white-space:normal}
 .chars canvas{width:40px;height:40px;image-rendering:pixelated;position:static}
 #bodytxt{min-height:3em}
+#meb{display:inline-flex;align-items:center;gap:6px;border-color:#9fd3ff;padding-left:8px}
+#meb canvas{position:static;width:26px;height:26px;image-rendering:pixelated}
+.who{display:flex;align-items:center;gap:8px}
+.hud .arr{min-height:40px;min-width:40px;padding:0;border-radius:3px;border-color:rgba(159,211,255,.6);color:#d8ecff;background:rgba(5,7,13,.8);font-size:14px}
+.hud .arr:hover{border-color:#9fd3ff;box-shadow:0 0 8px rgba(120,190,255,.4)}
 #guide{position:fixed;z-index:4;left:50%;transform:translateX(-50%);width:min(92vw,420px);background:rgba(5,7,13,.93);border:1px solid #9fd3ff;border-radius:3px;padding:10px 14px 12px;font-size:14px;color:#d8ecff;box-shadow:0 0 16px rgba(120,190,255,.28),inset 0 0 30px rgba(120,190,255,.06)}
 #guide .gh{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.16em;color:#9fd3ff;text-transform:uppercase;margin-bottom:6px;border-bottom:1px solid rgba(159,211,255,.35);padding-bottom:4px}
 #guide button{border-radius:3px;border-color:rgba(159,211,255,.6);color:#d8ecff}
@@ -134,7 +139,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
 <div class="bar" id="top"><a id="home" href="../" aria-label="back to helleroid space">←</a><span id="name">sound space lab</span><span id="test" title="this is a test version">test</span><div class="chips" id="spaces" role="group" aria-label="the space"></div><button id="aboutb">about the lab</button></div>
 <div class="bar" id="bottom">
   <div id="read" aria-live="off"></div>
-  <div id="tools"><div class="chips" id="mats" role="group" aria-label="the sound"></div><div id="snd" role="group" aria-label="the chosen sound"><label id="volw"><span>volume</span><input type="range" id="vol" min="0" max="1.5" step="0.01" value="1" aria-label="volume of the chosen sound"></label><button id="rhy" title="rhythm, pulse and steps for this sound">rhythm: grid · 1/4</button></div><div class="chips" id="acts"><button id="fxb" title="reverbs, dub delay, warmth and eq for everything">fx · eq</button><button id="meb" title="choose who you are in the space">you</button><button id="erase" aria-pressed="false" title="wipe away lines you drew">eraser</button><button id="undo">undo</button><button id="clear">clear</button><button id="listen" title="switch between headphones and speakers">headphones</button><button id="fullb">full screen</button><button id="howb">how space shapes sound</button></div></div>
+  <div id="tools"><div class="chips" id="mats" role="group" aria-label="the sound"></div><div id="snd" role="group" aria-label="the chosen sound"><label id="volw"><span>volume</span><input type="range" id="vol" min="0" max="1.5" step="0.01" value="1" aria-label="volume of the chosen sound"></label><button id="rhy" title="rhythm, pulse and steps for this sound">rhythm: grid · 1/4</button></div><div class="chips" id="acts"><button id="meb" title="choose who you are in the space"><canvas width="20" height="20" aria-hidden="true"></canvas><span>you</span></button><button id="fxb" title="reverbs, dub delay, warmth and eq for everything">fx · eq</button><button id="erase" aria-pressed="false" title="wipe away lines you drew">eraser</button><button id="undo">undo</button><button id="clear">clear</button><button id="listen" title="switch between headphones and speakers">headphones</button><button id="fullb">full screen</button><button id="howb">how space shapes sound</button></div></div>
   <p id="note">helleroid is adding new sounds right now · which of her tracks would you love to play with? tell her on <a href="https://www.instagram.com/_helleroid/" target="_blank" rel="noopener">instagram</a></p>
 </div>
 
@@ -143,7 +148,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
     <h1>sound<br>space<br>lab</h1>
     <p>by helleroid · test version</p>
     <p>helleroid studied dance, architecture and music. this lab is where the three meet: the body draws, the space shapes, the sound unfolds.</p>
-    <ul class="how"><li><b>kicks</b> · five kicks: dub, click, 808, digi and rumble</li><li><b>tebe nema</b> · hats, claps, bass, voice and atmosphere cut from helleroid's track, all in time at 136 bpm</li><li><b>bass intro</b> · long, short, deep, sliding and soft bass notes from helleroid's bass intro</li><li><b>nature</b> · birds, wood and water, made live in your browser</li><li><b>tap</b> · place a sound somewhere in the space</li><li><b>draw</b> · the sound travels along your gesture, at the speed you drew it</li><li><b>drag the ear</b> · walk through the space and listen</li><li><b>volume, rhythm, pulse</b> · for each sound: how loud, whether it follows your line, the grid or chance, and how often it plays</li><li><b>eraser</b> · wipe away a line you drew</li><li><b>+ your sound</b> · bring a track or your voice and hear it in every space</li><li><b>change the space</b> · hear how architecture changes sound</li></ul>
+    <ul class="how"><li><b>kicks</b> · five kicks: dub, click, 808, digi and rumble</li><li><b>tebe nema</b> · hats, claps, bass, voice and atmosphere cut from helleroid's track, all in time at 136 bpm</li><li><b>bass intro</b> · long, short, deep, sliding and soft bass notes from helleroid's bass intro</li><li><b>nature</b> · birds, wood and water, made live in your browser</li><li><b>you</b> · tap your character to choose who you are: every body hears differently</li><li><b>tap</b> · place a sound somewhere in the space</li><li><b>draw</b> · the sound travels along your gesture, at the speed you drew it</li><li><b>drag the ear</b> · walk through the space and listen</li><li><b>volume, rhythm, pulse</b> · for each sound: how loud, whether it follows your line, the grid or chance, and how often it plays</li><li><b>eraser</b> · wipe away a line you drew</li><li><b>+ your sound</b> · bring a track or your voice and hear it in every space</li><li><b>change the space</b> · hear how architecture changes sound</li></ul>
     <div class="btns"><button class="main" id="go">enter with headphones</button><button id="gospk">enter with speakers</button></div>
     <p class="small">headphones make the space real: left, right, near and far. no sound? turn the volume up.</p>
     <p class="small"><a href="../" style="color:var(--dim)">← back to helleroid space</a></p>
@@ -197,14 +202,14 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
 </section>
 <section class="panel" id="me" hidden>
   <div class="sheet hud">
-    <div class="hudh"><span>who are you</span><b id="subj">helleroid</b></div>
+    <div class="hudh"><span>who are you</span><span class="who"><button class="arr" id="mprev" aria-label="previous character">◀</button><b id="subj">helleroid</b><button class="arr" id="mnext" aria-label="next character">▶</button></span></div>
     <div class="subj"><div class="sbox"><canvas id="mebig" width="20" height="20"></canvas></div>
       <dl class="fields"><dt>body</dt><dd id="fmat"></dd><dt>resonance</dt><dd id="fres"></dd><dt>texture</dt><dd id="ftex"></dd></dl></div>
     <canvas id="bodyc" aria-label="how this body colours sound, low to high"></canvas>
     <p id="bodytxt"></p>
     <p class="small">every body hears the space in its own way: its size, its texture and what it is made of change how sound reaches you.</p>
     <div class="chars" id="chars"></div>
-    <div class="btns"><button class="main" data-close>back to the space</button></div>
+    <div class="btns"><button class="main" data-close>this is me</button></div>
   </div>
 </section>
 <section class="panel" id="app" hidden>
@@ -783,7 +788,7 @@ ov.addEventListener('pointerdown', e => {
   const [x, z] = toWorld(e.clientX, e.clientY), [lx, ly] = toScr(L.x, L.z);
   ov.setPointerCapture(e.pointerId);
   if (erasing){ drag = {erase:true, id:e.pointerId}; rub = [e.clientX, e.clientY]; eraseAt(e.clientX, e.clientY); return; }
-  if (Math.hypot(e.clientX - lx, e.clientY - ly) < 30){ drag = {ear:true, id:e.pointerId}; return; }
+  if (Math.hypot(e.clientX - lx, e.clientY - ly) < 30){ drag = {ear:true, id:e.pointerId, sx:e.clientX, sy:e.clientY}; return; }
   const on = voices.slice().reverse().find(v => { const [px, py] = toScr(v.x, v.z); return Math.hypot(e.clientX - px, e.clientY - py) < 26; });
   drag = {id:e.pointerId, t0:performance.now(), pts:[[x, z, 0]], sx:e.clientX, sy:e.clientY, on};
 });
@@ -792,13 +797,13 @@ ov.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id) return;
   if (drag.erase){ eraseAt(e.clientX, e.clientY); return; }
   const [x, z] = toWorld(e.clientX, e.clientY);
-  if (drag.ear){ L.x = x; L.z = z; voices.forEach(v => place(v.src, v.x, v.z)); return; }
+  if (drag.ear){ if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) drag.moved = true; if (drag.moved){ L.x = x; L.z = z; voices.forEach(v => place(v.src, v.x, v.z)); } return; }
   const lp = drag.pts[drag.pts.length - 1];
   if (Math.hypot(x - lp[0], z - lp[1]) * view.s > 3) drag.pts.push([x, z, (performance.now() - drag.t0) / 1000]);
 });
 const release = e => {
   if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null;
-  if (d.ear){ guideDid('walk'); return; }
+  if (d.ear){ if (d.moved) guideDid('walk'); else openMe(); return; }
   if (d.erase){ if (e.pointerType !== 'mouse') rub = null; return; }
   const still = Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 8 || d.pts.length < 3;
   if (still && d.on && voices.includes(d.on)) openEdit(d.on);
@@ -1008,7 +1013,7 @@ const MAT = {helleroid:['skin and bone', 'шкіра й кістки'], kitten:[
   oni:['heavy flesh', 'важка плоть'], sparkle:['crystal', 'кришталь'], planet:['hollow rock', 'порожній камінь'], phone:['plastic', 'пластик']};
 function meUI(){
   const c = CH[me], b = c.body || {};
-  $('#meb').textContent = tr('you') + ': ' + tr(c.name); $('#subj').textContent = tr(c.name);
+  $('#meb span').textContent = tr(c.name); const ib = $('#meb canvas').getContext('2d'); ib.clearRect(0, 0, 20, 20); ib.drawImage(c.cv[0], 0, 0); $('#subj').textContent = tr(c.name);
   const big = $('#mebig'), bg = big.getContext('2d'); bg.clearRect(0, 0, 20, 20); bg.drawImage(c.cv[0], 0, 0);
   $('#fmat').textContent = MAT[me][UKR ? 1 : 0];
   const pk = (b.f || []).filter(f => f[0] === 'peaking' && f[3] > 0).sort((p, q) => q[3] - p[3])[0];
@@ -1029,8 +1034,17 @@ function meUI(){
 }
 $('#chars').innerHTML = Object.keys(CH).map(k => `<button data-c="${k}" aria-pressed="${k === me}"><canvas width="20" height="20"></canvas><span>${esc(tr(CH[k].name))}</span></button>`).join('');
 $$('#chars button').forEach(b => { b.querySelector('canvas').getContext('2d').drawImage(CH[b.dataset.c].cv[0], 0, 0); });
-$('#chars').onclick = e => { const b = e.target.closest('button'); if (!b) return; me = b.dataset.c; try { localStorage.setItem('ssl-me', me); } catch (er) {} setBody(me); meUI(); };
-$('#meb').onclick = () => { $('#me').hidden = false; meUI(); };
+const pickMe = k => { me = k; try { localStorage.setItem('ssl-me', me); } catch (er) {} setBody(me); meUI(); };
+$('#chars').onclick = e => { const b = e.target.closest('button'); if (b) pickMe(b.dataset.c); };
+const CHK = Object.keys(CH), stepMe = d => pickMe(CHK[(CHK.indexOf(me) + d + CHK.length) % CHK.length]);
+$('#mprev').onclick = () => stepMe(-1); $('#mnext').onclick = () => stepMe(1);
+let meFirst = false;
+const openMe = () => { $('#me').hidden = false; meUI(); };
+$('#meb').onclick = openMe;
+$('#me [data-close]').addEventListener('click', () => {
+  if (!meFirst) return; meFirst = false; try { localStorage.setItem('ssl-me-chosen', '1'); } catch (e) {}
+  let seen = false; try { seen = !!localStorage.getItem('ssl-guided'); } catch (e) {} if (!seen || pendingGuide) setTimeout(() => guideShow(0), 400);
+});
 meUI();
 
 /* ---------- the guide: hud callouts pointing at the plan ---------- */
@@ -1038,7 +1052,7 @@ const GUIDE = [
   {id:'tap', en:'tap anywhere on the plan to place a sound', uk:'торкнись будь-де на плані, щоб поставити звук', at:() => toScr(0, space.d * .62)},
   {id:'draw', en:'now draw a line with your finger: the sound travels along it and keeps playing', uk:'тепер намалюй лінію пальцем: звук мандрує нею і грає далі', at:() => toScr(space.w * -.2, space.d * .45)},
   {id:'edit', en:'tap a travelling light to change just that line: its volume, rhythm and 16 steps', uk:'торкнись світла, що рухається, щоб змінити лише цю лінію: гучність, ритм і 16 кроків', at:() => voices.length ? toScr(voices[voices.length - 1].x, voices[voices.length - 1].z) : toScr(0, space.d / 2)},
-  {id:'walk', en:'drag your character to walk through the space and hear it from somewhere else', uk:'тягни свого персонажа, щоб іти крізь простір і чути його з іншого місця', at:() => toScr(L.x, L.z)},
+  {id:'walk', en:'drag your character to walk through the space and hear it from somewhere else. tap it to become someone else', uk:'тягни свого персонажа, щоб іти крізь простір і чути його з іншого місця. торкнись його, щоб стати кимось іншим', at:() => toScr(L.x, L.z)},
   {id:'space', en:'change the space up top. try under water, or the cave', uk:'зміни простір угорі. спробуй «під водою» або печеру', el:'#spaces'},
   {id:'more', en:'"you" lets you choose a body, every one hears differently. "fx · eq" has reverbs, a dub delay, warmth and eq. have fun', uk:'у «ти» можна обрати тіло, кожне чує по-своєму. у «fx · eq» є реверби, даб-делей, теплота й еквалайзер. грайся', el:'#fxb'}
 ];
@@ -1061,7 +1075,8 @@ $('#gnext').onclick = () => guideShow(gi + 1); $('#gskip').onclick = () => guide
 $$('.guideb').forEach(b => b.onclick = () => { $$('.panel').forEach(pn => { if (pn.id !== 'intro') pn.hidden = true; }); if (A.ctx) guideShow(0); else pendingGuide = true; });
 
 const enter = sp => { $('#intro').hidden = true; try { audioStart(); setListen(sp); } catch (err) { $('#read').textContent = 'sound could not start in this browser.'; }
-  let seen = false; try { seen = !!localStorage.getItem('ssl-guided'); } catch (e) {} if (!seen || pendingGuide) setTimeout(() => guideShow(0), 900); meUI(); };
+  meUI(); let chosen = false, seen = false; try { chosen = !!localStorage.getItem('ssl-me-chosen'); seen = !!localStorage.getItem('ssl-guided'); } catch (e) {}
+  if (!chosen){ meFirst = true; setTimeout(openMe, 300); } else if (!seen || pendingGuide) setTimeout(() => guideShow(0), 900); };
 $('#go').onclick = () => enter(false); $('#gospk').onclick = () => enter(true);
 $('#listen').onclick = () => setListen(!speakers);
 $('#aboutb').onclick = () => { $('#about').hidden = false; };
@@ -1197,7 +1212,7 @@ function draw(now, sec){
   cx.fillStyle = 'rgba(239,230,220,.75)'; cx.font = '11px "Anonymous Pro", monospace'; cx.fillText(tr('you'), lx + 23, ly + 4);
 }
 requestAnimationFrame(frame);
-window.__lab = {voices, L, setSpace, SPACES, A, KICKS, TRACK, BASS, NATURE, MATS, KIT, LOW, CHORDS, PALETTE, strike, FX, applyFX, CH, guideShow, openEdit};
+window.__lab = {voices, L, setSpace, SPACES, A, KICKS, TRACK, BASS, NATURE, MATS, KIT, LOW, CHORDS, PALETTE, strike, FX, applyFX, CH, guideShow, openEdit, toScr: (x, z) => toScr(x, z)};
 }
 </script>
 </body>

@@ -66,7 +66,8 @@
     'iphone and ipad': 'iphone та ipad', ': tap the share button, then "add to home screen".': ': натисни «поділитися», потім «на початковий екран».',
     'android': 'android', ': open the browser menu, then "install app" or "add to home screen".': ': відкрий меню браузера, потім «встановити застосунок» або «додати на головний екран».',
     'the lab then opens from your home screen in full screen, without the browser bars, and keeps working offline.': 'тоді лабораторія відкривається з головного екрана на весь екран, без панелей браузера, і працює офлайн.',
-    'guide': 'гід', 'skip': 'пропустити', 'next': 'далі', 'show me how it works': 'покажи, як це працює',
+    'guide': 'гід', 'this is me': 'це я', 'previous character': 'попередній персонаж', 'next character': 'наступний персонаж',
+    '· tap your character to choose who you are: every body hears differently': '· торкнись свого персонажа, щоб обрати, ким ти є: кожне тіло чує по-своєму', 'skip': 'пропустити', 'next': 'далі', 'show me how it works': 'покажи, як це працює',
     // the new sounds and their groups
     '808': '808', 'low end': 'низи', 'chords': 'акорди', 'helleroid palette': 'палітра helleroid',
     'snare': 'малий', 'open hat': 'відкритий хет', 'cowbell': 'ковбел', 'tom': 'том', 'rim': 'рім',
