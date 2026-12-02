@@ -28,7 +28,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 body{margin:0;background:var(--night);color:var(--ink);font:16px/1.5 var(--mono);overflow:hidden}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #fx{z-index:0}#ov{z-index:1;touch-action:none;cursor:crosshair}
-#grain{position:fixed;inset:-50%;z-index:2;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#grain{position:fixed;inset:-50%;z-index:2;pointer-events:none;opacity:.11;animation:grain .6s steps(5) infinite;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .bar{position:fixed;z-index:3;left:0;right:0;display:flex;gap:8px;align-items:center;padding:10px 14px;pointer-events:none}
 .bar>*{pointer-events:auto}
 #top{top:0;padding-top:calc(10px + env(safe-area-inset-top));background:linear-gradient(rgba(6,5,9,.85),transparent)}
@@ -151,6 +151,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
   #note{font-size:11px}
   button{padding:8px 12px;font-size:13px}
 }
+@keyframes grain{20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-4%)}60%{transform:translate(-4%,-2%)}80%{transform:translate(3%,3%)}}
 @media(prefers-reduced-motion:reduce){#grain{display:none}}
 </style>
 <script src="../lang.js"></script>
@@ -162,7 +163,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
 <div class="bar" id="top"><a id="home" href="../" aria-label="back to helleroid space">←</a><span id="name">sound space lab</span><span id="test" title="this is a test version">test</span><div class="chips" id="spaces" role="group" aria-label="the space"></div><button id="aboutb">about the lab</button></div>
 <div class="bar" id="bottom">
   <div id="read" aria-live="off"></div>
-  <div id="tools"><div class="chips" id="cats" role="tablist" aria-label="sound categories"></div><div class="chips" id="mats" role="group" aria-label="the sound"></div><div id="snd" role="group" aria-label="the chosen sound"><label id="volw"><span>volume</span><input type="range" id="vol" min="0" max="1.5" step="0.01" value="1" aria-label="volume of the chosen sound"></label><button id="rhy" title="rhythm, pulse and steps for this sound">rhythm: grid · 1/4</button><label id="tempow"><span>tempo</span><input type="range" id="tempo" min="60" max="180" step="1" value="136" aria-label="tempo in beats per minute"><output id="tempoo">136</output></label></div><div class="chips" id="acts"><button id="meb" title="choose who you are in the space"><canvas width="20" height="20" aria-hidden="true"></canvas><span>you</span></button><button id="fxb" title="reverbs, dub delay, warmth and eq for everything">✦ <span>fx · eq</span></button><button id="recb" title="record a video of the space with its sound">◉ <span>rec</span></button><button id="erase" aria-pressed="false" title="wipe away lines you drew">eraser</button><button id="undo">undo</button><button id="clear">clear</button><button id="listen" title="switch between headphones and speakers">headphones</button><button id="fullb">full screen</button><button id="howb">how space shapes sound</button></div></div>
+  <div id="tools"><div class="chips" id="cats" role="tablist" aria-label="sound categories"></div><div class="chips" id="mats" role="group" aria-label="the sound"></div><div id="snd" role="group" aria-label="the chosen sound"><label id="volw"><span>volume</span><input type="range" id="vol" min="0" max="1.5" step="0.01" value="1" aria-label="volume of the chosen sound"></label><button id="rhy" title="rhythm, pulse and steps for this sound">rhythm: grid · 1/4</button><label id="tempow"><span>tempo</span><input type="range" id="tempo" min="1" max="200" step="1" value="136" aria-label="tempo in beats per minute"><output id="tempoo">136</output></label></div><div class="chips" id="acts"><button id="meb" title="choose who you are in the space"><canvas width="20" height="20" aria-hidden="true"></canvas><span>you</span></button><button id="fxb" title="reverbs, dub delay, warmth and eq for everything">✦ <span>fx · eq</span></button><button id="recb" title="record a video of the space with its sound">◉ <span>rec</span></button><button id="erase" aria-pressed="false" title="wipe away lines you drew">eraser</button><button id="undo">undo</button><button id="clear">clear</button><button id="listen" title="switch between headphones and speakers">headphones</button><button id="fullb">full screen</button><button id="howb">how space shapes sound</button></div></div>
   <p id="note">helleroid is adding new sounds right now · which of her tracks would you love to play with? tell her on <a href="https://www.instagram.com/_helleroid/" target="_blank" rel="noopener">instagram</a></p>
 </div>
 
@@ -291,6 +292,7 @@ const rgb = h => { const v = parseInt(h.slice(1), 16); return [(v >> 16 & 255) /
 /* ---------- spaces: size in metres, echo tail, walls ---------- */
 const SPACES = [
   {id:'clean', w:12, d:10, rt:0, clean:true, walls:'nothing added', damp:20000, pal:['#040406','#0b0b10','#1a1a24','#3a3a4a','#d8d6e0']},
+  {id:'under water', shape:'round', w:30, d:30, rt:1.6, walls:'water', damp:1200, c:1480, under:true, deep:true, pal:['#000004','#02030f','#080c2a','#1c2458','#6f78b8']},
   {id:'studio', w:6, d:5, h:3, rt:.35, er:true, measure:true, walls:'treated wood', damp:9000, pal:['#050405','#121012','#2a2426','#6b5a55','#efe2d6']},
   {id:'white cube', w:10, d:14, h:4.5, rt:1.1, er:true, measure:true, walls:'white plaster', damp:10000, pal:['#060607','#141418','#2c2c34','#8c8a96','#f4f2f6']},
   {id:'concert hall', w:26, d:40, h:16, rt:2.2, er:true, measure:true, walls:'wood and velvet', damp:7000, pal:['#060303','#1c0a0a','#4a1416','#9c4a2a','#f3d39a']},
@@ -304,7 +306,6 @@ const SPACES = [
   {id:'cave', shape:'cave', w:30, d:40, rt:3.5, walls:'rock', damp:2200, echoes:[[.11,.25],[.23,.18],[.31,.2],[.47,.12],[.62,.08]], pal:['#050403','#1a120b','#4a3220','#9b6a3c','#e7c48f']},
   {id:'canyon', w:80, d:140, rt:.6, walls:'cliffs', damp:4000, echoes:[[.42,.42],[.71,.3],[1.05,.2],[1.4,.12]], pal:['#050203','#200a08','#5c1c12','#c4552f','#f3b98a']},
   {id:'anechoic', w:5, d:5, rt:0, dry:true, walls:'foam wedges', damp:3000, pal:['#030303','#0c0c0e','#1c1c22','#3a3a44','#9a98a8']},
-  {id:'under water', shape:'round', w:30, d:30, rt:1.6, walls:'water', damp:1200, c:1480, under:true, deep:true, pal:['#000004','#02030f','#080c2a','#1c2458','#6f78b8']}
 ];
 /* the outline of each space, and keeping things inside it */
 const caveR = a => (1 + .18 * Math.sin(3 * a + 1) + .1 * Math.sin(5 * a + 2) + .07 * Math.sin(9 * a)) / 1.36;
@@ -326,7 +327,7 @@ function tint(sp){ const P = sp.pal.map(rgb), k0 = sp.deep ? .9 : .42; QP = new 
 const SCALE = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33];
 /* tebe nema: short pieces cut from helleroid's track, all playing in time at 136 bpm */
 let BPM = 136, BEAT = 60 / BPM;
-try { const b = +localStorage.getItem('ssl-bpm'); if (b >= 60 && b <= 180){ BPM = b; BEAT = 60 / BPM; } } catch (e) {}
+try { const b = +localStorage.getItem('ssl-bpm'); if (b >= 1 && b <= 200){ BPM = b; BEAT = 60 / BPM; } } catch (e) {}
 const TRACK = [
   {id:'hat', col:'#8fe3ff', files:['hat'], div:.5, off:.5, gain:.55},
   {id:'clap', col:'#efe6dc', files:['clap'], div:2, off:1, gain:.7},
@@ -446,9 +447,8 @@ function makeScene(sp){
     for (let i = 0; i < 6; i++){ const side = i % 3, x = side === 0 ? -w * .42 + R() * 3 : side === 1 ? w * .42 - R() * 3 : X(); cloud(x, side === 2 ? d * (.04 + R() * .08) : Z(), 2 + R() * 2.5, 180, ['#6f78b8', '#3b2e7a', '#8d6fd6', '#b9b2e6'], 'coral'); }
     sc.dim = .45; parts(90, 'snow', ['#9aa3d6', '#6f78b8', '#cfd3f0']); parts(14, 'bubble', ['#6f78b8']);
   }
-  if (id === 'dome' || id === 'silo'){   // petri dishes: round cultures with rainbow rims
-    const n = id === 'dome' ? 6 : 3; for (let i = 0; i < n; i++){ const a = i / n * 6.283 + R(), rr = (id === 'dome' ? w * .28 : w * .22) * (.6 + R() * .4); sc.bursts.push({x:Math.cos(a) * rr, z:d / 2 + Math.sin(a) * rr, r:(id === 'dome' ? 3 : 1.1) * (.7 + R() * .6), n:90, ph:R() * 6, dish:true}); }
-    sc.wire.push({k:'spiral', x:0, z:d / 2, r:w * .12});
+  if (id === 'dome' || id === 'silo'){   // grainy cultures growing on the round floor, and a chrome spiral
+    const n = id === 'dome' ? 6 : 3; for (let i = 0; i < n; i++){ const a = i / n * 6.283 + R(), rr = (id === 'dome' ? w * .28 : w * .22) * (.6 + R() * .4); cloud(Math.cos(a) * rr, d / 2 + Math.sin(a) * rr, (id === 'dome' ? 3 : 1.1) * (.7 + R() * .6), 200, [sp.pal[3], sp.pal[4], '#a52670'], 'grass'); }
     parts(40, 'dust', [sp.pal[4], '#ffffff']);
   }
   if (id === 'cathedral'){ sc.wire.push({k:'arches'}); parts(60, 'dust', ['#c9b8ff', '#ffffff']); }
@@ -458,6 +458,7 @@ function makeScene(sp){
   if (id === 'canyon'){ sc.wire.push({k:'strata'}); parts(50, 'dust', ['#f3b98a']); }
   if (id === 'chamber'){ sc.wire.push({k:'grain'}); }
   if (sp.measure){ sc.wire.push({k:'fine'}); sc.measure = true; }
+  parts(sp.deep ? 0 : 45, 'star', ['#f7f7f6', sp.pal[4], '#c9b8ff']);   // star dust: the space never quite empty
   return sc;
 }
 function drawScene(now){
@@ -479,7 +480,7 @@ function drawScene(now){
   const dim = SC.dim || 1;
   SC.clouds.forEach(c => { const br = 1 + .05 * Math.sin(t * .7 + c.ph); c.pts.forEach(([dx, dz, col, k]) => sq(c.x + dx * br, c.z + dz * br, col, (.22 + .35 * k) * dim, k > .85 ? 2 : 1.4)); });
   // bursts: jellyfish and petri dishes, radial threads and a rainbow rim
-  SC.bursts.forEach(b => {
+  if (false) SC.bursts.forEach(b => {
     const z = b.dish ? b.z : b.z + Math.sin(t * .25 + b.ph) * 1.2, pulse = 1 + .08 * Math.sin(t * 1.3 + b.ph), [px, py] = toScr(b.x, z), r = b.r * s * pulse;
     cx.globalAlpha = .22; cx.strokeStyle = SC.hi; cx.lineWidth = .7; cx.beginPath();
     for (let i = 0; i < b.n; i++){ const a = i / b.n * 6.283 + b.ph, k = .35 + .65 * ((i * 37) % 11) / 11; cx.moveTo(px, py); cx.lineTo(px + Math.cos(a) * r * k, py + Math.sin(a) * r * k); }
@@ -507,6 +508,7 @@ function drawScene(now){
     let x = p.x, z = p.z;
     if (p.k === 'pollen'){ x = ((p.x + t * .9 * p.s + space.w / 2) % space.w + space.w) % space.w - space.w / 2; z = p.z + Math.sin(t * .8 + p.ph) * .8; }
     if (p.k === 'bubble'){ z = (p.z + t * .6 * p.s) % space.d; x = p.x + Math.sin(t * 1.5 + p.ph) * .4; const [px, py] = toScr(x, z); cx.globalAlpha = .22; cx.strokeStyle = p.c; cx.lineWidth = 1; cx.beginPath(); cx.arc(px, py, 1 + p.s * 1.2, 0, 6.283); cx.stroke(); return; }
+    if (p.k === 'star'){ const tw = .5 + .5 * Math.sin(t * (1.5 + p.s) + p.ph); sq(p.x, p.z, p.c, .1 + .3 * tw * tw, tw > .92 ? 2 : 1); return; }
     if (p.k === 'snow'){ z = space.d - ((space.d - p.z + t * .25 * p.s) % space.d); x = p.x + Math.sin(t * .2 + p.ph) * .8; sq(x, z, p.c, .18 + .14 * Math.sin(t + p.ph) ** 2, 1.2); return; }
     if (p.k === 'drip'){ z = space.d - ((space.d - p.z + t * 2.2 * p.s) % space.d); }
     if (p.k === 'dust'){ x = p.x + Math.sin(t * .3 + p.ph) * 1.2; z = p.z + Math.cos(t * .25 + p.ph) * 1.2; }
@@ -535,6 +537,7 @@ uniform vec2 R;uniform float T;uniform vec3 Q[5];uniform vec3 S[8];uniform float
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float fb(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<3;i++){v+=a*n(p);p=m*p;a*=.5;}return v;}
+vec3 thermal(float x){x=clamp(x,0.,1.);vec3 c=mix(vec3(0.),vec3(.78,.2,.42),smoothstep(0.,.25,x));c=mix(c,vec3(.94,.45,.36),smoothstep(.2,.45,x));c=mix(c,vec3(.96,.64,.2),smoothstep(.4,.65,x));c=mix(c,vec3(.95,.82,.32),smoothstep(.6,.8,x));return mix(c,vec3(.86,.85,.95),smoothstep(.88,1.,x));}
 vec3 pal(float t){t=clamp(t,0.,1.);vec3 c=mix(Q[0],Q[1],smoothstep(0.,.3,t));c=mix(c,Q[2],smoothstep(.28,.58,t));c=mix(c,Q[3],smoothstep(.58,.84,t));return mix(c,Q[4],smoothstep(.86,1.,t)*.5);}
 float hg(vec2 p,float t){vec2 w=vec2(fb(p+vec2(0.,t)),fb(p+vec2(4.1,1.7)-t));return fb(p*1.3+w*2.4)+.28*fb(p*4.2-w*1.5);}
 vec3 chrome(vec2 fc,float t,float lit){   /* deep water: dark liquid chrome with a blue key light and an orange rim */
@@ -544,15 +547,20 @@ vec3 chrome(vec2 fc,float t,float lit){   /* deep water: dark liquid chrome with
   float key=smoothstep(.45,.95,r.x*.55+r.y*.75),rim=smoothstep(.62,.98,-r.x*.8+r.y*.25),fr=pow(1.-nn.z,2.2);
   vec3 env=vec3(.03,.035,.05)+vec3(.2,.22,.28)*smoothstep(-.3,.95,r.y)*smoothstep(-.6,.6,r.x+.2);   /* the silver sheen of the liquid */
   vec3 col=env*.8+vec3(.36,.46,.66)*key*.85+vec3(.9,.48,.22)*rim*.45+vec3(.5,.56,.75)*fr*.35+vec3(.5,.6,.85)*lit*.3*(.4+key);
-  vec2 q=fc/R-.5;return col*(1.-dot(q,q)*1.3)*(1.-.82*D);}
+  vec2 q=fc/R-.5;col*=(1.-dot(q,q)*1.3)*(1.-.82*D);float gr=fract(sin(dot(fc+fract(T*7.)*100.,vec2(12.9898,78.233)))*43758.5453);return col+(gr-.5)*.03;}
 void main(){vec2 fc=gl_FragCoord.xy;vec2 uv=fc/R.y*1.6;float t=T*.065;
   if(M>.5){float l=0.;for(int i=0;i<8;i++){vec2 d=fc-S[i].xy;l+=S[i].z*exp(-dot(d,d)/(K*K));}gl_FragColor=vec4(chrome(fc,T*.03,min(l,.8)),1.);return;}
   vec2 a=vec2(fb(uv+vec2(0.,t)),fb(uv+vec2(5.2,1.3)-t));
   vec2 b=vec2(fb(uv+4.4*a+vec2(1.7,9.2)+t*1.3),fb(uv+4.4*a+vec2(8.3,2.8)-t*.7));
   float f=fb(uv+4.6*b);float v=f*f*1.45+length(b)*.22;float lit=0.;
   for(int i=0;i<8;i++){vec2 d=fc-S[i].xy;lit+=S[i].z*exp(-dot(d,d)/(K*K));}
-  lit=min(lit,.8);vec3 col=pal(v*(.78+.3*lit)+.12*lit);
-  vec2 q=fc/R-.5;col*=(.95+.16*lit)*(1.-dot(q,q)*.85);
+  vec3 col=pal(v*.8)*.85;
+  vec2 q=fc/R-.5;col*=(1.-dot(q,q)*.85);
+  float th=clamp(lit*1.1,0.,1.),st=fract(sin(dot(fc,vec2(12.9898,78.233))+T*3.1)*43758.5453);
+  col=mix(col,thermal(th),smoothstep(.0,.22,th*1.15-st*.38)*smoothstep(.03,.14,th));   /* sound as heat: false colour, grainy edges */
+  float sp=smoothstep(.95,0.,length(q-vec2(-.32,.42)));col+=Q[3]*sp*sp*.22*(.7+.3*f);   /* one light per space, falling in from above */
+  float gr=fract(sin(dot(fc+fract(T*7.)*100.,vec2(12.9898,78.233)))*43758.5453);col+=(gr-.5)*.045;   /* grain, like a constant hiss */
+  float ig=fract(52.9829189*fract(dot(fc,vec2(.06711056,.00583715))));col=floor(col*36.+ig)/36.;   /* a soft digital dither */
   gl_FragColor=vec4(col,1.);}`;
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
   const pg = gl.createProgram(); gl.attachShader(pg, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}')); gl.attachShader(pg, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pg); gl.useProgram(pg);
@@ -618,7 +626,7 @@ function applyFX(){
   if (!A.ctx) return; const C = A.ctx, t = C.currentTime;
   if (A.rvType !== FX.verb){ A.rvType = FX.verb; A.rv.buffer = FX.verb === 'off' ? null : verbIR(C, FX.verb); }
   A.rvSend.gain.setTargetAtTime(FX.verb === 'off' ? 0 : FX.vamt, t, .05);
-  A.dlSend.gain.setTargetAtTime(FX.damt * .8, t, .05); A.dlFb.gain.setTargetAtTime(FX.dfb, t, .05); A.dl.delayTime.setTargetAtTime(BEAT * FX.dtime, t, .08);
+  A.dlSend.gain.setTargetAtTime(FX.damt * .8, t, .05); A.dlFb.gain.setTargetAtTime(FX.dfb, t, .05); A.dl.delayTime.setTargetAtTime(Math.min(2.9, BEAT * FX.dtime), t, .08);
   if (A.warmK !== FX.warm){ A.warmK = FX.warm; const k = 1 + 1.6 * FX.warm; A.sat.curve = Float32Array.from({length:2049}, (_, i) => Math.tanh(k * (i / 1024 - 1)) / k * Math.min(1.25, 1 + .25 * FX.warm)); }
   A.tone.gain.setTargetAtTime(-(1.5 + 7 * FX.warm), t, .05); A.top.frequency.setTargetAtTime(17000 - 8000 * FX.warm, t, .05);
   FX.eq.forEach((b, i) => { A.eq[i].frequency.setTargetAtTime(b.f, t, .012); A.eq[i].gain.setTargetAtTime(b.g, t, .012); });
@@ -783,7 +791,7 @@ function strike(v, m, f, t){
   const F = (ty, f, q) => { const b = C.createBiquadFilter(); b.type = ty; b.frequency.value = f; b.Q.value = q == null ? (ty === 'lowpass' || ty === 'highpass' ? -3.01 : 1) : q; return b; };
   const E = (node, amp, a, d, at) => { const s0 = at == null ? t : at, e = C.createGain(); e.gain.setValueAtTime(0, s0); e.gain.linearRampToValueAtTime(amp, s0 + a); e.gain.exponentialRampToValueAtTime(.0004, s0 + a + d); node.connect(e); e.connect(g); return s0 + a + d + .05; };
   const run = (o, a, b) => { o.start(a); o.stop(b); };
-  const ch = chordAt(t), id = m.id;
+  const ch = chordAt(t), id = m.id, BT = Math.min(BEAT, .75);   // note lengths stay musical even at a crawl
   if (id === 'x-snare'){ [[185, .5], [330, .3]].forEach(([fr, a]) => { const o = X('sine', fr); o.frequency.setValueAtTime(fr * 1.25, t); o.frequency.exponentialRampToValueAtTime(fr, t + .02); run(o, t, E(o, a, .002, .12)); });
     const n = NZ(), hp = F('highpass', 1800), lp = F('lowpass', 7000); n.connect(hp); hp.connect(lp); run(n, t, E(lp, .35, .002, .17)); }
   if (id === 'x-clap'){ const n = NZ(), bp = F('bandpass', 1150, .9), e = C.createGain(); n.connect(bp); bp.connect(e); e.connect(g); e.gain.setValueAtTime(0, t);
@@ -799,7 +807,7 @@ function strike(v, m, f, t){
     [[.5, .8], [1, 1], [1.5, .35], [2, .25]].forEach(([r, a]) => { const o = X('sine', f0 * r), og = C.createGain(); og.gain.value = a * .5; o.connect(og); og.connect(sat); run(o, t, t + .45); });
     const n = NZ(), lp = F('lowpass', 2200); n.connect(lp); run(n, t, E(lp, .06, .001, .012)); }
   if (id === 'sub'){ const f0 = mtof(ch.r), o = X('sine', f0), o2 = X('sine', f0 * 2), g2 = C.createGain(), e = C.createGain(); g2.gain.value = .12; o2.connect(g2); o.connect(e); g2.connect(e); e.connect(g);
-    e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.8, t + .03); e.gain.setValueAtTime(.8, t + BEAT * 3); e.gain.exponentialRampToValueAtTime(.0004, t + BEAT * 3.6); run(o, t, t + BEAT * 3.7); run(o2, t, t + BEAT * 3.7); }
+    e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.8, t + .03); e.gain.setValueAtTime(.8, t + BT * 3); e.gain.exponentialRampToValueAtTime(.0004, t + BT * 3.6); run(o, t, t + BT * 3.7); run(o2, t, t + BT * 3.7); }
   if (id === 'chord'){   // a minilogue-like poly: detuned saws through a resonant low-pass that closes
     const lp = F('lowpass', 2600, 6), e = C.createGain(); lp.frequency.setValueAtTime(2800, t); lp.frequency.exponentialRampToValueAtTime(650, t + .6); lp.connect(e); e.connect(g);
     e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.16, t + .01); e.gain.exponentialRampToValueAtTime(.06, t + .5); e.gain.exponentialRampToValueAtTime(.0004, t + 2.2);
@@ -813,7 +821,7 @@ function strike(v, m, f, t){
     const lp = F('lowpass', 1800, 8), hp = F('highpass', 200), e = C.createGain(); lp.frequency.setValueAtTime(2000, t); lp.frequency.exponentialRampToValueAtTime(520, t + .2); lp.connect(hp); hp.connect(e);
     e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.2, t + .005); e.gain.exponentialRampToValueAtTime(.0004, t + .3);
     ch.n.slice(0, 4).forEach(nn => [-8, 8].forEach(dt => { const o = X('sawtooth', mtof(nn)); o.detune.value = dt; o.connect(lp); run(o, t, t + .35); }));
-    const d = C.createDelay(2), fb = C.createGain(), dl = F('lowpass', 1500), dh = F('highpass', 320), wet = C.createGain(); d.delayTime.value = BEAT * .75; fb.gain.value = .55; wet.gain.value = .8;
+    const d = C.createDelay(2), fb = C.createGain(), dl = F('lowpass', 1500), dh = F('highpass', 320), wet = C.createGain(); d.delayTime.value = Math.min(1.9, BEAT * .75); fb.gain.value = .55; wet.gain.value = .8;
     e.connect(g); e.connect(d); d.connect(dl); dl.connect(dh); dh.connect(fb); fb.connect(d); dh.connect(wet); wet.connect(g); setTimeout(() => { try { fb.disconnect(); d.disconnect(); } catch (er) {} }, 4600); }
   if (id === 'aria'){   // a voice made of a saw and three formants: a, o or i, with a late vibrato
     const vowel = [[800, 1150, 2900], [450, 800, 2830], [350, 2000, 2800]][Math.floor(Math.random() * 3)], e = C.createGain(); e.connect(g);
@@ -823,9 +831,9 @@ function strike(v, m, f, t){
   if (id === 'dirty'){   // uk bass: two detuned saws, driven, a low-pass wobbling in time
     const f0 = mtof(ch.r + 12), ws = C.createWaveShaper(), lp = F('lowpass', 520, 9), lfo = X('sine', 2 / BEAT), lg = C.createGain(), e = C.createGain();
     ws.curve = Float32Array.from({length:1025}, (_, i) => Math.tanh(4 * (i / 512 - 1))); lg.gain.value = 260; lfo.connect(lg); lg.connect(lp.frequency); ws.connect(lp); lp.connect(e); e.connect(g);
-    e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.4, t + .012); e.gain.setValueAtTime(.4, t + BEAT * 1.4); e.gain.exponentialRampToValueAtTime(.0004, t + BEAT * 1.8);
-    [-14, 14].forEach(dt => { const o = X('sawtooth', f0), og = C.createGain(); o.detune.value = dt; og.gain.value = .5; o.connect(og); og.connect(ws); run(o, t, t + BEAT * 1.9); });
-    const sb = X('sine', f0 / 2), sg = C.createGain(); sg.gain.value = .5; sb.connect(sg); sg.connect(e); run(sb, t, t + BEAT * 1.9); run(lfo, t, t + BEAT * 1.9); }
+    e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.4, t + .012); e.gain.setValueAtTime(.4, t + BT * 1.4); e.gain.exponentialRampToValueAtTime(.0004, t + BT * 1.8);
+    [-14, 14].forEach(dt => { const o = X('sawtooth', f0), og = C.createGain(); o.detune.value = dt; og.gain.value = .5; o.connect(og); og.connect(ws); run(o, t, t + BT * 1.9); });
+    const sb = X('sine', f0 / 2), sg = C.createGain(); sg.gain.value = .5; sb.connect(sg); sg.connect(e); run(sb, t, t + BT * 1.9); run(lfo, t, t + BT * 1.9); }
   if (id === 'guitar'){   // plucked strings: a burst of noise ringing in a short delay loop
     ch.n.filter(nn => nn <= 62).concat([ch.r + 12]).slice(0, 3).forEach((nn, i) => {
       const s0 = t + i * .045, fr = mtof(nn), d = C.createDelay(.05), fb = C.createGain(), lp = F('lowpass', 2600), ex = C.createBufferSource(), exg = C.createGain(), out = C.createGain();
@@ -837,7 +845,7 @@ function strike(v, m, f, t){
     n.connect(bp); bp.connect(lp); lp.connect(e); e.connect(g); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.7, t + 1.1); e.gain.setValueAtTime(.7, t + 2); e.gain.exponentialRampToValueAtTime(.0004, t + 4);
     const wh = F('bandpass', 850 + Math.random() * 300, 18), wg = C.createGain(); wg.gain.value = .35; n.connect(wh); wh.connect(wg); wg.connect(e); run(n, t, t + 4.1); run(lfo, t, t + 4.1); }
   if (id === 'glitch'){   // a tired techno glitch: tiny bursts on a 1/32 grid, some missing
-    const lp = F('lowpass', 2600); lp.connect(g); const n = 3 + Math.floor(Math.random() * 5), g32 = BEAT / 8;
+    const lp = F('lowpass', 2600); lp.connect(g); const n = 3 + Math.floor(Math.random() * 5), g32 = Math.min(BEAT, .6) / 8;
     for (let i = 0; i < n; i++){ if (Math.random() < .25) continue; const s0 = t + i * g32, d = .012 + Math.random() * .03, nn = ch.n[Math.floor(Math.random() * ch.n.length)] + (Math.random() < .5 ? 12 : 0);
       const o = X(Math.random() < .5 ? 'square' : 'sawtooth', mtof(nn)), e = C.createGain(); o.connect(e); e.connect(lp); e.gain.setValueAtTime(.12, s0); e.gain.setValueAtTime(0, s0 + d); run(o, s0, s0 + d + .01); } }
   setTimeout(() => g.disconnect(), 4500);
@@ -1266,7 +1274,7 @@ $('#gnext').onclick = () => guideShow(gi + 1); $('#gskip').onclick = () => guide
 $$('.guideb').forEach(b => b.onclick = () => { $$('.panel').forEach(pn => { if (pn.id !== 'intro') pn.hidden = true; }); if (A.ctx) guideShow(0); else pendingGuide = true; });
 
 function setTempo(b){
-  b = Math.max(60, Math.min(180, Math.round(b)));
+  b = Math.max(1, Math.min(200, Math.round(b)));
   $('#tempo').value = b; $('#tempoo').textContent = b; if (b === BPM) return;
   if (A.ctx){ const ct = A.ctx.currentTime, pos = (ct - A.t0) / BEAT; BEAT = 60 / b; A.t0 = ct - pos * BEAT; voices.forEach(v => { v.nextT = undefined; }); applyFX(); } else BEAT = 60 / b;
   BPM = b; try { localStorage.setItem('ssl-bpm', b); } catch (e) {}
@@ -1360,10 +1368,10 @@ function draw(now, sec){
     gl.uniform2f(U.R, fx.width, fx.height); gl.uniform1f(U.T, reduce ? 20 : sec);
     gl.uniform3fv(U.Q, QP); gl.uniform1f(U.M, space.deep ? 1 : 0); gl.uniform1f(U.D, space.deep ? clamp(L.z / space.d) : 0);
     const S = new Float32Array(24); let i = 0;
-    voices.forEach(v => { if (i < 7){ const [x, y] = toScr(v.x, v.z); S.set([x * RSz, (H - y) * RSz, .16 + .38 * v.glow], 3 * i++); } });
+    voices.forEach(v => { if (i < 7){ const [x, y] = toScr(v.x, v.z); S.set([x * RSz, (H - y) * RSz, .22 + .6 * v.glow], 3 * i++); } });
     flash.forEach(f => { if (i < 8){ const [x, y] = toScr(f.x, f.z); S.set([x * RSz, (H - y) * RSz, f.a * .55], 3 * i++); } f.a -= .012; });
     for (let j = flash.length - 1; j >= 0; j--) if (flash[j].a <= 0) flash.splice(j, 1);
-    gl.uniform3fv(U.S, S); gl.uniform1f(U.K, (W < 640 ? 90 : 140) * RSz);
+    gl.uniform3fv(U.S, S); gl.uniform1f(U.K, (W < 640 ? 40 : 58) * RSz);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   cx.clearRect(0, 0, W, H);
@@ -1373,8 +1381,12 @@ function draw(now, sec){
   cx.fillStyle = 'rgba(239,230,220,.16)';
   for (let gx = -Math.floor(space.w / 2 / step) * step; gx <= space.w / 2; gx += step) for (let gz = 0; gz <= space.d; gz += step){ if (!inside(space, gx, gz)) continue; const [px, py] = toScr(gx, gz); cx.fillRect(px - .75, py - .75, 1.5, 1.5); }
   cx.strokeStyle = open ? 'rgba(239,230,220,.18)' : space.under ? 'rgba(168,240,238,.55)' : 'rgba(239,230,220,.7)'; cx.lineWidth = open ? 1 : 2;
-  if (open || space.under) cx.setLineDash(open ? [2, 8] : [14, 6]);
-  if (space.shape){
+  if (open) cx.setLineDash([2, 8]);
+  if (space.under || space.shape === 'round'){   // round spaces and deep water: a grainy edge instead of a drawn circle
+    cx.fillStyle = space.under ? 'rgba(160,175,230,.5)' : 'rgba(239,230,220,.8)';
+    const nE = space.under ? 520 : 900; for (let i = 0; i < nE; i++){ const a = i / nE * 6.283, u = Math.sin(i * 78.233) * 43758.5453, f = u - Math.floor(u), r = 1 - f * f * (space.under ? .06 : .025), [px, py] = toScr(Math.cos(a) * r * space.w / 2, space.d / 2 + Math.sin(a) * r * space.d / 2); cx.globalAlpha = .15 + .45 * f; cx.fillRect(px, py, f > .85 ? 2 : 1.2, f > .85 ? 2 : 1.2); }
+    cx.globalAlpha = 1;
+  } else if (space.shape){
     cx.beginPath();
     for (let i = 0; i <= 160; i++){ const a = i / 160 * Math.PI * 2, r = space.shape === 'round' ? 1 : caveR(a), [px, py] = toScr(Math.cos(a) * r * space.w / 2, space.d / 2 + Math.sin(a) * r * space.d / 2); i ? cx.lineTo(px, py) : cx.moveTo(px, py); }
     cx.stroke();
@@ -1396,7 +1408,10 @@ function draw(now, sec){
   for (let j = rings.length - 1; j >= 0; j--){
     const r = rings[j], age = Math.max(0, (now - r.t) / 1000), rad = age * 18 * view.s, a = 1 - age / (r.small ? 1.4 : 2.4);
     if (a <= 0){ rings.splice(j, 1); continue; }
-    const [px, py] = toScr(r.x, r.z); cx.beginPath(); cx.arc(px, py, rad, 0, 7); cx.strokeStyle = r.col; cx.globalAlpha = a * (r.small ? .35 : .6); cx.lineWidth = 1; cx.stroke(); cx.globalAlpha = 1;
+    const [px, py] = toScr(r.x, r.z), n = r.small ? 26 : 54, sd = r.t % 1000; cx.fillStyle = r.col;
+    for (let k = 0; k < n; k++){ const u = Math.sin(k * 12.9898 + sd) * 43758.5453, f = u - Math.floor(u), an = k / n * 6.283 + f * .5, rr = rad * (.82 + .36 * f);
+      cx.globalAlpha = a * (r.small ? .3 : .5) * (.5 + f * .5); cx.fillRect(px + Math.cos(an) * rr, py + Math.sin(an) * rr, f > .8 ? 2 : 1.3, f > .8 ? 2 : 1.3); }
+    cx.globalAlpha = 1;
   }
   // drawn paths and travelling sounds
   const live = drag && drag.pts ? [{pts:drag.pts, mat}] : [];
@@ -1406,9 +1421,14 @@ function draw(now, sec){
     if (v.src){ const [px, py] = toScr(v.x, v.z), r = 5 + 6 * v.glow, g = cx.createRadialGradient(px, py, 0, px, py, r * 3); g.addColorStop(0, v.mat.col); g.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(px, py, r * 3, 0, 7); cx.fill(); }
   });
   if (erasing && rub){ cx.beginPath(); cx.arc(rub[0], rub[1], 20, 0, 7); cx.strokeStyle = 'rgba(239,230,220,.8)'; cx.setLineDash([3, 4]); cx.lineWidth = 1; cx.stroke(); cx.setLineDash([]); }
-  // lines with their own rhythm carry a small tag
-  voices.forEach(v => { if (!v.o) return; const [px, py] = toScr(v.pts[0][0], v.pts[0][1]), t = v.o.rhy === 'steps' ? v.o.steps.length + (UKR ? ' кр.' : ' steps') : v.o.rhy === 'grid' ? tr((PULSES.find(p => p[0] === v.o.div) || PULSES[5])[1]) : tr(v.o.rhy === 'drawn' ? 'line' : 'random');
-    cx.font = '10px "Anonymous Pro", monospace'; cx.fillStyle = v.mat.col; cx.globalAlpha = .85; cx.fillText('◆ ' + t, px + 6, py - 6); cx.globalAlpha = 1; });
+  // field notes: every travelling sound is tagged like an object in a scan
+  cx.font = '10px "Anonymous Pro", monospace';
+  voices.forEach((v, i) => { if (!v.src) return; const [px, py] = toScr(v.x, v.z), S = v.o || v.mat, left = px > W - 130, sx = left ? -1 : 1;
+    const name = (v.mat.label || v.mat.id).replace(/\s+/g, '_') + (v.node ? '.track' : '.wav'), sub = (v.o ? '◆ ' : '') + (S.rhy === 'steps' ? (S.steps || []).length + (UKR ? ' кроків' : ' steps') : S.rhy === 'grid' ? tr((PULSES.find(p => p[0] === S.div) || PULSES[5])[1]) : tr(S.rhy === 'drawn' ? 'line' : S.rhy === 'random' ? 'random' : 'loop'));
+    const bx = px + sx * 24, by = py - 24, lx2 = bx + sx * 16;
+    cx.globalAlpha = .55; cx.strokeStyle = '#efe6dc'; cx.lineWidth = 1; cx.strokeRect(px - 7, py - 7, 14, 14);
+    cx.beginPath(); cx.moveTo(px + sx * 7, py - 7); cx.lineTo(bx, by); cx.lineTo(lx2, by); cx.stroke();
+    cx.globalAlpha = .8; cx.fillStyle = '#efe6dc'; cx.textAlign = left ? 'right' : 'left'; cx.fillText(name, lx2 + sx * 4, by + 3); cx.globalAlpha = .55; cx.fillStyle = v.mat.col; cx.fillText(sub, lx2 + sx * 4, by + 15); cx.textAlign = 'left'; cx.globalAlpha = 1; });
   // the line you are editing
   if (sel && voices.includes(sel)){ const [px, py] = toScr(sel.x, sel.z); cx.beginPath(); cx.arc(px, py, 22, 0, 7); cx.strokeStyle = '#e7f584'; cx.setLineDash([3, 4]); cx.lineWidth = 1.5; cx.stroke(); cx.setLineDash([]); }
   // you: a pixel body facing into the space, bobbing like an old game sprite
