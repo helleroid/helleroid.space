@@ -283,7 +283,7 @@ const SPACES = [
   {id:'cave', shape:'cave', w:30, d:40, rt:3.5, walls:'rock', damp:2200, echoes:[[.11,.25],[.23,.18],[.31,.2],[.47,.12],[.62,.08]], pal:['#050403','#1a120b','#4a3220','#9b6a3c','#e7c48f']},
   {id:'canyon', w:80, d:140, rt:.6, walls:'cliffs', damp:4000, echoes:[[.42,.42],[.71,.3],[1.05,.2],[1.4,.12]], pal:['#050203','#200a08','#5c1c12','#c4552f','#f3b98a']},
   {id:'anechoic', w:5, d:5, rt:0, dry:true, walls:'foam wedges', damp:3000, pal:['#030303','#0c0c0e','#1c1c22','#3a3a44','#9a98a8']},
-  {id:'under water', w:30, d:30, rt:1.6, walls:'water', damp:1200, c:1480, under:true, pal:['#03020a','#140c33','#3b2683','#8d6fd6','#f1ecff']}
+  {id:'under water', w:30, d:30, rt:1.6, walls:'water', damp:1200, c:1480, under:true, deep:true, pal:['#000004','#02030f','#080c2a','#1c2458','#6f78b8']}
 ];
 /* the outline of each space, and keeping things inside it */
 const caveR = a => (1 + .18 * Math.sin(3 * a + 1) + .1 * Math.sin(5 * a + 2) + .07 * Math.sin(9 * a)) / 1.36;
@@ -301,7 +301,7 @@ const MATS = [
 /* every space keeps helleroid's pink fluid; the space only tints it */
 const PINK = ['#070309','#300a20','#a52670','#e2688f','#ffc6d6'].map(rgb);
 let QP = new Float32Array(15);
-function tint(sp){ const P = sp.pal.map(rgb); QP = new Float32Array(P.flatMap((c, i) => c.map((v, k) => v * .42 + PINK[i][k] * .58))); }
+function tint(sp){ const P = sp.pal.map(rgb), k0 = sp.deep ? .9 : .42; QP = new Float32Array(P.flatMap((c, i) => c.map((v, k) => v * k0 + PINK[i][k] * (1 - k0)))); }
 const SCALE = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33];
 /* tebe nema: short pieces cut from helleroid's track, all playing in time at 136 bpm */
 let BPM = 136, BEAT = 60 / BPM;
@@ -419,10 +419,9 @@ function makeScene(sp){
     const labels = ['909', '0.375', 'flw', 'wind 3 m/s', '0.5', 'edy', '808', '0.25'];
     for (let i = 0; i < 8; i++) sc.boxes.push({x:X(), z:Z(), w:1.5 + R() * 5, h:1 + R() * 3.5, t:labels[i]});
   }
-  if (id === 'under water'){   // corals in white and violet, jellyfish bursts with an iridescent rim, rising bubbles
-    for (let i = 0; i < 7; i++){ const side = i % 3, x = side === 0 ? -w * .42 + R() * 3 : side === 1 ? w * .42 - R() * 3 : X(); cloud(x, side === 2 ? d * (.05 + R() * .1) : Z(), 2 + R() * 2.5, 220, ['#f1ecff', '#c9b8ff', '#8d6fd6', '#ef5a9a'], 'coral'); }
-    for (let i = 0; i < 4; i++) sc.bursts.push({x:X() * .7, z:d * (.35 + R() * .55), r:2.5 + R() * 3, n:70, ph:R() * 6});
-    parts(70, 'bubble', ['#f1ecff', '#c9b8ff']);
+  if (id === 'under water'){   // deep water: dim corals in the dark, marine snow drifting down, a few small bubbles
+    for (let i = 0; i < 6; i++){ const side = i % 3, x = side === 0 ? -w * .42 + R() * 3 : side === 1 ? w * .42 - R() * 3 : X(); cloud(x, side === 2 ? d * (.04 + R() * .08) : Z(), 2 + R() * 2.5, 180, ['#6f78b8', '#3b2e7a', '#8d6fd6', '#b9b2e6'], 'coral'); }
+    sc.dim = .45; parts(90, 'snow', ['#9aa3d6', '#6f78b8', '#cfd3f0']); parts(14, 'bubble', ['#6f78b8']);
   }
   if (id === 'dome' || id === 'silo'){   // petri dishes: round cultures with rainbow rims
     const n = id === 'dome' ? 6 : 3; for (let i = 0; i < n; i++){ const a = i / n * 6.283 + R(), rr = (id === 'dome' ? w * .28 : w * .22) * (.6 + R() * .4); sc.bursts.push({x:Math.cos(a) * rr, z:d / 2 + Math.sin(a) * rr, r:(id === 'dome' ? 3 : 1.1) * (.7 + R() * .6), n:90, ph:R() * 6, dish:true}); }
@@ -452,7 +451,8 @@ function drawScene(now){
     cx.stroke();
   });
   // point clouds: flowers, grass, corals, rock, breathing slowly
-  SC.clouds.forEach(c => { const br = 1 + .05 * Math.sin(t * .7 + c.ph); c.pts.forEach(([dx, dz, col, k]) => sq(c.x + dx * br, c.z + dz * br, col, .22 + .35 * k, k > .85 ? 2 : 1.4)); });
+  const dim = SC.dim || 1;
+  SC.clouds.forEach(c => { const br = 1 + .05 * Math.sin(t * .7 + c.ph); c.pts.forEach(([dx, dz, col, k]) => sq(c.x + dx * br, c.z + dz * br, col, (.22 + .35 * k) * dim, k > .85 ? 2 : 1.4)); });
   // bursts: jellyfish and petri dishes, radial threads and a rainbow rim
   SC.bursts.forEach(b => {
     const z = b.dish ? b.z : b.z + Math.sin(t * .25 + b.ph) * 1.2, pulse = 1 + .08 * Math.sin(t * 1.3 + b.ph), [px, py] = toScr(b.x, z), r = b.r * s * pulse;
@@ -470,7 +470,8 @@ function drawScene(now){
   SC.parts.forEach(p => {
     let x = p.x, z = p.z;
     if (p.k === 'pollen'){ x = ((p.x + t * .9 * p.s + space.w / 2) % space.w + space.w) % space.w - space.w / 2; z = p.z + Math.sin(t * .8 + p.ph) * .8; }
-    if (p.k === 'bubble'){ z = (p.z + t * .9 * p.s) % space.d; x = p.x + Math.sin(t * 1.5 + p.ph) * .4; const [px, py] = toScr(x, z); cx.globalAlpha = .45; cx.strokeStyle = p.c; cx.lineWidth = 1; cx.beginPath(); cx.arc(px, py, 1.5 + p.s * 2.5, 0, 6.283); cx.stroke(); return; }
+    if (p.k === 'bubble'){ z = (p.z + t * .6 * p.s) % space.d; x = p.x + Math.sin(t * 1.5 + p.ph) * .4; const [px, py] = toScr(x, z); cx.globalAlpha = .22; cx.strokeStyle = p.c; cx.lineWidth = 1; cx.beginPath(); cx.arc(px, py, 1 + p.s * 1.2, 0, 6.283); cx.stroke(); return; }
+    if (p.k === 'snow'){ z = space.d - ((space.d - p.z + t * .25 * p.s) % space.d); x = p.x + Math.sin(t * .2 + p.ph) * .8; sq(x, z, p.c, .18 + .14 * Math.sin(t + p.ph) ** 2, 1.2); return; }
     if (p.k === 'drip'){ z = space.d - ((space.d - p.z + t * 2.2 * p.s) % space.d); }
     if (p.k === 'dust'){ x = p.x + Math.sin(t * .3 + p.ph) * 1.2; z = p.z + Math.cos(t * .25 + p.ph) * 1.2; }
     sq(x, z, p.c, .35 + .3 * Math.sin(t * 2 + p.ph) ** 2, p.k === 'pollen' ? 2 : 1.5);
