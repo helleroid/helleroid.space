@@ -84,7 +84,7 @@
     'keys': 'клавіші', 'jazzy keys': 'джазові клавіші', 'dub chord': 'даб-акорд', 'aria': 'арія', 'dirty bass': 'брудний бас', 'guitar': 'гітара', 'wind': 'вітер', 'glitch': 'глітч',
     // the characters
     'hvl9000': 'hvl9000',
-    'rec': 'запис', 'record a video of the space with its sound': 'записати відео простору з його звуком', 'your take': 'твій запис', 'save': 'зберегти', 'share': 'поділитися',
+    'rec': 'запис', 'record a video of the space with its sound': 'записати відео простору з його звуком', 'your take': 'твій запис', 'choose a camera': 'обери камеру', 'the sound stays clean. the picture goes through the camera you pick.': 'звук лишається чистим. картинка проходить крізь камеру, яку ти обереш.', 'vhs camcorder': 'vhs-камера', 'the texture and you, tape colours, a date in the corner': 'текстура і ти, кольори плівки, дата в кутку', 'old phone': 'старий телефон', 'tiny pixels, few frames, an orange date': 'крихітні пікселі, мало кадрів, помаранчева дата', 'the whole plan': 'увесь план', 'everything on the screen, sharp': 'усе, що на екрані, чітко', 'save': 'зберегти', 'share': 'поділитися',
     'drums': 'ударні', 'melodic': 'мелодичні', 'vocals': 'вокал', 'yours': 'твої', 'sound categories': 'категорії звуків', 'bass intro': 'bass intro', 'tebe nema': 'tebe nema',
     'chops': 'шматочки', 'vocal chops': 'вокальні шматочки', 'record your voice': 'запиши свій голос', 'record your voice with the microphone': 'запиши свій голос мікрофоном',
     'sounds': 'звуки', '· drums, bass, melodic, vocals, nature, and yours': '· ударні, бас, мелодичні, вокал, природа і твої', '● record': '● запис', '· record your voice and put it in the space': '· запиши свій голос і постав його в простір',
