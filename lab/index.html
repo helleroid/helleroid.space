@@ -162,7 +162,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
 <div class="bar" id="top"><a id="home" href="../" aria-label="back to helleroid space">←</a><span id="name">sound space lab</span><span id="test" title="this is a test version">test</span><div class="chips" id="spaces" role="group" aria-label="the space"></div><button id="aboutb">about the lab</button></div>
 <div class="bar" id="bottom">
   <div id="read" aria-live="off"></div>
-  <div id="tools"><div class="chips" id="cats" role="tablist" aria-label="sound categories"></div><div class="chips" id="mats" role="group" aria-label="the sound"></div><div id="snd" role="group" aria-label="the chosen sound"><label id="volw"><span>volume</span><input type="range" id="vol" min="0" max="1.5" step="0.01" value="1" aria-label="volume of the chosen sound"></label><button id="rhy" title="rhythm, pulse and steps for this sound">rhythm: grid · 1/4</button><label id="tempow"><span>tempo</span><input type="range" id="tempo" min="60" max="180" step="1" value="136" aria-label="tempo in beats per minute"><output id="tempoo">136</output></label></div><div class="chips" id="acts"><button id="meb" title="choose who you are in the space"><canvas width="20" height="20" aria-hidden="true"></canvas><span>you</span></button><button id="fxb" title="reverbs, dub delay, warmth and eq for everything">✦ <span>fx · eq</span></button><button id="recb" title="record a video of the space with its sound">◉ <span>rec</span></button><button id="erase" aria-pressed="false" title="wipe away lines you drew">eraser</button><button id="undo">undo</button><button id="clear">clear</button><button id="listen" title="switch between headphones and speakers">headphones</button><button id="fullb">full screen</button><button id="howb">how space shapes sound</button></div></div>
+  <div id="tools"><div class="chips" id="cats" role="tablist" aria-label="sound categories"></div><div class="chips" id="mats" role="group" aria-label="the sound"></div><div id="snd" role="group" aria-label="the chosen sound"><label id="volw"><span>volume</span><input type="range" id="vol" min="0" max="1.5" step="0.01" value="1" aria-label="volume of the chosen sound"></label><button id="rhy" title="rhythm, pulse and steps for this sound">rhythm: grid · 1/4</button><label id="tempow"><span>tempo</span><input type="range" id="tempo" min="1" max="200" step="1" value="136" aria-label="tempo in beats per minute"><output id="tempoo">136</output></label></div><div class="chips" id="acts"><button id="meb" title="choose who you are in the space"><canvas width="20" height="20" aria-hidden="true"></canvas><span>you</span></button><button id="fxb" title="reverbs, dub delay, warmth and eq for everything">✦ <span>fx · eq</span></button><button id="recb" title="record a video of the space with its sound">◉ <span>rec</span></button><button id="erase" aria-pressed="false" title="wipe away lines you drew">eraser</button><button id="undo">undo</button><button id="clear">clear</button><button id="listen" title="switch between headphones and speakers">headphones</button><button id="fullb">full screen</button><button id="howb">how space shapes sound</button></div></div>
   <p id="note">helleroid is adding new sounds right now · which of her tracks would you love to play with? tell her on <a href="https://www.instagram.com/_helleroid/" target="_blank" rel="noopener">instagram</a></p>
 </div>
 
@@ -326,7 +326,7 @@ function tint(sp){ const P = sp.pal.map(rgb), k0 = sp.deep ? .9 : .42; QP = new 
 const SCALE = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33];
 /* tebe nema: short pieces cut from helleroid's track, all playing in time at 136 bpm */
 let BPM = 136, BEAT = 60 / BPM;
-try { const b = +localStorage.getItem('ssl-bpm'); if (b >= 60 && b <= 180){ BPM = b; BEAT = 60 / BPM; } } catch (e) {}
+try { const b = +localStorage.getItem('ssl-bpm'); if (b >= 1 && b <= 200){ BPM = b; BEAT = 60 / BPM; } } catch (e) {}
 const TRACK = [
   {id:'hat', col:'#8fe3ff', files:['hat'], div:.5, off:.5, gain:.55},
   {id:'clap', col:'#efe6dc', files:['clap'], div:2, off:1, gain:.7},
@@ -618,7 +618,7 @@ function applyFX(){
   if (!A.ctx) return; const C = A.ctx, t = C.currentTime;
   if (A.rvType !== FX.verb){ A.rvType = FX.verb; A.rv.buffer = FX.verb === 'off' ? null : verbIR(C, FX.verb); }
   A.rvSend.gain.setTargetAtTime(FX.verb === 'off' ? 0 : FX.vamt, t, .05);
-  A.dlSend.gain.setTargetAtTime(FX.damt * .8, t, .05); A.dlFb.gain.setTargetAtTime(FX.dfb, t, .05); A.dl.delayTime.setTargetAtTime(BEAT * FX.dtime, t, .08);
+  A.dlSend.gain.setTargetAtTime(FX.damt * .8, t, .05); A.dlFb.gain.setTargetAtTime(FX.dfb, t, .05); A.dl.delayTime.setTargetAtTime(Math.min(2.9, BEAT * FX.dtime), t, .08);
   if (A.warmK !== FX.warm){ A.warmK = FX.warm; const k = 1 + 1.6 * FX.warm; A.sat.curve = Float32Array.from({length:2049}, (_, i) => Math.tanh(k * (i / 1024 - 1)) / k * Math.min(1.25, 1 + .25 * FX.warm)); }
   A.tone.gain.setTargetAtTime(-(1.5 + 7 * FX.warm), t, .05); A.top.frequency.setTargetAtTime(17000 - 8000 * FX.warm, t, .05);
   FX.eq.forEach((b, i) => { A.eq[i].frequency.setTargetAtTime(b.f, t, .012); A.eq[i].gain.setTargetAtTime(b.g, t, .012); });
@@ -783,7 +783,7 @@ function strike(v, m, f, t){
   const F = (ty, f, q) => { const b = C.createBiquadFilter(); b.type = ty; b.frequency.value = f; b.Q.value = q == null ? (ty === 'lowpass' || ty === 'highpass' ? -3.01 : 1) : q; return b; };
   const E = (node, amp, a, d, at) => { const s0 = at == null ? t : at, e = C.createGain(); e.gain.setValueAtTime(0, s0); e.gain.linearRampToValueAtTime(amp, s0 + a); e.gain.exponentialRampToValueAtTime(.0004, s0 + a + d); node.connect(e); e.connect(g); return s0 + a + d + .05; };
   const run = (o, a, b) => { o.start(a); o.stop(b); };
-  const ch = chordAt(t), id = m.id;
+  const ch = chordAt(t), id = m.id, BT = Math.min(BEAT, .75);   // note lengths stay musical even at a crawl
   if (id === 'x-snare'){ [[185, .5], [330, .3]].forEach(([fr, a]) => { const o = X('sine', fr); o.frequency.setValueAtTime(fr * 1.25, t); o.frequency.exponentialRampToValueAtTime(fr, t + .02); run(o, t, E(o, a, .002, .12)); });
     const n = NZ(), hp = F('highpass', 1800), lp = F('lowpass', 7000); n.connect(hp); hp.connect(lp); run(n, t, E(lp, .35, .002, .17)); }
   if (id === 'x-clap'){ const n = NZ(), bp = F('bandpass', 1150, .9), e = C.createGain(); n.connect(bp); bp.connect(e); e.connect(g); e.gain.setValueAtTime(0, t);
@@ -799,7 +799,7 @@ function strike(v, m, f, t){
     [[.5, .8], [1, 1], [1.5, .35], [2, .25]].forEach(([r, a]) => { const o = X('sine', f0 * r), og = C.createGain(); og.gain.value = a * .5; o.connect(og); og.connect(sat); run(o, t, t + .45); });
     const n = NZ(), lp = F('lowpass', 2200); n.connect(lp); run(n, t, E(lp, .06, .001, .012)); }
   if (id === 'sub'){ const f0 = mtof(ch.r), o = X('sine', f0), o2 = X('sine', f0 * 2), g2 = C.createGain(), e = C.createGain(); g2.gain.value = .12; o2.connect(g2); o.connect(e); g2.connect(e); e.connect(g);
-    e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.8, t + .03); e.gain.setValueAtTime(.8, t + BEAT * 3); e.gain.exponentialRampToValueAtTime(.0004, t + BEAT * 3.6); run(o, t, t + BEAT * 3.7); run(o2, t, t + BEAT * 3.7); }
+    e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.8, t + .03); e.gain.setValueAtTime(.8, t + BT * 3); e.gain.exponentialRampToValueAtTime(.0004, t + BT * 3.6); run(o, t, t + BT * 3.7); run(o2, t, t + BT * 3.7); }
   if (id === 'chord'){   // a minilogue-like poly: detuned saws through a resonant low-pass that closes
     const lp = F('lowpass', 2600, 6), e = C.createGain(); lp.frequency.setValueAtTime(2800, t); lp.frequency.exponentialRampToValueAtTime(650, t + .6); lp.connect(e); e.connect(g);
     e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.16, t + .01); e.gain.exponentialRampToValueAtTime(.06, t + .5); e.gain.exponentialRampToValueAtTime(.0004, t + 2.2);
@@ -813,7 +813,7 @@ function strike(v, m, f, t){
     const lp = F('lowpass', 1800, 8), hp = F('highpass', 200), e = C.createGain(); lp.frequency.setValueAtTime(2000, t); lp.frequency.exponentialRampToValueAtTime(520, t + .2); lp.connect(hp); hp.connect(e);
     e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.2, t + .005); e.gain.exponentialRampToValueAtTime(.0004, t + .3);
     ch.n.slice(0, 4).forEach(nn => [-8, 8].forEach(dt => { const o = X('sawtooth', mtof(nn)); o.detune.value = dt; o.connect(lp); run(o, t, t + .35); }));
-    const d = C.createDelay(2), fb = C.createGain(), dl = F('lowpass', 1500), dh = F('highpass', 320), wet = C.createGain(); d.delayTime.value = BEAT * .75; fb.gain.value = .55; wet.gain.value = .8;
+    const d = C.createDelay(2), fb = C.createGain(), dl = F('lowpass', 1500), dh = F('highpass', 320), wet = C.createGain(); d.delayTime.value = Math.min(1.9, BEAT * .75); fb.gain.value = .55; wet.gain.value = .8;
     e.connect(g); e.connect(d); d.connect(dl); dl.connect(dh); dh.connect(fb); fb.connect(d); dh.connect(wet); wet.connect(g); setTimeout(() => { try { fb.disconnect(); d.disconnect(); } catch (er) {} }, 4600); }
   if (id === 'aria'){   // a voice made of a saw and three formants: a, o or i, with a late vibrato
     const vowel = [[800, 1150, 2900], [450, 800, 2830], [350, 2000, 2800]][Math.floor(Math.random() * 3)], e = C.createGain(); e.connect(g);
@@ -823,9 +823,9 @@ function strike(v, m, f, t){
   if (id === 'dirty'){   // uk bass: two detuned saws, driven, a low-pass wobbling in time
     const f0 = mtof(ch.r + 12), ws = C.createWaveShaper(), lp = F('lowpass', 520, 9), lfo = X('sine', 2 / BEAT), lg = C.createGain(), e = C.createGain();
     ws.curve = Float32Array.from({length:1025}, (_, i) => Math.tanh(4 * (i / 512 - 1))); lg.gain.value = 260; lfo.connect(lg); lg.connect(lp.frequency); ws.connect(lp); lp.connect(e); e.connect(g);
-    e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.4, t + .012); e.gain.setValueAtTime(.4, t + BEAT * 1.4); e.gain.exponentialRampToValueAtTime(.0004, t + BEAT * 1.8);
-    [-14, 14].forEach(dt => { const o = X('sawtooth', f0), og = C.createGain(); o.detune.value = dt; og.gain.value = .5; o.connect(og); og.connect(ws); run(o, t, t + BEAT * 1.9); });
-    const sb = X('sine', f0 / 2), sg = C.createGain(); sg.gain.value = .5; sb.connect(sg); sg.connect(e); run(sb, t, t + BEAT * 1.9); run(lfo, t, t + BEAT * 1.9); }
+    e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.4, t + .012); e.gain.setValueAtTime(.4, t + BT * 1.4); e.gain.exponentialRampToValueAtTime(.0004, t + BT * 1.8);
+    [-14, 14].forEach(dt => { const o = X('sawtooth', f0), og = C.createGain(); o.detune.value = dt; og.gain.value = .5; o.connect(og); og.connect(ws); run(o, t, t + BT * 1.9); });
+    const sb = X('sine', f0 / 2), sg = C.createGain(); sg.gain.value = .5; sb.connect(sg); sg.connect(e); run(sb, t, t + BT * 1.9); run(lfo, t, t + BT * 1.9); }
   if (id === 'guitar'){   // plucked strings: a burst of noise ringing in a short delay loop
     ch.n.filter(nn => nn <= 62).concat([ch.r + 12]).slice(0, 3).forEach((nn, i) => {
       const s0 = t + i * .045, fr = mtof(nn), d = C.createDelay(.05), fb = C.createGain(), lp = F('lowpass', 2600), ex = C.createBufferSource(), exg = C.createGain(), out = C.createGain();
@@ -837,7 +837,7 @@ function strike(v, m, f, t){
     n.connect(bp); bp.connect(lp); lp.connect(e); e.connect(g); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.7, t + 1.1); e.gain.setValueAtTime(.7, t + 2); e.gain.exponentialRampToValueAtTime(.0004, t + 4);
     const wh = F('bandpass', 850 + Math.random() * 300, 18), wg = C.createGain(); wg.gain.value = .35; n.connect(wh); wh.connect(wg); wg.connect(e); run(n, t, t + 4.1); run(lfo, t, t + 4.1); }
   if (id === 'glitch'){   // a tired techno glitch: tiny bursts on a 1/32 grid, some missing
-    const lp = F('lowpass', 2600); lp.connect(g); const n = 3 + Math.floor(Math.random() * 5), g32 = BEAT / 8;
+    const lp = F('lowpass', 2600); lp.connect(g); const n = 3 + Math.floor(Math.random() * 5), g32 = Math.min(BEAT, .6) / 8;
     for (let i = 0; i < n; i++){ if (Math.random() < .25) continue; const s0 = t + i * g32, d = .012 + Math.random() * .03, nn = ch.n[Math.floor(Math.random() * ch.n.length)] + (Math.random() < .5 ? 12 : 0);
       const o = X(Math.random() < .5 ? 'square' : 'sawtooth', mtof(nn)), e = C.createGain(); o.connect(e); e.connect(lp); e.gain.setValueAtTime(.12, s0); e.gain.setValueAtTime(0, s0 + d); run(o, s0, s0 + d + .01); } }
   setTimeout(() => g.disconnect(), 4500);
@@ -1266,7 +1266,7 @@ $('#gnext').onclick = () => guideShow(gi + 1); $('#gskip').onclick = () => guide
 $$('.guideb').forEach(b => b.onclick = () => { $$('.panel').forEach(pn => { if (pn.id !== 'intro') pn.hidden = true; }); if (A.ctx) guideShow(0); else pendingGuide = true; });
 
 function setTempo(b){
-  b = Math.max(60, Math.min(180, Math.round(b)));
+  b = Math.max(1, Math.min(200, Math.round(b)));
   $('#tempo').value = b; $('#tempoo').textContent = b; if (b === BPM) return;
   if (A.ctx){ const ct = A.ctx.currentTime, pos = (ct - A.t0) / BEAT; BEAT = 60 / b; A.t0 = ct - pos * BEAT; voices.forEach(v => { v.nextT = undefined; }); applyFX(); } else BEAT = 60 / b;
   BPM = b; try { localStorage.setItem('ssl-bpm', b); } catch (e) {}
