@@ -91,7 +91,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
     <h1>sound<br>space<br>lab</h1>
     <p>by helleroid · test version</p>
     <p>helleroid studied dance, architecture and music. this lab is where the three meet: the body draws, the space shapes, the sound unfolds.</p>
-    <ul class="how"><li><b>tebe nema</b> · kick, hats, claps, bass, voice and atmosphere cut from helleroid's track, all in time at 136 bpm</li><li><b>tap</b> · place a sound somewhere in the space</li><li><b>draw</b> · the sound travels along your gesture, at the speed you drew it</li><li><b>drag the ear</b> · walk through the space and listen</li><li><b>volume, rhythm, pulse</b> · for each sound: how loud, whether it follows your line, the grid or chance, and how often it plays</li><li><b>eraser</b> · wipe away a line you drew</li><li><b>+ your sound</b> · bring a track or your voice and hear it in every space</li><li><b>change the space</b> · hear how architecture changes sound</li></ul>
+    <ul class="how"><li><b>tebe nema</b> · kick, hats, claps, bass, voice and atmosphere cut from helleroid's track, all in time at 136 bpm</li><li><b>bass intro</b> · long, short, deep, sliding and soft bass notes from helleroid's bass intro</li><li><b>tap</b> · place a sound somewhere in the space</li><li><b>draw</b> · the sound travels along your gesture, at the speed you drew it</li><li><b>drag the ear</b> · walk through the space and listen</li><li><b>volume, rhythm, pulse</b> · for each sound: how loud, whether it follows your line, the grid or chance, and how often it plays</li><li><b>eraser</b> · wipe away a line you drew</li><li><b>+ your sound</b> · bring a track or your voice and hear it in every space</li><li><b>change the space</b> · hear how architecture changes sound</li></ul>
     <div class="btns"><button class="main" id="go">enter with headphones</button><button id="gospk">enter with speakers</button></div>
     <p class="small">headphones make the space real: left, right, near and far. no sound? turn the volume up.</p>
     <p class="small"><a href="../" style="color:var(--dim)">← back to helleroid space</a></p>
@@ -179,13 +179,22 @@ const TRACK = [
   {id:'voice', col:'#ff6fa0', files:['voice-1', 'voice-2', 'voice-3', 'voice-4', 'voice-5'], div:4, off:0, gain:.9},
   {id:'atmo', col:'#c9b8ff', files:['atmo'], div:4, off:0, gain:.7}
 ];
-TRACK.forEach(m => { m.bufs = []; m.vol = 1; m.rhy = 'grid'; });
+/* bass intro: long, short, deep, sliding and soft bass notes cut from helleroid's bass intro (f and g#) */
+const BASS = [
+  {id:'b-long', label:'long', full:'bass long', col:'#ff8f7a', dir:'bass-intro', files:['long-1', 'long-2', 'long-3', 'long-4'], div:4, off:0, gain:.85},
+  {id:'b-short', label:'short', full:'bass short', col:'#ffb38a', dir:'bass-intro', files:['short-1', 'short-2', 'short-3', 'short-4'], div:1, off:.5, gain:1},
+  {id:'b-deep', label:'deep', full:'bass deep', col:'#e2688f', dir:'bass-intro', files:['deep-1', 'deep-2', 'deep-3'], div:4, off:.5, gain:.9},
+  {id:'b-slide', label:'slide', full:'bass slide', col:'#ff6fa0', dir:'bass-intro', files:['slide-1', 'slide-2', 'slide-3', 'slide-4'], div:4, off:.5, gain:.8},
+  {id:'b-soft', label:'soft', full:'bass soft', col:'#ffc6d6', dir:'bass-intro', files:['soft-1', 'soft-2'], div:4, off:0, gain:.75}
+];
+const SAMPLED = TRACK.concat(BASS);
+SAMPLED.forEach(m => { m.bufs = []; m.vol = 1; m.rhy = 'grid'; });
 MATS.forEach(m => { m.vol = 1; m.rhy = 'drawn'; });
 /* rhythm: from your line, on the grid, or by chance. pulse: how often */
 const RHY = ['drawn', 'grid', 'random'], RHYTXT = {drawn:'rhythm: line', grid:'rhythm: grid', random:'rhythm: random'};
 const PULSES = [[.25, '1/16'], [.5, '1/8'], [1, '1/4'], [2, '1/2'], [4, '1 bar']];
 const OWNS = [];
-const shown = () => TRACK.concat(MATS, OWNS);
+const shown = () => SAMPLED.concat(MATS, OWNS);
 let space = SPACES[1], mat = TRACK[0], note = 0, speakers = false;
 tint(space);
 const L = {x:0, z:2};          // the ear, in metres (z = metres from the near wall)
@@ -271,7 +280,7 @@ function audioStart(){
   setSpace(space);
   A.t0 = C.currentTime;
   say('loading the sounds of tebe nema…');
-  Promise.all(TRACK.map(m => Promise.all(m.files.map(f => fetch('sounds/tebe-nema/' + f + '.wav').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => C.decodeAudioData(b)))).then(bs => { m.bufs = bs; })))
+  Promise.all(SAMPLED.map(m => Promise.all(m.files.map(f => fetch('sounds/' + (m.dir || 'tebe-nema') + '/' + f + '.wav').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => C.decodeAudioData(b)))).then(bs => { m.bufs = bs; })))
     .then(() => say('tebe nema is ready: tap to place a sound, draw to make it play in time along your line'))
     .catch(() => say('the tebe nema sounds could not load. the synth sounds still work.', 8000));
 }
@@ -414,6 +423,7 @@ const OWN = ['#ff6fa0', '#ffc6d6', '#e2688f', '#c06aa8'];
 function chips(){
   const chip = m => `<button data-id="${esc(m.id)}" aria-pressed="${m === mat}"><i style="background:${m.col}"></i>${esc(m.label || m.id)}</button>`;
   $('#mats').innerHTML = '<span class="grp">helleroid · tebe nema</span>' + TRACK.map(chip).join('') +
+    '<span class="grp">helleroid · bass intro</span>' + BASS.map(chip).join('') +
     '<span class="grp">synth</span>' + MATS.map(chip).join('') + OWNS.map(chip).join('') +
     '<button data-add="1" title="use a track or your voice from this device">+ your sound</button><input type="file" id="ownfile" accept="audio/*" hidden>';
 }
@@ -434,7 +444,7 @@ $('#mats').addEventListener('change', async e => {
     say(label + ' is ready: tap to place it in the space, draw to make it travel.');
   } catch (err) { $('#read').textContent = 'this file could not be opened. try an mp3, m4a or wav.'; }
 });
-const nm = m => m.label || m.id;
+const nm = m => m.full || m.label || m.id;
 function sndUI(){
   const own = !!mat.buf;
   $('#vol').value = mat.vol; $('#vol').setAttribute('aria-label', 'volume of ' + nm(mat));
@@ -514,7 +524,7 @@ function readout(){
     const rx = src.x - L.x, rz = src.z - L.z, d = Math.max(.3, Math.hypot(rx, rz)), ang = Math.round(Math.atan2(rx, rz) * 180 / Math.PI);
     const direct = 1 / (1 + 1.1 * Math.max(0, d - 1)), echo = space.dry ? 0 : (.22 + .5 * clamp(d / 30)) * (space.id === 'open field' ? .3 : 1), dp = Math.round(100 * direct / (direct + echo));
     const dir = Math.abs(ang) < 6 ? 'straight ahead' : Math.abs(ang) > 174 ? 'behind you' : Math.abs(ang) + '° ' + (ang < 0 ? 'left' : 'right');
-    s += `<br><b>${esc(src.mat.label || src.mat.id)}</b> ${d.toFixed(1)} m away · arrives after ${Math.round(d / (space.c || 343) * 1000)} ms · ${dir} · ${dp}% direct, ${100 - dp}% echo`;
+    s += `<br><b>${esc(src.mat.full || src.mat.label || src.mat.id)}</b> ${d.toFixed(1)} m away · arrives after ${Math.round(d / (space.c || 343) * 1000)} ms · ${dir} · ${dp}% direct, ${100 - dp}% echo`;
   } else s += '<br>tap to place a sound, draw to make it travel, drag the ear to walk';
   $('#read').innerHTML = s;
 }
@@ -575,7 +585,7 @@ function draw(now, sec){
   cx.fillStyle = 'rgba(239,230,220,.75)'; cx.fillText('you', lx + 18, ly + 4);
 }
 requestAnimationFrame(frame);
-window.__lab = {voices, L, setSpace, SPACES, A, TRACK, MATS};
+window.__lab = {voices, L, setSpace, SPACES, A, TRACK, BASS, MATS};
 }
 </script>
 </body>
