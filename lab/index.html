@@ -91,7 +91,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
     <h1>sound<br>space<br>lab</h1>
     <p>by helleroid · test version</p>
     <p>helleroid studied dance, architecture and music. this lab is where the three meet: the body draws, the space shapes, the sound unfolds.</p>
-    <ul class="how"><li><b>tebe nema</b> · kick, hats, claps, bass, voice and atmosphere cut from helleroid's track, all in time at 136 bpm</li><li><b>bass intro</b> · long, short, deep, sliding and soft bass notes from helleroid's bass intro</li><li><b>tap</b> · place a sound somewhere in the space</li><li><b>draw</b> · the sound travels along your gesture, at the speed you drew it</li><li><b>drag the ear</b> · walk through the space and listen</li><li><b>volume, rhythm, pulse</b> · for each sound: how loud, whether it follows your line, the grid or chance, and how often it plays</li><li><b>eraser</b> · wipe away a line you drew</li><li><b>+ your sound</b> · bring a track or your voice and hear it in every space</li><li><b>change the space</b> · hear how architecture changes sound</li></ul>
+    <ul class="how"><li><b>tebe nema</b> · kick, hats, claps, bass, voice and atmosphere cut from helleroid's track, all in time at 136 bpm</li><li><b>bass intro</b> · long, short, deep, sliding and soft bass notes from helleroid's bass intro</li><li><b>nature</b> · birds, wood and water, made live in your browser</li><li><b>tap</b> · place a sound somewhere in the space</li><li><b>draw</b> · the sound travels along your gesture, at the speed you drew it</li><li><b>drag the ear</b> · walk through the space and listen</li><li><b>volume, rhythm, pulse</b> · for each sound: how loud, whether it follows your line, the grid or chance, and how often it plays</li><li><b>eraser</b> · wipe away a line you drew</li><li><b>+ your sound</b> · bring a track or your voice and hear it in every space</li><li><b>change the space</b> · hear how architecture changes sound</li></ul>
     <div class="btns"><button class="main" id="go">enter with headphones</button><button id="gospk">enter with speakers</button></div>
     <p class="small">headphones make the space real: left, right, near and far. no sound? turn the volume up.</p>
     <p class="small"><a href="../" style="color:var(--dim)">← back to helleroid space</a></p>
@@ -190,11 +190,17 @@ const BASS = [
 const SAMPLED = TRACK.concat(BASS);
 SAMPLED.forEach(m => { m.bufs = []; m.vol = 1; m.rhy = 'grid'; });
 MATS.forEach(m => { m.vol = 1; m.rhy = 'drawn'; });
+/* nature: birds, wood and water, made live in the browser */
+const NATURE = [
+  {id:'birds', col:'#bfe8ff', div:2, off:0, vol:1, rhy:'random'},
+  {id:'wood', col:'#d39a6a', div:.5, off:0, vol:1, rhy:'drawn'},
+  {id:'water', col:'#5fd3e6', div:1, off:0, vol:1, rhy:'random'}
+];
 /* rhythm: from your line, on the grid, or by chance. pulse: how often */
 const RHY = ['drawn', 'grid', 'random'], RHYTXT = {drawn:'rhythm: line', grid:'rhythm: grid', random:'rhythm: random'};
 const PULSES = [[.25, '1/16'], [.5, '1/8'], [1, '1/4'], [2, '1/2'], [4, '1 bar']];
 const OWNS = [];
-const shown = () => SAMPLED.concat(MATS, OWNS);
+const shown = () => SAMPLED.concat(NATURE, MATS, OWNS);
 let space = SPACES[1], mat = TRACK[0], note = 0, speakers = false;
 tint(space);
 const L = {x:0, z:2};          // the ear, in metres (z = metres from the near wall)
@@ -341,6 +347,46 @@ function strike(v, m, f, t){
   if (m.id === 'breath'){ const end = env(.6, .35, 1.6); const s = C.createBufferSource(), bp = C.createBiquadFilter(); s.buffer = A.noise; s.loop = true; bp.type = 'bandpass'; bp.frequency.value = f * 4; bp.Q.value = 2.5; s.connect(bp); bp.connect(g); s.start(t, Math.random()); s.stop(end); }
   if (m.id === 'string'){ const end = env(.3, .004, 2.4); const o = C.createOscillator(), o2 = C.createOscillator(), lp = C.createBiquadFilter(); o.type = o2.type = 'sawtooth'; o.frequency.value = f; o2.frequency.value = f * 1.004;
     lp.type = 'lowpass'; lp.frequency.setValueAtTime(4200, t); lp.frequency.exponentialRampToValueAtTime(300, t + 1.8); o.connect(lp); o2.connect(lp); lp.connect(g); o.start(t); o2.start(t); o.stop(end); o2.stop(end); }
+  if (m.id === 'birds'){   // a little phrase of chirps: a trill, a two-note whistle or a falling call
+    g.gain.value = 3.4; const kind = Math.floor(Math.random() * 3), base = 2600 + Math.random() * 2200; let tt = t;
+    const n = kind === 0 ? 6 + Math.floor(Math.random() * 6) : kind === 1 ? 2 : 3 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++){
+      const d = kind === 0 ? .045 : kind === 1 ? .28 : .09 + Math.random() * .06;
+      const f1 = kind === 2 ? base * (1.25 - i * .08) : kind === 1 ? base * (i ? .82 : 1) : base * (1 + .05 * Math.sin(i));
+      const f2 = kind === 0 ? f1 * .7 : kind === 1 ? f1 * (i ? .9 : 1.18) : f1 * .62;
+      const o = C.createOscillator(), og = C.createGain(), vb = C.createOscillator(), vg = C.createGain();
+      o.frequency.setValueAtTime(f1, tt); o.frequency.exponentialRampToValueAtTime(f2, tt + d);
+      vb.frequency.value = 40 + Math.random() * 30; vg.gain.value = f1 * .03; vb.connect(vg); vg.connect(o.frequency);
+      og.gain.setValueAtTime(0, tt); og.gain.linearRampToValueAtTime(.16, tt + .006); og.gain.exponentialRampToValueAtTime(.0004, tt + d);
+      o.connect(og); og.connect(g); o.start(tt); vb.start(tt); o.stop(tt + d + .02); vb.stop(tt + d + .02);
+      tt += d + (kind === 0 ? .018 : .05 + Math.random() * .05);
+    }
+  }
+  if (m.id === 'wood'){   // a knock: a tiny burst of noise ringing in a few wooden modes, sometimes twice
+    g.gain.value = 1.6; const knocks = Math.random() < .25 ? 2 : 1, f0 = 330 + Math.random() * 420;
+    for (let k = 0; k < knocks; k++){
+      const tk = t + k * (.09 + Math.random() * .05), amp = k ? .55 : 1;
+      [[1, .5, .11], [2.57, .3, .06], [4.2, .16, .035], [6.1, .08, .02]].forEach(([r, a, dec]) => {
+        const o = C.createOscillator(), og = C.createGain(); o.frequency.value = f0 * r;
+        og.gain.setValueAtTime(a * amp, tk); og.gain.exponentialRampToValueAtTime(.0004, tk + dec); o.connect(og); og.connect(g); o.start(tk); o.stop(tk + dec + .02);
+      });
+      const s = C.createBufferSource(), bp = C.createBiquadFilter(), ng = C.createGain(); s.buffer = A.noise; bp.type = 'bandpass'; bp.frequency.value = f0 * 3; bp.Q.value = 1.2;
+      ng.gain.setValueAtTime(.5 * amp, tk); ng.gain.exponentialRampToValueAtTime(.0004, tk + .012); s.connect(bp); bp.connect(ng); ng.connect(g); s.start(tk, Math.random()); s.stop(tk + .03);
+    }
+  }
+  if (m.id === 'water'){   // bubbles: tiny tones that rise as they close, sometimes over a soft splash
+    g.gain.value = 2.2; const n = 1 + Math.floor(Math.random() * 4); let tt = t;
+    for (let i = 0; i < n; i++){
+      const fb = 450 + Math.random() * 950, d = .03 + Math.random() * .06, o = C.createOscillator(), og = C.createGain();
+      o.frequency.setValueAtTime(fb, tt); o.frequency.exponentialRampToValueAtTime(fb * (1.6 + Math.random() * .7), tt + d);
+      og.gain.setValueAtTime(0, tt); og.gain.linearRampToValueAtTime(.4, tt + .003); og.gain.exponentialRampToValueAtTime(.0004, tt + d + .03);
+      o.connect(og); og.connect(g); o.start(tt); o.stop(tt + d + .05); tt += .02 + Math.random() * .12;
+    }
+    if (Math.random() < .35){
+      const s = C.createBufferSource(), bp = C.createBiquadFilter(), ng = C.createGain(); s.buffer = A.noise; s.loop = true; bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = .7;
+      ng.gain.setValueAtTime(0, t); ng.gain.linearRampToValueAtTime(.12, t + .02); ng.gain.exponentialRampToValueAtTime(.0004, t + .5); s.connect(bp); bp.connect(ng); ng.connect(g); s.start(t, Math.random()); s.stop(t + .55);
+    }
+  }
   setTimeout(() => g.disconnect(), 4500);
 }
 function listenMode(v){ v.pan.panningModel = speakers ? 'equalpower' : 'HRTF'; v.pan.rolloffFactor = speakers ? .5 : 1.1; }
@@ -424,6 +470,7 @@ function chips(){
   const chip = m => `<button data-id="${esc(m.id)}" aria-pressed="${m === mat}"><i style="background:${m.col}"></i>${esc(m.label || m.id)}</button>`;
   $('#mats').innerHTML = '<span class="grp">helleroid · tebe nema</span>' + TRACK.map(chip).join('') +
     '<span class="grp">helleroid · bass intro</span>' + BASS.map(chip).join('') +
+    '<span class="grp">nature</span>' + NATURE.map(chip).join('') +
     '<span class="grp">synth</span>' + MATS.map(chip).join('') + OWNS.map(chip).join('') +
     '<button data-add="1" title="use a track or your voice from this device">+ your sound</button><input type="file" id="ownfile" accept="audio/*" hidden>';
 }
@@ -585,7 +632,7 @@ function draw(now, sec){
   cx.fillStyle = 'rgba(239,230,220,.75)'; cx.fillText('you', lx + 18, ly + 4);
 }
 requestAnimationFrame(frame);
-window.__lab = {voices, L, setSpace, SPACES, A, TRACK, BASS, MATS};
+window.__lab = {voices, L, setSpace, SPACES, A, TRACK, BASS, NATURE, MATS};
 }
 </script>
 </body>
