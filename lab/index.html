@@ -537,6 +537,7 @@ uniform vec2 R;uniform float T;uniform vec3 Q[5];uniform vec3 S[8];uniform float
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float fb(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<3;i++){v+=a*n(p);p=m*p;a*=.5;}return v;}
+vec3 thermal(float x){x=clamp(x,0.,1.);vec3 c=mix(vec3(0.),vec3(.78,.2,.42),smoothstep(0.,.25,x));c=mix(c,vec3(.94,.45,.36),smoothstep(.2,.45,x));c=mix(c,vec3(.96,.64,.2),smoothstep(.4,.65,x));c=mix(c,vec3(.95,.82,.32),smoothstep(.6,.8,x));return mix(c,vec3(.86,.85,.95),smoothstep(.88,1.,x));}
 vec3 pal(float t){t=clamp(t,0.,1.);vec3 c=mix(Q[0],Q[1],smoothstep(0.,.3,t));c=mix(c,Q[2],smoothstep(.28,.58,t));c=mix(c,Q[3],smoothstep(.58,.84,t));return mix(c,Q[4],smoothstep(.86,1.,t)*.5);}
 float hg(vec2 p,float t){vec2 w=vec2(fb(p+vec2(0.,t)),fb(p+vec2(4.1,1.7)-t));return fb(p*1.3+w*2.4)+.28*fb(p*4.2-w*1.5);}
 vec3 chrome(vec2 fc,float t,float lit){   /* deep water: dark liquid chrome with a blue key light and an orange rim */
@@ -553,8 +554,10 @@ void main(){vec2 fc=gl_FragCoord.xy;vec2 uv=fc/R.y*1.6;float t=T*.065;
   vec2 b=vec2(fb(uv+4.4*a+vec2(1.7,9.2)+t*1.3),fb(uv+4.4*a+vec2(8.3,2.8)-t*.7));
   float f=fb(uv+4.6*b);float v=f*f*1.45+length(b)*.22;float lit=0.;
   for(int i=0;i<8;i++){vec2 d=fc-S[i].xy;lit+=S[i].z*exp(-dot(d,d)/(K*K));}
-  lit=min(lit,.8);vec3 col=pal(v*(.78+.3*lit)+.12*lit);
-  vec2 q=fc/R-.5;col*=(.95+.16*lit)*(1.-dot(q,q)*.85);
+  vec3 col=pal(v*.8)*.85;
+  vec2 q=fc/R-.5;col*=(1.-dot(q,q)*.85);
+  float th=clamp(lit*1.1,0.,1.),st=fract(sin(dot(fc,vec2(12.9898,78.233))+T*3.1)*43758.5453);
+  col=mix(col,thermal(th),smoothstep(.0,.22,th*1.15-st*.38)*smoothstep(.03,.14,th));   /* sound as heat: false colour, grainy edges */
   float sp=smoothstep(.95,0.,length(q-vec2(-.32,.42)));col+=Q[3]*sp*sp*.22*(.7+.3*f);   /* one light per space, falling in from above */
   float gr=fract(sin(dot(fc+fract(T*7.)*100.,vec2(12.9898,78.233)))*43758.5453);col+=(gr-.5)*.045;   /* grain, like a constant hiss */
   float ig=fract(52.9829189*fract(dot(fc,vec2(.06711056,.00583715))));col=floor(col*36.+ig)/36.;   /* a soft digital dither */
@@ -1365,10 +1368,10 @@ function draw(now, sec){
     gl.uniform2f(U.R, fx.width, fx.height); gl.uniform1f(U.T, reduce ? 20 : sec);
     gl.uniform3fv(U.Q, QP); gl.uniform1f(U.M, space.deep ? 1 : 0); gl.uniform1f(U.D, space.deep ? clamp(L.z / space.d) : 0);
     const S = new Float32Array(24); let i = 0;
-    voices.forEach(v => { if (i < 7){ const [x, y] = toScr(v.x, v.z); S.set([x * RSz, (H - y) * RSz, .16 + .38 * v.glow], 3 * i++); } });
+    voices.forEach(v => { if (i < 7){ const [x, y] = toScr(v.x, v.z); S.set([x * RSz, (H - y) * RSz, .22 + .6 * v.glow], 3 * i++); } });
     flash.forEach(f => { if (i < 8){ const [x, y] = toScr(f.x, f.z); S.set([x * RSz, (H - y) * RSz, f.a * .55], 3 * i++); } f.a -= .012; });
     for (let j = flash.length - 1; j >= 0; j--) if (flash[j].a <= 0) flash.splice(j, 1);
-    gl.uniform3fv(U.S, S); gl.uniform1f(U.K, (W < 640 ? 90 : 140) * RSz);
+    gl.uniform3fv(U.S, S); gl.uniform1f(U.K, (W < 640 ? 40 : 58) * RSz);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   cx.clearRect(0, 0, W, H);
@@ -1418,9 +1421,14 @@ function draw(now, sec){
     if (v.src){ const [px, py] = toScr(v.x, v.z), r = 5 + 6 * v.glow, g = cx.createRadialGradient(px, py, 0, px, py, r * 3); g.addColorStop(0, v.mat.col); g.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(px, py, r * 3, 0, 7); cx.fill(); }
   });
   if (erasing && rub){ cx.beginPath(); cx.arc(rub[0], rub[1], 20, 0, 7); cx.strokeStyle = 'rgba(239,230,220,.8)'; cx.setLineDash([3, 4]); cx.lineWidth = 1; cx.stroke(); cx.setLineDash([]); }
-  // lines with their own rhythm carry a small tag
-  voices.forEach(v => { if (!v.o) return; const [px, py] = toScr(v.pts[0][0], v.pts[0][1]), t = v.o.rhy === 'steps' ? v.o.steps.length + (UKR ? ' кр.' : ' steps') : v.o.rhy === 'grid' ? tr((PULSES.find(p => p[0] === v.o.div) || PULSES[5])[1]) : tr(v.o.rhy === 'drawn' ? 'line' : 'random');
-    cx.font = '10px "Anonymous Pro", monospace'; cx.fillStyle = v.mat.col; cx.globalAlpha = .85; cx.fillText('◆ ' + t, px + 6, py - 6); cx.globalAlpha = 1; });
+  // field notes: every travelling sound is tagged like an object in a scan
+  cx.font = '10px "Anonymous Pro", monospace';
+  voices.forEach((v, i) => { if (!v.src) return; const [px, py] = toScr(v.x, v.z), S = v.o || v.mat, left = px > W - 130, sx = left ? -1 : 1;
+    const name = (v.mat.label || v.mat.id).replace(/\s+/g, '_') + (v.node ? '.track' : '.wav'), sub = (v.o ? '◆ ' : '') + (S.rhy === 'steps' ? (S.steps || []).length + (UKR ? ' кроків' : ' steps') : S.rhy === 'grid' ? tr((PULSES.find(p => p[0] === S.div) || PULSES[5])[1]) : tr(S.rhy === 'drawn' ? 'line' : S.rhy === 'random' ? 'random' : 'loop'));
+    const bx = px + sx * 24, by = py - 24, lx2 = bx + sx * 16;
+    cx.globalAlpha = .55; cx.strokeStyle = '#efe6dc'; cx.lineWidth = 1; cx.strokeRect(px - 7, py - 7, 14, 14);
+    cx.beginPath(); cx.moveTo(px + sx * 7, py - 7); cx.lineTo(bx, by); cx.lineTo(lx2, by); cx.stroke();
+    cx.globalAlpha = .8; cx.fillStyle = '#efe6dc'; cx.textAlign = left ? 'right' : 'left'; cx.fillText(name, lx2 + sx * 4, by + 3); cx.globalAlpha = .55; cx.fillStyle = v.mat.col; cx.fillText(sub, lx2 + sx * 4, by + 15); cx.textAlign = 'left'; cx.globalAlpha = 1; });
   // the line you are editing
   if (sel && voices.includes(sel)){ const [px, py] = toScr(sel.x, sel.z); cx.beginPath(); cx.arc(px, py, 22, 0, 7); cx.strokeStyle = '#e7f584'; cx.setLineDash([3, 4]); cx.lineWidth = 1.5; cx.stroke(); cx.setLineDash([]); }
   // you: a pixel body facing into the space, bobbing like an old game sprite
