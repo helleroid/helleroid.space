@@ -80,6 +80,8 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
     <p>by helleroid · test version</p>
     <p>helleroid studied dance, architecture and music. this lab is where the three meet: the body draws, the space shapes, the sound unfolds.</p>
     <ul class="how"><li><b>tebe nema</b> · kick, hats, claps, bass, voice and atmosphere cut from helleroid's track, all in time at 136 bpm</li><li><b>tap</b> · place a sound somewhere in the space</li><li><b>draw</b> · the sound travels along your gesture, at the speed you drew it</li><li><b>drag the ear</b> · walk through the space and listen</li><li><b>eraser</b> · wipe away a line you drew</li><li><b>+ your sound</b> · bring a track or your voice and hear it in every space</li><li><b>change the space</b> · hear how architecture changes sound</li></ul>
+    <p class="small" style="margin-top:18px">play with</p>
+    <div class="btns" id="pick" style="margin-top:6px"><button data-set="tebe nema" aria-pressed="true">tebe nema · helleroid's track</button><button data-set="synth" aria-pressed="false">synth sounds</button></div>
     <div class="btns"><button class="main" id="go">enter with headphones</button><button id="gospk">enter with speakers</button></div>
     <p class="small">headphones make the space real: left, right, near and far. no sound? turn the volume up.</p>
     <p class="small"><a href="../" style="color:var(--dim)">← back to helleroid space</a></p>
@@ -412,7 +414,9 @@ $('#mats').addEventListener('change', async e => {
   } catch (err) { $('#read').textContent = 'this file could not be opened. try an mp3, m4a or wav.'; }
 });
 const enter = sp => { $('#intro').hidden = true; try { audioStart(); setListen(sp); } catch (err) { $('#read').textContent = 'sound could not start in this browser.'; } };
-$('#setb').onclick = () => { set = set === 'synth' ? 'tebe nema' : 'synth'; $('#setb').textContent = set; mat = shown()[0]; chips(); };
+const useSet = v => { set = v; $('#setb').textContent = set; mat = shown()[0]; chips(); $$('#pick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.set === set)); };
+$('#setb').onclick = () => useSet(set === 'synth' ? 'tebe nema' : 'synth');
+$('#pick').onclick = e => { const b = e.target.closest('button'); if (b) useSet(b.dataset.set); };
 $('#go').onclick = () => enter(false); $('#gospk').onclick = () => enter(true);
 $('#listen').onclick = () => setListen(!speakers);
 $('#aboutb').onclick = () => { $('#about').hidden = false; };
