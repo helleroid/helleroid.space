@@ -119,6 +119,8 @@ a{color:var(--ink)}
   background:radial-gradient(circle,rgba(255,255,255,.07),rgba(255,255,255,.02) 62%,transparent 71%);border:1px solid var(--edge);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:rgba(243,236,244,.2);border:1px solid rgba(255,255,255,.38);box-shadow:0 0 18px rgba(255,140,215,.4);pointer-events:none}
 .touch #stick{display:block}
+.touch #hint{bottom:calc(150px + env(safe-area-inset-bottom))}
+.touch #prompt{left:auto;right:calc(14px + env(safe-area-inset-right));transform:none}
 #panel.on ~ #stick{display:none}
 #coach{position:fixed;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,430px);padding:20px 22px}
 #coach h2{margin:0 0 8px;font:400 36px/1 var(--goth)}
