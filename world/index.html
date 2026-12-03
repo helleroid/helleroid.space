@@ -137,6 +137,7 @@ a{color:var(--ink)}
 #np.fold #npF{height:0}
 #npF iframe{display:block;width:100%;height:166px;border:0}
 .diary{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:.7em 0;scrollbar-width:none}.diary figure{flex:0 0 64%;margin:0;scroll-snap-align:start}.diary img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px}.diary figcaption{font:400 15px/1.25 var(--serif);margin-top:.35em}.diary figcaption small{display:block;color:var(--dim)}
+.vol{display:grid;gap:4px;margin:12px 0 4px;font:400 15px var(--bast);color:var(--dim)}.vol input{width:100%;accent-color:var(--pink);height:30px}
 .mixes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 .mx{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;min-height:96px;padding:10px;border-radius:10px;text-align:left;text-decoration:none;color:var(--ink);border:1px solid var(--edge);background:linear-gradient(transparent 20%,rgba(10,5,16,.85)),var(--c,linear-gradient(135deg,#3a1d5a,#14091f)) center/cover}
 .mx.gt{min-height:0;margin:10px 0 4px;border-style:dashed}
@@ -446,7 +447,7 @@ const fieldLight = new THREE.PointLight('#c79cff', 10, 16, 1.5); fieldLight.posi
 add(new THREE.Object3D(), FIELD.x, FIELD.z, {name: 'lavender field', lh: 3, act: 'listen in the field', open: openField, r: 8});
 
 // 4 · the bass room: red light, ropes, a sound system, a groove
-const ROOM = new THREE.Vector3(-15, 0, 13);
+const ROOM = new THREE.Vector3(-16.5, 0, -21);   // behind her studio, far from the tea
 const room = new THREE.Group();
 const ringMat = new THREE.MeshBasicMaterial({color: '#ff6a86', transparent: true, opacity: .3});
 const ring = new THREE.Mesh(new THREE.RingGeometry(4.6, 4.8, 96), ringMat); ring.rotation.x = -Math.PI / 2; ring.position.y = .04; room.add(ring);
@@ -469,7 +470,7 @@ const hornMat = new THREE.MeshStandardMaterial({color: '#9e98ab', roughness: .3,
   const hb = new THREE.Mesh(new THREE.BoxGeometry(.7, .4, .5), graphite); hb.position.set(0, 2.5, -.15); g.add(hb);
   const hn = new THREE.Mesh(hornGeo, hornMat); hn.scale.set(.6, .32, .55); hn.position.set(0, 2.5, .12); g.add(hn);
   g.position.set(side * 3.1, 0, -2.3); g.rotation.y = -side * .38; room.add(g); blob(side * 3.1, -2.3, 2.8, 2.4, .85, room); });
-add(room, ROOM.x, ROOM.z, {name: 'the bass room', lh: 6.6, act: 'feel the bass', open: openRoom, r: 5});
+room.position.y = HILL(ROOM.x, ROOM.z); add(room, ROOM.x, ROOM.z, {name: 'the bass room', lh: 6.6, act: 'feel the bass', open: openRoom, r: 5});
 
 // 5 · portals into ambient mixes and her studio objects
 const portalMat = () => new THREE.ShaderMaterial({transparent: true, side: THREE.DoubleSide, depthWrite: false, uniforms: {uT: {value: 0}, uC: {value: new THREE.Color('#ff7fd0')}},
@@ -795,7 +796,7 @@ const ripMat = new THREE.ShaderMaterial({transparent: true, depthWrite: false, b
   vertexShader: `varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader: `uniform float uP,uA;varying vec2 vU;void main(){float r=length(vU-.5)*2.;float w=r-uP*1.5-.06;float k=(exp(-w*w*500.)+.5*exp(-(w+.12)*(w+.12)*900.))*exp(-uP*2.)*uA*(1.-smoothstep(.75,1.,r));gl_FragColor=vec4(vec3(.9,.1,.45)*k*1.6,1.);}`});
 const rip = new THREE.Mesh(new THREE.CircleGeometry(6, 72), ripMat); rip.rotation.x = -Math.PI / 2; rip.position.set(0, .05, 1); shadowG.add(rip);
-const shadowT = add(shadowG, -22, 4, {name: 'the shadow room', lh: 6.6, act: 'enter as a ghost', open: openShadow, front: 3, r: 4.2});
+shadowG.position.y = HILL(-24.5, -9); const shadowT = add(shadowG, -24.5, -9, {name: 'the shadow room', lh: 6.6, act: 'enter as a ghost', open: openShadow, front: 3, r: 4.2});
 let dark = 0, deep = false;
 // tuning forks, weighted, after ground tactics (colin tobelem): standing in a wooden block, ringing when you strike them
 const FORKS = [{hz: 108, name: '108 hz', len: .7}, {hz: 144, name: '144 hz', len: .6}];
@@ -1074,7 +1075,7 @@ function openField(){ const m = (D.mixes || []).find(m => m.title === 'warming')
   show('<h2 id="ptitle">lavender field</h2><p>stand in the lavender and listen. the pad you hear is the field breathing.</p>' + (m ? '<p class="k">to walk with: ' + esc(m.title) + (m.by ? ' · ' + esc(m.by) : '') + '</p><div class="row"><a class="btn" href="' + esc(m.link) + '" target="_blank" rel="noopener">play it ↗</a></div>' : '')); }
 const OWN = {el: null, playing: false};
 // her track in the bass room: streamed from the site only when you come near, muffled with distance
-const TRK = {list: [{t: 'aria overdrive · drum mix', f: 'audio/aria-overdrive-drum-mix.mp3'}, {t: 'tebe nema', f: 'audio/tebe-nema.mp3'}, {t: 'soft techno', f: 'audio/soft-techno.mp3'}], i: 0, el: null, ok: null, on: false, hold: false, last: -9, avg: 0, data: new Uint8Array(32)};
+const TRK = {list: [{t: 'aria overdrive · drum mix', f: 'audio/aria-overdrive-drum-mix.mp3'}, {t: 'tebe nema', f: 'audio/tebe-nema.mp3'}, {t: 'soft techno', f: 'audio/soft-techno.mp3'}], i: 0, vol: (() => { try { const v = parseFloat(localStorage.getItem('hs_bass_vol')); return isNaN(v) ? .7 : v; } catch (e){ return .7; } })(), el: null, ok: null, on: false, hold: false, last: -9, avg: 0, data: new Uint8Array(32)};
 function trkUnlock(){ if (TRK.el || !S.ctx) return; const C = S.ctx, el = TRK.el = new Audio(); el.loop = false; el.preload = 'none'; el.setAttribute('playsinline', '');
   el.src = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=='; el.play().then(() => el.pause()).catch(() => {});   // a silent touch, so phones let it play later
   el.addEventListener('error', () => { if (el.src.includes('/audio/')) TRK.ok = false; }); el.addEventListener('playing', () => { if (el.src.includes('/audio/')) TRK.ok = true; });
@@ -1089,8 +1090,10 @@ function stopOwn(){ if (OWN.el) OWN.el.pause(); OWN.playing = false; }
 function openRoom(){ const picks = ['live set', 'live / hybrid / mixes'], M = (D.mixes || []).filter(m => picks.includes(m.title));
   show('<h2 id="ptitle">the bass room</h2><p style="font:400 26px/1.2 var(--frak)">making something and loving your craft is a hot thing.</p><p>red light, ropes, and a sound system of stone, graphite and metal. a room for the body, for bass, for tantra.</p>'
     + '<div class="mixes">' + TRK.list.map((T, k) => '<button class="mx" data-t="' + k + '" aria-pressed="' + (k === TRK.i && !TRK.hold) + '"><b>' + T.t + '</b><small>helleroid · her track</small></button>').join('') + M.map((m, i) => '<button class="mx" data-b="' + i + '"' + (m.cover ? ' style="--c:url(' + esc(m.cover) + ')"' : '') + '><b>' + esc(m.title) + '</b><small>' + esc(m.by || '') + '</small></button>').join('') + '</div>'
+    + '<label class="vol">volume of the sound system<input type="range" id="bvol" min="0" max="1" step=".01" value="' + TRK.vol + '"></label>'
     + '<div class="row"><label class="btn" style="cursor:pointer">put your own track<input type="file" accept="audio/*" id="upT" hidden></label><button class="btn ghost" id="stopT">stop it</button></div><p class="k" id="ownN">' + (OWN.playing ? 'playing: ' + esc(OWN.name) : 'your file plays only here, on your device, through the sound system. nothing is uploaded.') + '</p>'
     + '<p class="k">her three tracks play here one after another, and you hear them far around the room, down to the dark portal.</p>');
+  $('#bvol').oninput = e => { TRK.vol = +e.target.value; if (TRK.g && TRK.on) ramp(TRK.g, TRK.vol * (TRK.a || 1), .15); try { localStorage.setItem('hs_bass_vol', TRK.vol); } catch (er){} };
   $('#upT').onchange = e => { const f = e.target.files[0]; if (f) playOwn(f); };
   $('#stopT').onclick = () => { stopOwn(); radioStop(); $('#ownN').textContent = 'stopped.'; };
   $('#pbody').onclick = e => { const tk = e.target.closest('[data-t]'); if (tk){ stopOwn(); radioStop(); TRK.hold = false; TRK.i = +tk.dataset.t; if (TRK.el){ TRK.el.src = TRK.list[TRK.i].f; TRK.el.play().catch(() => {}); } $('#pbody').querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x === tk)); return; }
@@ -1292,7 +1295,7 @@ function frame(now){
   const st = Math.floor(time * 8) % 16; if (st !== trStep){ trStep = st; drawTr(st); }   // the tr-8 runs its pattern
   let pulse = Math.max(0, Math.sin(time * 5.65)) * .4;   // with the groove playing, the woofers move with the kick
   if (OWN.playing && OWN.an){ OWN.an.getByteFrequencyData(OWN.data); pulse = Math.pow((OWN.data[1] + OWN.data[2] + OWN.data[3]) / 765, 2.2);   // your own track moves the woofers
-    const dRm = Math.hypot(spirit.position.x - ROOM.x, spirit.position.z - ROOM.z); OWN.g.gain.value = Math.max(.08, 1 - dRm / 30) * .9; }
+    const dRm = Math.hypot(spirit.position.x - ROOM.x, spirit.position.z - ROOM.z); OWN.g.gain.value = Math.max(.08, 1 - dRm / 30) * TRK.vol * 1.25; }
   else if (TRK.on && TRK.an){ TRK.an.getByteFrequencyData(TRK.data); const low = (TRK.data[1] + TRK.data[2]) / 510; TRK.avg += (low - TRK.avg) * .06;
     if (low > TRK.avg * 1.18 + .04 && time - TRK.last > .3){ TRK.last = time; if (HUM.a > .05) humRing(S.ctx.currentTime, HUM.a); } pulse = Math.pow(low, 2.2); }
   else if (G.on && S.ctx){ const nw = S.ctx.currentTime; while (G.kicks.length > 1 && G.kicks[1] <= nw) G.kicks.shift(); const lk = G.kicks[0]; pulse = lk !== undefined && lk <= nw ? Math.exp(-(nw - lk) * 9) : 0; }
@@ -1333,7 +1336,7 @@ function frame(now){
     const dRm = Math.hypot(sp.x - ROOM.x, sp.z - ROOM.z), dSh = Math.hypot(sp.x - shadowT.x, sp.z - shadowT.z), a = zone === 'tea' ? 0 : Math.max(sst(19, 5, dRm), sst(11, 3, dSh) * .8);
     const want = a > .03 && !OWN.playing && !RP.playing && !TRK.hold && TRK.ok !== false; G.on = false; ramp(G.out, 0, 1);
     if (TRK.el){ if (want){ if (!TRK.el.src.includes(TRK.list[TRK.i].f)){ TRK.el.src = TRK.list[TRK.i].f; TRK.el.preload = 'auto'; } if (TRK.el.paused) TRK.el.play().catch(() => {}); }
-      ramp(TRK.g, want ? .95 * a : 0, want ? .6 : 1.4); TRK.lp.frequency.setTargetAtTime(170 + 17800 * Math.pow(sst(14, 5, dRm), 2), S.ctx.currentTime, .25);
+      TRK.a = a; ramp(TRK.g, want ? TRK.vol * a : 0, want ? .6 : 1.4); TRK.lp.frequency.setTargetAtTime(170 + 17800 * Math.pow(sst(14, 5, dRm), 2), S.ctx.currentTime, .25);
       if (!want && !TRK.el.paused && TRK.g.gain.value < .01) TRK.el.pause(); TRK.on = want && !TRK.el.paused; }
     HUM.a = sst(13, 2.5, dSh); ramp(S.hum, HUM.a * (TRK.on ? .14 : .08), 1.2); }
   $('#where').textContent = near ? near.name : 'world';
