@@ -468,7 +468,7 @@ function fill(){
   $('#list-services').innerHTML = D.services.map((r, i) => '<div class="item"><span class="ix">off.' + pad(i + 1) + '</span>' + T('services.' + i + '.title', r.title, 'b') + T('services.' + i + '.text', r.text) + DEL('services', i) + '</div>').join('');
   Object.keys(CODES).forEach(k => { const el = $('#code-' + k); if (el) el.textContent = CODES[k](D[k].length); });
   const c = D.contact || {}, links = [['instagram', c.instagram], ['bandcamp', 'https://helleroid.bandcamp.com'], ['soundcloud', 'https://soundcloud.com/helleroid'], ['youtube', 'https://www.youtube.com/watch?v=LB9fsqwkJIE'], ['all links', c.links], ['innerinter.net', 'https://innerinter.net']];
-  $('#flinks').innerHTML = links.filter(l => l[1]).map(l => '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + '</a>').join('');
+  $('#flinks').innerHTML = (c.email ? '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' : '') + links.filter(l => l[1]).map(l => '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + '</a>').join('');
   pathView(); drawMap(); editable();
 }
 function get(p){ return p.split('.').reduce((o, k) => o == null ? o : o[k], D); }
