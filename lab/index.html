@@ -1005,8 +1005,11 @@ async function recordVoice(){
   if (!A.ctx) return;
   const inapp = /Instagram|FBAN|FBAV|TikTok|Telegram|Line\//i.test(navigator.userAgent), ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (!window.isSecureContext && location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostname)){   // the microphone only opens on the secure address
-    say(UKR ? 'мікрофон працює лише за захищеною адресою. відкриваю https://… торкнись запису ще раз там.' : 'the microphone only works on the secure address. opening https://… tap record again there.', 4000);
-    setTimeout(() => location.replace('https:' + location.href.slice(5)), 1600); return; }
+    const sec = 'https:' + location.href.slice(5);   // go to the secure address only if it answers
+    let up = false; try { await Promise.race([fetch('https://' + location.host + '/lab/manifest.webmanifest', {mode:'no-cors', cache:'no-store'}).then(() => { up = true; }), new Promise(r => setTimeout(r, 3500))]); } catch (e) {}
+    if (up){ say(UKR ? 'мікрофон працює лише за захищеною адресою. відкриваю https://… торкнись запису ще раз там.' : 'the microphone only works on the secure address. opening https://… tap record again there.', 4000); setTimeout(() => location.replace(sec), 1600); }
+    else say(UKR ? 'мікрофон працює лише за захищеною адресою (https), а вона ще не готова. запис голосу запрацює, щойно її ввімкнуть.' : 'the microphone only works on the secure address (https), and it is not ready yet. voice recording will work as soon as it is switched on.', 8000);
+    return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
     say(inapp ? (UKR ? 'цей вбудований браузер не дає мікрофон. відкрий лабораторію в safari чи chrome: ··· → відкрити в браузері.' : 'this in-app browser keeps the microphone closed. open the lab in safari or chrome: ··· → open in browser.')
       : (UKR ? 'цей браузер не вміє записувати голос. спробуй safari чи chrome.' : 'this browser cannot record a voice. try safari or chrome.'), 8000); return; }
