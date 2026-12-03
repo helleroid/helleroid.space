@@ -78,8 +78,8 @@ html[lang=uk] .lab b{white-space:normal}
 #freq button[aria-pressed=true]{color:var(--void);background:var(--glaze);border-color:var(--glaze)}
 #freq button:hover{border-color:var(--rose);color:var(--ink)}
 #resonance{position:absolute;margin:0;font-size:13px;text-align:right}
-#corner{position:absolute;display:flex;gap:18px;font:14px var(--type)}
-#corner a{color:var(--glaze);text-decoration:none;font:22px var(--goth);padding:8px 0}
+#corner{position:absolute;display:flex;flex-wrap:wrap;gap:0 18px;font:14px var(--type)}
+#corner a{color:var(--glaze);text-decoration:none;font:22px var(--goth);padding:8px 0;white-space:nowrap}
 #corner a:hover{color:var(--rose)}
 .port #freq{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .port #resonance{text-align:left}
@@ -132,7 +132,7 @@ html[lang=uk] .lab b{white-space:normal}
 }
 
 /* player bar */
-#player{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;
+#player{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:14px;
   padding:12px max(4vw,14px) calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(7,6,10,.92) 35%)}
 #pp{width:44px;height:44px;border-radius:50%;border:1px solid rgba(243,233,228,.35);display:grid;place-items:center}
 #pp svg{width:16px;height:16px;fill:var(--ink)}
@@ -142,6 +142,7 @@ html[lang=uk] .lab b{white-space:normal}
 .line{height:1px;background:rgba(243,233,228,.18);margin-top:8px;position:relative}
 .line i{position:absolute;left:0;top:-1px;height:3px;width:var(--p,0%);background:var(--rose)}
 #src{font:13px var(--type);white-space:nowrap}
+#langs{font:12px var(--type);color:var(--dim, #8f8d9a);white-space:nowrap}#langs a{color:inherit;text-decoration:none;opacity:.55;padding:10px 2px}#langs a[aria-current]{opacity:1;color:var(--glaze)}
 #sc{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0}
 @media(max-width:600px){#src{display:none}}
 @media(prefers-reduced-motion:reduce){
@@ -181,6 +182,7 @@ html[lang=uk] .lab b{white-space:normal}
   <button id="pp" disabled aria-label="play"><svg viewBox="0 0 16 16"><path id="ppi" d="M3 1.5v13l11-6.5z"/></svg></button>
   <div class="now"><span id="nowt"></span><div class="line"><i id="prog"></i></div></div>
   <a id="src" href="https://helleroid.bandcamp.com">helleroid on bandcamp</a>
+  <span id="langs" aria-label="language"><a href="?lang=en" data-lang="en" lang="en">en</a> · <a href="?lang=uk" data-lang="uk" lang="uk">uk</a></span>
 </footer>
 
 <script src="data/portals.js"></script>
@@ -262,8 +264,8 @@ document.querySelectorAll('.portal').forEach(el => {
   ink.style.setProperty('--raw', 'url(assets/front/raw/' + s + '.webp)');
 });
 addEventListener('load', () => setTimeout(() => Object.keys(SHAPE).forEach(s => { new Image().src = 'assets/front/raw/' + s + '.webp'; }), 1200));
-$('#corner').innerHTML = loose.map(p => '<a href="#' + esc(p.id) + '" data-id="' + esc(p.id) + '">~ ' + esc(p.title) + '</a>').join('') +
-  (UKR ? '<a href="?lang=en" data-lang="en" lang="en">~ english</a>' : '<a href="?lang=uk" data-lang="uk" lang="uk">~ українською</a>');
+$('#corner').innerHTML = loose.map(p => '<a href="#' + esc(p.id) + '" data-id="' + esc(p.id) + '">~ ' + esc(p.title) + '</a>').join('');
+document.querySelectorAll('#langs a').forEach(a => { if (a.dataset.lang === (UKR ? 'uk' : 'en')) a.setAttribute('aria-current', 'true'); a.onclick = e => { e.preventDefault(); if (!a.hasAttribute('aria-current')) window.setLang ? setLang(a.dataset.lang) : (location.href = a.href); }; });
 
 const cur = $('#cpaths');
 let mode = '';
