@@ -123,6 +123,24 @@ a{color:var(--ink)}
 .mx{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;min-height:96px;padding:10px;border-radius:10px;text-align:left;text-decoration:none;color:var(--ink);border:1px solid var(--edge);background:linear-gradient(transparent 20%,rgba(10,5,16,.85)),var(--c,linear-gradient(135deg,#3a1d5a,#14091f)) center/cover}
 .mx b{font:400 19px/1.05 var(--bast)}.mx small{font:italic 500 14px/1.2 var(--serif);color:var(--dim)}
 .mx[aria-pressed=true]{outline:2px solid var(--lime)}
+.decks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.deck{border:1px solid var(--edge);border-radius:12px;padding:10px;background:rgba(0,0,0,.25);display:flex;flex-direction:column;gap:6px;min-width:0}
+.deck .nm{font:400 16px/1.1 var(--bast);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deck select{font:400 15px var(--serif);color:var(--ink);background:rgba(10,5,16,.7);border:1px solid var(--edge);border-radius:8px;padding:6px;min-height:38px;width:100%}
+.vin{width:min(96px,100%);aspect-ratio:1;margin:2px auto;border-radius:50%;position:relative;background:repeating-radial-gradient(circle,#0d0b10 0 2px,#1f1b25 2px 3px);box-shadow:0 0 0 2px #2a2533,0 6px 18px rgba(0,0,0,.5)}
+.vin::after{content:'';position:absolute;inset:34%;border-radius:50%;background:var(--lab,#ff7fd0);box-shadow:inset 0 0 0 3px rgba(0,0,0,.35)}
+.vin::before{content:'';position:absolute;left:50%;top:6%;width:2px;height:28%;background:rgba(255,255,255,.5);z-index:1}
+.vin.on{animation:spin var(--sp,1.8s) linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.deck label{display:grid;grid-template-columns:3.2em 1fr;align-items:center;gap:6px;font:400 13px var(--bast);color:var(--dim)}
+.deck input[type=range]{width:100%;accent-color:var(--pink);height:28px}
+.deck .bt{display:flex;gap:6px}.deck .bt .btn{flex:1;padding:6px 8px;min-height:40px;font-size:16px}
+.deck .pos{height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}.deck .pos i{display:block;height:100%;width:0;background:var(--lime)}
+.xf{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font:400 15px var(--bast);color:var(--dim)}
+.xf input{width:100%;accent-color:var(--lime);height:32px}
+#dive{position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;transform:scale(.15);transition:opacity 1.2s,transform 1.3s cubic-bezier(.6,0,.3,1);
+  background:radial-gradient(circle at 50% 50%,#fff 0,#ffd6ef 8%,#ff7fd0 20%,#7a5cff 42%,#1d0a3a 62%,#0a0510 78%)}
+#dive.on{opacity:1;transform:scale(3.2)}
 #stick{position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));z-index:8;width:118px;height:118px;border-radius:50%;display:none;touch-action:none;
   background:radial-gradient(circle,rgba(255,255,255,.07),rgba(255,255,255,.02) 62%,transparent 71%);border:1px solid var(--edge);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:rgba(243,236,244,.2);border:1px solid rgba(255,255,255,.38);box-shadow:0 0 18px rgba(255,140,215,.4);pointer-events:none}
@@ -160,6 +178,7 @@ a{color:var(--ink)}
   <span id="where" aria-live="polite">world</span>
   <span style="display:flex;gap:16px"><button id="call" aria-label="call helleroid on the phone">☎ call her</button><button id="snd" aria-pressed="true">sound on</button></span>
 </nav>
+<div id="dive" aria-hidden="true"></div>
 <div id="np" class="glass" hidden><div class="nph"><span id="npT"></span><span id="npS"></span><button id="npC" aria-label="fold the player" aria-expanded="true">▴</button><button id="npX" aria-label="switch the music off">✕</button></div><div id="npF"></div></div>
 <div id="stick" aria-hidden="true"><i></i></div>
 <div id="coach" class="glass" role="dialog" aria-labelledby="coachT" hidden><h2 id="coachT">how to move</h2><ul>
@@ -566,7 +585,18 @@ const deckM = new THREE.MeshStandardMaterial({color: '#1c1a20', roughness: .4, m
   const ta = new THREE.Mesh(new THREE.BoxGeometry(.025, .025, .42), hw); ta.position.set(x + .27, 1.22, .02); ta.rotation.y = .3; booth.add(ta); });
 const mixer = topBox(.36, .08, .56, mixTop, '#1a181e', mixLit, 1.6); mixer.position.set(0, 1.14, 0); booth.add(mixer);
 blob(0, 0, 3.6, 1.8, .7, booth);
-add(booth, 6.4, -3.9, {name: 'the booth', lh: 2.7, act: 'play her mixes', open: openBooth, front: 2.1});
+add(booth, 6.4, -3.9, {name: 'the booth', lh: 2.7, act: 'play the decks', open: openBooth, front: 2.1});
+
+// 13 · the glasses: a simulation inside the simulation; they take you into the sound space lab
+const glassesG = new THREE.Group(), gfloat = new THREE.Group();
+const gped = new THREE.Mesh(new THREE.CylinderGeometry(.42, .52, 1.05, 32), new THREE.MeshStandardMaterial({map: marble, color: '#efe6ff', roughness: .3, bumpMap: STONE, bumpScale: .5})); gped.position.y = .525; glassesG.add(gped);
+const visor = new THREE.Mesh(new THREE.ExtrudeGeometry(cellShape(.92, .42, .17), {depth: .26, bevelEnabled: true, bevelThickness: .05, bevelSize: .05, bevelSegments: 5, curveSegments: 12}),
+  new THREE.MeshPhysicalMaterial({color: '#4a3d66', metalness: .7, roughness: .06, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.35, emissive: '#2a1650', emissiveIntensity: .6})); visor.position.z = -.13; gfloat.add(visor);
+const lens = new THREE.Mesh(new THREE.PlaneGeometry(.86, .4), portalMat()); lens.material.uniforms.uC.value.set('#b48cff'); lens.position.z = .19; gfloat.add(lens);   // the lab already glowing inside
+const vline = new THREE.Mesh(new THREE.BoxGeometry(.7, .018, .01), new THREE.MeshBasicMaterial({color: new THREE.Color('#c9a6ff').multiplyScalar(2.2)})); vline.position.set(0, .1, .19); gfloat.add(vline);
+const strap = new THREE.Mesh(new THREE.TorusGeometry(.5, .045, 12, 48, Math.PI), new THREE.MeshStandardMaterial({color: '#1d1922', roughness: .6})); strap.rotation.set(Math.PI / 2, 0, 0); strap.position.z = -.12; strap.scale.set(1, 1.15, 1); gfloat.add(strap);
+gfloat.position.y = 1.6; gfloat.scale.setScalar(1.35); glassesG.add(gfloat); const glight = new THREE.PointLight('#b48cff', 3, 4, 1.8); glight.position.set(0, 1.2, .9); glassesG.add(glight); blob(0, 0, 1.6, 1.6, .7, glassesG);
+const glassesT = add(glassesG, -4.4, -2.2, {name: 'the glasses', lh: 2.75, act: 'put on the glasses', open: openGlasses, front: 1.7});
 
 // 12 · a space-age tv: her visual work on a curved screen, it opens her visual portfolio
 const TVI = ['../assets/about/photos/04-blue-machines.webp', '../assets/about/photos/09-green-light.webp', '../assets/about/photos/12-jellyfish.webp', '../assets/about/photos/03-blue-fog.webp', '../assets/about/photos/17-threads.webp'].map(artTx);
@@ -757,12 +787,62 @@ function openRoom(){ show('<h2 id="ptitle">the bass room</h2><p style="font:400 
 function openPortal(p, mix){ if (p.studio){ show('<h2 id="ptitle">studio and objects</h2><p>her studio, her photos and her objects. later they will stand here in the world, to touch and to buy.</p><div class="row"><a class="btn" href="../about/#seen">see her observations</a></div>'); return; }
   show('<h2 id="ptitle">' + esc(mix ? mix.title : 'a portal') + '</h2><span class="k">' + esc(mix ? mix.by || '' : '') + '</span><p>an ambient mix. step in, close your eyes.</p>' + (mix ? '<div class="row"><a class="btn" href="' + esc(mix.link) + '" target="_blank" rel="noopener">step into the mix ↗</a></div>' : '')); }
 function openStudio(){ show('<h2 id="ptitle">her studio</h2><span class="k">drum machine · synth · sampler · monitors</span><p>a roland tr-8, a korg minilogue and an elektron model:samples on a graphite desk. the drum machine is running a pattern.</p><p>soon she sits here herself when she is working, and you can see if she is in the studio.</p>'); }
-function openBooth(){ const M = (D.mixes || []).filter(m => m.title);
-  show('<h2 id="ptitle">the booth</h2><span class="k">her mixes · glass on raw stone</span><div class="mixes">' + M.map((m, i) => isSC(m.link)
+// her loops for the decks, built from her samples in the lab, 4 bars at 124
+const LOOPS = [
+  {name: 'tebe nema · loop', col: '#ff7fd0', dir: 'tebe-nema', ev: (b, st) => [st % 4 === 0 && ['../lab/sounds/kicks/dub.wav', .9], (st === 4 || st === 12) && ['clap', .55], st % 4 === 2 && ['hat', .35], st % 2 === 1 && ['hat', .12],
+    st === 2 && ['bass-' + (b % 2 + 1), .8], st === 10 && ['bass-' + ((b + 1) % 2 + 1), .7], (st === 0 || st === 8) && ['chop-' + ((b * 2 + st / 8) % 8 + 1), .5], b % 2 === 0 && st === 0 && ['voice-' + (b === 0 ? 1 : 3), .6], b === 0 && st === 0 && ['atmo', .4]]},
+  {name: 'bass intro · loop', col: '#ff8f7a', dir: 'bass-intro', ev: (b, st) => [(st === 0 || st === 8) && ['../lab/sounds/kicks/808.wav', .85], (st === 4 || st === 12) && ['../lab/sounds/kicks/click.wav', .5], st % 2 === 1 && ['../lab/sounds/tebe-nema/hat.wav', .14],
+    st === 0 && ['long-' + (b + 1), .7], (st === 6 || st === 14) && ['short-' + ((b + st) % 4 + 1), .8], b === 3 && st === 8 && ['slide-2', .7], b === 0 && st === 0 && ['soft-1', .5]]}];
+const DJ = {decks: [], xf: .5, built: false};
+async function djBuild(){ if (DJ.built || !S.ctx) return; DJ.built = true; const C = S.ctx;
+  DJ.out = C.createGain(); DJ.out.gain.value = .9; DJ.out.connect(S.out);
+  const spb = 60 / 124 / 4, dur = spb * 64, cache = {};
+  const load = async url => { if (!cache[url]) cache[url] = fetch(url).then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => C.decodeAudioData(a, ok, no))).catch(() => null); return cache[url]; };
+  for (const L of LOOPS){ const oc = new OfflineAudioContext(2, Math.ceil(dur * 44100), 44100), evs = [];
+    for (let b = 0; b < 4; b++) for (let st = 0; st < 16; st++) L.ev(b, st).forEach(e => { if (e) evs.push([b * 16 + st, e[0].includes('/') ? e[0] : '../lab/sounds/' + L.dir + '/' + e[0] + '.wav', e[1]]); });
+    const urls = [...new Set(evs.map(e => e[1]))], bufs = {}; await Promise.all(urls.map(async u => { bufs[u] = await load(u); }));
+    evs.forEach(([i, u, g]) => { const b = bufs[u]; if (!b) return; const s_ = oc.createBufferSource(), gn = oc.createGain(); s_.buffer = b; gn.gain.value = g; s_.connect(gn); gn.connect(oc.destination); s_.start(i * spb); });
+    L.buf = await oc.startRendering(); let pk = 0; for (let ch = 0; ch < 2; ch++){ const c = L.buf.getChannelData(ch); for (let i = 0; i < c.length; i++) pk = Math.max(pk, Math.abs(c[i])); }
+    if (pk > .89) for (let ch = 0; ch < 2; ch++){ const c = L.buf.getChannelData(ch), k = .89 / pk; for (let i = 0; i < c.length; i++) c[i] *= k; } }   // no clipping
+  DJ.decks = [0, 1].map(i => { const d = {i, L: LOOPS[i], src: null, playing: false, rate: 1, off: 0, t0: 0};
+    d.lo = C.createBiquadFilter(); d.lo.type = 'lowshelf'; d.lo.frequency.value = 220; d.mid = C.createBiquadFilter(); d.mid.type = 'peaking'; d.mid.frequency.value = 1200; d.mid.Q.value = .8;
+    d.hi = C.createBiquadFilter(); d.hi.type = 'highshelf'; d.hi.frequency.value = 3800; d.vol = C.createGain(); d.vol.gain.value = .85; d.xg = C.createGain();
+    d.lo.connect(d.mid); d.mid.connect(d.hi); d.hi.connect(d.vol); d.vol.connect(d.xg); d.xg.connect(DJ.out); return d; });
+  djXf(DJ.xf); }
+const djPos = d => { const L = d.L.buf.duration; return d.playing ? (d.off + (S.ctx.currentTime - d.t0) * d.rate) % L : d.off % L; };
+function djPlay(d, at){ const C = S.ctx; if (d.src) try { d.src.stop(); } catch (e){}
+  d.src = C.createBufferSource(); d.src.buffer = d.L.buf; d.src.loop = true; d.src.playbackRate.value = d.rate; d.src.connect(d.lo); d.off = at; d.src.start(0, at); d.t0 = C.currentTime; d.playing = true;
+  if (RP.w) try { RP.w.pause(); } catch (e){} }
+function djStop(d){ if (!d.playing) return; d.off = djPos(d); try { d.src.stop(); } catch (e){} d.playing = false; }
+function djRate(d, r){ if (d.playing){ d.off = djPos(d); d.t0 = S.ctx.currentTime; d.src.playbackRate.setTargetAtTime(r, S.ctx.currentTime, .02); } d.rate = r; }
+function djXf(x){ DJ.xf = x; if (DJ.decks.length){ DJ.decks[0].xg.gain.value = Math.cos(x * Math.PI / 2); DJ.decks[1].xg.gain.value = Math.sin(x * Math.PI / 2); } }
+async function openBooth(){ const M = (D.mixes || []).filter(m => m.title);
+  const deckH = i => '<div class="deck" data-d="' + i + '"><select aria-label="track on deck ' + 'ab'[i] + '">' + LOOPS.map((L, k) => '<option value="' + k + '"' + (k === i ? ' selected' : '') + '>' + esc(L.name) + '</option>').join('') + '</select>'
+    + '<div class="vin" style="--lab:' + LOOPS[i].col + '"></div><div class="pos"><i></i></div><div class="bt"><button class="btn" data-a="play">▶</button><button class="btn ghost" data-a="sync">sync</button></div>'
+    + '<label>tempo<input type="range" data-a="rate" min="-8" max="8" step=".1" value="0"></label><label>low<input type="range" data-a="lo" min="-24" max="6" value="0"></label><label>mid<input type="range" data-a="mid" min="-24" max="6" value="0"></label><label>high<input type="range" data-a="hi" min="-24" max="6" value="0"></label><label>volume<input type="range" data-a="vol" min="0" max="1" step=".01" value=".85"></label></div>';
+  show('<h2 id="ptitle">the booth</h2><span class="k">a dj simulator with her sounds · glass on raw stone</span><div class="decks">' + deckH(0) + deckH(1) + '<div class="xf"><span>a</span><input type="range" id="xf" min="0" max="1" step=".01" value="' + DJ.xf + '" aria-label="crossfader"><span>b</span></div></div>'
+    + '<p class="k" style="margin-top:10px">for now the decks hold loops from her sounds. her full tracks come next.</p><h3 style="margin:14px 0 4px;font:400 26px var(--goth)">her mixes</h3><div class="mixes">' + M.map((m, i) => isSC(m.link)
     ? '<button class="mx" data-m="' + i + '" aria-pressed="' + (RP.url === m.link) + '"' + (m.cover ? ' style="--c:url(' + esc(m.cover) + ')"' : '') + '><b>' + esc(m.title) + '</b><small>' + esc(m.by || '') + '</small></button>'
-    : '<a class="mx" href="' + esc(m.link) + '" target="_blank" rel="noopener"' + (m.cover ? ' style="--c:url(' + esc(m.cover) + ')"' : '') + '><b>' + esc(m.title) + ' ↗</b><small>' + esc(m.by || '') + '</small></a>').join('') + '</div><p class="k" style="margin-top:12px">soon you can also mix her loops and samples here.</p>');
-  $('#pbody').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; radioPlay(M[+b.dataset.m]); $('#pbody').querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', x === b)); }; }
+    : '<a class="mx" href="' + esc(m.link) + '" target="_blank" rel="noopener"' + (m.cover ? ' style="--c:url(' + esc(m.cover) + ')"' : '') + '><b>' + esc(m.title) + ' ↗</b><small>' + esc(m.by || '') + '</small></a>').join('') + '</div>');
+  audio(); await djBuild(); if (!DJ.decks.length) return;
+  const sync = () => document.querySelectorAll('.deck').forEach(el => { const d = DJ.decks[+el.dataset.d]; el.querySelector('[data-a=play]').textContent = d.playing ? '❚❚' : '▶';
+    const v = el.querySelector('.vin'); v.classList.toggle('on', d.playing); v.style.setProperty('--sp', (1.8 / d.rate).toFixed(2) + 's'); v.style.setProperty('--lab', d.L.col);
+    el.querySelector('[data-a=rate]').value = ((d.rate - 1) * 100).toFixed(1); el.querySelector('select').value = LOOPS.indexOf(d.L); });
+  sync();
+  const tick = () => { if (!$('.deck')) return; requestAnimationFrame(tick); document.querySelectorAll('.deck').forEach(el => { const d = DJ.decks[+el.dataset.d]; el.querySelector('.pos i').style.width = (djPos(d) / d.L.buf.duration * 100) + '%'; }); }; tick();
+  $('#pbody').onclick = e => { const m = e.target.closest('[data-m]'); if (m){ radioPlay(M[+m.dataset.m]); DJ.decks.forEach(djStop); sync(); $('#pbody').querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', x === m)); return; }
+    const b = e.target.closest('.deck [data-a]'); if (!b || b.tagName === 'INPUT') return; const d = DJ.decks[+b.closest('.deck').dataset.d], o = DJ.decks[1 - d.i];
+    if (b.dataset.a === 'play'){ if (d.playing) djStop(d); else djPlay(d, d.off % d.L.buf.duration); }
+    if (b.dataset.a === 'sync' && o.playing){ djRate(d, o.rate); djPlay(d, djPos(o) % d.L.buf.duration); }
+    sync(); };
+  $('#pbody').oninput = e => { const t = e.target; if (t.id === 'xf') return djXf(+t.value); const el = t.closest('.deck'); if (!el) return; const d = DJ.decks[+el.dataset.d], a = t.dataset.a;
+    if (t.tagName === 'SELECT'){ const was = d.playing; djStop(d); d.L = LOOPS[+t.value]; d.off = 0; if (was) djPlay(d, 0); sync(); return; }
+    if (a === 'rate'){ djRate(d, 1 + t.value / 100); sync(); } else if (a === 'vol') d.vol.gain.value = +t.value; else d[a].gain.value = +t.value; };
+}
 function openTV(){ show('<h2 id="ptitle">the tv</h2><span class="k">her visual work · 3d, motion, design, photography</span><p>the screen shows her pictures. her whole visual portfolio is one step away. later this tv will also show charts and her videos.</p><div class="row"><a class="btn" href="https://www.behance.net/oanawhoama" target="_blank" rel="noopener">her visual portfolio ↗</a></div>'); }
+function openGlasses(){ show('<h2 id="ptitle">the glasses</h2><span class="k">a simulation inside the simulation</span><p>put them on and you fall into the sound space lab: draw sounds into a space, walk through it, and hear how the space shapes them.</p><div class="row"><button class="btn" id="gon">put them on</button></div>');
+  $('#gon').onclick = () => { closePanel(); $('#dive').classList.add('on'); setTimeout(() => { location.href = '../lab/'; }, 1300); }; }
+addEventListener('pageshow', () => $('#dive').classList.remove('on'));
 function openGuitars(){ show('<h2 id="ptitle">the guitars</h2><span class="k">her ibanez bass · the black and red guitar</span><p>guitar records will rest here, the pieces she plays with strings.</p>'); }
 const PH = {
   hello: ['hi, it’s helleroid. welcome to my world.', 'you are the little light. what do you want to know?'],
@@ -843,11 +923,12 @@ function frame(now){
   if (pick.rel >= 0) record.rotation.y += dt * 3.5;
   discs.forEach((d, i) => { d.position.y = -.25 + Math.sin(time * .8 + i) * .08; d.rotation.y += dt * .3; });
   things.forEach(t => { if (t.portal){ t.portal.userData.disc.material.uniforms.uT.value = time; t.portal.rotation.y = Math.sin(time * .4 + t.x) * .4; } if (t.l) t.l.position.y = (t.lh || 3.6) + (t.y0 || 0) + Math.sin(time + t.x) * .08; });
+  lens.material.uniforms.uT.value = time; gfloat.rotation.y = Math.sin(time * .5) * .35; gfloat.position.y = 1.6 + Math.sin(time * 1.2) * .05;
   recLed.visible = openT === recT ? (time % 1 < .6) : true;
   const st = Math.floor(time * 8) % 16; if (st !== trStep){ trStep = st; drawTr(st); }   // the tr-8 runs its pattern
   let pulse = Math.max(0, Math.sin(time * 5.65)) * .4;   // with the groove playing, the woofers move with the kick
   if (G.on && S.ctx){ const nw = S.ctx.currentTime; while (G.kicks.length > 1 && G.kicks[1] <= nw) G.kicks.shift(); const lk = G.kicks[0]; pulse = lk !== undefined && lk <= nw ? Math.exp(-(nw - lk) * 9) : 0; }
-  woofers.forEach(w => { w.scale.z = w.userData.r * (1 + pulse * .45); }); boothVinyls.forEach(v => { v.rotation.y += dt * (RP.playing ? 3.5 : .4); });
+  woofers.forEach(w => { w.scale.z = w.userData.r * (1 + pulse * .45); }); boothVinyls.forEach((v, i) => { const d = DJ.decks[i]; v.rotation.y += dt * (d && d.playing ? 3.5 * d.rate : RP.playing ? 3.5 : .4); });
   if (!rang){ cellG.rotation.z = (time % 2.8) < .8 ? Math.sin(time * 46) * .05 : 0; }   // the phone rings until you answer
   radioBlob.position.set(radio.position.x, .02, radio.position.z); radioBlob.material.opacity = radioState.wet ? 0 : .55;
   tvMat.uniforms.uT.value = time; { const ti = Math.floor(time / 5) % TVI.length; if (tvMat.uniforms.uA.value !== TVI[ti]) tvMat.uniforms.uA.value = TVI[ti]; }
@@ -883,6 +964,7 @@ function frame(now){
   if (useFx){ try { fx.render(dt); } catch (e){ useFx = false; console.warn(e); } } else R.render(scene, cam);
 }
 let entered = false; const perf = {n: 0, t: 0};
+window.__dj = () => LOOPS.map(L => { if (!L.buf) return null; let m = 0; const c = L.buf.getChannelData(0); for (let i = 0; i < c.length; i += 7) m = Math.max(m, Math.abs(c[i])); return [+L.buf.duration.toFixed(2), +m.toFixed(3)]; });   // for tests
 window.__go = (x, z) => { spirit.position.set(x, 1.1, z); target.set(x, 1.1, z); };   // for tests: place the spirit
 $('#prompt').onclick = () => { if (near){ near.open(); openT = near; } };
 $('#call').onclick = () => { openPhone('hello'); openT = phoneT; };   // she answers from anywhere
