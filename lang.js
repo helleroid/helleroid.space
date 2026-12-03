@@ -1,13 +1,13 @@
 /* helleroid.space · english and ukrainian
    visitors switch with en · uk (on the front page at the bottom, in the lab on the opening screen).
-   a browser set to ukrainian opens in ukrainian; the choice is remembered.
+   everyone starts in english. ukrainian opens when chosen (or with ?lang=uk in the link); the choice is remembered.
    to change a ukrainian text, edit it below. the ukrainian for the portals lives next to the english
    in data/portals.js, in each portal's uk: { ... }. */
 (function(){
   var q = null, saved = null;
   try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
   try { saved = localStorage.getItem('helleroid-lang'); } catch (e) {}
-  var lang = q || saved || (/^uk/i.test(navigator.language || '') ? 'uk' : 'en');
+  var lang = q || saved || 'en';   // english first; ukrainian when chosen
   if (lang !== 'uk') lang = 'en';
   if (q) try { localStorage.setItem('helleroid-lang', lang); } catch (e) {}
   document.documentElement.lang = lang;
