@@ -149,8 +149,8 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
   .subj{grid-template-columns:104px 1fr}.sbox{height:104px}#mebig{width:80px;height:80px}.fields dt,.fields dd{padding:5px 6px;font-size:11px}
   #top{flex-wrap:wrap;row-gap:6px}#name{font-size:20px;flex:1}#aboutb{font-size:12px;padding:8px 10px}#spaces{order:3;flex-basis:100%}
   #snd,#acts{flex-basis:100%}#vol{width:64px}#volw,#tempow,#tunew{font-size:11px;padding-left:8px}#tune{width:56px}#tunew{padding-right:8px}#tempo{width:64px}#tempow{padding-right:8px}
-  #read{font-size:12px;min-height:54px}
-  #note{font-size:11px}
+  #read{position:fixed;left:12px;right:12px;top:calc(var(--topH,120px) + 2px);z-index:3;font-size:11px;line-height:1.4;min-height:0;text-shadow:0 1px 6px #000,0 0 2px #000}
+  #note{display:none}
   button{padding:8px 12px;font-size:13px}
 }
 @keyframes grain{20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-4%)}60%{transform:translate(-4%,-2%)}80%{transform:translate(3%,3%)}}
@@ -188,6 +188,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
     <p>helleroid believes creative practice is a way to explore ourselves, express ourselves and discover ourselves and the world. this is the seed of a creative interdisciplinary lab:</p>
     <ul><li>performances where the audience plays the space</li><li>classes and workshops where people play their way into sound, alone and together</li><li>partnerships with studios, music and tech companies who build the tools</li></ul>
     <p class="small">a test version, still growing. everything here is made live in your browser.</p>
+    <p class="small">helleroid is adding new sounds right now · which of her tracks would you love to play with? tell her on <a href="https://www.instagram.com/_helleroid/" target="_blank" rel="noopener">instagram</a></p>
     <p class="small"><a href="?lang=uk" class="langb" lang="uk" style="color:var(--dim)">українською</a></p>
     <div class="btns"><button class="guideb">show me how it works</button><button class="main" data-close>back to the space</button></div>
   </div>
@@ -535,10 +536,17 @@ function drawScene(now){
 /* ---------- plan <-> screen ---------- */
 let W = 0, H = 0, DPR = 1, RSz = .5, view = {s:1, ox:0, oy:0};
 const fx = $('#fx'), ov = $('#ov'), cx = ov.getContext('2d');
+function extents(sp){   // the real outline of a space, so a cave fills the screen and not only its bounding box
+  if (sp.shape !== 'cave') return [-sp.w / 2, sp.w / 2, 0, sp.d];
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+  for (let i = 0; i < 180; i++){ const a = i / 180 * 6.283, r = caveR(a) * .97, x = Math.cos(a) * r * sp.w / 2, z = sp.d / 2 + Math.sin(a) * r * sp.d / 2; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+  return [x0, x1, z0, z1];
+}
 function fit(){
-  const top = ($('#top').offsetHeight || 70) + 6, bot = ($('#bottom').offsetHeight || 140) + 6, m = W < 640 ? 18 : 40;
-  const aw = W - 2 * m, ah = H - top - bot, s = Math.min(aw / space.w, ah / space.d);
-  view = {s, ox: W / 2, oy: top + (ah + space.d * s) / 2};   // oy = screen y of the near wall
+  const phone = W < 640, top = ($('#top').offsetHeight || 70) + (phone ? (space.shape ? 10 : 60) : 6), bot = ($('#bottom').offsetHeight || 140) + 6, m = phone ? (space.shape ? 12 : 18) : 40;
+  document.documentElement.style.setProperty('--topH', ($('#top').offsetHeight || 70) + 'px');
+  const [x0, x1, z0, z1] = extents(space), aw = W - 2 * m, ah = H - top - bot, s = Math.min(aw / (x1 - x0), ah / (z1 - z0));
+  view = {s, ox: W / 2 - (x0 + x1) / 2 * s, oy: top + ah / 2 + (z0 + z1) / 2 * s};   // oy = screen y of the near wall
 }
 const toScr = (x, z) => [view.ox + x * view.s, view.oy - z * view.s];
 const toWorld = (px, py) => clampIn(space, (px - view.ox) / view.s, (view.oy - py) / view.s);
