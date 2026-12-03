@@ -31,7 +31,8 @@
     'helleroid space · test version · this page is a living cv and portfolio': 'helleroid space · тестова версія · ця сторінка — живе cv і портфоліо',
     'voice': 'голос', 'music & production': 'музика й продакшн', 'sound design': 'саунд-дизайн', 'body & movement': 'тіло й рух', 'ritual & listening': 'ритуал і слухання',
     'poetry & writing': 'поезія й письмо', 'drawing, painting, clay': 'малюнок, живопис, глина', 'architecture & space': 'архітектура й простір',
-    'creative direction & film': 'креативна режисура й фільм', 'community & research': 'спільнота й дослідження', 'path, cv and work': 'шлях, cv і роботи',
+    'creative direction & film': 'креативна режисура й фільм', 'design, direction & film': 'дизайн, режисура й фільм', 'drawing, photography, clay': 'малюнок, фотографія, глина', 'fashion & style': 'мода й стиль',
+    'observations': 'спостереження', 'what i see, make and live in. tap a picture to look closer.': 'що я бачу, створюю і в чому живу. торкнись картинки, щоб роздивитися ближче.', '× close': '× закрити', 'community & research': 'спільнота й дослідження', 'path, cv and work': 'шлях, cv і роботи',
     'work with helleroid': 'працювати з helleroid',
     /* ---------- mental_filter room ---------- */
     'three specimens': 'три зразки',
