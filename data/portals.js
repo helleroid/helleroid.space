@@ -107,13 +107,13 @@ window.HELLEROID = {
       with: []
     },
     {
-      id: "story", kind: "direction", shape: "square", draw: "creature",
-      title: "story", line: "create, observe, make beauty, explore love",
+      id: "story", kind: "direction", shape: "square", draw: "creature", href: "about/",
+      title: "story", line: "path, cv and work",
       text: [
         "i hear the sound around me and turn it into sequences, songs and images. for about twenty years music has been the centre: live performance, experimental electronic music, sound design and voice. around it grow video, drawing, ceramics, writing and poetry. it is one practice.",
         "i’m here to create, to observe, to make beauty and to explore love."
       ],
-      uk: { title: "історія", line: "творити, спостерігати, робити красу, досліджувати любов",
+      uk: { title: "історія", line: "шлях, cv і роботи",
         text: ["я чую звук довкола і перетворюю його на послідовності, пісні й образи. уже близько двадцяти років музика в центрі: живі виступи, експериментальна електронна музика, саунд-дизайн і голос. навколо неї ростуть відео, малюнок, кераміка, письмо й поезія. це одна практика.",
                "я тут, щоб творити, спостерігати, робити красу і досліджувати любов."] }
     },
@@ -163,13 +163,13 @@ window.HELLEROID = {
       title: "collaborate", line: "this space is built to open",
       text: [
         "artists, labels, platforms and researchers can step in here: shared releases, guest portals, listening sessions, research together.",
-        "for now you can find and write to helleroid on bandcamp."
+        "write to helleroid, or see what she offers."
       ],
-      links: [{ label: "helleroid on bandcamp", url: "https://helleroid.bandcamp.com" }],
+      links: [{ label: "work with helleroid", url: "about/#work" }, { label: "helleroid on bandcamp", url: "https://helleroid.bandcamp.com" }],
       uk: { title: "співпраця", line: "цей простір збудований, щоб відкриватися",
         text: ["артисти, лейбли, платформи й дослідники можуть увійти сюди: спільні релізи, гостьові портали, сесії слухання, спільні дослідження.",
-               "поки що helleroid можна знайти й написати їй на bandcamp."],
-        links: [{ label: "helleroid на bandcamp" }] }
+               "напиши helleroid або подивись, що вона пропонує."],
+        links: [{ label: "працювати з helleroid" }, { label: "helleroid на bandcamp" }] }
     }
   ]
 };

@@ -17,6 +17,22 @@
     /* ---------- front page ---------- */
     '← step back through the portal': '← назад крізь портал',
     'helleroid on bandcamp': 'helleroid на bandcamp',
+    /* ---------- about ---------- */
+    '← helleroid space': '← helleroid space', 'path': 'шлях', 'releases': 'релізи', 'mixes': 'мікси', 'mentions': 'згадки', 'work with me': 'працювати зі мною', 'impressions': 'враження',
+    'origin': 'звідки', 'based': 'де живе', 'the path': 'шлях', 'mixes & radio': 'мікси й радіо', 'moving image': 'рухоме зображення',
+    'a non-linear map. the fields of my practice circle the source; every experience sits between the fields it touched. grow it from childhood to now, or read it in time.': 'нелінійна мапа. поля моєї практики кружляють довкола джерела; кожен досвід стоїть між полями, яких торкнувся. виростити її від дитинства до сьогодні або прочитати в часі.',
+    '✶ constellation': '✶ сузір’я', '⟶ in time': '⟶ у часі', 'the source': 'джерело', 'grow': 'рости', 'stop': 'стоп', 'open': 'відкрити', 'field': 'поле', 'all': 'усе',
+    'tap a star to open an experience, or a field to see what grew from it.': 'торкнись зірки, щоб відкрити досвід, або поля, щоб побачити, що з нього виросло.',
+    'music on bandcamp. tap to listen and buy.': 'музика на bandcamp. торкнись, щоб слухати й купити.', 'live sets, mixes and shows.': 'живі сети, мікси й шоу.',
+    'films, visualizers and visual work.': 'фільми, візуалізатори й візуальні роботи.', 'where helleroid was written about, announced or played.': 'де про helleroid писали, анонсували чи грали її музику.',
+    'what i offer. write to me and we find the form together.': 'що я пропоную. напиши мені, і ми разом знайдемо форму.', 'write to helleroid': 'написати helleroid',
+    'this world is in process. leave your impression: about the music, the art, the space, or what you would like to learn from me.': 'цей світ у процесі. залиш своє враження: про музику, мистецтво, простір або про те, чого хочеш у мене навчитися.',
+    'your name (optional)': 'твоє ім’я (за бажанням)', 'your impression': 'твоє враження', 'send it to helleroid': 'надіслати helleroid',
+    'helleroid space · test version · this page is a living cv and portfolio': 'helleroid space · тестова версія · ця сторінка — живе cv і портфоліо',
+    'voice': 'голос', 'music & production': 'музика й продакшн', 'sound design': 'саунд-дизайн', 'body & movement': 'тіло й рух', 'ritual & listening': 'ритуал і слухання',
+    'poetry & writing': 'поезія й письмо', 'drawing, painting, clay': 'малюнок, живопис, глина', 'architecture & space': 'архітектура й простір',
+    'creative direction & film': 'креативна режисура й фільм', 'community & research': 'спільнота й дослідження', 'path, cv and work': 'шлях, cv і роботи',
+    'work with helleroid': 'працювати з helleroid',
     /* ---------- mental_filter room ---------- */
     'three specimens': 'три зразки',
     'listen on bandcamp': 'слухати на bandcamp',
