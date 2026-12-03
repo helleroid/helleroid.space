@@ -63,7 +63,7 @@ a{color:var(--ink)}
 #enter.gone{opacity:0;pointer-events:none;transition:opacity 1.2s}
 #top a,#top button{white-space:nowrap}
 #where{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
-@media(max-width:700px){#top a,#top button{font-size:16px}#where{font-size:21px;max-width:38vw}}
+@media(max-width:700px){#top a,#top button{font-size:15px}#where{font-size:20px;max-width:30vw}#top a{max-width:24vw;overflow:hidden}}
 @media(prefers-reduced-motion:reduce){#grain,#enter .bgp{animation:none}}
 </style>
 <script src="../lang.js"></script>
@@ -75,7 +75,7 @@ a{color:var(--ink)}
 <nav id="top" aria-label="world">
   <a href="../">← helleroid space</a>
   <span id="where" aria-live="polite">world</span>
-  <button id="snd" aria-pressed="true">sound on</button>
+  <span style="display:flex;gap:16px"><button id="call" aria-label="call helleroid on the phone">☎ call her</button><button id="snd" aria-pressed="true">sound on</button></span>
 </nav>
 <div id="hint">tap the ground to walk. come close to things.</div>
 <button id="prompt" class="glass"></button>
@@ -83,8 +83,8 @@ a{color:var(--ink)}
 <div id="enter">
   <div class="bgp" aria-hidden="true"></div>
   <h1>helleroid space</h1>
-  <p>a world you walk through as a spirit. artifacts, rooms, water and a field, all from her studio and her mind.</p>
-  <div class="row"><button class="btn" id="go">enter as a spirit</button><a class="btn ghost" href="../">back to the portals</a></div>
+  <p>a world you walk through as a guest, or a ghost. artifacts, water, a field, her studio, all from her mind.</p>
+  <div class="row"><button class="btn" id="go">enter as a g(h)ost</button><a class="btn ghost" href="../">back to the portals</a></div>
   <span class="fn" style="font:400 15px var(--bast);color:var(--dim)">test version · sound on · tap the ground to walk</span>
 </div>
 
@@ -230,9 +230,10 @@ portalDefs.forEach((p, i) => { const g = new THREE.Group(); const disc = new THR
 
 // 6 · a visitor: the alien from her renders
 const al = tl.load('img/alien.webp'); al.colorSpace = THREE.SRGBColorSpace;
-const alien = new THREE.Sprite(new THREE.SpriteMaterial({map: al, transparent: true})); alien.scale.set(1.6, 3.7, 1); alien.position.y = 2.3;
-const alienG = new THREE.Group(); alienG.add(alien);
-const alienT = add(alienG, 6, -5, {name: 'the alien', lh: 4.8, act: 'say hello', open: openAlien});
+const alien = new THREE.Sprite(new THREE.SpriteMaterial({map: al, transparent: true})); alien.scale.set(1.25, 2.9, 1); alien.position.y = 3.15;
+const column = new THREE.Mesh(new THREE.CylinderGeometry(.55, .65, 1.7, 32), new THREE.MeshStandardMaterial({map: marble, color: '#efe6ff', roughness: .3})); column.position.y = .85;
+const alienG = new THREE.Group(); alienG.add(column, alien);
+const alienT = add(alienG, 6, -5, {name: 'the sculpture', lh: 5.1, act: 'look at the sculpture', open: openAlien});
 
 // 7 · the phone, where she tells you how to walk here
 const phoneG = new THREE.Group();
@@ -241,6 +242,33 @@ const scr = new THREE.Mesh(new THREE.PlaneGeometry(.47, .95), new THREE.MeshBasi
 const stand = new THREE.Mesh(new THREE.CylinderGeometry(.35, .45, .9, 24), new THREE.MeshStandardMaterial({map: marble, color: '#f2e8ff', roughness: .35})); stand.position.y = .45;
 phoneG.add(stand, ph, scr); const phoneLight = new THREE.PointLight('#ff8fd3', 4, 5, 1.8); phoneLight.position.set(0, 1.8, .8); phoneG.add(phoneLight);
 const phoneT = add(phoneG, 2.4, -2.6, {name: 'the phone', lh: 2.6, act: 'pick up the phone', open: openPhone, r: 2.6});
+
+// 8 · her studio corner: gothic books, an open sketchbook, candles, an altar, magazines on the floor
+const spine = (title, hue) => { const c = document.createElement('canvas'); c.width = 64; c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = 'hsl(' + hue + ',35%,16%)'; g.fillRect(0, 0, 64, 256); g.strokeStyle = 'rgba(230,200,150,.7)'; g.lineWidth = 2; g.strokeRect(6, 8, 52, 240);
+  g.save(); g.translate(40, 128); g.rotate(-Math.PI / 2); g.fillStyle = '#e8cfa0'; g.font = '400 30px "Jacquard 24", serif'; g.textAlign = 'center'; g.fillText(title, 0, 0); g.restore();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const ALTAR = new THREE.Vector3(-17, 0, -4), altar = new THREE.Group();
+const table = new THREE.Mesh(new THREE.BoxGeometry(3.2, .9, 1.4), new THREE.MeshStandardMaterial({color: '#20141f', roughness: .6})); table.position.y = .45; altar.add(table);
+const cloth = new THREE.Mesh(new THREE.BoxGeometry(3.3, .04, 1.5), new THREE.MeshStandardMaterial({color: '#5b1230', roughness: .9})); cloth.position.y = .92; altar.add(cloth);
+['grimoire', 'sketches', 'nyra', 'love', 'the source', 'shadows', 'ritual'].forEach((t, i) => { const h = .7 + hash('bh' + i) * .35, w = .16 + hash('bw' + i) * .08;
+  const bk = new THREE.Mesh(new THREE.BoxGeometry(w, h, .55), [new THREE.MeshStandardMaterial({color: '#2a1824'}), new THREE.MeshStandardMaterial({color: '#2a1824'}), new THREE.MeshStandardMaterial({color: '#d8c7a6'}), new THREE.MeshStandardMaterial({color: '#d8c7a6'}), new THREE.MeshStandardMaterial({map: spine(t, 280 + i * 17)}), new THREE.MeshStandardMaterial({color: '#2a1824'})]);
+  bk.position.set(-1.3 + i * .2, .94 + h / 2, -.3); bk.rotation.z = (hash('br' + i) - .5) * .08; altar.add(bk); });
+const lectern = new THREE.Mesh(new THREE.BoxGeometry(.9, .06, .7), new THREE.MeshStandardMaterial({color: '#e9dcc4', roughness: .8})); lectern.position.set(.9, 1.15, .1); lectern.rotation.x = -.5; altar.add(lectern);
+const flames = [];
+[-1.45, .2, 1.45, .55].forEach((x, i) => { const hgt = .3 + i * .08, cd = new THREE.Mesh(new THREE.CylinderGeometry(.06, .07, hgt, 12), new THREE.MeshStandardMaterial({color: '#f1e6d6', roughness: .7})); cd.position.set(x, .94 + hgt / 2, .45); altar.add(cd);
+  const fl = new THREE.Mesh(new THREE.SphereGeometry(.045, 10, 8), new THREE.MeshBasicMaterial({color: '#ffd28a'})); fl.scale.y = 1.8; fl.position.set(x, .94 + hgt + .07, .45); altar.add(fl); flames.push(fl); });
+const candleLight = new THREE.PointLight('#ffb26b', 5, 7, 1.8); candleLight.position.set(0, 1.9, .6); altar.add(candleLight);
+add(altar, ALTAR.x, ALTAR.z, {name: 'the altar', lh: 3.2, act: 'open the books', open: openBooks});
+// magazines lying on the floor, with her pictures on the covers
+['../assets/about/live/12-mental-filter-debut.webp', '../assets/about/live/11-kwia.webp', '../assets/about/photos/16-eye.webp', '../assets/about/live/04-rhythms-rituals.webp'].forEach((src, i) => {
+  const tx = tl.load(src); tx.colorSpace = THREE.SRGBColorSpace; const mg_ = new THREE.Mesh(new THREE.BoxGeometry(.85, .02, 1.1), [0, 0, 0, 0, 0, 0].map((_, k) => k === 2 ? new THREE.MeshStandardMaterial({map: tx, roughness: .5}) : new THREE.MeshStandardMaterial({color: '#e9e2ef'})));
+  mg_.position.set(ALTAR.x + 1.6 + i * .5, .02 + i * .021, ALTAR.z + 2.2 + (i % 2) * .3); mg_.rotation.y = (hash('mg' + i) - .5) * 1.4; scene.add(mg_); });
+// the far portal, back to the portals of the home page
+const far = new THREE.Group(), farDisc = new THREE.Mesh(new THREE.CircleGeometry(3.2, 64), portalMat()); farDisc.material.uniforms.uC.value.set('#c7b4ff'); farDisc.position.y = 3.6;
+const farTor = new THREE.Mesh(new THREE.TorusGeometry(3.3, .1, 12, 128), new THREE.MeshStandardMaterial({color: '#e9e2ff', emissive: '#8f7bd6', emissiveIntensity: .6, metalness: .8, roughness: .2})); farTor.position.y = 3.6;
+far.add(farDisc, farTor); far.userData.disc = farDisc;
+add(far, 0, -32, {name: 'the far portal', lh: 7.8, act: 'go back to the portals', open: () => { location.href = '../'; }, portal: far, r: 4});
 
 /* ---------- alien nature: glass stems with pink bulbs, like her renders ---------- */
 const stemMat = new THREE.MeshPhysicalMaterial({color: '#b9d3ff', roughness: .12, metalness: .15, clearcoat: 1, transparent: true, opacity: .55, emissive: '#16305e', emissiveIntensity: .55});
@@ -313,12 +341,12 @@ $('#snd').onclick = () => { S.on = !S.on; $('#snd').textContent = S.on ? 'sound 
 /* ---------- panels ---------- */
 let openT = null;
 function show(html, t){ $('#pbody').innerHTML = html; $('#panel').classList.add('on'); $('#prompt').classList.remove('on'); openT = t || null; if (near) near.grow = 1; }
-function closePanel(){ $('#panel').classList.remove('on'); openT = null; ramp(S.st, 0); ramp(S.tone, 0); }
+function closePanel(){ $('#panel').classList.remove('on'); openT = null; ramp(S.st, 0); ramp(S.tone, 0); if (near){ $('#prompt').innerHTML = '<b>▸</b> ' + esc(near.act); $('#prompt').classList.add('on'); } }   // still close: offer it again
 $('#px').onclick = closePanel;
 const pick = { rel: -1 };
 function openCrate(){
   const R_ = (D.releases || []).filter(r => r.title);
-  show('<h2 id="ptitle">the crate</h2><span class="k">vinyl player on a marble cube · pick a record</span><div class="crate">' + R_.map((r, i) => '<button data-r="' + i + '" aria-pressed="' + (pick.rel === i) + '" style="background-image:url(' + esc(r.cover || '') + ')" aria-label="' + esc(r.title) + '"><span>' + esc(r.title) + '</span></button>').join('') + '</div><div id="now"></div>');
+  show('<h2 id="ptitle">the crate</h2><span class="k">vinyl player on a marble cube · pick a record</span><div class="crate">' + R_.map((r, i) => '<button data-r="' + i + '" aria-pressed="' + (pick.rel === i) + '" style="background-image:url(' + esc(r.cover || '') + ')" aria-label="' + esc(r.title) + '"><span>' + esc(r.title) + '</span></button>').join('') + '</div><p class="k" style="margin-top:14px">unreleased · her unfinished pieces will rest in this crate too.</p><div id="now"></div>');
   $('#pbody').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; pick.rel = +b.dataset.r; const r = R_[pick.rel];
     $('#pbody').querySelectorAll('[data-r]').forEach(x => x.setAttribute('aria-pressed', x === b));
     if (r.cover){ const tx = tl.load(r.cover); tx.colorSpace = THREE.SRGBColorSpace; recordMat.map = tx; recordMat.color.set('#ffffff'); recordMat.needsUpdate = true; }
@@ -336,17 +364,33 @@ function openRadio(){
   $('#dial').oninput = tune; tune();
   $('#wet').onclick = () => { radioState.wet = !radioState.wet; $('#wet').textContent = radioState.wet ? 'pull it out of the water' : 'drop it in the water'; tune(); };
 }
+function openBooks(){ show('<h2 id="ptitle">the altar</h2><span class="k">gothic books, sketchbooks, candles</span><p>her grimoire of drawings, poems and notes. the sketchbooks open here soon, page by page.</p><div class="row"><a class="btn" href="../about/#love">love is viral</a><a class="btn ghost" href="../about/#seen">observations</a></div>'); }
 function openWater(){ show('<h2 id="ptitle">the water</h2><p>discs drift under the surface. ' + (radioState.wet ? 'the radio is down there too, still playing, muffled.' : 'you could drop the radio in here and hear the shows under water.') + '</p><span class="k">more is coming: a disc for every release.</span>'); }
 function openField(){ const m = (D.mixes || []).find(m => m.title === 'warming') || (D.mixes || [])[0];
   show('<h2 id="ptitle">lavender field</h2><p>stand in the lavender and listen. the pad you hear is the field breathing.</p>' + (m ? '<p class="k">to walk with: ' + esc(m.title) + (m.by ? ' · ' + esc(m.by) : '') + '</p><div class="row"><a class="btn" href="' + esc(m.link) + '" target="_blank" rel="noopener">play it ↗</a></div>' : '')); }
 function openRoom(){ show('<h2 id="ptitle">the bass room</h2><p style="font:400 26px/1.2 var(--frak)">making something and loving your craft is a hot thing.</p><p>red light, ropes, and a low pulse you feel in the chest. a room for the body, for bass, for tantra.</p><span class="k">test version · her avatar is waiting here</span>'); }
 function openPortal(p, mix){ if (p.studio){ show('<h2 id="ptitle">studio and objects</h2><p>her studio, her photos and her objects. later they will stand here in the world, to touch and to buy.</p><div class="row"><a class="btn" href="../about/#seen">see her observations</a></div>'); return; }
   show('<h2 id="ptitle">' + esc(mix ? mix.title : 'a portal') + '</h2><span class="k">' + esc(mix ? mix.by || '' : '') + '</span><p>an ambient mix. step in, close your eyes.</p>' + (mix ? '<div class="row"><a class="btn" href="' + esc(mix.link) + '" target="_blank" rel="noopener">step into the mix ↗</a></div>' : '')); }
-function openAlien(){ show('<h2 id="ptitle">the alien</h2><p>a chrome visitor from her 3d renders. soon you can pick a character and walk as it.</p><span class="k">for now you are a spirit</span>'); }
-function openPhone(){
-  const lines = ['hi, it’s helleroid. welcome to my world.', 'tap the ground to walk. on a laptop, the arrow keys work too. tap twice, or press space, to jump.', 'come close to things and they open: the crate with my records, the radio, the water, the lavender field, the bass room, the portals.', 'the radio can go in the water. try it.', 'this is a test version and it keeps growing. take your time.'];
-  show('<div class="from"><i></i><div><h2 id="ptitle" style="margin:0">the phone</h2><span class="k">helleroid is calling</span></div></div><div class="phone">' + lines.map(l => '<div class="msg">' + esc(l) + '</div>').join('') + '</div>');
-  [...document.querySelectorAll('.phone .msg')].forEach((m, i) => setTimeout(() => m.classList.add('on'), 400 + i * 900)); }
+function openAlien(){ show('<h2 id="ptitle">the sculpture</h2><p>a chrome head from her 3d renders, standing on marble. more of her sculptures and ceramics will come to stand here.</p><span class="k">you are the little light. walk around it.</span>'); }
+const PH = {
+  hello: ['hi, it’s helleroid. welcome to my world.', 'you are the little light. what do you want to know?'],
+  walk: ['tap the ground to walk. on a laptop, the arrow keys work too.', 'tap twice, or press space, to jump.', 'come close to things and they open. the world turns blue while you look.'],
+  me: ['i’m a musician and audio-visual artist from chernihiv, living in berlin.', 'i make music, sound, voice, rituals and images. my path is non-linear.'],
+  catalog: ['here is what lives in this world. tap one and i take you there.'],
+  lab: ['the sound space lab is an app on this phone.', 'tap and draw sounds into a space, walk through it, and hear how the space shapes them.']
+};
+const CAT = () => things.filter(t => t.name && t !== phoneT);
+function openPhone(topic = 'hello'){
+  const lines = PH[topic] || PH.hello;
+  show('<div class="from"><i></i><div><h2 id="ptitle" style="margin:0">the phone</h2><span class="k">helleroid is on the line</span></div></div><div class="phone">' + lines.map(l => '<div class="msg">' + esc(l) + '</div>').join('') + '</div>'
+    + (topic === 'catalog' ? '<div class="row">' + CAT().map((t, i) => '<button class="btn ghost" data-go="' + things.indexOf(t) + '">' + esc(t.name) + '</button>').join('') + '</div>' : '')
+    + (topic === 'me' ? '<div class="row"><a class="btn" href="../about/">my story ↗</a></div>' : '')
+    + (topic === 'lab' ? '<div class="row"><a class="btn" href="../lab/">open the sound space lab</a></div>' : '')
+    + '<div class="row" style="margin-top:16px">' + [['walk', 'how do i walk?'], ['me', 'who are you?'], ['catalog', 'show me everything'], ['lab', 'the sound space lab']].filter(([k]) => k !== topic).map(([k, l]) => '<button class="btn" data-ask="' + k + '">' + l + '</button>').join('') + '</div>');
+  [...document.querySelectorAll('.phone .msg')].forEach((m, i) => setTimeout(() => m.classList.add('on'), 300 + i * 800));
+  $('#pbody').onclick = e => { const a = e.target.closest('[data-ask]'); if (a) return openPhone(a.dataset.ask);
+    const g = e.target.closest('[data-go]'); if (g){ const t = things[+g.dataset.go]; target.set(t.x + 1.6, 1.1, t.z + 2.2); closePanel(); } };
+}
 
 /* ---------- the loop ---------- */
 const camOff = new THREE.Vector3(0, PHONE ? 8.5 : 7.2, PHONE ? 11 : 10.5), look = new THREE.Vector3(), tmp = new THREE.Vector3();
@@ -373,8 +417,9 @@ function frame(now){
   if (pick.rel >= 0) record.rotation.y += dt * 3.5;
   discs.forEach((d, i) => { d.position.y = -.25 + Math.sin(time * .8 + i) * .08; d.rotation.y += dt * .3; });
   things.forEach(t => { if (t.portal){ t.portal.userData.disc.material.uniforms.uT.value = time; t.portal.rotation.y = Math.sin(time * .4 + t.x) * .4; } if (t.l) t.l.position.y = (t.lh || 3.6) + Math.sin(time + t.x) * .08; });
-  alienG.position.y = Math.sin(time * 1.1) * .25; alien.material.rotation = Math.sin(time * .7) * .05;
+  alien.position.y = 3.15 + Math.sin(time * 1.1) * .08;
   avatar.material.opacity = .62 + Math.sin(time * .9) * .06;
+  flames.forEach((f, i) => { f.scale.y = 1.6 + Math.sin(time * 9 + i * 2) * .25; }); candleLight.intensity = 4.5 + Math.sin(time * 7) * .6;
   roomLight.intensity = 9 + Math.sin(time * .8) * 1.5; ringMat.opacity = .26 + Math.sin(time * .8) * .05;
   // the radio sinks into the pool, or floats back home
   const rh = radioState.wet ? tmp.set(POOL.x + 1, -.35 + Math.sin(time) * .05, POOL.z) : tmp.copy(RADIO_HOME); radio.position.lerp(rh, 1 - Math.pow(.2, dt)); radio.rotation.z = radioState.wet ? Math.sin(time * .9) * .25 : 0;
@@ -393,6 +438,8 @@ function frame(now){
 }
 window.__go = (x, z) => { spirit.position.set(x, 1.1, z); target.set(x, 1.1, z); };   // for tests: place the spirit
 $('#prompt').onclick = () => { if (near){ near.open(); openT = near; } };
+$('#call').onclick = () => { openPhone('hello'); openT = phoneT; };   // she answers from anywhere
+setTimeout(() => { if (!$('#panel').classList.contains('on') && !near) $('#hint').textContent = 'the phone is ringing. walk to it, it’s right in front of you.'; }, 9000);
 addEventListener('resize', () => { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
 $('#go').onclick = () => { audio(); ramp(S.pad, .35, 2); $('#enter').classList.add('gone'); setTimeout(() => { $('#enter').style.display = 'none'; }, 1300); };
 cam.position.set(0, 9, 16); look.copy(spirit.position);
