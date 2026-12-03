@@ -292,7 +292,35 @@ const things = [];
 const label = (text, color = '#f3ecf4') => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 512; c.height = 96;
   g.font = '400 52px "Jacquarda Bastarda 9", "Cormorant Garamond", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = '#000'; g.shadowBlur = 12; g.fillStyle = color; g.fillText(text, 256, 50);
   const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({map: tx, transparent: true, depthWrite: false, opacity: .9})); s.scale.set(4, .75, 1); return s; };
-const add = (o, x, z, def) => { o.position.x = x; o.position.z = z; scene.add(o); const t = Object.assign({o, x, z, r: 3.2}, def); if (def.name){ const l = label(def.name); l.position.set(x, (def.lh || 3.6), z); scene.add(l); t.l = l; } things.push(t); return t; };
+const NAMES = {
+  'the crate': ['ящик з платівками', 'die plattenkiste', 'レコード箱', '唱片箱', '레코드 상자', 'le bac à disques'],
+  'the radio': ['радіо', 'das radio', 'ラジオ', '收音机', '라디오', 'la radio'],
+  'the water': ['вода', 'das wasser', '水', '水', '물', 'l’eau'],
+  'lavender field': ['лавандове поле', 'lavendelfeld', 'ラベンダー畑', '薰衣草田', '라벤더 밭', 'campo di lavanda'],
+  'the bass room': ['басова кімната', 'der bassraum', '低音の部屋', '低音室', '베이스 룸', 'la sala de bajos'],
+  'studio and objects': ['студія і речі', 'studio und objekte', 'スタジオと物', '工作室与物件', '스튜디오와 오브제', 'studio et objets'],
+  'the phone': ['телефон', 'das telefon', '電話', '电话', '전화', 'el teléfono'],
+  'books & journals': ['книги й щоденники', 'bücher & tagebücher', '本と日記', '书与日记', '책과 일지', 'livres & carnets'],
+  'the far portal': ['далекий портал', 'das ferne portal', '遠い門', '远方之门', '먼 포털', 'il portale lontano'],
+  'her studio': ['її студія', 'ihr studio', '彼女のスタジオ', '她的工作室', '그녀의 스튜디오', 'su estudio'],
+  'the guitars': ['гітари', 'die gitarren', 'ギター', '吉他', '기타', 'les guitares'],
+  'field recorder': ['польовий рекордер', 'feldrekorder', 'フィールドレコーダー', '现场录音机', '필드 레코더', 'grabadora de campo'],
+  'the booth': ['пульт', 'das dj-pult', 'DJブース', 'DJ台', 'DJ 부스', 'la cabine'],
+  'the glasses': ['окуляри', 'die brille', 'メガネ', '眼镜', '안경', 'gli occhiali'],
+  'the tv': ['телевізор', 'der fernseher', 'テレビ', '电视', '텔레비전', 'la télé'],
+  'the tea ritual': ['чайний ритуал', 'das teeritual', '茶の儀式', '茶道', '차 의식', 'el ritual del té'],
+  'inner internet': ['внутрішній інтернет', 'inneres internet', '内なるインターネット', '内在互联网', '내면의 인터넷', 'internet intérieur'],
+  'the shadow room': ['кімната тіні', 'der schattenraum', '影の部屋', '影之室', '그림자 방', 'la stanza dell’ombra'],
+  'tuning forks': ['камертони', 'stimmgabeln', '音叉', '音叉', '소리굽쇠', 'diapasons']};
+const GLY = '▓▒░█<>/\\|#%&@01アカサ҉жψ⟁∷';
+const holoDraw = (L, text) => { const g = L.g; g.clearRect(0, 0, 512, 96); g.font = '400 46px "Jacquarda Bastarda 9", "Cormorant Garamond", "Hiragino Sans", "Noto Sans CJK JP", "Apple SD Gothic Neo", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = 'rgba(255,90,190,.75)'; g.fillText(text, 253, 50); g.fillStyle = 'rgba(90,220,255,.75)'; g.fillText(text, 259, 50); g.fillStyle = '#f4f0ff'; g.fillText(text, 256, 50);
+  g.globalCompositeOperation = 'destination-out'; for (let y = 0; y < 96; y += 4) g.fillRect(0, y, 512, 1); g.globalCompositeOperation = 'source-over'; L.tx.needsUpdate = true; };
+const holo = name => { const c = document.createElement('canvas'); c.width = 512; c.height = 96; const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: tx, transparent: true, depthWrite: false, opacity: .2})); sp.scale.set(4, .75, 1);
+  const L = sp.userData = {g: c.getContext('2d'), tx, names: [name].concat(NAMES[name] || []), i: 0, next: 2 + hash('ho' + name) * 5, glitch: 0}; holoDraw(L, name); return sp; };
+const add = (o, x, z, def) => { o.position.x = x; o.position.z = z; scene.add(o); const t = Object.assign({o, x, z, r: 3.2}, def);
+  if (def.name){ const l = holo(def.name); l.position.set(x, (def.lh || 3.6) + (def.y0 || 0), z); scene.add(l); t.l = l; } things.push(t); return t; };
 
 // stone grain for bump and roughness, made once
 const rr = (g, x, y, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); g.fill(); };
@@ -697,6 +725,22 @@ const obs = new THREE.MeshPhysicalMaterial({color: '#0b080d', roughness: .12, me
 blob(0, 0, 5, 2.4, .85, shadowG);
 const shadowT = add(shadowG, -22, 4, {name: 'the shadow room', lh: 6.6, act: 'enter as a ghost', open: openShadow, front: 3, r: 4.2});
 let dark = 0, deep = false;
+// tuning forks, weighted, after ground tactics (colin tobelem): standing in a wooden block, ringing when you strike them
+const FORKS = [{hz: 136.1, name: 'om · the earth year', len: .62}, {hz: 126.22, name: 'the sun', len: .66}, {hz: 210.42, name: 'the moon', len: .52}, {hz: 528, name: '528 hz', len: .42}];
+const alu = new THREE.MeshPhysicalMaterial({color: '#d9d6e2', metalness: 1, roughness: .22, clearcoat: .4});
+const forksG = new THREE.Group(), forkMeshes = [];
+const block = new THREE.Mesh(new THREE.BoxGeometry(1.2, .22, .34), woodDark); block.position.y = .9; forksG.add(block);
+[[-.6, 0], [.6, 0]].forEach(([x]) => { const leg = new THREE.Mesh(new THREE.BoxGeometry(.12, .8, .3), woodDark); leg.position.set(x * .8, .4, 0); forksG.add(leg); });
+FORKS.forEach((F, i) => { const f = new THREE.Group(), L = F.len;
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(.014, .016, .24, 12), alu); stem.position.y = .12; f.add(stem);
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(.024, 12, 8), alu); f.add(ball);
+  const yoke = new THREE.Mesh(new THREE.TorusGeometry(.045, .012, 8, 20, Math.PI), alu); yoke.rotation.z = Math.PI; yoke.position.y = .27; f.add(yoke);
+  const tines = new THREE.Group(); tines.position.y = .27;
+  [-1, 1].forEach(sd => { const tn = new THREE.Mesh(new THREE.BoxGeometry(.022, L, .014), alu); tn.position.set(sd * .045, L / 2, 0); tines.add(tn);
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .03, 24), alu); w.rotation.z = Math.PI / 2; w.position.set(sd * .072, L - .03, 0); tines.add(w); });
+  f.add(tines); f.userData = {tines, ring: 0}; f.position.set(-.42 + i * .28, 1.01, 0); f.rotation.y = .3; forksG.add(f); forkMeshes.push(f); });
+blob(0, 0, 1.8, 1, .6, forksG);
+add(forksG, TEA.x - 3.6, TEA.z - 1.6, {name: 'tuning forks', act: 'strike the forks', open: openForks, front: 1.8, r: 2.2});
 // incense smoke and the kettle's steam, rising slowly
 const SMK = 80, smG = new THREE.BufferGeometry(), smP = new Float32Array(SMK * 3), smAge = new Float32Array(SMK);
 for (let k = 0; k < SMK; k++) smAge[k] = k / SMK;
@@ -878,7 +922,20 @@ function openArt(){ const paint = () => { $('#artv').style.backgroundImage = 'ur
 function openWater(){ show('<h2 id="ptitle">the water</h2><p>discs drift under the surface. ' + (radioState.wet ? 'the radio is down there too, still playing, muffled.' : 'you could drop the radio in here and hear the shows under water.') + '</p><span class="k">more is coming: a disc for every release.</span>'); }
 function openField(){ const m = (D.mixes || []).find(m => m.title === 'warming') || (D.mixes || [])[0];
   show('<h2 id="ptitle">lavender field</h2><p>stand in the lavender and listen. the pad you hear is the field breathing.</p>' + (m ? '<p class="k">to walk with: ' + esc(m.title) + (m.by ? ' · ' + esc(m.by) : '') + '</p><div class="row"><a class="btn" href="' + esc(m.link) + '" target="_blank" rel="noopener">play it ↗</a></div>' : '')); }
-function openRoom(){ show('<h2 id="ptitle">the bass room</h2><p style="font:400 26px/1.2 var(--frak)">making something and loving your craft is a hot thing.</p><p>red light, ropes, and a sound system of stone, graphite and metal. a low pulse you feel in the chest. a room for the body, for bass, for tantra.</p><span class="k">test version · a bass groove plays while you stand here. next: her electro works, selections and house</span>'); }
+const OWN = {el: null, playing: false};
+function playOwn(file){ audio(); const C = S.ctx; if (!C) return;
+  if (!OWN.el){ OWN.el = new Audio(); OWN.el.loop = true; OWN.el.setAttribute('playsinline', ''); const src = C.createMediaElementSource(OWN.el); OWN.an = C.createAnalyser(); OWN.an.fftSize = 256; OWN.data = new Uint8Array(OWN.an.frequencyBinCount); OWN.g = C.createGain(); OWN.g.gain.value = .9; src.connect(OWN.an); OWN.an.connect(OWN.g); OWN.g.connect(S.out); }
+  if (OWN.url) URL.revokeObjectURL(OWN.url); OWN.url = URL.createObjectURL(file); OWN.el.src = OWN.url; OWN.name = file.name.replace(/\.[^.]+$/, '');
+  OWN.el.play().then(() => { OWN.playing = true; G.on = false; ramp(G.out, 0, .4); radioStop(); DJ.decks.forEach(djStop); if ($('#ownN')) $('#ownN').textContent = 'playing: ' + OWN.name; }).catch(() => {}); }
+function stopOwn(){ if (OWN.el) OWN.el.pause(); OWN.playing = false; if (zone === 'room'){ G.on = true; ramp(G.out, .55, .5); } }
+function openRoom(){ const picks = ['live set', 'live / hybrid / mixes'], M = (D.mixes || []).filter(m => picks.includes(m.title));
+  show('<h2 id="ptitle">the bass room</h2><p style="font:400 26px/1.2 var(--frak)">making something and loving your craft is a hot thing.</p><p>red light, ropes, and a sound system of stone, graphite and metal. a room for the body, for bass, for tantra.</p>'
+    + '<div class="mixes"><button class="mx" data-b="groove"><b>the groove</b><small>a pulse for the room</small></button>' + M.map((m, i) => '<button class="mx" data-b="' + i + '"' + (m.cover ? ' style="--c:url(' + esc(m.cover) + ')"' : '') + '><b>' + esc(m.title) + '</b><small>' + esc(m.by || '') + '</small></button>').join('') + '</div>'
+    + '<div class="row"><label class="btn" style="cursor:pointer">put your own track<input type="file" accept="audio/*" id="upT" hidden></label><button class="btn ghost" id="stopT">stop it</button></div><p class="k" id="ownN">' + (OWN.playing ? 'playing: ' + esc(OWN.name) : 'your file plays only here, on your device, through the sound system. nothing is uploaded.') + '</p>'
+    + '<p class="k">her electro works and house come next.</p>');
+  $('#upT').onchange = e => { const f = e.target.files[0]; if (f) playOwn(f); };
+  $('#stopT').onclick = () => { stopOwn(); radioStop(); $('#ownN').textContent = 'stopped.'; };
+  $('#pbody').onclick = e => { const b = e.target.closest('[data-b]'); if (!b) return; if (b.dataset.b === 'groove'){ stopOwn(); radioStop(); G.on = true; ramp(G.out, .55, .5); } else { stopOwn(); G.on = false; ramp(G.out, 0, .4); radioPlay(M[+b.dataset.b]); } }; }
 function openPortal(p, mix){ if (p.studio){ show('<h2 id="ptitle">studio and objects</h2><p>her studio, her photos and her objects. later they will stand here in the world, to touch and to buy.</p><div class="row"><a class="btn" href="../about/#seen">see her observations</a></div>'); return; }
   show('<h2 id="ptitle">' + esc(mix ? mix.title : 'a portal') + '</h2><span class="k">' + esc(mix ? mix.by || '' : '') + '</span><p>an ambient mix. step in, close your eyes.</p>' + (mix ? '<div class="row"><a class="btn" href="' + esc(mix.link) + '" target="_blank" rel="noopener">step into the mix ↗</a></div>' : '')); }
 function openStudio(){ show('<h2 id="ptitle">her studio</h2><span class="k">drum machine · synth · sampler · monitors</span><p>a roland tr-8, a korg minilogue and an elektron model:samples on a graphite desk. the drum machine is running a pattern.</p><p>soon she sits here herself when she is working, and you can see if she is in the studio.</p>'); }
@@ -948,6 +1005,13 @@ function openInner(){ show('<h2 id="ptitle">inner internet</h2><span class="k">a
   $('#toTea').onclick = () => { closePanel(); goTo(things.find(t => t.open === openTea)); }; }
 function openShadow(){ show('<h2 id="ptitle">the shadow room</h2><span class="k">shadow work · darkness · the bardo between</span><p>you enter as a ghost. this is where her dark releases, her shadow work and drawn spaces between dying and being born again will live.</p><p class="k">test version · the room behind this portal is being drawn.</p><div class="row"><button class="btn" id="deep">' + (deep ? 'come back to the light' : 'step into the dark') + '</button></div>');
   $('#deep').onclick = () => { deep = !deep; $('#deep').textContent = deep ? 'come back to the light' : 'step into the dark'; ramp(S.shd, deep ? .5 : .28, 2); }; }
+function strikeFork(i){ audio(); const C = S.ctx; if (!C) return; const F = FORKS[i], t = C.currentTime, g = C.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22, t + .015); g.gain.exponentialRampToValueAtTime(.0008, t + 16); g.connect(S.out);
+  [[F.hz, 1], [F.hz * 1.004, .5], [F.hz * 2, .06]].forEach(([f, a]) => { const o = C.createOscillator(), og = C.createGain(); o.frequency.value = f; og.gain.value = a; o.connect(og); og.connect(g); o.start(t); o.stop(t + 16.2); });
+  const tk = C.createOscillator(), tg = C.createGain(); tk.frequency.value = F.hz * 6.1; tg.gain.setValueAtTime(.04, t); tg.gain.exponentialRampToValueAtTime(.0005, t + .25); tk.connect(tg); tg.connect(S.out); tk.start(t); tk.stop(t + .3);   // the strike
+  forkMeshes[i].userData.ring = 1; }
+function openForks(){ show('<h2 id="ptitle">tuning forks</h2><span class="k">weighted forks · strike one and listen</span><div class="mixes">' + FORKS.map((F, i) => '<button class="mx" data-f="' + i + '"><b>' + esc(F.name) + '</b><small>' + F.hz + ' hz</small></button>').join('')
+    + '</div><p>she works with tuning forks in her healing arts and jam sessions. these are after the weighted forks of ground tactics, the practice of colin tobelem, with deep respect.</p><div class="row"><a class="btn ghost" href="https://groundtactics.bandcamp.com" target="_blank" rel="noopener">ground tactics ↗</a></div>');
+  $('#pbody').onclick = e => { const b = e.target.closest('[data-f]'); if (b) strikeFork(+b.dataset.f); }; }
 function openGuitars(){ show('<h2 id="ptitle">the guitars</h2><span class="k">her ibanez bass · the black and red guitar</span><p>guitar records will rest here, the pieces she plays with strings.</p>'); }
 const PH = {
   hello: ['hi, it’s helleroid. welcome to my world.', 'you are the little light. what do you want to know?'],
@@ -1027,12 +1091,17 @@ function frame(now){
   const mp_ = mg.attributes.position.array; for (let i = 0; i < MOTES; i++){ mp_[i * 3 + 1] += dt * (.12 + (i % 7) * .02); if (mp_[i * 3 + 1] > 14) mp_[i * 3 + 1] = 0; } mg.attributes.position.needsUpdate = true;
   if (pick.rel >= 0) record.rotation.y += dt * 3.5;
   discs.forEach((d, i) => { d.position.y = -.25 + Math.sin(time * .8 + i) * .08; d.rotation.y += dt * .3; });
-  things.forEach(t => { if (t.portal){ t.portal.userData.disc.material.uniforms.uT.value = time; t.portal.rotation.y = Math.sin(time * .4 + t.x) * .4; } if (t.l) t.l.position.y = (t.lh || 3.6) + (t.y0 || 0) + Math.sin(time + t.x) * .08; });
+  things.forEach(t => { if (t.portal){ t.portal.userData.disc.material.uniforms.uT.value = time; t.portal.rotation.y = Math.sin(time * .4 + t.x) * .4; } if (t.l){ t.l.position.y = (t.lh || 3.6) + (t.y0 || 0) + Math.sin(time + t.x) * .08; const L = t.l.userData;
+    if (L.glitch > 0){ L.glitch -= dt; const n = L.names[(L.i + 1) % L.names.length]; if (L.glitch <= 0){ L.i = (L.i + 1) % L.names.length; holoDraw(L, L.names[L.i]); L.next = time + 3.5 + Math.random() * 3.5; }
+      else if (Math.random() < .5) holoDraw(L, [...n].map(ch => ch === ' ' || Math.random() < .45 ? ch : GLY[Math.random() * GLY.length | 0]).join('')); }
+    else if (time > L.next && L.names.length > 1){ L.glitch = .32; } } });
   lens.material.uniforms.uT.value = time; gfloat.rotation.y = Math.sin(time * .5) * .35; gfloat.position.y = 1.6 + Math.sin(time * 1.2) * .05;
   recLed.visible = openT === recT ? (time % 1 < .6) : true;
   const st = Math.floor(time * 8) % 16; if (st !== trStep){ trStep = st; drawTr(st); }   // the tr-8 runs its pattern
   let pulse = Math.max(0, Math.sin(time * 5.65)) * .4;   // with the groove playing, the woofers move with the kick
-  if (G.on && S.ctx){ const nw = S.ctx.currentTime; while (G.kicks.length > 1 && G.kicks[1] <= nw) G.kicks.shift(); const lk = G.kicks[0]; pulse = lk !== undefined && lk <= nw ? Math.exp(-(nw - lk) * 9) : 0; }
+  if (OWN.playing && OWN.an){ OWN.an.getByteFrequencyData(OWN.data); pulse = Math.pow((OWN.data[1] + OWN.data[2] + OWN.data[3]) / 765, 2.2);   // your own track moves the woofers
+    const dRm = Math.hypot(spirit.position.x - ROOM.x, spirit.position.z - ROOM.z); OWN.g.gain.value = Math.max(.08, 1 - dRm / 30) * .9; }
+  else if (G.on && S.ctx){ const nw = S.ctx.currentTime; while (G.kicks.length > 1 && G.kicks[1] <= nw) G.kicks.shift(); const lk = G.kicks[0]; pulse = lk !== undefined && lk <= nw ? Math.exp(-(nw - lk) * 9) : 0; }
   woofers.forEach(w => { w.scale.z = w.userData.r * (1 + pulse * .45); }); boothVinyls.forEach((v, i) => { const d = DJ.decks[i]; v.rotation.y += dt * (d && d.playing ? 3.5 * d.rate : RP.playing ? 3.5 : .4); });
   if (!rang){ cellG.rotation.z = (time % 2.8) < .8 ? Math.sin(time * 46) * .05 : 0; }   // the phone rings until you answer
   radioBlob.position.set(radio.position.x, .02, radio.position.z); radioBlob.material.opacity = radioState.wet ? 0 : .55;
@@ -1041,9 +1110,10 @@ function frame(now){
   for (let k = 0; k < SMK; k++){ smAge[k] += dt / 7; if (smAge[k] > 1) smAge[k] -= 1; const a = smAge[k], src = SMS[k % 2], w = k * 1.7;
     smP[k * 3] = src.x + Math.sin(a * 5 + w + time * .3) * .18 * a; smP[k * 3 + 1] = src.y + a * (k % 2 ? 1.3 : 2.8); smP[k * 3 + 2] = src.z + Math.cos(a * 4 + w) * .14 * a; }
   smG.attributes.position.needsUpdate = true; ember.material.opacity = .75 + Math.sin(time * 3.3) * .15; teaLight.intensity = 4.6 + Math.sin(time * 6.1) * .4;
+  forkMeshes.forEach(f => { const u = f.userData; if (u.ring > 0){ u.ring = Math.max(0, u.ring - dt / 16); u.tines.scale.x = 1 + Math.sin(time * 90) * .06 * u.ring; } });
   layers.forEach((l, i) => { l.position.y = l.userData.y + Math.sin(time * .35 + i * 1.3) * .12; l.material.opacity = .34 + Math.sin(time * .5 + i) * .08; });
   flames.forEach((f, i) => { f.scale.y = 1.6 + Math.sin(time * 9 + i * 2) * .25; }); candleLight.intensity = 4.5 + Math.sin(time * 7) * .6;
-  roomLight.intensity = 9 + Math.sin(time * .8) * 1.5 + (G.on ? pulse * 7 : 0); ringMat.opacity = .26 + Math.sin(time * .8) * .05;
+  roomLight.intensity = 9 + Math.sin(time * .8) * 1.5 + (G.on || OWN.playing ? pulse * 7 : 0); ringMat.opacity = .26 + Math.sin(time * .8) * .05;
   // the radio sinks into the pool, or floats back home
   if (RA.on){ RA.t = Math.min(1, RA.t + dt / RA.d); const k = RA.t; radio.position.lerpVectors(RA.a, RA.b, k); radio.position.y += Math.sin(k * Math.PI) * RA.h; radio.rotation.x = k * Math.PI * 2 * (radioState.wet ? 1 : -1);
     if (k >= 1){ RA.on = false; radio.rotation.x = 0; if (radioState.wet) splash(radio.position); } }
@@ -1061,7 +1131,7 @@ function frame(now){
   let best = null, bd = 1e9; things.forEach(t => { const d = Math.hypot(spirit.position.x - t.x, spirit.position.z - t.z); if (d < t.r && d < bd){ best = t; bd = d; } });
   if (best !== near){ near = best; if (near && openT !== near){ $('#prompt').innerHTML = '<b>▸</b> ' + esc(near.act); $('#prompt').classList.add('on'); } else $('#prompt').classList.remove('on'); }
   const z = near === null ? '' : near.open === openRoom ? 'room' : near.open === openField ? 'field' : near.open === openTea || near.open === openInner ? 'tea' : near.open === openShadow ? 'shadow' : '';
-  if (z !== zone){ zone = z; if (zone !== 'shadow') deep = false; ramp(S.shd, zone === 'shadow' ? (deep ? .5 : .28) : 0, 2.5); ramp(S.tea, zone === 'tea' ? .38 : 0, 2.5); if (zone === 'tea') S.nextBowl = time + 3; G.on = zone === 'room'; ramp(G.out, G.on ? .55 : 0, G.on ? .5 : 1.6); ramp(S.sub, zone === 'room' ? .18 : 0, 1.5); ramp(S.pad, zone === 'field' ? .45 : 0, 2); if (S.padF) S.padF.frequency.setTargetAtTime(zone === 'field' ? 1500 : zone === 'room' ? 260 : 700, S.ctx.currentTime, .6); }
+  if (z !== zone){ zone = z; if (zone !== 'shadow') deep = false; ramp(S.shd, zone === 'shadow' ? (deep ? .5 : .28) : 0, 2.5); ramp(S.tea, zone === 'tea' ? .38 : 0, 2.5); if (zone === 'tea') S.nextBowl = time + 3; G.on = zone === 'room' && !OWN.playing && !RP.playing; ramp(G.out, G.on ? .55 : 0, G.on ? .5 : 1.6); ramp(S.sub, zone === 'room' ? .18 : 0, 1.5); ramp(S.pad, zone === 'field' ? .45 : 0, 2); if (S.padF) S.padF.frequency.setTargetAtTime(zone === 'field' ? 1500 : zone === 'room' ? 260 : 700, S.ctx.currentTime, .6); }
   $('#where').textContent = near ? near.name : 'world';
   // blooms grow where you opened something; while a panel is open the world turns bluer
   things.forEach(t => { if (t.bloom){ const s = t.bloom.scale.x; t.bloom.scale.setScalar(s + ((t.grow ? 1 : .001) - s) * (1 - Math.pow(.25, dt))); t.bloom.rotation.y += dt * .05; } });
