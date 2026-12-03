@@ -7,6 +7,7 @@
   var q = null, saved = null;
   try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
   try { saved = localStorage.getItem('helleroid-lang'); } catch (e) {}
+  if (q === 'ua') q = 'uk';   // ua is how people say it, uk is the language code
   var lang = q || saved || 'en';   // english first; ukrainian when chosen
   if (lang !== 'uk') lang = 'en';
   if (q) try { localStorage.setItem('helleroid-lang', lang); } catch (e) {}
@@ -16,6 +17,19 @@
     /* ---------- front page ---------- */
     '← step back through the portal': '← назад крізь портал',
     'helleroid on bandcamp': 'helleroid на bandcamp',
+    /* ---------- mental_filter room ---------- */
+    'three specimens': 'три зразки',
+    'listen on bandcamp': 'слухати на bandcamp',
+    'name your price · buy': 'своя ціна · купити',
+    'press play in the glass. the music keeps playing while you walk through the other portals.': 'натисни ▶ у склі. музика грає далі, поки ти ходиш крізь інші портали.',
+    'the cover moves with the sound': 'обкладинка рухається зі звуком',
+    'field notes': 'польові нотатки',
+    'cover': 'обкладинка',
+    'drawing: flash 3000': 'малюнок: flash 3000',
+    'render: prism': 'рендер: призма',
+    'render: chrome loops': 'рендер: хромові петлі',
+    'drawing: overlapping rings': 'малюнок: кола, що перетинаються',
+    'play this track': 'грати цей трек',
     'filter the portals by frequency': 'фільтр порталів за частотами',
     'more': 'ще',
     'play': 'грати',
@@ -210,7 +224,7 @@
     if (lang !== 'uk') return;
     (list || []).forEach(function(p){
       var u = p.uk; if (!u) return;
-      ['title', 'when', 'by', 'line', 'text'].forEach(function(k){ if (u[k] != null) p[k] = u[k]; });
+      ['title', 'when', 'by', 'line', 'text', 'story', 'notes'].forEach(function(k){ if (u[k] != null) p[k] = u[k]; });
       ['links', 'episodes'].forEach(function(k){ if (u[k] && p[k]) u[k].forEach(function(x, i){ if (p[k][i]) for (var f in x) p[k][i][f] = x[f]; }); });
     });
   };

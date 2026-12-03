@@ -51,9 +51,32 @@ window.HELLEROID = {
       ],
       tags: { "ambient": 0.8, "trip hop": 0.8, "techno": 0.6, "experimental": 0.6 },
       soundcloud: "", audio: "", bpm: 0,
-      bandcamp: { album: 112079782, url: "https://innerinter.bandcamp.com/album/mental-filter" },
+      bandcamp: { album: 112079782, url: "https://innerinter.bandcamp.com/album/mental-filter", look: "glass" },
+      /* this release opens as its own designed room: her art in assets/mental-filter/ */
+      layout: "specimen",
+      theme: { cover: "assets/mental-filter/space-cover.webp", palette: "glass", accent: "#c2b8ff", bg: "rgba(6,5,12,.9)" },
+      tracks: [
+        { title: "dramatix", dur: "4:18", art: "flash", fig: "flash_3000" },
+        { title: "mental filter", dur: "4:45", art: "crystal", fig: "prism" },
+        { title: "digital träumen", dur: "4:24", art: "loops", fig: "chrome loops" }
+      ],
+      story: [
+        "mental_filter is my first ep made in germany. i released it myself, on my own label inner_inter, in my second year here.",
+        "that year i was reading karl jaspers, die schuldfrage (the question of german guilt). he writes about metaphysical guilt: as a human among humans you carry a share of every wrong in the world, especially the wrongs you know about.",
+        "the three tracks hold that question together with another idea: collaboration instead of competition, and sharing space.",
+        "in sound it is a blend of hip hop, breakbeat and techno with textures, dark ambience and floating harmonies, from a scream to a whisper."
+      ],
+      notes: ["ep · 3 tracks · 13:27", "self-released on inner_inter", "year two in germany", "reading: karl jaspers, die schuldfrage (1946)", "hip hop · breakbeat · techno · textures"],
+      code: ["private const space = shared;", "select love from within", "  where scream -> whisper;", "competition = null;", "collaboration += 1;"],
       uk: { when: "17 грудня 2023", line: "від крику до шепоту, любов, що росте всередині",
-        text: ["жанрово-плинна подорож із провідником крізь темний ембієнт, потужний біт і пливучі гармонії, від тріп-хопу до техно, від крику до шепоту, любов, що росте всередині."] },
+        text: ["жанрово-плинна подорож із провідником крізь темний ембієнт, потужний біт і пливучі гармонії, від тріп-хопу до техно, від крику до шепоту, любов, що росте всередині."],
+        story: [
+          "mental_filter — мій перший ep, створений у німеччині. я випустила його сама, на власному лейблі inner_inter, на другий рік життя тут.",
+          "того року я читала карла ясперса, «питання про вину» (die schuldfrage). він пише про метафізичну вину: як людина серед людей, ти несеш частку кожного зла у світі, особливо того, про яке знаєш.",
+          "три треки тримають це питання разом з іншою ідеєю: співпраця замість конкуренції і простір, який ми ділимо.",
+          "у звуці це суміш хіп-хопу, брейкбіту й техно з текстурами, темним ембієнтом і пливучими гармоніями, від крику до шепоту."
+        ],
+        notes: ["ep · 3 треки · 13:27", "власний реліз на inner_inter", "другий рік у німеччині", "читаю: карл ясперс, die schuldfrage (1946)", "хіп-хоп · брейкбіт · техно · текстури"] },
       with: []
     },
     {

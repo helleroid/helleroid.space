@@ -131,6 +131,81 @@ html[lang=uk] .lab b{white-space:normal}
   .rtext{grid-row:2}
 }
 
+/* ---------- mental_filter: a release room built from her art; the cover is the space ---------- */
+#mfspace{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block;opacity:0;transition:opacity 1.4s;pointer-events:none}
+#room.spec{background:#040308}
+#room.spec::before{display:none}
+#room.spec #mfspace{opacity:1}
+#room.spec .rin{grid-template-columns:minmax(0,1fr);max-width:1060px;position:relative}
+#room.spec .rdraw{display:none}
+#room.spec #rbody p.body{color:#efe9f4;text-shadow:0 1px 14px rgba(4,3,8,.9)}
+.sp-hero{position:relative;padding:3vh 0 6px;isolation:isolate}
+.sp-thorn{position:absolute;left:50%;top:-30px;width:min(118%,980px);transform:translateX(-50%);z-index:-1;opacity:.5;pointer-events:none;filter:drop-shadow(0 0 18px rgba(130,140,255,.35));animation:spBreath 9s ease-in-out infinite}
+@keyframes spBreath{50%{opacity:.68;transform:translateX(-50%) scale(1.025)}}
+.sp-fn{font:12px/1.6 var(--type);letter-spacing:.12em;color:#b9b0cf;margin:0}
+.sp-fn b{font-weight:400;color:#e7f584}
+#room h2.chrome,#room.themed h2.chrome{margin:8px 0 6px;padding:.14em 0 .06em;font:400 clamp(56px,12.5vw,150px)/.88 var(--goth);letter-spacing:.005em;
+  background:linear-gradient(176deg,#ffffff 0%,#e4e0f2 30%,#8d88a8 52%,#34304a 58%,#f6f3ff 63%,#b7b1d0 76%,#5a5572 90%,#efeaff 100%);background-size:100% 150%;background-position:50% 10%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:url(#liquid) drop-shadow(0 3px 0 rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(170,160,255,.28));animation:spSheen 14s ease-in-out infinite}
+@keyframes spSheen{50%{background-position:50% 45%}}
+.sp-logo{display:block;width:min(36%,230px);margin:-10px 4% 8px auto;transform:rotate(-6deg);filter:drop-shadow(0 8px 18px rgba(0,0,0,.6))}
+#room.spec .lead{font:italic clamp(18px,2.2vw,22px)/1.4 var(--type);color:#d9cfff;margin:0 0 8px;max-width:30ch}
+.sp-k{font:12px var(--type);letter-spacing:.3em;color:#b9b0cf;margin:0 0 14px}
+/* glass: the bandcamp player sits inside a pane of glass */
+.glass{position:relative;margin:30px 0 6px;max-width:620px;padding:48px 14px 12px;border-radius:26px;
+  background:linear-gradient(155deg,rgba(255,255,255,.17),rgba(255,255,255,.04) 38%,rgba(194,184,255,.07) 72%,rgba(255,255,255,.12));
+  -webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 1px 0 0 rgba(255,255,255,.16),inset 0 -14px 34px rgba(12,8,34,.4),0 40px 90px -24px rgba(0,0,0,.75)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:linear-gradient(135deg,#fff,#8e8aa6 24%,#26213a 44%,#f4f2ff 56%,#6f6a8a 76%,#fff);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.glass::after{content:"";position:absolute;left:7%;top:5px;width:42%;height:20px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.4),transparent);pointer-events:none}
+.gl-top{position:absolute;top:15px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:center;gap:10px;font:12px var(--type);letter-spacing:.1em}
+.bcmark{display:inline-flex;align-items:center;gap:9px;color:#f3eefc}
+.bcmark i{width:20px;height:10px;background:#629aa9;transform:skewX(-28deg);display:inline-block}
+.gl-top a{color:#e7f584;text-decoration:none}
+#room .glass .bc{aspect-ratio:auto;height:262px;max-width:none;margin:0;background:transparent}
+.gl-note{font:12px/1.5 var(--type);color:#c9c0dc;margin:10px 4px 0}
+.gl-live{display:flex;align-items:center;gap:8px;font:11px var(--type);letter-spacing:.14em;color:#b9b0cf;margin:14px 0 0}
+.gl-live i{width:7px;height:7px;background:#e7f584;box-shadow:0 0 8px #e7f584;animation:spBlink 2.4s steps(2) infinite}
+@keyframes spBlink{50%{opacity:.25}}
+/* three specimens: one of her works for each track */
+.specimens{margin:54px 0 8px}
+.sp-grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.sp-card{position:relative;aspect-ratio:.74;padding:16px 16px 18px;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;background:radial-gradient(120% 90% at 50% 40%,rgba(120,110,190,.14),rgba(4,3,8,.55) 70%)}
+.sp-card::before{content:"";position:absolute;inset:0;border:1px solid rgba(239,230,220,.5);border-radius:18px;pointer-events:none;
+  -webkit-mask:linear-gradient(90deg,#000 30px,transparent 30px calc(100% - 30px),#000 calc(100% - 30px)),linear-gradient(#000 30px,transparent 30px calc(100% - 30px),#000 calc(100% - 30px));-webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,#000 30px,transparent 30px calc(100% - 30px),#000 calc(100% - 30px)),linear-gradient(#000 30px,transparent 30px calc(100% - 30px),#000 calc(100% - 30px));mask-composite:intersect}
+.sp-card img{position:absolute;inset:8% 8% 24%;width:84%;height:68%;object-fit:contain;z-index:-1;filter:drop-shadow(0 18px 24px rgba(0,0,0,.55));animation:spFloat 8s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes spFloat{50%{transform:translateY(-8px) rotate(1.4deg)}}
+.sp-n{position:absolute;left:18px;top:16px;font:11px var(--type);color:#e7f584;letter-spacing:.1em}
+.sp-v{position:absolute;right:12px;top:18px;writing-mode:vertical-rl;font:10px var(--type);letter-spacing:.22em;color:#a99fc2}
+.sp-card b{font:400 clamp(26px,3vw,36px)/.95 var(--goth);background:linear-gradient(178deg,#fff,#cfc9e6 45%,#5e5878 52%,#f2efff 60%,#a8a2c4);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.sp-card i{font:normal 12px var(--type);color:#b9b0cf;margin-top:6px;letter-spacing:.08em}
+.sp-card .go{position:absolute;right:14px;bottom:16px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.sp-card .go svg{width:16px;height:16px;fill:#fff}
+/* story and field notes */
+.sp-story{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(22px,4vw,60px);margin:60px 0 10px;align-items:start}
+.sp-text{position:relative}
+.sp-rings{position:absolute;right:-6%;bottom:-40px;width:min(42%,230px);opacity:.42;pointer-events:none;z-index:-1}
+.sp-data{font:12px/1.7 var(--type);color:#c9c0dc;border-left:1px solid rgba(239,230,220,.22);padding-left:16px}
+.sp-data ul{list-style:none;margin:12px 0 0;padding:0}
+.sp-data li::before{content:"> ";color:#e7f584}
+.sp-cover{margin:0;position:relative}
+.sp-cover img{display:block;width:100%;aspect-ratio:1;object-fit:cover;filter:grayscale(.15) contrast(1.05)}
+.sp-cover figcaption{font:10px var(--type);letter-spacing:.2em;color:#a99fc2;margin-top:6px}
+.sp-code{margin:16px 0 0;padding:12px 14px;background:rgba(4,3,8,.6);font:11.5px/1.65 var(--type);color:#d6cdf0;white-space:pre-wrap;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(194,184,255,.16)}
+#room.spec .tags li{color:#d9cfff;border-color:rgba(217,207,255,.35);background:rgba(4,3,8,.4)}
+@media(max-width:760px){
+  .sp-grid{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:74%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
+  .sp-card{scroll-snap-align:start}
+  .sp-story{grid-template-columns:minmax(0,1fr)}
+  .sp-data{border-left:0;padding-left:0}
+  .sp-logo{margin-right:2%}
+  .glass{padding:46px 8px 10px}
+}
+@media(prefers-reduced-motion:reduce){.sp-thorn,.sp-card img,#room h2.chrome{animation:none}}
+
 /* player bar */
 #player{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:14px;
   padding:12px max(4vw,14px) calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(7,6,10,.92) 35%)}
@@ -171,6 +246,7 @@ html[lang=uk] .lab b{white-space:normal}
   <nav id="corner" aria-label="more"></nav>
 </main>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="liquid" x="-6%" y="-40%" width="112%" height="180%"><feTurbulence type="fractalNoise" baseFrequency=".011 .028" numOctaves="2" seed="7"><animate attributeName="baseFrequency" dur="22s" values=".011 .028;.015 .02;.011 .028" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="9"/></filter></svg>
 <section id="room" hidden role="dialog" aria-modal="true" aria-labelledby="rtitle">
   <div class="rin">
     <div class="rtext"><button id="back">← step back through the portal</button><div id="rbody"></div></div>
@@ -182,7 +258,7 @@ html[lang=uk] .lab b{white-space:normal}
   <button id="pp" disabled aria-label="play"><svg viewBox="0 0 16 16"><path id="ppi" d="M3 1.5v13l11-6.5z"/></svg></button>
   <div class="now"><span id="nowt"></span><div class="line"><i id="prog"></i></div></div>
   <a id="src" href="https://helleroid.bandcamp.com">helleroid on bandcamp</a>
-  <span id="langs" aria-label="language"><a href="?lang=en" data-lang="en" lang="en">en</a> · <a href="?lang=uk" data-lang="uk" lang="uk">uk</a></span>
+  <span id="langs" aria-label="language"><a href="?lang=en" data-lang="en" lang="en">en</a> · <a href="?lang=uk" data-lang="uk" lang="uk" title="українською">ua</a></span>
 </footer>
 
 <script src="data/portals.js"></script>
@@ -393,6 +469,8 @@ function playAudio(url, title, bpm){
   applySound();
   S.audio.play().catch(() => setPlaying(false));
   $('#pp').disabled = false; setBar(title, 'helleroid on bandcamp', 'https://helleroid.bandcamp.com');
+  if ('mediaSession' in navigator && window.MediaMetadata) try { navigator.mediaSession.metadata = new MediaMetadata({title, artist:'helleroid', album:(current && current.title) || 'helleroid space'});
+    navigator.mediaSession.setActionHandler('play', () => S.audio.play()); navigator.mediaSession.setActionHandler('pause', () => S.audio.pause()); } catch (e) {}
 }
 HS.playAudio = playAudio;
 function playPortal(p){ if (p.audio) return playAudio(p.audio, p.title, p.bpm); if (p.soundcloud) return playSoundcloud(p.soundcloud, p.title, p.bpm); }
@@ -403,7 +481,7 @@ let entered = false;
 function firstGesture(){ if (entered) return; entered = true; if (DATA.entrance && DATA.entrance.soundcloud) playSoundcloud(DATA.entrance.soundcloud, 'helleroid', 0); }
 
 /* ---------- rooms ---------- */
-const bcEmbed = bc => 'https://bandcamp.com/EmbeddedPlayer/album=' + encodeURIComponent(bc.album) + '/size=large/bgcol=0b0a0d/linkcol=8fe3ff/minimal=true/transparent=true/';
+const bcEmbed = bc => 'https://bandcamp.com/EmbeddedPlayer/album=' + encodeURIComponent(bc.album) + (bc.look === 'glass' ? '/size=large/bgcol=0b0a0d/linkcol=e7f584/artwork=none/tracklist=true/transparent=true/' : '/size=large/bgcol=0b0a0d/linkcol=8fe3ff/minimal=true/transparent=true/');
 /* bandcamp players live in a dock outside the rooms, so the music keeps playing when a room closes */
 const dock = document.createElement('div'); dock.id = 'bcdock'; document.body.appendChild(dock);
 const bcFrames = {};
@@ -432,6 +510,7 @@ addEventListener('blur', () => setTimeout(() => {
   setBar(p.title, 'listen and buy on bandcamp', (p.bandcamp && p.bandcamp.url) || 'https://helleroid.bandcamp.com');
 }, 0));
 function roomHTML(p){
+  if (p.layout === 'specimen') return specimenHTML(p);
   let h = '<h2 id="rtitle">' + esc(p.title) + '</h2>';
   if (p.kind === 'release') h += '<p class="type meta">' + esc(p.when) + ' · ' + esc(p.by) + '</p>';
   if (p.line) h += '<p class="lead">' + esc(p.line) + '</p>';
@@ -449,6 +528,95 @@ function roomHTML(p){
   if (p.links) h += '<p class="links">' + p.links.map(l => '<a href="' + esc(l.url) + '">' + esc(l.label) + '</a>').join('') + '</p>';
   return h;
 }
+const MF = 'assets/mental-filter/', ALT = {flash:'drawing: flash 3000', crystal:'render: prism', loops:'render: chrome loops'};
+function specimenHTML(p){
+  const total = (p.notes && p.notes[0]) || '', u = p.bandcamp || {};
+  let h = '<header class="sp-hero"><img class="sp-thorn" src="' + MF + 'thorn.webp" alt="" aria-hidden="true">';
+  h += '<p class="sp-fn">[ <b>' + esc(total) + '</b> ] · ' + esc(p.when) + ' · ' + esc(p.by) + '</p>';
+  h += '<h2 id="rtitle" class="chrome">' + esc(p.title) + '</h2><img class="sp-logo" src="' + MF + 'logo.webp" alt="helleroid">';
+  if (p.line) h += '<p class="lead">' + esc(p.line) + '</p>';
+  h += '</header>';
+  h += '<section class="glass" aria-label="' + esc(tr('listen on bandcamp')) + '"><div class="gl-top"><span class="bcmark"><i></i>bandcamp</span><a href="' + esc(u.url) + '">' + esc(tr('name your price · buy')) + '</a></div>';
+  h += '<div class="bc" data-bc="' + esc(p.id) + '"></div><p class="gl-note">' + esc(tr('press play in the glass. the music keeps playing while you walk through the other portals.')) + '</p></section>';
+  h += '<p class="gl-live"><i></i>' + esc(tr('the cover moves with the sound')) + '</p>';
+  h += '<section class="specimens"><p class="sp-k">' + esc(tr('three specimens')) + '</p><ol class="sp-grid">';
+  (p.tracks || []).forEach((t, i) => {
+    h += '<li class="sp-card" style="--d:' + (-i * 2.6) + 's"><span class="sp-n">' + String(i + 1).padStart(2, '0') + '</span><span class="sp-v">fig. ' + esc(t.fig) + '</span><img loading="lazy" src="' + MF + esc(t.art) + '.webp" alt="' + esc(tr(ALT[t.art] || 'drawing')) + '"><b>' + esc(t.title) + '</b><i>' + esc(t.dur) + '</i>';
+    if (t.audio) h += '<button class="go" data-track="' + i + '" aria-label="' + esc(tr('play this track')) + ': ' + esc(t.title) + '"><svg viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg></button>';
+    h += '</li>';
+  });
+  h += '</ol></section>';
+  h += '<section class="sp-story"><div class="sp-text">' + (p.story || p.text || []).map((t, i) => '<p class="body' + (i ? '' : ' first') + '">' + esc(t) + '</p>').join('') + '<img class="sp-rings" src="' + MF + 'rings.webp" alt="' + esc(tr('drawing: overlapping rings')) + '"></div>';
+  h += '<aside class="sp-data"><figure class="sp-cover"><img loading="lazy" src="' + MF + 'space-cover.webp" alt="' + esc(p.title) + ' · ' + esc(tr('cover')) + '"><figcaption>fig. 04 · ' + esc(tr('cover')) + '</figcaption></figure>';
+  if (p.notes) h += '<ul>' + p.notes.slice(1).map(n => '<li>' + esc(n) + '</li>').join('') + '</ul>';
+  if (p.code) h += '<pre class="sp-code">' + esc(p.code.join('\n')) + '</pre>';
+  h += '</aside></section>';
+  if (p.tags) h += '<ul class="tags">' + Object.keys(p.tags).map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+  if (u.url) h += '<p class="links"><a href="' + esc(u.url) + '">' + esc(tr('listen and buy on bandcamp')) + '</a></p>';
+  return h;
+}
+/* the cover as a space: her cover and two variations, folded into her palette, grainy, moving with the sound.
+   one small webgl canvas at half resolution, 30 frames a second, stopped when the room closes. */
+const CoverSpace = (() => {
+  let cv, gl, prog, U = {}, tex = [], on = false, raf = 0, t0 = 0, last = 0, ready = 0, lo = 0, mi = 0, hi = 0;
+  const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}';
+  const FS = `precision mediump float;uniform sampler2D A,B;uniform vec2 R;uniform float T,X,lo,mi,hi;varying vec2 v;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+vec3 ramp(float x){vec3 c=mix(vec3(.012,.012,.02),vec3(.067,.043,.27),smoothstep(0.,.32,x));c=mix(c,vec3(.23,.15,.51),smoothstep(.28,.58,x));c=mix(c,vec3(.55,.31,.72),smoothstep(.55,.84,x));return mix(c,vec3(.97,.96,.95),smoothstep(.86,1.,x));}
+vec3 src(vec2 u){return mix(texture2D(A,u).rgb,texture2D(B,u).rgb,X);}
+void main(){
+  vec2 uv=v;float a=R.x/R.y;if(a>1.)uv.y=(uv.y-.5)/a+.5;else uv.x=(uv.x-.5)*a+.5;
+  uv=(uv-.5)*(.92-.05*lo)+.5;uv.y=1.-uv.y;
+  vec2 w=vec2(n(uv*3.+T*.045),n(uv*3.+7.3-T*.038))-.5;uv+=w*(.014+.05*lo);
+  float ca=.0015+.007*hi;vec3 s=src(uv);s.r=src(uv+vec2(ca,0)).r;s.b=src(uv-vec2(ca,0)).b;
+  float L=dot(s,vec3(.299,.587,.114));L=pow(L,1.75)*(.72+.55*mi+.25*lo);
+  vec3 col=mix(ramp(L),s*.42,.16+.2*hi);
+  col*=.78+.4*lo;
+  vec2 q=v-.5;col*=1.-dot(q,q)*1.35;
+  col+=(h(gl_FragCoord.xy+fract(T*7.31)*91.)-.5)*(.1+.14*hi);
+  gl_FragColor=vec4(col,1.);}`;
+  function init(host){
+    cv = document.createElement('canvas'); cv.id = 'mfspace'; cv.setAttribute('aria-hidden', 'true'); host.prepend(cv);
+    gl = cv.getContext('webgl', {antialias:false, alpha:false, powerPreference:'low-power'}); if (!gl) return false;
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+    prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { gl = null; return false; }
+    gl.useProgram(prog); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    ['A','B','R','T','X','lo','mi','hi'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
+    gl.uniform1i(U.A, 0); gl.uniform1i(U.B, 1);
+    ['cover', 'cover-bw', 'strokes'].forEach((f, i) => { const t = gl.createTexture(); tex[i] = t; gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([40, 36, 52, 255]));
+      ['TEXTURE_WRAP_S', 'TEXTURE_WRAP_T'].forEach(k => gl.texParameteri(gl.TEXTURE_2D, gl[k], gl.MIRRORED_REPEAT));
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      const im = new Image(); im.onload = () => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); ready++; }; im.src = MF + 'space-' + f + '.webp'; });
+    addEventListener('resize', size); size(); return true;
+  }
+  function size(){ if (!cv) return; const k = Math.min(.5, 720 / Math.max(innerWidth, innerHeight)); cv.width = Math.round(innerWidth * k); cv.height = Math.round(innerHeight * k); gl && gl.viewport(0, 0, cv.width, cv.height); }
+  function bands(now){   // low, mid and high from the real sound when the site plays it; a slow breath when bandcamp plays
+    let l = 0, m = 0, hh = 0;
+    if (S.playing && S.kind === 'audio' && S.analyser){ S.analyser.getByteFrequencyData(S.buf); const B = S.buf, avg = (a, b) => { let s = 0; for (let i = a; i < b; i++) s += B[i]; return s / (b - a) / 255; };
+      l = avg(1, 6); m = avg(8, 40); hh = avg(60, 160); }
+    else if (S.playing){ const t = now / 1000; l = .32 + .22 * Math.pow(Math.max(0, Math.sin(t * 2.2)), 6); m = .3 + .12 * Math.sin(t * .7); hh = .18 + .1 * Math.sin(t * 1.9 + 1); }
+    else { const t = now / 1000; l = .08 + .04 * Math.sin(t * .4); m = .12; hh = .06; }
+    lo += (l - lo) * (l > lo ? .45 : .08); mi += (m - mi) * .1; hi += (hh - hi) * (hh > hi ? .5 : .12);
+  }
+  function frame(now){
+    if (!on) return; raf = requestAnimationFrame(frame);
+    if (document.hidden || now - last < 33) return; last = now;
+    bands(now);
+    const t = reduce ? 30 : (now - t0) / 1000, per = 18, k = Math.floor(t / per), f = t / per - k, i = k % 3;
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[i]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[(i + 1) % 3]);
+    gl.uniform2f(U.R, cv.width, cv.height); gl.uniform1f(U.T, t); gl.uniform1f(U.X, Math.max(0, (f - .7) / .3)); gl.uniform1f(U.lo, lo); gl.uniform1f(U.mi, mi); gl.uniform1f(U.hi, hi);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  return {
+    start(host){ if (!cv && !init(host)) return; if (on) return; on = true; t0 = performance.now(); raf = requestAnimationFrame(frame); },
+    stop(){ on = false; cancelAnimationFrame(raf); },
+    get on(){ return on; }
+  };
+})();
 let flood = 0, floodTo = 0, current = null, chrome = 0, chromeTo = 0;
 function openRoom(id, viaEl){
   const pl = DATA.portals.find(x => x.id === id);
@@ -463,7 +631,8 @@ function openRoom(id, viaEl){
     $('#rbody').innerHTML = roomHTML(p);
     if ($('#rbody .bc')) bcFrame(p);
     const th = p.theme, room = $('#room');
-    room.classList.toggle('themed', !!th);
+    room.classList.toggle('themed', !!th); room.classList.toggle('spec', p.layout === 'specimen');
+    if (p.layout === 'specimen') CoverSpace.start(room); else CoverSpace.stop();
     if (th){ room.style.setProperty('--cover', 'url("' + th.cover + '")'); room.style.setProperty('--accent', th.accent); room.style.setProperty('--rbg', th.bg); room.style.setProperty('--tint', th.tint); }
     chromeTo = th && th.palette === 'chrome' ? 1 : 0;
     const d = DRAW[p.draw] ? p.draw : 'arch', file = (p.theme && p.theme.draw) || d;
@@ -482,7 +651,7 @@ function openRoom(id, viaEl){
 }
 function closeRoom(){
   document.body.classList.remove('inroom');
-  $('#room').classList.remove('on'); floodTo = 0; chromeTo = 0;
+  $('#room').classList.remove('on'); floodTo = 0; chromeTo = 0; CoverSpace.stop();
   setTimeout(() => { $('#room').hidden = true; $('#rbody').innerHTML = ''; $('#rdraw').innerHTML = ''; }, reduce ? 0 : 600);
   const el = current && document.querySelector('[data-id="' + current.id + '"]');
   current = null; history.replaceState(null, '', location.pathname);
@@ -492,6 +661,7 @@ $('#back').addEventListener('click', closeRoom);
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#room').hidden) closeRoom(); });
 $('#rbody').addEventListener('click', e => {
   const b = e.target.closest('[data-play]'); if (b) return playPortal(DATA.portals.find(x => x.id === b.dataset.play));
+  const tk = e.target.closest('[data-track]'); if (tk && current && current.tracks){ const t = current.tracks[+tk.dataset.track]; if (t && t.audio){ if (S.kind === 'audio' && S.audio && S.audio.src.endsWith(t.audio)) S.audio.paused ? S.audio.play() : S.audio.pause(); else playAudio(t.audio, t.title, t.bpm || 0); } return; }
   const g = e.target.closest('[data-ep]'); if (!g || !current || !current.episodes) return;
   const ep = current.episodes[+g.dataset.ep]; if (!ep || !ep.soundcloud) return;
   if (S.url === ep.soundcloud && S.widget) S.widget.toggle(); else playSoundcloud(ep.soundcloud, ep.title, ep.bpm || 0);
@@ -595,6 +765,7 @@ function frame(now){
   requestAnimationFrame(frame);
   if (document.hidden) return;
   const dt = now - last; if (dt < 31) return;
+  if (CoverSpace.on && document.body.classList.contains('inroom')) return;   // the cover space is drawing instead
   if (last){ slow = slow * .95 + (dt > 50 ? 1 : 0) * .05; if (slow > .5 && quality > .5){ quality *= .8; slow = 0; size(); } }
   last = now;
   flood += (floodTo - flood) * 0.06;
