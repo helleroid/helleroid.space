@@ -456,7 +456,7 @@ addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 let hinted = true; const hideHint = () => { if (hinted){ hinted = false; $('#hint').style.opacity = 0; } };
 
 /* ---------- sound: a low pad, static on the radio, a sub pulse in the bass room ---------- */
-const S = {on: true, ctx: null};
+const S = {on: true, ctx: null, amb: -1};
 function audio(){ if (S.ctx) return; const C = S.ctx = new (window.AudioContext || window.webkitAudioContext)();
   S.out = C.createGain(); S.out.gain.value = S.on ? 1 : 0; S.out.connect(C.destination);
   // the pad: two slow, detuned voices through a soft filter
@@ -478,7 +478,7 @@ $('#snd').onclick = () => { S.on = !S.on; $('#snd').textContent = S.on ? 'sound 
 /* ---------- panels ---------- */
 let openT = null;
 function show(html, t){ $('#pbody').innerHTML = html; $('#panel').classList.add('on'); $('#prompt').classList.remove('on'); openT = t || null; if (near) near.grow = 1; }
-function closePanel(){ $('#panel').classList.remove('on'); openT = null; ramp(S.st, 0); ramp(S.tone, 0); if (near){ $('#prompt').innerHTML = '<b>▸</b> ' + esc(near.act); $('#prompt').classList.add('on'); } }   // still close: offer it again
+function closePanel(){ $('#panel').classList.remove('on'); openT = null; ramp(S.st, 0); ramp(S.tone, 0); S.amb = -1; if (near){ $('#prompt').innerHTML = '<b>▸</b> ' + esc(near.act); $('#prompt').classList.add('on'); } }   // still close: offer it again
 $('#px').onclick = closePanel;
 const pick = { rel: -1 };
 function openCrate(){
@@ -571,11 +571,14 @@ function frame(now){
   // the radio sinks into the pool, or floats back home
   const rh = radioState.wet ? tmp.set(POOL.x + 1, -.35 + Math.sin(time) * .05, POOL.z) : tmp.copy(RADIO_HOME); radio.position.lerp(rh, 1 - Math.pow(.2, dt)); radio.rotation.z = radioState.wet ? Math.sin(time * .9) * .25 : 0;
   radioT.x = radio.position.x; radioT.z = radio.position.z; if (radioT.l){ radioT.l.position.x = radio.position.x; radioT.l.position.z = radio.position.z; }
+  // the radio is the sound of the world: a soft hiss from wherever it stands, louder as you come close
+  if (S.ctx && openT !== radioT){ const dR = Math.hypot(spirit.position.x - radio.position.x, spirit.position.z - radio.position.z), amb = Math.pow(Math.max(0, 1 - dR / 16), 2) * .035 * (radioState.wet ? .6 : 1);
+    if (Math.abs(amb - S.amb) > .001){ S.amb = amb; ramp(S.st, amb, .6); S.stF.frequency.setTargetAtTime(radioState.wet ? 380 : 1800, S.ctx.currentTime, .3); } }
   // what is near
   let best = null, bd = 1e9; things.forEach(t => { const d = Math.hypot(spirit.position.x - t.x, spirit.position.z - t.z); if (d < t.r && d < bd){ best = t; bd = d; } });
   if (best !== near){ near = best; if (near && openT !== near){ $('#prompt').innerHTML = '<b>▸</b> ' + esc(near.act); $('#prompt').classList.add('on'); } else $('#prompt').classList.remove('on'); }
   const z = near === null ? '' : near.open === openRoom ? 'room' : near.open === openField ? 'field' : '';
-  if (z !== zone){ zone = z; ramp(S.sub, zone === 'room' ? .35 : 0, 1.5); ramp(S.pad, zone === 'field' ? .9 : .35, 2); if (S.padF) S.padF.frequency.setTargetAtTime(zone === 'field' ? 1500 : zone === 'room' ? 260 : 700, S.ctx.currentTime, .6); }
+  if (z !== zone){ zone = z; ramp(S.sub, zone === 'room' ? .35 : 0, 1.5); ramp(S.pad, zone === 'field' ? .45 : 0, 2); if (S.padF) S.padF.frequency.setTargetAtTime(zone === 'field' ? 1500 : zone === 'room' ? 260 : 700, S.ctx.currentTime, .6); }
   $('#where').textContent = near ? near.name : 'world';
   // blooms grow where you opened something; while a panel is open the world turns bluer
   things.forEach(t => { if (t.bloom){ const s = t.bloom.scale.x; t.bloom.scale.setScalar(s + ((t.grow ? 1 : .001) - s) * (1 - Math.pow(.25, dt))); t.bloom.rotation.y += dt * .05; } });
@@ -592,7 +595,7 @@ $('#prompt').onclick = () => { if (near){ near.open(); openT = near; } };
 $('#call').onclick = () => { openPhone('hello'); openT = phoneT; };   // she answers from anywhere
 setTimeout(() => { if (!$('#panel').classList.contains('on') && !near) $('#hint').textContent = 'the phone is ringing. walk to it, it’s right in front of you.'; }, 9000);
 addEventListener('resize', () => { R.setSize(innerWidth, innerHeight, false); fx.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
-$('#go').onclick = () => { entered = true; audio(); ramp(S.pad, .35, 2); $('#enter').classList.add('gone'); setTimeout(() => { $('#enter').style.display = 'none'; }, 1300); };
+$('#go').onclick = () => { entered = true; audio(); $('#enter').classList.add('gone'); setTimeout(() => { $('#enter').style.display = 'none'; }, 1300); };
 cam.position.set(0, 9, 16); look.copy(spirit.position);
 requestAnimationFrame(frame);
 </script>
