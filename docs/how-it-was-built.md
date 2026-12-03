@@ -71,6 +71,8 @@ the lab is an architect's plan of a space you can hear: you draw sounds into a s
 - **#41** her selfie as a low-poly game portrait on the phone; the radio thrown into the water with a splash; fluid water without circles; soft hills far out; her mixes at the booth; a visible soundcloud player.
 - **#42** in the lab, fleur becomes a pink gold ornament, as she looks.
 - **#43** glasses that take you into the sound space lab (a simulation inside the simulation), and a dj simulator at the booth: two decks with loops from her sounds, tempo, eq, sync and a crossfader.
+- **#44–#47** the build book and code docs; the tea ritual, the inner internet and the shadow room portals; tuning forks after ground tactics; names as faint glitching holograms in many languages; her tracks and your own track in the bass room; her ceramics as glossy models; the phone as a heavier 90s plate with a manga picture.
+- **#48** her bass photo on the phone in manga pixels (the older portraits leave the site); her brown bass with a strap ornament after chernihiv embroidery; her three tracks in the bass room, heard far around it and down to the dark portal, which hums and ripples with the bass; crystal singing bowls where the tea pond was; a palm, a broad-leaf plant and big speakers at her live table, which opens her live diaries; her two tuning forks, 108 hz and 144 hz, with 999hz · ultraheaven; the booth as a small classic club setup with rotary eq knobs; lighter loading on phone data (smaller pictures, minified three.js).
 
 ## what is waiting
 
