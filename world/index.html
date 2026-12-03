@@ -484,7 +484,7 @@ const flames = [];
 [-1.45, .55, 1.45].forEach((x, i) => { const hgt = .3 + i * .08, cd = new THREE.Mesh(new THREE.CylinderGeometry(.06, .07, hgt, 12), new THREE.MeshStandardMaterial({color: '#f1e6d6', roughness: .7})); cd.position.set(x, .94 + hgt / 2, .45); altar.add(cd);
   const fl = new THREE.Mesh(new THREE.SphereGeometry(.045, 10, 8), new THREE.MeshBasicMaterial({color: new THREE.Color('#ffd28a').multiplyScalar(4)})); fl.scale.y = 1.8; fl.position.set(x, .94 + hgt + .07, .45); altar.add(fl); flames.push(fl); });
 const candleLight = new THREE.PointLight('#ffb26b', 5, 7, 1.8); candleLight.position.set(0, 1.9, .6); altar.add(candleLight);
-add(altar, ALTAR.x, ALTAR.z, {name: 'her sketchbooks', lh: 3.9, act: 'open her sketchbook', open: openArt});
+add(altar, ALTAR.x, ALTAR.z, {name: 'books & journals', lh: 3.9, act: 'open the books', open: openArt});
 // magazines lying on the floor, with her pictures on the covers
 ['../assets/about/live/12-mental-filter-debut.webp', '../assets/about/live/11-kwia.webp', '../assets/about/photos/16-eye.webp', '../assets/about/live/04-rhythms-rituals.webp'].forEach((src, i) => {
   const tx = tl.load(src); tx.colorSpace = THREE.SRGBColorSpace; const mg_ = new THREE.Mesh(new THREE.BoxGeometry(.85, .02, 1.1), [0, 0, 0, 0, 0, 0].map((_, k) => k === 2 ? new THREE.MeshStandardMaterial({map: tx, roughness: .5}) : new THREE.MeshStandardMaterial({color: '#e9e2ef'})));
@@ -621,6 +621,89 @@ const tvBase = new THREE.Mesh(new THREE.CylinderGeometry(.55, .62, .08, 40), met
 tvG.rotation.y = .25; blob(0, 0, 1.8, 1.8, .7, tvG);
 add(tvG, -4.6, -8.4, {name: 'the tv', lh: 3.7, act: 'watch her visual work', open: openTV, front: 2});
 
+// 14 · the tea ritual: raw stone, a woven mat, a chaban, a gaiwan, a glass pitcher, kintsugi cups, an iron kettle, candles and incense
+const TEA = new THREE.Vector3(-8, 0, 6), teaG = new THREE.Group();
+const kin = (() => { const N = 256, mk = () => { const c = document.createElement('canvas'); c.width = c.height = N; return c; }, a = mk(), b = mk(), g = a.getContext('2d'), q = b.getContext('2d');
+  g.fillStyle = '#1b1519'; g.fillRect(0, 0, N, N); for (let k = 0; k < 900; k++){ g.fillStyle = 'rgba(255,240,230,' + (hash('kg' + k) * .06) + ')'; g.fillRect(hash('kx' + k) * N, hash('ky' + k) * N, 2, 2); }
+  q.fillStyle = '#000'; q.fillRect(0, 0, N, N);
+  for (let k = 0; k < 4; k++){ let x = hash('kc' + k) * N, y = 0; const pts = [[x, y]]; let j = 0; while (y < N){ y += 18 + hash('ky' + k + j) * 30; x += (hash('kz' + k + j) - .5) * 60; pts.push([x, y]); j++; }
+    [g, q].forEach(ctx => { ctx.strokeStyle = '#d9a441'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); pts.forEach(([u, v], i) => i ? ctx.lineTo(u, v) : ctx.moveTo(u, v)); ctx.stroke(); }); }
+  const t1 = new THREE.CanvasTexture(a), t2 = new THREE.CanvasTexture(b); t1.colorSpace = t2.colorSpace = THREE.SRGBColorSpace; return [t1, t2]; })();
+const cupMat = new THREE.MeshPhysicalMaterial({map: kin[0], emissiveMap: kin[1], emissive: '#ffcf70', emissiveIntensity: .7, roughness: .35, clearcoat: .8, side: THREE.DoubleSide});
+const porcelain = new THREE.MeshPhysicalMaterial({color: '#eef1ea', roughness: .18, clearcoat: 1, side: THREE.DoubleSide});
+const lathe = (pts, m, seg = 40) => new THREE.Mesh(new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg), m);
+const at = (m, x, y, z) => { m.position.set(x, y, z); teaG.add(m); return m; };
+// raw stone underneath, a woven mat on it
+const plat = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.8, .18, 9), stoneMat); plat.scale.set(1.08, 1, 1); plat.rotation.y = .2; at(plat, 0, .09, 0);
+const matTx = canvasTx(256, 256, (g, w, h) => { g.fillStyle = '#2a2018'; g.fillRect(0, 0, w, h); for (let r = 4; r < 128; r += 3){ g.strokeStyle = 'rgba(205,170,120,' + (.08 + (r % 2) * .06) + ')'; g.lineWidth = 1.5; g.beginPath(); g.arc(128, 128, r, 0, 7); g.stroke(); }
+  for (let k = 0; k < 48; k++){ const a = k / 48 * 6.283; g.strokeStyle = 'rgba(20,14,10,.35)'; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + Math.cos(a) * 128, 128 + Math.sin(a) * 128); g.stroke(); } });
+const teaMat = new THREE.Mesh(new THREE.CircleGeometry(1.95, 64), new THREE.MeshStandardMaterial({map: matTx, roughness: .95})); teaMat.rotation.x = -Math.PI / 2; at(teaMat, 0, .185, 0);
+// the chaban: a wooden tea tray with slats
+const woodDark = new THREE.MeshStandardMaterial({color: '#3a2518', roughness: .55, bumpMap: STONE, bumpScale: .5});
+at(new THREE.Mesh(new THREE.BoxGeometry(1.4, .1, .76), woodDark), 0, .24, 0);
+for (let k = 0; k < 13; k++) at(new THREE.Mesh(new THREE.BoxGeometry(.075, .02, .66), new THREE.MeshStandardMaterial({color: '#4a3020', roughness: .5})), -.6 + k * .1, .3, 0);
+// the gaiwan: saucer, bowl, lid
+const gw = new THREE.Group(); gw.add(new THREE.Mesh(new THREE.CylinderGeometry(.14, .12, .012, 32), porcelain));
+const gwBowl = lathe([[0, .006], [.05, .006], [.056, .016], [.1, .085], [.11, .095], [.103, .095], [.092, .084], [.045, .018], [0, .016]], porcelain); gw.add(gwBowl);
+const gwLid = lathe([[0, .128], [.022, .128], [.026, .114], [.1, .094], [.106, .088], [.098, .088], [0, .108]], porcelain); gw.add(gwLid);
+gw.position.set(-.36, .31, -.08); teaG.add(gw);
+// the glass pitcher, with tea in it
+const pitcher = lathe([[0, 0], [.06, 0], [.066, .006], [.07, .13], [.08, .148], [.073, .148], [.064, .012], [0, .01]], glassMat); at(pitcher, .06, .31, -.16);
+at(new THREE.Mesh(new THREE.CylinderGeometry(.06, .058, .085, 28), new THREE.MeshStandardMaterial({color: '#c46a1a', emissive: '#7a3410', emissiveIntensity: .5, transparent: true, opacity: .78, roughness: .2})), .06, .355, -.16);
+// five kintsugi cups in an arc
+for (let k = 0; k < 5; k++){ const a = (k - 2) * .32, cp = lathe([[0, .002], [.045, .002], [.05, .01], [.068, .06], [.072, .075], [.066, .075], [.06, .02], [0, .014]], cupMat, 28); cp.rotation.y = hash('cr' + k) * 6; at(cp, Math.sin(a) * .62, .31, .22 + (1 - Math.cos(a)) * .3); }
+// the iron kettle on a small clay brazier with embers
+const brz = at(new THREE.Mesh(new THREE.CylinderGeometry(.2, .16, .26, 20), new THREE.MeshStandardMaterial({color: '#5a3a2c', roughness: .9, bumpMap: STONE, bumpScale: 1.5})), 1.02, .31, -.35);
+const ember = at(new THREE.Mesh(new THREE.PlaneGeometry(.12, .07), new THREE.MeshBasicMaterial({color: new THREE.Color('#ff7a2a').multiplyScalar(2.2), transparent: true, opacity: .9})), 1.02, .27, -.15);
+const iron = new THREE.MeshStandardMaterial({color: '#2b2725', roughness: .55, metalness: .5, bumpMap: STONE, bumpScale: 3});
+const kettle = at(new THREE.Mesh(new THREE.SphereGeometry(.19, 32, 24), iron), 1.02, .6, -.35); kettle.scale.set(1, .78, 1);
+const spout = at(new THREE.Mesh(new THREE.CylinderGeometry(.018, .035, .17, 12), iron), .86, .64, -.35); spout.rotation.z = .9;
+const handle = at(new THREE.Mesh(new THREE.TorusGeometry(.15, .012, 8, 32, Math.PI), iron), 1.02, .7, -.35);
+at(new THREE.Mesh(new THREE.SphereGeometry(.025, 12, 8), iron), 1.02, .76, -.35);
+// incense in a little stone, two cushions, a ring of candles
+at(new THREE.Mesh(new THREE.CylinderGeometry(.09, .1, .07, 12), stoneMat), -1, .22, -.45);
+const incense = at(new THREE.Mesh(new THREE.CylinderGeometry(.004, .004, .42, 6), new THREE.MeshStandardMaterial({color: '#5a2b1a'})), -1, .45, -.45); incense.rotation.z = .12;
+at(new THREE.Mesh(new THREE.SphereGeometry(.012, 8, 6), new THREE.MeshBasicMaterial({color: new THREE.Color('#ff6a2a').multiplyScalar(4)})), -.975, .66, -.45);
+const velvet = new THREE.MeshStandardMaterial({color: '#1d1530', roughness: .9});
+[[0, 1], [-1.15, .7]].forEach(([x, z], k) => { const c = at(new THREE.Mesh(new THREE.BoxGeometry(.72, .12, .72), velvet), x, .25, z); c.rotation.y = k * .5; });
+for (let k = 0; k < 9; k++){ const a = k / 9 * Math.PI * 2 + .3, hgt = .18 + hash('tc' + k) * .14, x = Math.cos(a) * 2.3, z = Math.sin(a) * 2.3;
+  at(new THREE.Mesh(new THREE.CylinderGeometry(.05, .055, hgt, 10), new THREE.MeshStandardMaterial({color: '#efe4d2', roughness: .7})), x, .18 + hgt / 2, z);
+  const fl = at(new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 6), new THREE.MeshBasicMaterial({color: new THREE.Color('#ffd28a').multiplyScalar(4)})), x, .18 + hgt + .055, z); fl.scale.y = 1.8; flames.push(fl); }
+const teaLight = new THREE.PointLight('#ffb070', 5, 7, 1.7); teaLight.position.set(0, 1.4, .6); teaG.add(teaLight);
+blob(0, 0, 6, 6, .6, teaG);
+add(teaG, TEA.x, TEA.z, {name: 'the tea ritual', lh: 2.4, act: 'sit for tea', open: openTea, r: 3.4, front: 3.3});
+// inner internet: a social portal over the tea ritual, with its own water
+const innerG = new THREE.Group(), innerDisc = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 4.8), portalMat()); innerDisc.material.uniforms.uC.value.set('#6fd6c9'); innerDisc.position.y = 2.6;
+innerG.add(innerDisc, pool('#6fd6c9', 5)); innerG.userData.disc = innerDisc;
+add(innerG, TEA.x + .4, TEA.z - 4.4, {name: 'inner internet', lh: 5.4, act: 'enter inner internet', open: openInner, portal: innerG, front: 2.6, r: 2.6});
+const pond = new THREE.Mesh(new THREE.CircleGeometry(1.9, 72), water.material.clone()); pond.rotation.x = -Math.PI / 2; pond.position.set(TEA.x + 3.6, .03, TEA.z - 2.2); scene.add(pond);
+// the shadow portal: black fluid with dark red veins; near it the world goes dark
+const shadowMat = new THREE.ShaderMaterial({transparent: true, side: THREE.DoubleSide, depthWrite: false, uniforms: {uT: {value: 0}},
+  vertexShader: `varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader: `uniform float uT;varying vec2 vU;
+  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+  float fb(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<4;i++){v+=a*n(p);p=m*p;a*=.5;}return v;}
+  void main(){vec2 p=vU-.5;float t=uT*.05;
+    vec2 a=vec2(fb(p*2.2+vec2(0.,t)),fb(p*2.2+vec2(5.2,1.3)-t));float f=fb(p*2.2+4.*a);
+    float vein=pow(1.-abs(sin((f+length(a))*11.)),14.);                                   /* thin dark-red veins in black */
+    float r=length(p),e=.4+(fb(p*3.+vec2(-t*2.,t))-.5)*.2,m=smoothstep(e,e-.16,r);
+    vec3 col=vec3(.01,.004,.012)+vec3(.62,.06,.22)*vein*.8+vec3(.25,.05,.3)*smoothstep(.36,.5,r)*m*.6;
+    float g=fract(sin(dot(gl_FragCoord.xy+fract(uT*7.)*100.,vec2(12.9898,78.233)))*43758.5453);col+=(g-.5)*.04;
+    gl_FragColor=vec4(pow(max(col,0.),vec3(2.2))*1.4,m*.97);}`});
+const shadowG = new THREE.Group(), shadowDisc = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 5.6), shadowMat); shadowDisc.position.y = 2.9; shadowG.add(shadowDisc);
+const obs = new THREE.MeshPhysicalMaterial({color: '#0b080d', roughness: .12, metalness: .4, clearcoat: 1});
+[-1, 1].forEach(sd => { const pil = new THREE.Mesh(new THREE.BoxGeometry(.32, 6.2, .32), obs); pil.position.set(sd * 2.05, 3.1, 0); pil.rotation.y = sd * .2; shadowG.add(pil); });
+blob(0, 0, 5, 2.4, .85, shadowG);
+const shadowT = add(shadowG, -22, 4, {name: 'the shadow room', lh: 6.6, act: 'enter as a ghost', open: openShadow, front: 3, r: 4.2});
+let dark = 0, deep = false;
+// incense smoke and the kettle's steam, rising slowly
+const SMK = 80, smG = new THREE.BufferGeometry(), smP = new Float32Array(SMK * 3), smAge = new Float32Array(SMK);
+for (let k = 0; k < SMK; k++) smAge[k] = k / SMK;
+smG.setAttribute('position', new THREE.BufferAttribute(smP, 3));
+const smoke = new THREE.Points(smG, new THREE.PointsMaterial({map: glowTex, color: '#cfc4dd', size: .3, transparent: true, opacity: .2, depthWrite: false, blending: THREE.AdditiveBlending})); scene.add(smoke);
+const SMS = [new THREE.Vector3(TEA.x - .975, .68, TEA.z - .45), new THREE.Vector3(TEA.x + .86, .7, TEA.z - .35)];
+
 /* ---------- alien nature: glass stems with pink bulbs, like her renders ---------- */
 const stemMat = new THREE.MeshPhysicalMaterial({color: '#b9d3ff', roughness: .12, metalness: .15, clearcoat: 1, transparent: true, opacity: .55, emissive: '#16305e', emissiveIntensity: .55});
 const bulbMat = new THREE.MeshPhysicalMaterial({color: '#ffc2dc', roughness: .15, clearcoat: 1, transparent: true, opacity: .8, emissive: '#5a1d44', emissiveIntensity: .6});
@@ -694,6 +777,15 @@ function audio(){ if (S.ctx) return; const C = S.ctx = new (window.AudioContext 
   [392, 523.3, 659.3].forEach(f => { const o = C.createOscillator(); o.frequency.value = f; o.connect(S.tone); o.start(); });
   // the sub pulse of the bass room
   S.nb = nb; grooveInit(); setInterval(groove, 30);
+  { S.shd = C.createGain(); S.shd.gain.value = 0; S.shd.connect(S.out); const n2 = C.createBufferSource(), f2 = C.createBiquadFilter(); n2.buffer = nb; n2.loop = true; f2.type = 'lowpass'; f2.frequency.value = 160; const g2 = C.createGain(); g2.gain.value = .5; n2.connect(f2); f2.connect(g2); g2.connect(S.shd); n2.start();
+    [110, 116.54, 164.8].forEach((f, i) => { const o = C.createOscillator(), g = C.createGain(); o.type = i === 2 ? 'sine' : 'triangle'; o.frequency.value = f; g.gain.value = i === 2 ? .02 : .05; o.connect(g); g.connect(S.shd); o.start(); }); }
+  { const bl = C.sampleRate * 6, bb = C.createBuffer(1, bl, C.sampleRate), bd = bb.getChannelData(0); let lo = 0, pk = 0;
+    for (let i = 0; i < bl; i++){ lo = (lo + .02 * (Math.random() * 2 - 1)) / 1.02; bd[i] = lo; } const dl = bd[bl - 1] - bd[0]; for (let i = 0; i < bl; i++){ bd[i] -= dl * i / (bl - 1); pk = Math.max(pk, Math.abs(bd[i])); } for (let i = 0; i < bl; i++) bd[i] *= .5 / pk;
+    const bs = C.createBufferSource(), bf = C.createBiquadFilter(); bs.buffer = bb; bs.loop = true; bf.type = 'lowpass'; bf.frequency.value = 480;
+    S.tea = C.createGain(); S.tea.gain.value = 0; bs.connect(bf); bf.connect(S.tea); S.tea.connect(S.out); bs.start();
+    const bed = C.createGain(), bedF = C.createBiquadFilter(); bed.gain.value = .05; bedF.type = 'lowpass'; bedF.frequency.value = 900; bedF.Q.value = .3; bed.connect(bedF); bedF.connect(S.tea);
+    [73.42, 110, 146.83, 220].forEach((f, i) => { const o = C.createOscillator(), g = C.createGain(), l = C.createOscillator(), lg = C.createGain(); o.frequency.value = f; o.detune.value = (i - 1.5) * 4; g.gain.value = i === 3 ? .35 : .9;
+      l.frequency.value = .05 + i * .013; lg.gain.value = .4; l.connect(lg); lg.connect(g.gain); o.connect(g); g.connect(bed); o.start(); l.start(); }); }
   S.sub = C.createGain(); S.sub.gain.value = 0; const so = C.createOscillator(); so.frequency.value = 46; const sl = C.createOscillator(); sl.frequency.value = .9; const sd = C.createGain(); sd.gain.value = .5;
   const am = C.createGain(); am.gain.value = .5; sl.connect(sd); sd.connect(am.gain); so.connect(am); am.connect(S.sub); S.sub.connect(S.out); so.start(); sl.start(); }
 const G = {on: false, next: 0, step: 0, kicks: []}, BL = [55, 55, 49, 65.41];
@@ -714,6 +806,9 @@ function groove(){ if (!S.ctx) return; const C = S.ctx, spb = 60 / 124 / 4;
     if (st % 2 === 1 || st % 4 === 2) gNoise(t, 'highpass', 7500, .7, st % 4 === 2 ? .16 : .07, .05);
     if (st === 4 || st === 12) gNoise(t, 'bandpass', 1500, 1.2, .3, .16);
     G.next += spb; G.step++; } }
+function bowl(){ if (!S.ctx) return; const C = S.ctx, t = C.currentTime, g = C.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.06, t + .02); g.gain.exponentialRampToValueAtTime(.0005, t + 9); g.connect(S.tea);
+  [[293.7, 1], [293.7 * 2.71, .3], [293.7 * 5.17, .1]].forEach(([f, a]) => { const o = C.createOscillator(), og = C.createGain(), tr = C.createOscillator(), tg = C.createGain(); o.frequency.value = f; og.gain.value = a; tr.frequency.value = 3.1; tg.gain.value = 1.1;
+    tr.connect(tg); tg.connect(o.frequency); o.connect(og); og.connect(g); o.start(t); tr.start(t); o.stop(t + 9.3); tr.stop(t + 9.3); }); }
 const ramp = (g, v, t = .8) => { if (S.ctx && g) g.gain.setTargetAtTime(v, S.ctx.currentTime, t / 3); };
 $('#snd').onclick = () => { S.on = !S.on; $('#snd').textContent = S.on ? 'sound on' : 'sound off'; $('#snd').setAttribute('aria-pressed', S.on); if (S.out) ramp(S.out, S.on ? 1 : 0, .3); };
 
@@ -778,7 +873,7 @@ function openRadio(){
 }
 let artI = 0;
 function openArt(){ const paint = () => { $('#artv').style.backgroundImage = 'url(' + ART[artI] + ')'; $('#artn').textContent = (artI + 1) + ' / ' + ART.length; };
-  show('<h2 id="ptitle">her sketchbooks</h2><span class="k">drawings, layers, notes · black pages</span><div class="book"><div id="artv" role="img" aria-label="a page from her sketchbook"></div></div><div class="row" style="justify-content:space-between;align-items:center"><button class="btn ghost" id="artp">‹ page</button><span class="k" id="artn"></span><button class="btn ghost" id="artx">page ›</button></div><div class="row"><a class="btn" href="../about/#love">love is viral</a></div>');
+  show('<h2 id="ptitle">books & journals</h2><span class="k">her sketchbooks, drawings, layers, notes · and her cv</span><div class="book"><div id="artv" role="img" aria-label="a page from her sketchbook"></div></div><div class="row" style="justify-content:space-between;align-items:center"><button class="btn ghost" id="artp">‹ page</button><span class="k" id="artn"></span><button class="btn ghost" id="artx">page ›</button></div><div class="row"><a class="btn" href="../about/">her cv · the journal of her path</a><a class="btn ghost" href="../about/#love">love is viral</a></div>');
   paint(); $('#artp').onclick = () => { artI = (artI + ART.length - 1) % ART.length; paint(); }; $('#artx').onclick = () => { artI = (artI + 1) % ART.length; paint(); }; }
 function openWater(){ show('<h2 id="ptitle">the water</h2><p>discs drift under the surface. ' + (radioState.wet ? 'the radio is down there too, still playing, muffled.' : 'you could drop the radio in here and hear the shows under water.') + '</p><span class="k">more is coming: a disc for every release.</span>'); }
 function openField(){ const m = (D.mixes || []).find(m => m.title === 'warming') || (D.mixes || [])[0];
@@ -843,6 +938,16 @@ function openTV(){ show('<h2 id="ptitle">the tv</h2><span class="k">her visual w
 function openGlasses(){ show('<h2 id="ptitle">the glasses</h2><span class="k">a simulation inside the simulation</span><p>put them on and you fall into the sound space lab: draw sounds into a space, walk through it, and hear how the space shapes them.</p><div class="row"><button class="btn" id="gon">put them on</button></div>');
   $('#gon').onclick = () => { closePanel(); $('#dive').classList.add('on'); setTimeout(() => { location.href = '../lab/'; }, 1300); }; }
 addEventListener('pageshow', () => $('#dive').classList.remove('on'));
+function openTea(){ const pickT = ['entering the inner', 'warming', 'rhythms & rituals'], M = (D.mixes || []).filter(m => pickT.includes(m.title));
+  show('<h2 id="ptitle">the tea ritual</h2><span class="k">gaiwan · chaban · kintsugi cups · an iron kettle · incense</span><p>sit down. the water is warm. this corner holds her meditation and ambient selections.</p><div class="mixes">'
+    + M.map((m, i) => '<button class="mx" data-m="' + i + '" aria-pressed="' + (RP.url === m.link) + '"' + (m.cover ? ' style="--c:url(' + esc(m.cover) + ')"' : '') + '><b>' + esc(m.title) + '</b><small>' + esc(m.by || '') + '</small></button>').join('')
+    + '<button class="mx" data-m="quiet"><b>just sit</b><small>silence, brown noise, the bowl now and then</small></button></div><p class="k" style="margin-top:12px">her own playlist will rest here soon.</p>');
+  $('#pbody').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; if (b.dataset.m === 'quiet'){ radioStop(); DJ.decks.forEach(djStop); } else radioPlay(M[+b.dataset.m]);
+    $('#pbody').querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', x === b)); }; }
+function openInner(){ show('<h2 id="ptitle">inner internet</h2><span class="k">a social portal · tea, listening, rituals, drawing</span><p>tea ceremonies, listening sessions, rituals on creativity, drawing sessions. a place to build this project together: we collaborate, share and listen to each other.</p><p class="k">soon you enter with your own avatar, in her aesthetic.</p><div class="row"><a class="btn" href="https://innerinter.net" target="_blank" rel="noopener">innerinter.net ↗</a><button class="btn ghost" id="toTea">sit for tea</button></div>');
+  $('#toTea').onclick = () => { closePanel(); goTo(things.find(t => t.open === openTea)); }; }
+function openShadow(){ show('<h2 id="ptitle">the shadow room</h2><span class="k">shadow work · darkness · the bardo between</span><p>you enter as a ghost. this is where her dark releases, her shadow work and drawn spaces between dying and being born again will live.</p><p class="k">test version · the room behind this portal is being drawn.</p><div class="row"><button class="btn" id="deep">' + (deep ? 'come back to the light' : 'step into the dark') + '</button></div>');
+  $('#deep').onclick = () => { deep = !deep; $('#deep').textContent = deep ? 'come back to the light' : 'step into the dark'; ramp(S.shd, deep ? .5 : .28, 2); }; }
 function openGuitars(){ show('<h2 id="ptitle">the guitars</h2><span class="k">her ibanez bass · the black and red guitar</span><p>guitar records will rest here, the pieces she plays with strings.</p>'); }
 const PH = {
   hello: ['hi, it’s helleroid. welcome to my world.', 'you are the little light. what do you want to know?'],
@@ -932,6 +1037,10 @@ function frame(now){
   if (!rang){ cellG.rotation.z = (time % 2.8) < .8 ? Math.sin(time * 46) * .05 : 0; }   // the phone rings until you answer
   radioBlob.position.set(radio.position.x, .02, radio.position.z); radioBlob.material.opacity = radioState.wet ? 0 : .55;
   tvMat.uniforms.uT.value = time; { const ti = Math.floor(time / 5) % TVI.length; if (tvMat.uniforms.uA.value !== TVI[ti]) tvMat.uniforms.uA.value = TVI[ti]; }
+  if (zone === 'tea' && time > (S.nextBowl || 0)){ bowl(); S.nextBowl = time + 22 + Math.random() * 14; }
+  for (let k = 0; k < SMK; k++){ smAge[k] += dt / 7; if (smAge[k] > 1) smAge[k] -= 1; const a = smAge[k], src = SMS[k % 2], w = k * 1.7;
+    smP[k * 3] = src.x + Math.sin(a * 5 + w + time * .3) * .18 * a; smP[k * 3 + 1] = src.y + a * (k % 2 ? 1.3 : 2.8); smP[k * 3 + 2] = src.z + Math.cos(a * 4 + w) * .14 * a; }
+  smG.attributes.position.needsUpdate = true; ember.material.opacity = .75 + Math.sin(time * 3.3) * .15; teaLight.intensity = 4.6 + Math.sin(time * 6.1) * .4;
   layers.forEach((l, i) => { l.position.y = l.userData.y + Math.sin(time * .35 + i * 1.3) * .12; l.material.opacity = .34 + Math.sin(time * .5 + i) * .08; });
   flames.forEach((f, i) => { f.scale.y = 1.6 + Math.sin(time * 9 + i * 2) * .25; }); candleLight.intensity = 4.5 + Math.sin(time * 7) * .6;
   roomLight.intensity = 9 + Math.sin(time * .8) * 1.5 + (G.on ? pulse * 7 : 0); ringMat.opacity = .26 + Math.sin(time * .8) * .05;
@@ -951,13 +1060,15 @@ function frame(now){
   // what is near
   let best = null, bd = 1e9; things.forEach(t => { const d = Math.hypot(spirit.position.x - t.x, spirit.position.z - t.z); if (d < t.r && d < bd){ best = t; bd = d; } });
   if (best !== near){ near = best; if (near && openT !== near){ $('#prompt').innerHTML = '<b>▸</b> ' + esc(near.act); $('#prompt').classList.add('on'); } else $('#prompt').classList.remove('on'); }
-  const z = near === null ? '' : near.open === openRoom ? 'room' : near.open === openField ? 'field' : '';
-  if (z !== zone){ zone = z; G.on = zone === 'room'; ramp(G.out, G.on ? .55 : 0, G.on ? .5 : 1.6); ramp(S.sub, zone === 'room' ? .18 : 0, 1.5); ramp(S.pad, zone === 'field' ? .45 : 0, 2); if (S.padF) S.padF.frequency.setTargetAtTime(zone === 'field' ? 1500 : zone === 'room' ? 260 : 700, S.ctx.currentTime, .6); }
+  const z = near === null ? '' : near.open === openRoom ? 'room' : near.open === openField ? 'field' : near.open === openTea || near.open === openInner ? 'tea' : near.open === openShadow ? 'shadow' : '';
+  if (z !== zone){ zone = z; if (zone !== 'shadow') deep = false; ramp(S.shd, zone === 'shadow' ? (deep ? .5 : .28) : 0, 2.5); ramp(S.tea, zone === 'tea' ? .38 : 0, 2.5); if (zone === 'tea') S.nextBowl = time + 3; G.on = zone === 'room'; ramp(G.out, G.on ? .55 : 0, G.on ? .5 : 1.6); ramp(S.sub, zone === 'room' ? .18 : 0, 1.5); ramp(S.pad, zone === 'field' ? .45 : 0, 2); if (S.padF) S.padF.frequency.setTargetAtTime(zone === 'field' ? 1500 : zone === 'room' ? 260 : 700, S.ctx.currentTime, .6); }
   $('#where').textContent = near ? near.name : 'world';
   // blooms grow where you opened something; while a panel is open the world turns bluer
   things.forEach(t => { if (t.bloom){ const s = t.bloom.scale.x; t.bloom.scale.setScalar(s + ((t.grow ? 1 : .001) - s) * (1 - Math.pow(.25, dt))); t.bloom.rotation.y += dt * .05; } });
   blue += ((($('#panel').classList.contains('on')) ? 1 : 0) - blue) * (1 - Math.pow(.3, dt));
-  scene.fog.color.setRGB(.2 - blue * .09, .1 + blue * .07, .28 + blue * .1, THREE.SRGBColorSpace); scene.background.setRGB(.085 - blue * .03, .045 + blue * .03, .13 + blue * .07, THREE.SRGBColorSpace);
+  dark += ((zone === 'shadow' ? (deep ? 1 : .6) : 0) - dark) * (1 - Math.pow(.35, dt)); R.toneMappingExposure = 1 - dark * .55; halo.material.opacity *= 1 - dark * .6;
+  shadowMat.uniforms.uT.value = time; pond.material.uniforms.uT.value = time;
+  scene.fog.color.setRGB((.2 - blue * .09) * (1 - dark * .8), (.1 + blue * .07) * (1 - dark * .85), (.28 + blue * .1) * (1 - dark * .8), THREE.SRGBColorSpace); scene.background.setRGB((.085 - blue * .03) * (1 - dark * .8), (.045 + blue * .03) * (1 - dark * .85), (.13 + blue * .07) * (1 - dark * .8), THREE.SRGBColorSpace);
   // on a slow phone the glow steps back
   if (entered && !Q.has('hq') && bloom.enabled && ++perf.n > 30 && perf.n <= 150){ perf.t += dt; if (perf.n === 150 && perf.t / 120 > 1 / 26) bloom.enabled = false; }
   grain.uniforms.uT.value = time;
