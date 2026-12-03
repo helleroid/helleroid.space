@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>helleroid · about, path and work</title>
+<meta name="description" content="helleroid, anna heller kumarhii: multidisciplinary artist from chernihiv, based in berlin. path, releases, mixes, mentions and work.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jacquard+24&display=swap" rel="stylesheet">
+<style>
+/* VOICE   lowercase, quiet, present. her words first.
+   IDEA    a cv as a living map: fields of practice around the source, experiences as stars between them.
+           two ways to read it: the constellation (non-linear) and the path (in time). a slider grows it from childhood to now.
+   COLOUR  night, one light per field, lime as a spice. grain over everything.
+   TYPE    jacquard 24 for names, typewriter for field notes, helvetica for her words. */
+:root{color-scheme:dark;--night:#030305;--ink:#efe6dc;--dim:#a99c99;--lime:#e7f584;--violet:#c2a6ff;--rose:#ff8f7a;
+  --goth:"Jacquard 24","UnifrakturMaguntia",serif;--type:"Courier New",Courier,monospace;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;background:var(--night);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:hidden}
+a{color:var(--ink);text-underline-offset:3px;text-decoration-color:rgba(239,230,220,.35)}
+a:hover{text-decoration-color:var(--lime)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+:focus-visible{outline:1px dashed var(--lime);outline-offset:4px}
+#grain{position:fixed;inset:-50%;z-index:20;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain .9s steps(4) infinite}
+@keyframes grain{25%{transform:translate(3%,-2%)}50%{transform:translate(-2%,3%)}75%{transform:translate(2%,2%)}}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(5vw,18px)}
+.fn{font:12px/1.6 var(--type);letter-spacing:.12em;color:var(--dim)}
+.fn b{font-weight:400;color:var(--lime)}
+nav.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(5vw,18px);background:linear-gradient(var(--night) 60%,transparent)}
+nav.top a{font:13px var(--type);color:var(--dim);text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+nav.top .jump{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none}
+nav.top .jump a:hover{color:var(--ink)}
+#langs a{padding:0 3px;opacity:.55}#langs a[aria-current]{opacity:1;color:var(--lime)}
+/* hero */
+header.hero{position:relative;padding:4vh 0 10px;isolation:isolate;overflow-x:clip}
+.hero .thorn{position:absolute;left:50%;top:-4vh;width:min(120%,1000px);transform:translateX(-50%);opacity:.32;z-index:-1;pointer-events:none;filter:drop-shadow(0 0 18px rgba(120,130,255,.3))}
+.hero .logo{display:block;width:min(78%,520px);margin:0 auto -2%;filter:drop-shadow(0 14px 26px rgba(0,0,0,.6))}
+.hero .who{text-align:center;margin:0}
+.hero .roles{text-align:center;max-width:46ch;margin:10px auto 0}
+.statement{max-width:64ch;margin:46px auto 0;font-size:clamp(17px,1.9vw,20px);line-height:1.6}
+.statement p{margin:0 0 16px}
+.motto{text-align:center;font:italic clamp(18px,2.4vw,24px)/1.45 var(--type);color:#d9cfff;margin:34px auto 0;max-width:34ch}
+.approach{max-width:64ch;margin:26px auto 0;color:#cfc6d6;font-size:15px}
+h2{font:400 clamp(40px,6vw,68px)/1 var(--goth);margin:96px 0 6px;letter-spacing:.01em;background:linear-gradient(176deg,#fff,#e4e0f2 30%,#8d88a8 52%,#34304a 58%,#f6f3ff 63%,#b7b1d0 76%,#efeaff);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+h2+.fn{margin:0 0 22px}
+/* the map */
+.views{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+.views button,.chip{font:13px var(--type);border:1px solid rgba(239,230,220,.3);border-radius:999px;padding:9px 16px;min-height:40px}
+.views button[aria-pressed=true]{background:var(--lime);color:#0b0a0d;border-color:var(--lime)}
+#mapbox{position:relative;border-radius:22px;background:radial-gradient(60% 60% at 50% 50%,rgba(70,50,140,.22),transparent 70%),rgba(255,255,255,.015);box-shadow:inset 0 0 0 1px rgba(239,230,220,.08)}
+#map{display:block;width:100%;height:auto;touch-action:manipulation}
+#map .ln{fill:none;stroke-width:1;opacity:.28;transition:opacity .4s}
+#map .ln.on{opacity:.85;stroke-width:1.4}
+#map .fd text{font:15px var(--type);fill:var(--ink);letter-spacing:.06em;paint-order:stroke;stroke:rgba(3,3,5,.85);stroke-width:4px}
+#map .fd circle{transition:r .3s}
+#map .ex{cursor:pointer;transition:opacity .5s}
+#map .ex rect{transition:transform .3s}
+#map .ex.hid{opacity:0;pointer-events:none}
+#map .ex.dim,#map .ln.dim,#map .fd.dim{opacity:.12}
+#map .src text{font:400 24px var(--goth);fill:var(--lime)}
+#map.tall .fd text{font-size:23px}
+#map.tall .src text{font-size:34px}
+.grow{display:flex;align-items:center;gap:12px;margin:14px 0 0;flex-wrap:wrap}
+.grow input{flex:1;min-width:160px;accent-color:var(--lime);height:40px}
+.grow output{font:13px var(--type);color:var(--lime);min-width:9ch}
+#card{margin:16px 0 0;padding:18px 20px;border-radius:18px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(239,230,220,.12);min-height:92px}
+#card h3{font:400 30px/1.05 var(--goth);margin:4px 0 6px}
+#card p{margin:6px 0 0;color:#ddd4dc;max-width:62ch}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.chip{padding:4px 10px;min-height:0;font-size:11px}
+/* path view */
+#path{display:none}
+.mapview-path #path{display:block}.mapview-path #mapwrap{display:none}
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;margin:0 0 10px}
+.filters .chip{white-space:nowrap;min-height:34px;font-size:12px;flex:none}
+.filters .chip[aria-pressed=true]{color:#0b0a0d;background:var(--lime);border-color:var(--lime)}
+ol.path{list-style:none;margin:0;padding:0;position:relative}
+ol.path::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:1px;background:linear-gradient(var(--lime),rgba(194,166,255,.6),rgba(239,230,220,.1))}
+ol.path li{position:relative;padding:0 0 26px 34px}
+ol.path li::before{content:"";position:absolute;left:3px;top:8px;width:9px;height:9px;background:var(--c,#efe6dc);transform:rotate(45deg)}
+ol.path h3{font:400 clamp(24px,3vw,32px)/1.05 var(--goth);margin:2px 0 4px}
+ol.path p{margin:4px 0 0;max-width:62ch;color:#ddd4dc}
+ol.path li.off{display:none}
+/* lists */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.item{position:relative;display:block;padding:16px 18px 18px;border-radius:16px;text-decoration:none;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(239,230,220,.1);transition:background .3s,box-shadow .3s}
+a.item:hover{background:rgba(231,245,132,.06);box-shadow:inset 0 0 0 1px rgba(231,245,132,.4)}
+.item b{display:block;font:400 26px/1.05 var(--goth);margin:2px 0 6px;color:var(--ink)}
+.item i{display:block;font:normal 12px/1.5 var(--type);color:var(--dim)}
+.item .go{position:absolute;right:14px;top:12px;font:13px var(--type);color:var(--lime)}
+ul.lines{list-style:none;margin:0;padding:0}
+ul.lines li{border-top:1px solid rgba(239,230,220,.12)}
+ul.lines a,ul.lines .row{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:14px 2px;text-decoration:none}
+ul.lines b{font-weight:400;font-size:17px}
+ul.lines i{font:normal 12px/1.5 var(--type);color:var(--dim);text-align:right}
+.services .item{padding-top:18px}
+.services .item b{font-size:28px}
+.services .item span{display:block;color:#ddd4dc;font-size:15px}
+/* impressions */
+form.imp{display:grid;gap:10px;max-width:640px}
+form.imp input,form.imp textarea{font:16px var(--sans);color:var(--ink);background:rgba(255,255,255,.04);border:1px solid rgba(239,230,220,.2);border-radius:14px;padding:14px 16px}
+form.imp textarea{min-height:130px;resize:vertical}
+form.imp button,.btn{justify-self:start;font:14px var(--type);background:var(--lime);color:#0b0a0d;border-radius:999px;padding:12px 22px;min-height:46px;text-decoration:none;display:inline-flex;align-items:center}
+footer{margin:110px 0 0;padding:30px 0 60px;border-top:1px solid rgba(239,230,220,.12)}
+footer .links{display:flex;flex-wrap:wrap;gap:10px 22px;font:13px var(--type)}
+/* edit mode: everything with data-p can be typed into */
+body.editing [data-p]{outline:1px dashed rgba(231,245,132,.45);outline-offset:3px;border-radius:4px;cursor:text}
+body.editing [data-p]:focus{outline:1px solid var(--lime);background:rgba(231,245,132,.06)}
+.ed{display:none}
+body.editing .ed{display:inline-flex}
+.ed.add{margin:10px 0 0;font:12px var(--type);color:var(--lime);border:1px dashed rgba(231,245,132,.5);border-radius:999px;padding:8px 14px}
+.ed.del{position:absolute;right:8px;bottom:8px;font:12px var(--type);color:#ff8f7a;z-index:2}
+.ed.url{display:none;font:11px var(--type);color:var(--dim);margin-top:6px;word-break:break-all}
+body.editing .ed.url{display:block}
+#bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:30;display:none;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;width:min(96vw,760px);padding:10px 12px;border-radius:18px;background:rgba(14,12,22,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 0 1px rgba(231,245,132,.3);font:13px var(--type)}
+body.editing #bar{display:flex}
+#bar input{flex:1;min-width:150px;font:13px var(--type);color:var(--ink);background:rgba(255,255,255,.06);border:1px solid rgba(239,230,220,.2);border-radius:10px;padding:10px}
+#bar button{border:1px solid rgba(239,230,220,.3);border-radius:999px;padding:9px 14px}
+#bar button.save{background:var(--lime);color:#0b0a0d;border-color:var(--lime)}
+#bar .st{flex-basis:100%;text-align:center;color:var(--dim);font-size:12px}
+@media(max-width:640px){
+  nav.top .jump{display:none}
+  ul.lines a,ul.lines .row{flex-direction:column;gap:2px}
+  ul.lines i{text-align:left}
+}
+@media(prefers-reduced-motion:reduce){#grain{animation:none}html{scroll-behavior:auto}}
+</style>
+<script src="../lang.js"></script>
+<script src="../data/about.js"></script>
+</head>
+<body>
+<div id="grain" aria-hidden="true"></div>
+<nav class="top" aria-label="about">
+  <a href="../">← helleroid space</a>
+  <span class="jump"><a href="#map-h">path</a><a href="#releases">releases</a><a href="#mixes">mixes</a><a href="#mentions">mentions</a><a href="#work">work with me</a><a href="#impressions">impressions</a></span>
+  <span id="langs" class="fn"><a href="?lang=en" data-lang="en" lang="en">en</a> · <a href="?lang=uk" data-lang="uk" lang="uk" title="українською">ua</a></span>
+</nav>
+<main class="wrap">
+  <header class="hero">
+    <img class="thorn" src="../assets/mental-filter/thorn.webp" alt="" aria-hidden="true">
+    <h1 class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)" data-p="name"></h1>
+    <img class="logo" src="../assets/mental-filter/logo.webp" alt="helleroid, written in liquid chrome">
+    <p class="who fn"><span data-p="fullname"></span> · <span>origin</span> <b data-p="origin"></b> · <span>based</span> <b data-p="based"></b></p>
+    <p class="roles fn" data-p="roles"></p>
+  </header>
+  <section class="statement" id="statement" aria-label="statement"></section>
+  <p class="motto" data-p="motto"></p>
+  <p class="approach" data-p="approach"></p>
+
+  <h2 id="map-h">the path</h2>
+  <p class="fn">a non-linear map. the fields of my practice circle the source; every experience sits between the fields it touched. grow it from childhood to now, or read it in time.</p>
+  <div class="views" role="group" aria-label="how to read the path">
+    <button aria-pressed="true" data-view="map">✶ constellation</button>
+    <button aria-pressed="false" data-view="path">⟶ in time</button>
+  </div>
+  <div id="mapwrap">
+    <div id="mapbox"><svg id="map" viewBox="0 0 1000 720" role="img" aria-label="constellation of fields and experiences"></svg></div>
+    <div class="grow"><button class="chip" id="play" aria-label="watch the path grow">▶ grow</button><input type="range" id="yr" aria-label="time" step="0.01"><output id="yro"></output></div>
+    <div id="card" aria-live="polite"><p class="fn">tap a star to open an experience, or a field to see what grew from it.</p></div>
+  </div>
+  <div id="path"><div class="filters" id="filters"></div><ol class="path" id="pathlist"></ol><button class="ed add" data-add="entries">+ add an experience</button></div>
+
+  <h2 id="releases">releases</h2>
+  <p class="fn">music on bandcamp. tap to listen and buy.</p>
+  <div class="grid" id="list-releases"></div><button class="ed add" data-add="releases">+ add a release</button>
+
+  <h2 id="mixes">mixes & radio</h2>
+  <p class="fn">live sets, mixes and shows.</p>
+  <ul class="lines" id="list-mixes"></ul><button class="ed add" data-add="mixes">+ add a mix</button>
+
+  <h2 id="moving">moving image</h2>
+  <p class="fn">films, visualizers and visual work.</p>
+  <ul class="lines" id="list-moving"></ul><button class="ed add" data-add="moving">+ add a film</button>
+
+  <h2 id="mentions">mentions</h2>
+  <p class="fn">where helleroid was written about, announced or played.</p>
+  <ul class="lines" id="list-mentions"></ul><button class="ed add" data-add="mentions">+ add a mention</button>
+
+  <h2 id="work">work with me</h2>
+  <p class="fn">what i offer. write to me and we find the form together.</p>
+  <div class="grid services" id="list-services"></div><button class="ed add" data-add="services">+ add an offer</button>
+  <p style="margin-top:22px"><a class="btn" id="mailme" href="#">write to helleroid</a></p>
+
+  <h2 id="impressions">impressions</h2>
+  <p class="fn">this world is in process. leave your impression: about the music, the art, the space, or what you would like to learn from me.</p>
+  <form class="imp" id="imp">
+    <input name="name" placeholder="your name (optional)" autocomplete="name" aria-label="your name (optional)">
+    <textarea name="msg" required placeholder="your impression" aria-label="your impression"></textarea>
+    <button type="submit">send it to helleroid</button>
+  </form>
+
+  <footer>
+    <div class="links" id="flinks"></div>
+    <p class="fn" style="margin-top:20px">helleroid space · test version · this page is a living cv and portfolio</p>
+  </footer>
+</main>
+
+<div id="bar" role="region" aria-label="edit this page">
+  <span>editing · type into any dashed text</span>
+  <input id="key" type="password" placeholder="github key" aria-label="github key">
+  <button class="save" data-a="save">save to site</button><button data-a="download">download</button><button data-a="leave">leave</button>
+  <span class="st" id="st"></span>
+</div>
+
+<script>
+(() => {
+const D = window.HELLEROID_ABOUT, tr = window.tr || (s => s), UKR = window.LANG === 'uk', $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const EDIT = /[?&]edit\b/.test(location.search);
+const F = {}; D.fields.forEach(f => F[f.id] = f);
+const ext = u => /^https?:/.test(u || '');
+
+/* ---------- text with a path: in edit mode every one of these can be typed into ---------- */
+const T = (path, val, tag = 'span', cls = '') => '<' + tag + (cls ? ' class="' + cls + '"' : '') + ' data-p="' + path + '">' + esc(val) + '</' + tag + '>';
+const URL_ = (path, val) => '<span class="ed url" data-p="' + path + '">' + esc(val || 'paste a link here') + '</span>';
+const DEL = (list, i) => '<button class="ed del" data-del="' + list + '" data-i="' + i + '" aria-label="remove">× remove</button>';
+
+function fill(){
+  $$('[data-p]').forEach(el => { if (el.closest('#statement,#path,.grid,.lines,#card')) return; const v = get(el.dataset.p); if (v != null) el.textContent = v; });
+  $('#statement').innerHTML = D.statement.map((t, i) => T('statement.' + i, t, 'p')).join('');
+  // releases, services as cards; mixes, moving, mentions as lines
+  $('#list-releases').innerHTML = D.releases.map((r, i) => (EDIT ? '<div class="item">' : '<a class="item" href="' + esc(r.link) + '" target="_blank" rel="noopener">') + '<span class="go">↗</span>' + T('releases.' + i + '.when', r.when, 'i') + T('releases.' + i + '.title', r.title, 'b') + T('releases.' + i + '.kind', r.kind, 'i') + URL_('releases.' + i + '.link', r.link) + DEL('releases', i) + (EDIT ? '</div>' : '</a>')).join('');
+  ['mixes', 'moving', 'mentions'].forEach(k => {
+    $('#list-' + k).innerHTML = D[k].map((r, i) => '<li style="position:relative">' + (EDIT ? '<div class="row">' : '<a href="' + esc(r.link) + '" target="_blank" rel="noopener">') + T(k + '.' + i + '.title', r.title, 'b') + T(k + '.' + i + '.by', r.by, 'i') + (EDIT ? '</div>' + URL_(k + '.' + i + '.link', r.link) + DEL(k, i) : '</a>') + '</li>').join('');
+  });
+  $('#list-services').innerHTML = D.services.map((r, i) => '<div class="item">' + T('services.' + i + '.title', r.title, 'b') + T('services.' + i + '.text', r.text, 'span') + DEL('services', i) + '</div>').join('');
+  const c = D.contact || {}, links = [['instagram', c.instagram], ['bandcamp', 'https://helleroid.bandcamp.com'], ['soundcloud', 'https://soundcloud.com/helleroid'], ['youtube', 'https://www.youtube.com/watch?v=LB9fsqwkJIE'], ['all links', c.links], ['innerinter.net', 'https://innerinter.net']];
+  $('#flinks').innerHTML = links.filter(l => l[1]).map(l => '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + '</a>').join('');
+  pathView(); drawMap(); editable();
+}
+function get(p){ return p.split('.').reduce((o, k) => o == null ? o : o[k], D); }
+function set(p, v){ const ks = p.split('.'), last = ks.pop(), o = ks.reduce((o, k) => o[k], D); if (last === 'fields') v = v.split(/[,·]/).map(s => s.trim()).filter(s => F[s]); o[last] = v; }
+
+/* ---------- the path in time ---------- */
+let only = null;
+function pathView(){
+  const E = D.entries.map((e, i) => [e, i]).sort((a, b) => a[0].y - b[0].y);
+  $('#filters').innerHTML = '<button class="chip" data-f="" aria-pressed="' + !only + '">all</button>' + D.fields.map(f => '<button class="chip" data-f="' + f.id + '" aria-pressed="' + (only === f.id) + '" style="border-color:' + f.color + '66">' + esc(tr(f.label)) + '</button>').join('');
+  $('#pathlist').innerHTML = E.map(([e, i]) => '<li style="--c:' + (F[e.fields[0]] || {}).color + '" class="' + (only && !e.fields.includes(only) ? 'off' : '') + '">'
+    + '<span class="fn">' + T('entries.' + i + '.when', e.when) + ' · ' + T('entries.' + i + '.place', e.place) + '</span>'
+    + '<h3>' + (e.link && !EDIT ? '<a href="' + esc(e.link) + '"' + (ext(e.link) ? ' target="_blank" rel="noopener"' : '') + '>' + esc(e.title) + ' ↗</a>' : T('entries.' + i + '.title', e.title)) + '</h3>'
+    + (e.text || EDIT ? T('entries.' + i + '.text', e.text, 'p') : '')
+    + '<div class="chips">' + (EDIT ? T('entries.' + i + '.fields', e.fields.join(', '), 'span', 'chip') : e.fields.map(f => '<span class="chip" style="border-color:' + F[f].color + '88;color:' + F[f].color + '">' + esc(tr(F[f].label)) + '</span>').join('')) + '</div>'
+    + (EDIT ? '<span class="ed url">year for the order: </span>' + '<span class="ed url" data-p="entries.' + i + '.y">' + e.y + '</span>' + URL_('entries.' + i + '.link', e.link) + DEL('entries', i) : '') + '</li>').join('');
+}
+
+/* ---------- the constellation ---------- */
+let W = 1000, H = 720, CX = W / 2, CY = H / 2, RX = 380, RY = 270, TALL = false;
+let pos = [], ymin = 2000, ymax = 2027, cur = 2027, sel = null, fsel = null;
+const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 1000) / 1000; };
+function layout(){
+  TALL = ($('#mapbox').clientWidth || innerWidth) < 640;   // phones get a tall map with bigger words
+  if (TALL){ W = 600; H = 900; RX = 205; RY = 345; } else { W = 1000; H = 720; RX = 370; RY = 262; }
+  CX = W / 2; CY = H / 2; const svg = $('#map'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.classList.toggle('tall', TALL);
+  const n = D.fields.length;
+  D.fields.forEach((f, i) => { const a = -Math.PI / 2 + i / n * Math.PI * 2; f._x = CX + Math.cos(a) * RX; f._y = CY + Math.sin(a) * RY; });
+  pos = D.entries.map(e => { const fs = e.fields.map(id => F[id]).filter(Boolean); let x = 0, y = 0; fs.forEach(f => { x += f._x; y += f._y; }); x /= fs.length || 1; y /= fs.length || 1;
+    const pull = fs.length > 1 ? .8 : .64, j = hash(e.title) * 6.283, jr = TALL ? 40 : 34; return {x: CX + (x - CX) * pull + Math.cos(j) * jr, y: CY + (y - CY) * pull + Math.sin(j) * jr}; });
+  for (let it = 0; it < 90; it++) for (let a = 0; a < pos.length; a++) for (let b = a + 1; b < pos.length; b++){   // stars keep a little distance
+    const md = TALL ? 52 : 46, dx = pos[b].x - pos[a].x, dy = pos[b].y - pos[a].y, d = Math.hypot(dx, dy) || 1; if (d < md){ const k = (md - d) / d * .5; pos[a].x -= dx * k; pos[a].y -= dy * k; pos[b].x += dx * k; pos[b].y += dy * k; } }
+  pos.forEach(p => { p.x = Math.max(40, Math.min(W - 40, p.x)); p.y = Math.max(60, Math.min(H - 60, p.y)); });
+  ymin = Math.min(...D.entries.map(e => e.y)); ymax = Math.max(...D.entries.map(e => e.y));
+}
+function drawMap(){
+  layout();
+  let s = '<defs><radialGradient id="src"><stop offset="0" stop-color="#e7f584" stop-opacity=".9"/><stop offset=".3" stop-color="#c2a6ff" stop-opacity=".35"/><stop offset="1" stop-color="#c2a6ff" stop-opacity="0"/></radialGradient></defs>';
+  s += '<g class="src"><circle cx="' + CX + '" cy="' + CY + '" r="90" fill="url(#src)"><animate attributeName="r" values="80;100;80" dur="7s" repeatCount="indefinite"/></circle><text x="' + CX + '" y="' + (CY + 6) + '" text-anchor="middle">' + esc(tr('the source')) + '</text></g>';
+  D.entries.forEach((e, i) => e.fields.forEach(id => { const f = F[id]; if (!f) return; const p = pos[i], mx = (p.x + f._x) / 2 + (CY - (p.y + f._y) / 2) * .12, my = (p.y + f._y) / 2 + ((p.x + f._x) / 2 - CX) * .12;
+    s += '<path class="ln" data-e="' + i + '" data-f="' + id + '" stroke="' + f.color + '" d="M' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + 'Q' + mx.toFixed(1) + ' ' + my.toFixed(1) + ' ' + f._x.toFixed(1) + ' ' + f._y.toFixed(1) + '"/>'; }));
+  const fs = TALL ? 23 : 15;
+  D.fields.forEach(f => { const words = tr(f.label).split(/ (?=&)|, /).map((w, i, a) => i < a.length - 1 && !/&$/.test(w) && a[i + 1][0] !== '&' ? w + ',' : w), up = f._y < CY,
+      half = Math.max(...words.map(w => w.length)) * fs * .62 / 2 + 8, lx = Math.max(half, Math.min(W - half, f._x)), ly = up ? f._y - 16 - (words.length - 1) * fs * 1.15 : f._y + 16 + fs;
+    s += '<g class="fd" data-f="' + f.id + '" tabindex="0" role="button" aria-label="' + esc(tr(f.label)) + '"><circle cx="' + f._x.toFixed(1) + '" cy="' + f._y.toFixed(1) + '" r="' + (TALL ? 10 : 7) + '" fill="' + f.color + '" style="filter:drop-shadow(0 0 8px ' + f.color + ')"/><text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle">'
+      + words.map((w, i) => '<tspan x="' + lx.toFixed(1) + '" dy="' + (i ? fs * 1.15 : 0) + '">' + esc(w) + '</tspan>').join('') + '</text></g>'; });
+  const st = TALL ? 8 : 5;
+  D.entries.forEach((e, i) => { const p = pos[i], c = (F[e.fields[0]] || {}).color || '#efe6dc';
+    s += '<g class="ex" data-e="' + i + '" tabindex="0" role="button" aria-label="' + esc(e.when + ': ' + e.title) + '"><circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (TALL ? 24 : 16) + '" fill="transparent"/><rect x="' + (p.x - st).toFixed(1) + '" y="' + (p.y - st).toFixed(1) + '" width="' + 2 * st + '" height="' + 2 * st + '" fill="' + c + '" transform="rotate(45 ' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ')" style="filter:drop-shadow(0 0 6px ' + c + ')"/></g>'; });
+  $('#map').innerHTML = s;
+  const yr = $('#yr'); yr.min = ymin; yr.max = ymax; if (!yr.dataset.touched) yr.value = ymax; cur = +yr.value; showYear();
+}
+function showYear(){
+  const vis = i => D.entries[i].y <= cur + .001;
+  $$('#map .ex').forEach(g => g.classList.toggle('hid', !vis(+g.dataset.e)));
+  $$('#map .ln').forEach(l => l.style.display = vis(+l.dataset.e) ? '' : 'none');
+  const last = D.entries.filter(e => e.y <= cur + .001).sort((a, b) => b.y - a.y)[0];
+  $('#yro').textContent = last ? last.when : '';
+  mark();
+}
+function mark(){
+  $$('#map .ln').forEach(l => { const on = (sel != null && +l.dataset.e === sel) || (fsel && l.dataset.f === fsel); l.classList.toggle('on', on); l.classList.toggle('dim', (sel != null || fsel) && !on); });
+  $$('#map .ex').forEach(g => { const e = D.entries[+g.dataset.e]; g.classList.toggle('dim', !!fsel && !e.fields.includes(fsel)); });
+  $$('#map .fd').forEach(g => g.classList.toggle('dim', sel != null && !D.entries[sel].fields.includes(g.dataset.f)));
+}
+function card(i){
+  const e = D.entries[i]; sel = i; fsel = null; mark();
+  $('#card').innerHTML = '<span class="fn">' + esc(e.when) + ' · ' + esc(e.place) + '</span><h3>' + esc(e.title) + '</h3>' + (e.text ? '<p>' + esc(e.text) + '</p>' : '')
+    + '<div class="chips">' + e.fields.map(f => '<span class="chip" style="border-color:' + F[f].color + '88;color:' + F[f].color + '">' + esc(tr(F[f].label)) + '</span>').join('') + (e.link ? '<a class="chip" style="border-color:#e7f584;color:#e7f584;text-decoration:none" href="' + esc(e.link) + '"' + (ext(e.link) ? ' target="_blank" rel="noopener"' : '') + '>' + esc(tr('open')) + ' ↗</a>' : '') + '</div>';
+}
+function fieldCard(id){
+  sel = null; fsel = fsel === id ? null : id; mark(); if (!fsel){ $('#card').innerHTML = '<p class="fn">' + esc(tr('tap a star to open an experience, or a field to see what grew from it.')) + '</p>'; return; }
+  const es = D.entries.filter(e => e.fields.includes(id)).sort((a, b) => a.y - b.y);
+  $('#card').innerHTML = '<span class="fn">' + esc(tr('field')) + ' · ' + es.length + '</span><h3 style="color:' + F[id].color + '">' + esc(tr(F[id].label)) + '</h3><p>' + es.map(e => esc(e.when) + ' · ' + esc(e.title)).join('<br>') + '</p>';
+}
+$('#map').addEventListener('click', e => { const g = e.target.closest('.ex'); if (g) return card(+g.dataset.e); const f = e.target.closest('.fd'); if (f) return fieldCard(f.dataset.f); });
+$('#map').addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const g = e.target.closest('.ex,.fd'); if (!g) return; e.preventDefault(); g.dataset.e != null ? card(+g.dataset.e) : fieldCard(g.dataset.f); });
+$('#yr').addEventListener('input', () => { $('#yr').dataset.touched = 1; cur = +$('#yr').value; showYear(); });
+let growing = 0;
+$('#play').onclick = () => {   // grow the constellation from childhood to now
+  if (growing){ cancelAnimationFrame(growing); growing = 0; $('#play').textContent = '▶ ' + tr('grow'); return; }
+  const t0 = performance.now(), dur = 14000; $('#play').textContent = '■ ' + tr('stop'); $('#yr').dataset.touched = 1;
+  const step = now => { const k = Math.min(1, (now - t0) / dur), e = k * k * (3 - 2 * k); cur = ymin + (ymax - ymin) * e; $('#yr').value = cur; showYear();
+    if (k < 1) growing = requestAnimationFrame(step); else { growing = 0; $('#play').textContent = '▶ ' + tr('grow'); } };
+  cur = ymin; growing = requestAnimationFrame(step);
+};
+document.querySelector('.views').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b) return; $$('.views button').forEach(x => x.setAttribute('aria-pressed', x === b)); document.body.classList.toggle('mapview-path', b.dataset.view === 'path'); });
+$('#filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; only = b.dataset.f || null; pathView(); editable(); });
+
+/* ---------- write to her, leave an impression ---------- */
+const mail = () => (D.contact && D.contact.email) || '';
+$('#mailme').onclick = e => { e.preventDefault(); location.href = 'mailto:' + mail() + '?subject=' + encodeURIComponent('hello from helleroid.space'); };
+$('#imp').onsubmit = e => { e.preventDefault(); const f = e.target, name = f.name.value.trim(), msg = f.msg.value.trim(); if (!msg) return;
+  location.href = 'mailto:' + mail() + '?subject=' + encodeURIComponent('an impression from helleroid.space' + (name ? ' · ' + name : '')) + '&body=' + encodeURIComponent(msg); };
+
+/* ---------- language switch ---------- */
+$$('#langs a').forEach(a => { if (a.dataset.lang === (UKR ? 'uk' : 'en')) a.setAttribute('aria-current', 'true'); a.onclick = e => { e.preventDefault(); if (!a.hasAttribute('aria-current')) window.setLang ? setLang(a.dataset.lang) : (location.href = a.href); }; });
+
+/* ---------- edit right on the page, save to the live site ---------- */
+function editable(){ if (!EDIT) return; $$('[data-p]').forEach(el => { el.contentEditable = 'true'; el.spellcheck = false; }); }
+if (EDIT){
+  document.body.classList.add('editing');
+  try { $('#key').value = localStorage.getItem('hs_gh_key') || ''; } catch (e) {}
+  document.addEventListener('input', e => { const el = e.target.closest && e.target.closest('[data-p]'); if (!el) return; let v = el.innerText.replace(/\s+\n/g, '\n').trim(); if (el.dataset.p.endsWith('.y')) v = parseFloat(v) || 0; set(el.dataset.p, v); dirty = true; st('changed · not saved yet'); });
+  document.addEventListener('focusout', e => { if (e.target.closest && e.target.closest('[data-p$=".fields"],[data-p$=".y"]')){ fill(); } });
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-add]'); if (a){ const k = a.dataset.add, t = {entries: {y: 2027, when: 'now', title: 'new', place: '', fields: ['music'], text: '', link: ''}, releases: {title: 'new release', kind: '', when: '', link: ''}, services: {title: 'new offer', text: ''}}[k] || {title: 'new', by: '', link: ''};
+      D[k].push(t); dirty = true; fill(); st('added · type into it, then save'); return; }
+    const d = e.target.closest('[data-del]'); if (d){ D[d.dataset.del].splice(+d.dataset.i, 1); dirty = true; fill(); st('removed · save to make it final'); }
+  });
+  $('#bar').addEventListener('click', async e => { const b = e.target.closest('[data-a]'); if (!b) return;
+    if (b.dataset.a === 'leave'){ if (!dirty || confirm('leave without saving?')) location.href = location.pathname; }
+    if (b.dataset.a === 'download'){ const u = URL.createObjectURL(new Blob([text()], {type:'text/javascript'})), l = document.createElement('a'); l.href = u; l.download = 'about.js'; l.click(); }
+    if (b.dataset.a === 'save') save();
+  });
+  addEventListener('beforeunload', e => { if (dirty){ e.preventDefault(); e.returnValue = ''; } });
+}
+let dirty = false;
+const st = t => { const s = $('#st'); if (s) s.textContent = t; };
+const HEAD = '/* helleroid.space · about, cv and portfolio\n   this file is the content of helleroid.space/about.\n   you can change it right on the page: open helleroid.space/about/?edit, change the text, press "save to site".\n   fields are the parts of the practice; every entry on the path names the fields it touches. */\n';
+const text = () => HEAD + 'window.HELLEROID_ABOUT = ' + JSON.stringify(D, (k, v) => k.startsWith('_') ? undefined : v, 2) + ';\n';
+async function save(){
+  const key = $('#key').value.trim(); if (!key){ st('paste your github key first (the same one as in the control panel)'); return; }
+  try { localStorage.setItem('hs_gh_key', key); } catch (e) {}
+  const API = 'https://api.github.com/repos/helleroid/helleroid.space/contents/data/about.js', h = {Authorization: 'Bearer ' + key, Accept: 'application/vnd.github+json'};
+  try {
+    st('saving…');
+    const cur = await fetch(API + '?ref=main', {headers: h}); if (!cur.ok) throw new Error(cur.status === 401 ? 'github does not accept this key' : 'this key cannot read helleroid.space');
+    const sha = (await cur.json()).sha, body = btoa(unescape(encodeURIComponent(text())));
+    const r = await fetch(API, {method: 'PUT', headers: h, body: JSON.stringify({message: 'about page: edited on the site', content: body, sha, branch: 'main'})});
+    if (!r.ok) throw new Error(r.status === 403 || r.status === 404 ? 'this key cannot write to helleroid.space (it needs contents: read and write)' : 'github said ' + r.status);
+    dirty = false; st('saved. live on helleroid.space in about a minute.');
+  } catch (err){ st('not saved: ' + err.message); }
+}
+fill();
+let rt = 0, lastTall = TALL; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { const t = ($('#mapbox').clientWidth || innerWidth) < 640; if (t !== lastTall){ lastTall = t; drawMap(); mark(); } }, 200); });
+})();
+</script>
+</body>
+</html>
