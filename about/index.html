@@ -116,7 +116,7 @@ header.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1
 #map text{font-family:var(--bast)}
 #map .fd text{fill:var(--ink);paint-order:stroke;stroke:rgba(8,6,12,.9);stroke-width:5px}
 #map .fd .fb{fill:none;stroke:var(--ink);stroke-width:.8;opacity:.28}
-#map .ex rect{fill-opacity:.38;stroke:#fff;stroke-opacity:.4;stroke-width:.8}
+#map .ex .blk{fill-opacity:.85;stroke:#fff;stroke-opacity:.85;stroke-width:1.2;filter:drop-shadow(0 0 3px rgba(255,95,214,.45))}
 #map .fd text{opacity:.85}
 #map .fd,#map .ex{cursor:pointer;transition:opacity .5s}
 #map .ex.hid{opacity:0;pointer-events:none}
@@ -504,6 +504,9 @@ function drawMap(){
   let asc = ''; for (let i = 0; i < 110; i++){ const a = hash('a' + i) * 6.283, r = orbR + 10 + Math.pow(hash('r' + i), .7) * (TALL ? 150 : 140);   // ascii dust around the source
     asc += '<text class="ascii" font-size="' + (TALL ? 12 : 9) + '" x="' + (CX + Math.cos(a) * r * (TALL ? .95 : 1.45)).toFixed(0) + '" y="' + (CY + Math.sin(a) * r * (TALL ? 1.5 : 1)).toFixed(0) + '">' + '.:-=+*#%@'[Math.floor(hash('c' + i) * 9)] + '</text>'; }
   s += '<g aria-hidden="true">' + asc + '</g>';
+  s += '<defs><pattern id="stripe" width="3" height="8" patternUnits="userSpaceOnUse"><rect width="3" height="8" fill="#8a2cff"/><rect width="1.4" height="8" fill="#ff5fd6"/></pattern></defs>';
+  let blk = ''; for (let i = 0; i < 46; i++){ const bw = 20 + hash('bw' + i) * 90, bh = 14 + hash('bh' + i) * 60; blk += '<rect x="' + (hash('bx' + i) * (W - bw)).toFixed(0) + '" y="' + (hash('by' + i) * (H - bh)).toFixed(0) + '" width="' + bw.toFixed(0) + '" height="' + bh.toFixed(0) + '" rx="3"/>'; }
+  s += '<g aria-hidden="true" fill="none" stroke="#fff" stroke-opacity=".05">' + blk + '</g>';
   s += '<g aria-hidden="true" class="hudt" font-size="' + hs + '"><text x="14" y="' + (hs + 10) + '">scan.01 · path · non-linear</text><text x="14" y="' + (hs * 2.4 + 10) + '" fill-opacity=".55">fields ' + D.fields.length + ' · experiences ' + D.entries.length + '</text>'
     + '<text x="' + (W - 14) + '" y="' + (H - 14) + '" text-anchor="end" fill-opacity=".55">' + Math.floor(ymin) + ' → ' + Math.floor(ymax) + '</text></g>';
   D.entries.forEach((e, i) => e.fields.forEach(id => { const f = F[id]; if (!f) return; const p = pos[i], mx = (p.x + f._x) / 2 + (CY - (p.y + f._y) / 2) * .12, my = (p.y + f._y) / 2 + ((p.x + f._x) / 2 - CX) * .12;
@@ -517,9 +520,9 @@ function drawMap(){
     s += '<g class="fd" data-f="' + f.id + '" tabindex="0" role="button" aria-label="' + esc(tr(f.label)) + '"><rect class="fb" x="' + (f._x - bs / 2).toFixed(1) + '" y="' + (f._y - bs / 2).toFixed(1) + '" width="' + bs + '" height="' + bs + '"/><rect x="' + (f._x - 4).toFixed(1) + '" y="' + (f._y - 4).toFixed(1) + '" width="8" height="8" fill="' + f.color + '" fill-opacity=".55"/>'
       + '<text x="' + tx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + anc + '" font-size="' + fs + '">' + words.map((w, i) => '<tspan x="' + tx.toFixed(1) + '" dy="' + (i ? fs * 1.15 : 0) + '">' + esc(w) + '</tspan>').join('') + '</text>'
       + '<text x="' + (f._x + bs / 2 + 5).toFixed(1) + '" y="' + (f._y + hs * .32).toFixed(1) + '" font-size="' + (fs * .8) + '" fill="' + f.color + '">' + pad(fi + 1) + '</text></g>'; });
-  const st = TALL ? 6 : 4;
-  D.entries.forEach((e, i) => { const p = pos[i], c = (F[e.fields[0]] || {}).color || '#efe6dc';
-    s += '<g class="ex" data-e="' + i + '" tabindex="0" role="button" aria-label="' + esc(e.when + ': ' + e.title) + '"><circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (TALL ? 24 : 16) + '" fill="transparent"/><rect x="' + (p.x - st).toFixed(1) + '" y="' + (p.y - st).toFixed(1) + '" width="' + 2 * st + '" height="' + 2 * st + '" fill="' + c + '"/></g>'; });
+  const k = TALL ? 1.45 : 1;
+  D.entries.forEach((e, i) => { const p = pos[i], r = hash('w' + e.title), thin = r < .18, bw = (thin ? 3 : 7 + r * 10) * k, bh = (thin ? 10 + r * 30 : 7 + hash('h' + e.title) * 10) * k;
+    s += '<g class="ex" data-e="' + i + '" tabindex="0" role="button" aria-label="' + esc(e.when + ': ' + e.title) + '"><circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (TALL ? 24 : 16) + '" fill="transparent"/><rect class="blk" x="' + (p.x - bw / 2).toFixed(1) + '" y="' + (p.y - bh / 2).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="1.5" fill="url(#stripe)"/></g>'; });
   s += '<path id="thread" fill="none" stroke="#e7f584" stroke-opacity=".16" stroke-width="1" stroke-dasharray="2 5" aria-hidden="true"/><circle id="head" r="' + (TALL ? 14 : 10) + '" fill="none" stroke="#e7f584" stroke-opacity=".6" stroke-width="1" aria-hidden="true"/>';
   s += '<g id="sel" aria-hidden="true"></g>';
   $('#map').innerHTML = s;
