@@ -59,10 +59,18 @@ a{color:var(--ink)}
 #panel.dev,#panel.crt{-webkit-backdrop-filter:none;backdrop-filter:none}
 #panel.dev{background:none;border:0;padding:0;width:auto;max-height:none;overflow:visible;bottom:calc(10px + env(safe-area-inset-bottom))}
 #panel.dev .x,#panel.crt .x{right:-6px;top:-8px;z-index:3;border-radius:50%;background:rgba(10,6,16,.72);border:1px solid var(--edge);min-height:36px;min-width:36px;font-size:15px}
+.cell{transform:perspective(1100px) rotateX(6deg) rotateY(-8deg);transform-style:preserve-3d}
 .cell{position:relative;width:18em;padding:1.1em 0 1.5em;font-size:min(4.3vw,16.6px,2.25vh);border-radius:5em 5em 4.2em 4.2em / 6.6em 6.6em 5.2em 5.2em;
   background:radial-gradient(120% 55% at 28% 8%,rgba(255,255,255,.3),transparent 46%),linear-gradient(165deg,rgba(178,154,255,.74),rgba(120,94,224,.64) 48%,rgba(84,60,186,.8));
   box-shadow:inset 0 0 0 .12em rgba(236,230,255,.55),inset .5em 0 1.2em rgba(255,255,255,.16),inset -.6em 0 1.4em rgba(30,10,80,.45),0 1.2em 3em rgba(0,0,0,.6),0 0 2.6em rgba(150,120,255,.32);
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.cell{box-shadow:inset 0 0 0 .12em rgba(236,230,255,.5),inset .55em .3em 1.1em rgba(255,255,255,.2),inset -.7em -.5em 1.4em rgba(24,8,70,.55),
+  .18em .2em 0 #6b55c4,.34em .38em 0 #5a46ac,.5em .56em 0 #4a3892,.66em .74em 0 #3a2b76,.82em .92em 0 #2c205c,1.2em 1.6em 2.4em rgba(0,0,0,.65),0 0 2.6em rgba(150,120,255,.28) !important;
+  -webkit-backdrop-filter:none !important;backdrop-filter:none !important;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 55% at 26% 6%,rgba(255,255,255,.32),transparent 44%),repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 1px,transparent 1px 7px),
+    linear-gradient(165deg,rgba(172,148,252,.9),rgba(118,92,222,.86) 48%,rgba(80,58,182,.92)) !important}
+.cell .seam{position:absolute;inset:.45em;border-radius:inherit;border:1px solid rgba(20,8,60,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);pointer-events:none}
 .cell::before{content:'';position:absolute;inset:5% 13% 44%;border-radius:2.4em;pointer-events:none;opacity:.7;
   background:repeating-linear-gradient(90deg,rgba(36,16,90,.16) 0 1px,transparent 1px 9px),repeating-linear-gradient(0deg,rgba(36,16,90,.12) 0 1px,transparent 1px 13px)}
 .cell::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at 15% 20%,rgba(20,8,50,.55) 0 .18em,transparent .22em),radial-gradient(circle at 85% 20%,rgba(20,8,50,.55) 0 .18em,transparent .22em),radial-gradient(circle at 14% 88%,rgba(20,8,50,.55) 0 .18em,transparent .22em),radial-gradient(circle at 86% 88%,rgba(20,8,50,.55) 0 .18em,transparent .22em)}
@@ -77,25 +85,36 @@ a{color:var(--ink)}
 .lcd .sig,.lcd .bat{position:absolute;top:.5em;width:.32em;height:5.4em;background:repeating-linear-gradient(0deg,#1b2410 0 .22em,transparent .22em .42em)}
 .lcd .sig{left:.35em}.lcd .bat{right:.35em}
 .lcd img{display:block;width:78%;margin-left:auto!important;margin-right:auto!important;image-rendering:pixelated;image-rendering:crisp-edges;margin:.1em 0 .2em}
+.lcd .win{display:flex;justify-content:space-between;align-items:center;margin:0 -.15em .25em;padding:.05em .3em;background:#1b2410;color:#c3d168;font:400 .78em 'Silkscreen',monospace;letter-spacing:.03em}
+.lcd .win i{font-style:normal;letter-spacing:.2em}
+.lcd .tick{overflow:hidden;white-space:nowrap;border-top:2px solid #1b2410;margin-top:.4em;padding-top:.1em;font-size:.9em}
+.lcd .tick span{display:inline-block;padding-left:100%;animation:tick 16s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+.lcd .new{font:400 .62em 'Silkscreen',monospace;background:#1b2410;color:#c3d168;padding:0 .2em;margin-left:.3em;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
 .lcd .who{font:400 .9em 'Silkscreen',monospace;letter-spacing:.02em;border-bottom:2px solid #1b2410;padding-bottom:.1em;margin-bottom:.25em}
 .lcd .msg{margin:.15em 0;opacity:0;transition:opacity .25s steps(2)}
 .lcd .msg.on{opacity:1}
 .lcd ol{list-style:none;margin:.35em 0 0;padding:0}
 .lcd ol.menu{border-top:2px dotted #1b2410;padding-top:.2em}
-.lcd ol button,.lcd .lk{display:block;width:100%;text-align:left;font:inherit;color:inherit;padding:.05em .1em;min-height:1.6em;text-decoration:none}
+.lcd ol button,.lcd .lk{display:block;width:100%;margin:.18em 0;background:#cfdb7a;box-shadow:inset 2px 2px 0 #e9f2a8,inset -2px -2px 0 #6f7a2a,0 0 0 1px #1b2410;text-align:left;font:inherit;color:inherit;padding:.05em .1em;min-height:1.6em;text-decoration:none}
 .lcd ol button:hover,.lcd ol button:focus-visible,.lcd .lk:hover{background:#1b2410;color:#c3d168;outline:0}
+.lcd ol button:active{box-shadow:inset -2px -2px 0 #e9f2a8,inset 2px 2px 0 #6f7a2a,0 0 0 1px #1b2410}
+.lcd .lk{text-decoration:underline}
 .nav{position:relative;display:flex;justify-content:space-between;align-items:center;margin:-.95em 1.9em .5em}
 .nav button{width:2.6em;height:1.7em;border-radius:40%;background:linear-gradient(#e6e2ee,#b2adc2);color:#3fb7b0;font:700 1.1em/1 'VT323',monospace;box-shadow:0 .1em .25em rgba(0,0,0,.35)}
 .nav span{width:4.6em;height:1.5em;border-radius:50%;background:linear-gradient(#ebe8f3,#b5b0c4);box-shadow:0 .1em .3em rgba(0,0,0,.35);position:relative}
 .nav span::after{content:'';position:absolute;left:30%;right:30%;top:45%;height:.18em;border-radius:.1em;background:#3fb7b0}
 .pad{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:.5em 1em;margin:0 2em;padding-top:.3em}
 .pad .fl{position:absolute;left:-1.2em;right:-1.2em;bottom:-1.2em;height:8.4em;width:calc(100% + 2.4em);pointer-events:none;z-index:0;opacity:.92}
-.pad button{position:relative;z-index:1;height:2.15em;border-radius:50%;background:linear-gradient(170deg,rgba(225,222,234,.94),rgba(166,160,184,.9));box-shadow:0 .12em .25em rgba(20,6,50,.45),inset 0 1px 0 rgba(255,255,255,.7);
+.pad button{position:relative;z-index:1;height:2.15em;transition:transform .08s;border-radius:50%;background:linear-gradient(170deg,rgba(225,222,234,.94),rgba(166,160,184,.9));box-shadow:0 .12em .25em rgba(20,6,50,.45),inset 0 1px 0 rgba(255,255,255,.7);
   display:flex;align-items:center;justify-content:center;gap:.25em;color:#8fd65a;text-shadow:0 1px 0 rgba(40,60,10,.35)}
 .pad button b{font:400 1.45em/1 'VT323',monospace}
 .pad button small{font:400 .82em/1 'VT323',monospace;color:#5f9a2c}
 .pad button[aria-hidden=true]{opacity:.8;cursor:default}
 .pad button:not([aria-hidden=true]):hover{filter:brightness(1.08)}
+.pad button{box-shadow:0 .22em 0 #6f6888,0 .34em .5em rgba(10,0,40,.55),inset 0 1px 0 rgba(255,255,255,.8),inset 0 -.15em .2em rgba(60,40,110,.25) !important}
+.pad button:active{transform:translateY(.18em);box-shadow:0 .04em 0 #6f6888,0 .1em .2em rgba(10,0,40,.5) !important}
 /* the recorder folder: blue phosphor on a crt */
 #panel.crt{background:#03060c;border:1px solid rgba(150,200,255,.55);border-radius:6px;box-shadow:0 0 0 4px rgba(10,20,40,.85),0 0 40px rgba(80,150,255,.25),inset 0 0 60px rgba(60,130,255,.12);
   color:#cfe8ff;font:400 20px/1.15 'VT323',monospace;text-transform:uppercase;text-shadow:0 0 6px rgba(90,170,255,.9)}
@@ -141,11 +160,11 @@ a{color:var(--ink)}
 #dive{position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;transform:scale(.15);transition:opacity 1.2s,transform 1.3s cubic-bezier(.6,0,.3,1);
   background:radial-gradient(circle at 50% 50%,#fff 0,#ffd6ef 8%,#ff7fd0 20%,#7a5cff 42%,#1d0a3a 62%,#0a0510 78%)}
 #dive.on{opacity:1;transform:scale(3.2)}
-#stick{position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));z-index:8;width:118px;height:118px;border-radius:50%;display:none;touch-action:none;
+#stick{position:fixed;left:calc(96px + env(safe-area-inset-left));bottom:calc(96px + env(safe-area-inset-bottom));z-index:8;width:118px;height:118px;border-radius:50%;display:none;touch-action:none;
   background:radial-gradient(circle,rgba(255,255,255,.07),rgba(255,255,255,.02) 62%,transparent 71%);border:1px solid var(--edge);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:rgba(243,236,244,.2);border:1px solid rgba(255,255,255,.38);box-shadow:0 0 18px rgba(255,140,215,.4);pointer-events:none}
 .touch #stick{display:block}
-.touch #hint{bottom:calc(150px + env(safe-area-inset-bottom))}
+.touch #hint{bottom:calc(232px + env(safe-area-inset-bottom))}
 .touch #prompt{left:auto;right:calc(14px + env(safe-area-inset-right));transform:none}
 #panel.on ~ #stick{display:none}
 #coach{position:fixed;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,430px);padding:20px 22px}
@@ -311,6 +330,7 @@ const NAMES = {
   'the tea ritual': ['чайний ритуал', 'das teeritual', '茶の儀式', '茶道', '차 의식', 'el ritual del té'],
   'inner internet': ['внутрішній інтернет', 'inneres internet', '内なるインターネット', '内在互联网', '내면의 인터넷', 'internet intérieur'],
   'the shadow room': ['кімната тіні', 'der schattenraum', '影の部屋', '影之室', '그림자 방', 'la stanza dell’ombra'],
+  'her ceramics': ['її кераміка', 'ihre keramik', '彼女の陶器', '她的陶瓷', '그녀의 도자기', 'ses céramiques'],
   'tuning forks': ['камертони', 'stimmgabeln', '音叉', '音叉', '소리굽쇠', 'diapasons']};
 const GLY = '▓▒░█<>/\\|#%&@01アカサ҉жψ⟁∷';
 const holoDraw = (L, text) => { const g = L.g; g.clearRect(0, 0, 512, 96); g.font = '400 46px "Jacquarda Bastarda 9", "Cormorant Garamond", "Hiragino Sans", "Noto Sans CJK JP", "Apple SD Gothic Neo", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -477,7 +497,7 @@ ph.position.z = -.06; cellG.add(ph);
 const plate = new THREE.Mesh(new THREE.ShapeGeometry(cellShape(.42, .52, .13)), new THREE.MeshStandardMaterial({color: '#cdc8da', metalness: .55, roughness: .3})); plate.position.set(0, .2, .035); cellG.add(plate);
 const scr = new THREE.Mesh(new THREE.PlaneGeometry(.32, .25), new THREE.MeshBasicMaterial({color: new THREE.Color('#c3d168').multiplyScalar(1.3)})); scr.position.set(0, .24, .037); cellG.add(scr);
 const herTx = tl.load('img/lcd-her.png'); herTx.magFilter = THREE.NearestFilter; herTx.colorSpace = THREE.SRGBColorSpace;
-const herPx = new THREE.Mesh(new THREE.PlaneGeometry(.22, .22), new THREE.MeshBasicMaterial({map: herTx, transparent: true})); herPx.position.set(0, .24, .038); cellG.add(herPx);
+const herPx = new THREE.Mesh(new THREE.PlaneGeometry(.23, .23), new THREE.MeshBasicMaterial({map: herTx, transparent: true})); herPx.position.set(0, .24, .038); cellG.add(herPx);
 const padTx = canvasTx(128, 160, (g, w, h) => { g.clearRect(0, 0, w, h); for (let i = 0; i < 12; i++){ const cx = 22 + (i % 3) * 42, cy = 18 + (i / 3 | 0) * 40; g.fillStyle = '#cfcadb'; g.beginPath(); g.ellipse(cx, cy, 17, 11, 0, 0, 7); g.fill(); g.fillStyle = '#7fc84f'; g.font = '700 15px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('123456789*0#'[i], cx, cy + 1); } });
 const pad = new THREE.Mesh(new THREE.PlaneGeometry(.38, .46), new THREE.MeshStandardMaterial({map: padTx, transparent: true, roughness: .4})); pad.position.set(0, -.3, .037); cellG.add(pad);
 const dock = new THREE.Mesh(new THREE.BoxGeometry(.56, .1, .32), new THREE.MeshStandardMaterial({map: marble, color: '#f2e8ff', roughness: .3})); dock.position.y = 1.03; phoneG.add(dock, cellG); const phoneLight = new THREE.PointLight('#ff8fd3', 4, 5, 1.8); phoneLight.position.set(0, 1.8, .8); phoneG.add(phoneLight);
@@ -741,6 +761,37 @@ FORKS.forEach((F, i) => { const f = new THREE.Group(), L = F.len;
   f.add(tines); f.userData = {tines, ring: 0}; f.position.set(-.42 + i * .28, 1.01, 0); f.rotation.y = .3; forksG.add(f); forkMeshes.push(f); });
 blob(0, 0, 1.8, 1, .6, forksG);
 add(forksG, TEA.x - 3.6, TEA.z - 1.6, {name: 'tuning forks', act: 'strike the forks', open: openForks, front: 1.8, r: 2.2});
+// her ceramics, from her photos: hand-pinched cups and the rose candle holder, glossy, in her own glazes
+const glaze = n => { const t = tl.load('img/glaze-' + n + '.webp'), b = tl.load('img/glaze-' + n + '-bump.webp'); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = b.wrapS = b.wrapT = THREE.MirroredRepeatWrapping;
+  return new THREE.MeshPhysicalMaterial({map: t, bumpMap: b, bumpScale: 3, roughness: .14, metalness: .05, clearcoat: 1, clearcoatRoughness: .04, side: THREE.DoubleSide}); };
+const GLZ = {red: glaze('redmarble'), lav: glaze('lavclose'), navy: glaze('navy')};
+const pinch = (prof, opt = {}) => { const g = new THREE.LatheGeometry(prof.map(([x, y]) => new THREE.Vector2(x, y)), 64), ps = g.attributes.position, v = new THREE.Vector3(), sd = opt.seed || 1;
+  for (let i = 0; i < ps.count; i++){ v.fromBufferAttribute(ps, i); const a = Math.atan2(v.z, v.x), y = v.y, r = Math.hypot(v.x, v.z); if (r < .001) continue;
+    let k = 1 + Math.sin(a * 3 + sd + y * 9) * .07 + Math.sin(a * 7 - sd * 2 + y * 15) * .035 + (opt.sq ? Math.cos(a * 4) * .06 : 0);        // pressed by fingers
+    if (opt.rim && y > opt.rim) k += Math.sin(a * (opt.ruff || 5) + sd) * (y - opt.rim) * (opt.ruffA || 1.2);                           // a ruffled rim
+    if (y < .06) k += Math.max(0, Math.sin(a * 5 + sd * 3)) * (.06 - y) * 2.2;                                                       // glaze pooled at the foot
+    v.x *= k; v.z *= k; v.y += Math.sin(a * 2 + sd) * .012; ps.setXYZ(i, v.x, v.y, v.z); }
+  g.computeVertexNormals(); return g; };
+const CER = [
+  {n: 'the waist cup', m: 'red', prof: [[0, .01], [.16, .005], [.18, .04], [.15, .14], [.13, .24], [.16, .36], [.17, .4], [.15, .4], [.12, .25], [.13, .14], [.14, .05], [0, .04]], seed: 1.3},
+  {n: 'the skirt cup', m: 'navy', prof: [[0, .01], [.21, .005], [.22, .03], [.18, .12], [.11, .27], [.09, .36], [.1, .39], [.08, .39], [.07, .3], [.15, .12], [.17, .05], [0, .04]], seed: 2.1},
+  {n: 'the square cup', m: 'navy', prof: [[0, .01], [.17, .005], [.18, .05], [.17, .3], [.18, .36], [.16, .36], [.15, .28], [.15, .06], [0, .05]], seed: 3.7, sq: true},
+  {n: 'the rock cup', m: 'lav', prof: [[0, .01], [.26, .005], [.27, .06], [.24, .16], [.2, .2], [.18, .2], [.19, .12], [.16, .05], [0, .05]], seed: 4.4},
+  {n: 'the rose', m: 'lav', prof: [[0, .02], [.1, .02], [.13, .08], [.2, .2], [.27, .27], [.25, .28], [.17, .2], [.1, .1], [0, .08]], seed: 5.2, rim: .14, ruff: 6, ruffA: 2.2}];
+const cerMesh = (c, sc) => { const m = new THREE.Mesh(pinch(c.prof, c), GLZ[c.m]); m.scale.setScalar(sc); return m; };
+const rose = () => { const g = new THREE.Group(); const leaf = new THREE.Mesh(new THREE.SphereGeometry(.4, 32, 16), GLZ.lav); leaf.scale.set(1.15, .14, .75); leaf.position.set(.12, .04, .05); g.add(leaf);
+  [[1, 0, .14], [.78, .06, .22], [.55, .12, .3]].forEach(([s_, y, h], i) => { const r = new THREE.Mesh(pinch(CER[4].prof, {seed: 5.2 + i * 1.7, rim: .12 * s_, ruff: 6 + i, ruffA: 2.4}), GLZ.lav); r.scale.set(s_, 1 + i * .25, s_); r.position.y = .05 + y; r.rotation.y = i * .9; g.add(r); });
+  const fl = new THREE.Mesh(new THREE.SphereGeometry(.03, 10, 8), new THREE.MeshBasicMaterial({color: new THREE.Color('#ffd28a').multiplyScalar(4)})); fl.scale.y = 1.9; fl.position.y = .36; g.add(fl); flames.push(fl); return g; };
+// on the altar: the rose with a flame inside, the waist cup, the skirt cup
+{ const r = rose(); r.scale.setScalar(1.15); r.position.set(.25, .94, -.35); altar.add(r);
+  const a1 = cerMesh(CER[0], 1.05); a1.position.set(-1.0, .94, .25); altar.add(a1); const a2 = cerMesh(CER[1], 1.05); a2.position.set(1.05, .94, .42); altar.add(a2); }
+// by the tea: three raw stones carrying the square cup, the rock cup and a second rose
+const cerG = new THREE.Group();
+[[0, .55, CER[2], 1.5], [1.1, .4, CER[3], 1.3], [2.15, .7, null, 1.25]].forEach(([x, h, c, sc], i) => { const st = new THREE.Mesh(new THREE.BoxGeometry(.75, h, .7), stoneMat); st.position.set(x, h / 2, (i % 2) * .25); st.rotation.y = hash('cs' + i) * .6; cerG.add(st);
+  const m = c ? cerMesh(c, sc) : rose(); if (!c) m.scale.setScalar(sc); m.position.set(x, h, (i % 2) * .25); m.rotation.y = i; cerG.add(m); });
+blob(1.05, 0, 3.6, 1.6, .6, cerG);
+const cerLight = new THREE.PointLight('#ffc2e6', 3, 5, 1.8); cerLight.position.set(1.05, 2, 1.2); cerG.add(cerLight);
+add(cerG, TEA.x + 2.6, TEA.z + 3.4, {name: 'her ceramics', act: 'hold her ceramics', open: openCeramics, front: 2.2, r: 2.6});
 // incense smoke and the kettle's steam, rising slowly
 const SMK = 80, smG = new THREE.BufferGeometry(), smP = new Float32Array(SMK * 3), smAge = new Float32Array(SMK);
 for (let k = 0; k < SMK; k++) smAge[k] = k / SMK;
@@ -1012,6 +1063,7 @@ function strikeFork(i){ audio(); const C = S.ctx; if (!C) return; const F = FORK
 function openForks(){ show('<h2 id="ptitle">tuning forks</h2><span class="k">weighted forks · strike one and listen</span><div class="mixes">' + FORKS.map((F, i) => '<button class="mx" data-f="' + i + '"><b>' + esc(F.name) + '</b><small>' + F.hz + ' hz</small></button>').join('')
     + '</div><p>she works with tuning forks in her healing arts and jam sessions. these are after the weighted forks of ground tactics, the practice of colin tobelem, with deep respect.</p><div class="row"><a class="btn ghost" href="https://groundtactics.bandcamp.com" target="_blank" rel="noopener">ground tactics ↗</a></div>');
   $('#pbody').onclick = e => { const b = e.target.closest('[data-f]'); if (b) strikeFork(+b.dataset.f); }; }
+function openCeramics(){ show('<h2 id="ptitle">her ceramics</h2><span class="k">hand-pinched · glazed in her colours · glossy and heavy</span><p>cups shaped between her fingers, a rose that holds a candle, glazes that run red, navy and lavender. they stand on raw stones here, and on the altar among her books.</p><p class="k">soon you can turn them in your hands, and take one home.</p>'); }
 function openGuitars(){ show('<h2 id="ptitle">the guitars</h2><span class="k">her ibanez bass · the black and red guitar</span><p>guitar records will rest here, the pieces she plays with strings.</p>'); }
 const PH = {
   hello: ['hi, it’s helleroid. welcome to my world.', 'you are the little light. what do you want to know?'],
@@ -1029,14 +1081,15 @@ const FLAMES = '<svg class="fl" viewBox="0 0 200 110" preserveAspectRatio="none"
   + '</svg>';
 function openPhone(topic = 'hello'){ rang = true;
   const lines = PH[topic] || PH.hello;
-  const scr = (topic === 'hello' ? '<img src="img/lcd-her.png" alt="helleroid on the phone screen, in dithered pixels">' : '')
+  const scr = '<div class="win"><span>helleroid.html</span><i>_ [] x</i></div>' + (topic === 'hello' ? '<img src="img/lcd-her.png" alt="helleroid on the phone screen, in manga pixels">' : '')
     + '<div class="who">helleroid' + (topic === 'hello' ? ' · calling' : '') + '</div>'
     + lines.map(l => '<p class="msg">' + esc(l) + '</p>').join('')
     + (topic === 'catalog' ? '<ol>' + CAT().map(t => '<li><button data-go="' + things.indexOf(t) + '">› ' + esc(t.name) + '</button></li>').join('') + '</ol>' : '')
     + (topic === 'me' ? '<a class="lk" href="../about/">› my story</a>' : '')
     + (topic === 'lab' ? '<a class="lk" href="../lab/">› open the lab</a>' : '')
-    + '<ol class="menu">' + MENU.filter(([k]) => KEYMAP[k] !== topic).map(([k, l]) => '<li><button data-k="' + k + '">' + k + ' ' + l + '</button></li>').join('') + '</ol>';
-  show('<div class="cell"><div class="ear"></div><div class="brand">helleroid</div><div class="bezel"><div class="lcd" id="ptitle" aria-label="the phone screen"><i class="sig"></i><i class="bat"></i><div class="px"></div>' + scr + '</div></div>'
+    + '<ol class="menu">' + MENU.filter(([k]) => KEYMAP[k] !== topic).map(([k, l]) => '<li><button data-k="' + k + '">' + k + ' ' + l + (k === '4' ? '<span class="new">new!</span>' : '') + '</button></li>').join('') + '</ol>'
+    + '<div class="tick"><span>welcome to my world ✶ best viewed with your heart ✶ you are visitor no. 000' + (137 + Math.floor(time) % 800) + ' ✶ sign my guestbook soon ✶</span></div>';
+  show('<div class="cell"><i class="seam"></i><div class="ear"></div><div class="brand">helleroid</div><div class="bezel"><div class="lcd" id="ptitle" aria-label="the phone screen"><i class="sig"></i><i class="bat"></i><div class="px"></div>' + scr + '</div></div>'
     + '<div class="nav"><button data-k="back" aria-label="back to the start">‹</button><span></span><button data-k="0" aria-label="hang up">✕</button></div>'
     + '<div class="pad">' + FLAMES + PAD.map(([k, w]) => '<button data-k="' + k + '"' + (w ? ' aria-label="' + k + ' ' + w + '"' : ' tabindex="-1" aria-hidden="true"') + '><b>' + k + '</b><small>' + w + '</small></button>').join('') + '</div></div>', null, 'dev');
   [...document.querySelectorAll('.lcd .msg')].forEach((m, i) => setTimeout(() => m.classList.add('on'), 250 + i * 650));
