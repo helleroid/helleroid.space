@@ -2,6 +2,18 @@
 
 music is everything. behind the interface, reality is sound.
 
+## the pages
+
+- `/` the portal page: her drawn front page made alive, with rooms and the player bar
+- `/about/` a living cv and portfolio
+- `/lab/` the sound space lab: draw sounds into a space and hear it shape them
+- `/world/` a world you walk through as a small glowing orb, with her artifacts
+
+## the documentation
+
+- `docs/how-it-was-built.md`: the site step by step, day by day, with every pull request
+- `docs/architecture.md`: how it works: pages, data, assets, fonts, music, the world, editing, publishing, house rules, open ends
+
 ## what is here
 
 - `index.html`: the portal page. the front page from helleroid's draft → rooms, the player bar and the fluid

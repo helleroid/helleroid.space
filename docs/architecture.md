@@ -1,0 +1,119 @@
+# helleroid.space · how the site works
+
+## the short version
+
+- **a static site.** plain html, css and javascript. no framework, no build step, no server, no database.
+- **hosted on github pages** from the `main` branch of `helleroid/helleroid.space`. the `CNAME` file points the domain helleroid.space at it.
+- **one page = one file.** each page keeps its markup, styles and script in its own `index.html`. the words and lists live in `data/`.
+- **light code, rich look.** pictures are drawn live with webgl shaders and three.js, and sound is made live with the web audio api. so the pages stay small enough for a phone.
+
+## the pages
+
+| address | file | what it is | made with |
+|---|---|---|---|
+| `/` | `index.html` | the portal page: her drawn front page made alive, rooms that open over it, the player bar | webgl fluid, svg, soundcloud widget |
+| `/?edit` | `editor.js` | the control panel for the portal page (only loads with `?edit`) | github contents api |
+| `/about/` | `about/index.html` | the living cv: her path as a constellation and in time, releases, mixes, photos, notes, love is viral | webgl pink fluid, svg map |
+| `/about/?edit` | inside `about/index.html` | edit the cv on the page and save it to the site | github contents api |
+| `/lab/` | `lab/index.html` | the sound space lab: draw sounds into a space and hear it shape them; installable as an app | canvas, webgl light, web audio |
+| `/world/` | `world/index.html` | the walkable world with her artifacts | three.js, web audio, soundcloud widget |
+| `/previous/` | `previous/index.html` | the old front page, kept as it was | |
+
+## the data files
+
+- `data/portals.js`: every portal and room on the front page, with its texts in english and ukrainian, its frequency tags (they become the filter buttons), its soundcloud link, and where it lives (`shape` on the front page, `draw` inside its room). the README explains how to add a release.
+- `data/about.js`: everything on the about page: name, roles, statement, fields, the entries of her path (with pictures), photos, releases with covers, mixes with covers, moving image, mentions, services, contact, love is viral. the world also reads her releases and mixes from here.
+- `data/settings.js`: written by the control panel (positions, fluid, colours, motion, sound).
+- `lang.js`: the switch between english and ukrainian.
+
+## the assets
+
+- `assets/front/`: the front page portals cut from her pen draft, and her handwritten title.
+- `assets/ceramic/`: glaze textures from her ceramics (lilac, teal, speckle, marble).
+- `assets/draw/`: the red-orange drawings inside the rooms.
+- `assets/works/`: drawings in the visual works room.
+- `assets/mental-filter/`: the mental_filter room.
+- `assets/about/`: the about page: portfolio photos (`live/`), photos (`photos/`), drawing layers (`love/`), mix covers (`mixes/`), the pink background, the totem, the figure.
+- `lab/sounds/`: her samples for the lab and the decks: `tebe-nema/`, `bass-intro/`, `kicks/`.
+- `world/img/`: the phone portrait (`lcd-her.png`), and earlier pictures.
+- `world/lib/`: three.js (release r188dev) and its post-processing add-ons, copied into the site so it never depends on another server.
+
+## fonts
+
+loaded from google fonts: jacquard 24 (names), jacquarda bastarda 9 (labels and menus), cormorant garamond (her words; also the ukrainian fallback), pirata one (what she believes), martian mono, silkscreen and vt323 (screens and devices).
+the dirtyline font stays off the site until it has a paid webfont licence.
+
+## music on the site
+
+- **soundcloud:** the front page player bar and the player at the top of the world use soundcloud's own widget (`w.soundcloud.com/player/api.js`). on iphone and ipad the first play needs one tap on the widget's own ▶. it needs the site on https (see open ends).
+- **bandcamp:** releases link to bandcamp.
+- **her own files:** samples in `lab/sounds/`; tracks added through the control panel go to `assets/audio/`. the world's dj decks build their loops from `lab/sounds/` in the browser.
+
+## the world in detail
+
+`world/index.html` builds everything in code with three.js.
+
+**the look.** a dark violet room that is also the end of space. post-processing with bloom, blender's agx colour, a moving grain and a vignette. an environment of soft violet, pink and blue light boxes gives chrome and glass something to reflect. contact shadows sit under the objects. the floor is a shader of dark veined stone with water light and a violet grid; soft hills rise far out.
+
+**walking.** tap the ground, tap a thing to float in front of it, arrow keys, or the joystick on touch screens; double tap or space to jump. near a thing, a glowing button opens it; the camera leans in. `☎ call her` opens the phone from anywhere.
+
+**the artifacts** (name · where · what opens):
+
+| artifact | place (x, z) | opens |
+|---|---|---|
+| the phone | the glass table, 1.4, −3.4 | the translucent violet handset: her portrait, how to walk, who she is, the catalog of everything, the lab, field recordings |
+| the booth | 6.4, −3.9 | the dj simulator (two decks, tempo, eq, volume, sync, crossfader) and her mixes |
+| the glasses | −4.4, −2.2 | the dive into the sound space lab |
+| the radio | on a stone by the water | tune between her shows; throw it into the water |
+| the water | −3, −17 | the pool with discs under the surface |
+| the crate | −10, −7 | the vinyl player on a marble cube and her releases |
+| the tv | −4.6, −8.4 | her pictures on a curved screen; her visual portfolio on behance |
+| her sketchbooks | −17, −4 | a black sketchbook with her drawings; a page viewer |
+| her studio | −14.6, −12.6 | the desk with the drum machine, synth, sampler and monitors |
+| the guitars | −12, −15.6 | her bass and the black and red guitar (guitar records to come) |
+| field recorder | 9.2, −15 | the blue crt folder for field recordings |
+| lavender field | 15, −9 | a soft pad and a mix to walk with |
+| the bass room | −15, 13 | a sound system of stone, graphite and metal, and a groove |
+| portals | 12, 8 · 17, 2 · 8, 12 | her mixes "entering the inner" and "rhythms & rituals", and studio and objects |
+| the far portal | 0, −32 | back to the portal page |
+
+**adding an artifact.** build a `THREE.Group`, then
+`add(group, x, z, {name: 'the thing', act: 'what the button says', open: openThing, front: 1.9})`
+and write `function openThing(){ show('<h2 id="ptitle">…</h2>…'); }`. the name appears as a label, in the phone's catalog, and in the top bar when you are near.
+
+**sound.** everything runs through one web audio graph: the radio's hiss from where it stands, the splash, the lavender pad, the bass room groove, the dj decks. "sound on / off" mutes all of it.
+
+**phones.** lower pixel ratio, a softer half-size bloom, and if a phone is slow in the first seconds the bloom switches itself off. no zoom on double tap.
+
+**test hooks.** `?hq` skips the how-to card and the slow-phone check; `window.__go(x, z)` places the orb; `window.__dj()` reports the decks' loops.
+
+## editing without code
+
+- open `helleroid.space/?edit` (portal page) or `helleroid.space/about/?edit` (about page) on any device.
+- the first time, paste a github key; it stays on that device only. "forget" removes it.
+- saving writes straight to `main`; the site updates about a minute later.
+
+## publishing code changes
+
+1. make a branch from `main`.
+2. change the files; open the page locally (`python3 -m http.server` in the folder, then `localhost:8000`).
+3. check it on a computer size and a phone size.
+4. open a pull request; merge (squash) when it is right.
+5. github pages publishes in about a minute.
+
+## house rules
+
+- all text in lowercase, plain and present.
+- references from other artists, games and films set a mood only. no copied characters, no brand names or logos on objects.
+- her tracks, samples and recordings go public only when she chooses them.
+- no private documents or personal data on the site.
+- renders by others stay off the site until their ownership is clear.
+
+## open ends
+
+- **https:** in the repository settings → pages, turn on "enforce https" for helleroid.space. the soundcloud players need it.
+- **full soundcloud links** for warming, live set and live / hybrid / mixes (the short links may not play in the widget).
+- **her full tracks** as audio files for the dj decks.
+- the planet x tv render; references for the tea ceremony corner, caves and architecture.
+- the next rooms: the tea ceremony corner with her ceramics, yoga, nature, samples; her avatar in the studio; caves; then sound design per zone and a movement ground.
+- buttons and spacing: a pass to make every control comfortable on phone and ipad.
