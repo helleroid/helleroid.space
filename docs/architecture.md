@@ -35,8 +35,9 @@
 - `assets/mental-filter/`: the mental_filter room.
 - `assets/about/`: the about page: portfolio photos (`live/`), photos (`photos/`), drawing layers (`love/`), mix covers (`mixes/`), the pink background, the totem, the figure.
 - `lab/sounds/`: her samples for the lab and the decks: `tebe-nema/`, `bass-intro/`, `kicks/`.
-- `world/img/`: the phone portrait (`lcd-her.png`), and earlier pictures.
-- `world/lib/`: three.js (release r188dev) and its post-processing add-ons, copied into the site so it never depends on another server.
+- `world/img/`: the phone picture (`lcd-bass.png`, her with the bass in manga pixels), her ceramic glazes, and `tx/`: small copies of her pictures sized for the 3d world (the panels still open the full pictures).
+- `world/audio/`: her three tracks for the bass room (aria overdrive drum mix, tebe nema, soft techno), mp3 at 128 kbps. they stream only when you walk near the bass room.
+- `world/lib/`: three.js (release r188dev) and its post-processing add-ons, copied into the site and minified with esbuild so it never depends on another server and loads light on phone data.
 
 ## fonts
 
