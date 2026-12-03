@@ -19,7 +19,7 @@
     'helleroid on bandcamp': 'helleroid на bandcamp',
     /* ---------- about ---------- */
     '← helleroid space': '← helleroid space', 'path': 'шлях', 'releases': 'релізи', 'mixes': 'мікси', 'mentions': 'згадки', 'work with me': 'працювати зі мною', 'impressions': 'враження',
-    'origin': 'звідки', 'based': 'де живе', 'the path': 'шлях', 'mixes & radio': 'мікси й радіо', 'moving image': 'рухоме зображення',
+    'origin': 'звідки', 'based': 'де живе', 'name': 'ім’я', 'practice': 'практика', 'fields': 'поля', 'experiences': 'досвіди', 'the path': 'шлях', 'mixes & radio': 'мікси й радіо', 'moving image': 'рухоме зображення',
     'a non-linear map. the fields of my practice circle the source; every experience sits between the fields it touched. grow it from childhood to now, or read it in time.': 'нелінійна мапа. поля моєї практики кружляють довкола джерела; кожен досвід стоїть між полями, яких торкнувся. виростити її від дитинства до сьогодні або прочитати в часі.',
     '✶ constellation': '✶ сузір’я', '⟶ in time': '⟶ у часі', 'the source': 'джерело', 'grow': 'рости', 'stop': 'стоп', 'open': 'відкрити', 'field': 'поле', 'all': 'усе',
     'tap a star to open an experience, or a field to see what grew from it.': 'торкнись зірки, щоб відкрити досвід, або поля, щоб побачити, що з нього виросло.',
