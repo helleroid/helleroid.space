@@ -143,7 +143,7 @@ a{color:var(--ink)}
 .sig label{display:block;margin:10px 0;font:400 17px var(--bast);color:var(--dim)}.sig i{font-style:normal;opacity:.7}.sig select,.sig textarea,.sig input:not([type=checkbox]){display:block;width:100%;margin-top:4px;font:17px var(--serif);color:var(--ink);background:rgba(255,255,255,.06);border:1px solid rgba(194,166,255,.35);border-radius:10px;padding:8px 10px}.sig .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ul{padding-left:18px;margin:6px 0}.ul li{margin:4px 0}
 .fsh{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.fsh figure{margin:0}.fsh img{width:100%;border-radius:6px;display:block;background:#111}.fsh figcaption{margin-top:4px}
 .mdg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.mdg a{color:inherit;text-decoration:none;font-size:12px;line-height:1.2}.mdg img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:4px;background:#222;margin-bottom:4px}
-.breath{position:relative;width:190px;height:190px;margin:14px auto 6px;display:grid;place-items:center}.breath i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--lime);background:radial-gradient(circle,rgba(220,255,140,.18),transparent 70%);transform:scale(var(--s,.45));transition:transform var(--d,4000ms) ease-in-out}.breath b{position:relative;font:400 28px var(--goth)}
+.her{font-style:italic;opacity:.92}.tstair{display:block;width:100%;max-width:320px;margin:6px auto 2px;font-family:inherit}.breath{position:relative;width:190px;height:190px;margin:14px auto 6px;display:grid;place-items:center}.breath i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--lime);background:radial-gradient(circle,rgba(220,255,140,.18),transparent 70%);transform:scale(var(--s,.45));transition:transform var(--d,4000ms) ease-in-out}.breath b{position:relative;font:400 28px var(--goth)}
 .mixes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 .mx{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;min-height:96px;padding:10px;border-radius:10px;text-align:left;text-decoration:none;color:var(--ink);border:1px solid var(--edge);background:linear-gradient(transparent 20%,rgba(10,5,16,.85)),var(--c,linear-gradient(135deg,#3a1d5a,#14091f)) center/cover}
 .mx.gt{min-height:0;margin:10px 0 4px;border-style:dashed}
@@ -362,7 +362,12 @@ const NAMES = {
   'her gallery': ['її галерея', 'ihre galerie', '彼女のギャラリー', '她的画廊', '그녀의 갤러리', 'su galería'],
   'her reading corner': ['її куточок для читання', 'ihre leseecke', '彼女の読書コーナー', '她的阅读角', '그녀의 독서 공간', 'su rincón de lectura'],
   'the grove': ['гай', 'der hain', '木立', '小树林', '숲', 'la arboleda'],
-  'the meditation altar': ['вівтар для медитації', 'der meditationsaltar', '瞑想の祭壇', '冥想祭坛', '명상 제단', 'el altar de meditación'],
+  'cyber tantra': ['кібер-тантра', 'cyber-tantra', 'サイバー・タントラ', '赛博坦特罗', '사이버 탄트라', 'ciber tantra'],
+  'the crystal stairs': ['кришталеві сходи', 'die kristalltreppe', '水晶の階段', '水晶阶梯', '수정 계단', 'la escalera de cristal'],
+  'body · earth': ['тіло · земля', 'körper · erde', '体 · 土', '身 · 土', '몸 · 땅', 'cuerpo · tierra'],
+  'fire': ['вогонь', 'feuer', '火', '火', '불', 'fuego'],
+  'mind · air': ['розум · повітря', 'verstand · luft', '心 · 風', '心 · 风', '마음 · 공기', 'mente · aire'],
+  'spirit · water': ['дух · вода', 'geist · wasser', '霊 · 水', '灵 · 水', '영 · 물', 'espíritu · agua'],
   'the shapes': ['форми', 'die formen', 'かたち', '形状', '형태', 'las formas'],
   'tuning forks': ['камертони', 'stimmgabeln', '音叉', '音叉', '소리굽쇠', 'diapasons']};
 const GLY = '▓▒░█<>/\\|#%&@01アカサ҉жψ⟁∷';
@@ -1335,21 +1340,43 @@ const garden = new THREE.Group(), gardenPalms = [];
 [[-17.4, -14.9, 1.5], [-11.2, -14.6, 1.3], [-20.8, -14.2, 1.2], [-15.6, -21.3, 1.4], [-9.4, -16.6, 1.1]].forEach(([x, z, k], i) => { const lf = bigLeaf(k, 'cl' + i, cosmicLeafM); lf.position.set(x, HILL(x, z), z); lf.rotation.y = hash('clr' + i) * 6; garden.add(lf); });
 { const gl = new THREE.PointLight('#9f8bff', 3, 10, 1.6); gl.position.set(-15, 3.2, -18); garden.add(gl); }
 add(garden, -15, -18.5, {r: 0});
-// out by the portals: a yoga mat and shapes that sing when you touch them
-const SNAKE = canvasTx(256, 512, (c, w, h) => { c.fillStyle = '#c9b48f'; c.fillRect(0, 0, w, h);
-  for (let i = 0; i < 70; i++){ const x = hash('sx' + i) * w, y = hash('sy' + i) * h, rx = 14 + hash('sr' + i) * 26, ry = 10 + hash('sq' + i) * 16, a = hash('sa' + i) * 3;
-    c.fillStyle = '#2a1f16'; c.beginPath(); c.ellipse(x, y, rx + 4, ry + 4, a, 0, 7); c.fill(); c.fillStyle = i % 3 ? '#7a5b3c' : '#9c7a50'; c.beginPath(); c.ellipse(x, y, rx, ry, a, 0, 7); c.fill(); c.fillStyle = 'rgba(30,20,12,.55)'; c.beginPath(); c.ellipse(x, y, rx * .35, ry * .3, a, 0, 7); c.fill(); }
-  c.strokeStyle = 'rgba(25,18,12,.22)'; c.lineWidth = 1; for (let y = 0; y < h; y += 7) for (let x = (y / 7 % 2) * 4; x < w; x += 8){ c.beginPath(); c.moveTo(x, y); c.lineTo(x + 4, y + 4); c.lineTo(x + 8, y); c.stroke(); } });
-const yogaG = new THREE.Group(); { const mat = new THREE.Mesh(new THREE.BoxGeometry(.8, .025, 2), new THREE.MeshStandardMaterial({map: SNAKE, bumpMap: SNAKE, bumpScale: 2, roughness: .6})); mat.position.set(0, .02, 1.3); yogaG.add(mat);
-  const roll = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .8, 20), mat.material); roll.rotation.z = Math.PI / 2; roll.position.set(0, .1, .25); yogaG.add(roll);
-  const altarS = rock(1.7, .5, .7, 71, .08); altarS.position.set(0, .25, -.5); yogaG.add(altarS);
-  const cloth = new THREE.Mesh(new THREE.BoxGeometry(1.2, .01, .5), new THREE.MeshStandardMaterial({color: '#5c1e2c', roughness: .95})); cloth.position.set(0, .51, -.48); yogaG.add(cloth);
-  [-.55, -.35, .5].forEach((x, i) => { const cd = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, .16 + i * .06, 12), new THREE.MeshStandardMaterial({color: '#efe6d6', roughness: .7})); cd.position.set(x, .6 + i * .03, -.5 + (i % 2) * .12); yogaG.add(cd);
-    const fl = new THREE.Mesh(new THREE.SphereGeometry(.03, 8, 6), new THREE.MeshBasicMaterial({color: new THREE.Color('#ffb46b').multiplyScalar(3)})); fl.position.set(x, .72 + i * .06, -.5 + (i % 2) * .12); fl.scale.y = 1.6; yogaG.add(fl); flames.push(fl); });
-  const bowlM = new THREE.Mesh(new THREE.SphereGeometry(.16, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshStandardMaterial({color: '#b88a3c', metalness: .9, roughness: .3, side: THREE.DoubleSide})); bowlM.position.set(.1, .66, -.5); yogaG.add(bowlM);
-  const cc = crystalCluster(77, 'amethyst', .6); cc.position.set(-.05, .52, -.62); yogaG.add(cc);
-  const altarLight = new THREE.PointLight('#ffb878', 3.5, 6, 1.7); altarLight.position.set(0, 1.4, .2); yogaG.add(altarLight); blob(0, .3, 2, 2.6, .55, yogaG); }
-yogaG.position.y = HILL(25, -8.5); add(yogaG, 25, -8.5, {name: 'the meditation altar', lh: 2.2, act: 'meditate with her', open: openYoga, r: 3, front: 2.8});
+// cyber tantra, beside the forks: a circle of sitting stones around her altar, and crystal stairs rising to the right
+// through four layers, body · earth, fire, mind · air, spirit · water, each landing a perfect fourth higher (108, 144, 192, 256 hz)
+const TANTRA = new THREE.Vector3(6.3, 0, 3.4), STAIR = new THREE.Vector3(9.8, 0, 1.1);
+const yogaG = new THREE.Group(); {
+  const altarS = rock(1.7, .5, .7, 71, .08); altarS.position.set(0, .25, 0); yogaG.add(altarS);
+  const cloth = new THREE.Mesh(new THREE.BoxGeometry(1.2, .01, .5), new THREE.MeshStandardMaterial({color: '#5c1e2c', roughness: .95})); cloth.position.set(0, .51, .02); yogaG.add(cloth);
+  [-.55, -.35, .5].forEach((x, i) => { const cd = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, .16 + i * .06, 12), new THREE.MeshStandardMaterial({color: '#efe6d6', roughness: .7})); cd.position.set(x, .6 + i * .03, (i % 2) * .12); yogaG.add(cd);
+    const fl = new THREE.Mesh(new THREE.SphereGeometry(.03, 8, 6), new THREE.MeshBasicMaterial({color: new THREE.Color('#ffb46b').multiplyScalar(3)})); fl.position.set(x, .72 + i * .06, (i % 2) * .12); fl.scale.y = 1.6; yogaG.add(fl); flames.push(fl); });
+  const bowlM = new THREE.Mesh(new THREE.SphereGeometry(.16, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshStandardMaterial({color: '#b88a3c', metalness: .9, roughness: .3, side: THREE.DoubleSide})); bowlM.position.set(.1, .66, 0); yogaG.add(bowlM);
+  const cc = crystalCluster(77, 'amethyst', .6); cc.position.set(-.05, .52, -.12); yogaG.add(cc);
+  // smooth sitting stones in a ring, open towards the path
+  const sMat = new THREE.MeshStandardMaterial({color: '#5d5866', roughness: .5, metalness: .05, bumpMap: STONE, bumpScale: .5});
+  for (let i = 0; i < 7; i++){ const a = Math.PI / 2 + .75 + i * (Math.PI * 2 - 1.5) / 6, geo = lump(new THREE.SphereGeometry(.34, 22, 12), 300 + i, .05);
+    geo.scale(1 + hash('ys' + i) * .25, .34 + hash('yh' + i) * .1, .82 + hash('yd' + i) * .15); const st = new THREE.Mesh(geo, sMat); st.position.set(Math.cos(a) * 1.75, .1, Math.sin(a) * 1.45); st.rotation.y = -a + hash('yr' + i); yogaG.add(st); }
+  const altarLight = new THREE.PointLight('#ffb878', 3.5, 6, 1.7); altarLight.position.set(0, 1.4, .7); yogaG.add(altarLight); blob(0, 0, 4.2, 3.6, .5, yogaG); }
+yogaG.rotation.y = -.25; const yogaT = add(yogaG, TANTRA.x, TANTRA.z, {name: 'cyber tantra', lh: 2.3, act: 'sit on the stones', open: openYoga, r: 2.6, front: 2.4});
+// the crystal stairs: a spiral turning right as it rises, landings at each layer, water floating at the top
+const LAYERS = [{name: 'body · earth', c: '#c9a27e', e: '#3d2410'}, {name: 'fire', c: '#ff8f6b', e: '#7a1c0c'}, {name: 'mind · air', c: '#e9e3ff', e: '#463c7c'}, {name: 'spirit · water', c: '#8fe2ff', e: '#0d4c6c'}];
+const STEPS = [], LAND = [0, 8, 16, 24], stairG = new THREE.Group(), stairFx = {rings: [], water: null, lbl: []}; {
+  const parts = LAYERS.map(() => []), EU = new THREE.Object3D(), slab = new THREE.CylinderGeometry(.36, .31, .1, 6), land = new THREE.CylinderGeometry(.62, .55, .14, 6), shard = new THREE.ConeGeometry(.09, 1, 6);
+  shard.rotateX(Math.PI); shard.translate(0, -.5, 0);
+  const th0 = Math.atan2(TANTRA.z - STAIR.z, TANTRA.x - STAIR.x); let th = th0;
+  for (let n = 0; n < 25; n++){ const k = Math.min(3, Math.floor(n / 8)), isL = LAND.includes(n), y = .07 + n * .245, R = 1.75 + n * .02;
+    if (n) th += (isL || LAND.includes(n - 1)) ? .46 : .32;
+    const x = Math.cos(th) * R, z = Math.sin(th) * R; STEPS.push({x: STAIR.x + x, z: STAIR.z + z, y: y + (isL ? .07 : .05)});
+    EU.position.set(x, y, z); EU.rotation.set(0, -th, 0); EU.scale.set(isL ? 1.25 : 1.75, 1, isL ? 1.25 : .9); EU.updateMatrix(); parts[k].push((isL ? land : slab).clone().applyMatrix4(EU.matrix));
+    for (let s = 0; s < (isL ? 3 : 1); s++){ const L = (isL ? .5 : .25) + hash('sh' + n + s) * (isL ? .55 : .35), ox = isL ? (s - 1) * .32 : 0;
+      EU.position.set(x + Math.cos(th) * ox, y - .04, z + Math.sin(th) * ox); EU.rotation.set((hash('sx' + n + s) - .5) * .25, 0, (hash('sz' + n + s) - .5) * .25); EU.scale.set(1, L, 1); EU.updateMatrix(); parts[k].push(shard.clone().applyMatrix4(EU.matrix)); }
+    if (isL){ const lb = holo(LAYERS[k].name); lb.scale.multiplyScalar(.55); lb.material.opacity = .3; lb.position.set(x, y + 1.75, z); stairG.add(lb); stairFx.lbl[k] = lb; }
+    if (n === 8){ const fl = new THREE.Mesh(new THREE.SphereGeometry(.09, 12, 8), new THREE.MeshBasicMaterial({color: new THREE.Color('#ff9a5c').multiplyScalar(3.2)})); fl.position.set(x, y + .75, z); fl.scale.y = 1.6; stairG.add(fl); flames.push(fl);
+      const fLight = new THREE.PointLight('#ff8a5a', 2.2, 5, 1.7); fLight.position.set(x, y + 1, z); stairG.add(fLight); }
+    if (n === 16) for (let r = 0; r < 2; r++){ const ring = new THREE.Mesh(new THREE.TorusGeometry(.42 + r * .14, .008, 6, 64), new THREE.MeshBasicMaterial({color: '#efeaff', transparent: true, opacity: .45, depthWrite: false})); ring.position.set(x, y + .85, z); ring.rotation.x = 1.2 + r * .5; stairG.add(ring); stairFx.rings.push(ring); }
+    if (n === 24){ const w = new THREE.Mesh(new THREE.SphereGeometry(.55, 40, 24), new THREE.MeshPhysicalMaterial({color: '#86dcff', metalness: .15, roughness: .03, clearcoat: 1, iridescence: .8, transparent: true, opacity: .72, emissive: '#16587a', emissiveIntensity: .5}));
+      w.position.set(x, y + 1.15, z); stairG.add(w); stairFx.water = w; const wl = new THREE.PointLight('#9fe4ff', 3, 7, 1.7); wl.position.set(x, y + 1.2, z); stairG.add(wl); } }
+  LAYERS.forEach((L, k) => { const m = new THREE.Mesh(mergeGeos(parts[k]), new THREE.MeshPhysicalMaterial({color: L.c, emissive: L.e, emissiveIntensity: .55, metalness: .1, roughness: .06, clearcoat: 1, iridescence: .6, transparent: true, opacity: .62, flatShading: true})); stairG.add(m); }); }
+stairG.position.set(STAIR.x, 0, STAIR.z); scene.add(stairG);
+const stairT = add(new THREE.Group(), STAIR.x, STAIR.z, {name: 'the crystal stairs', lh: 8.6, act: 'climb the crystal stairs', open: startClimb, r: 3.2, front: 2.6});
 const SHAPES = [{g: new THREE.TorusKnotGeometry(.32, .1, 96, 12), hz: 261.63}, {g: new THREE.IcosahedronGeometry(.42, 0), hz: 311.13}, {g: new THREE.TorusGeometry(.38, .13, 16, 48), hz: 349.23},
   {g: new THREE.OctahedronGeometry(.44, 0), hz: 392}, {g: new THREE.CapsuleGeometry(.22, .5, 6, 16), hz: 466.16}, {g: new THREE.DodecahedronGeometry(.4, 0), hz: 523.25}];
 const shapesG = new THREE.Group(), shapeMeshes = [];
@@ -1680,10 +1707,44 @@ function ping(i){ audio(); const C = S.ctx; if (!C) return; const t = C.currentT
 function openShapes(){ show('<h2 id="ptitle">the shapes</h2><span class="k">touch them · each one has its own note</span><div class="mixes">' + SHAPES.map((S_, i) => '<button class="mx" data-s="' + i + '"><b>' + ['knot', 'twenty', 'ring', 'eight', 'pill', 'twelve'][i] + '</b><small>' + S_.hz.toFixed(0) + ' hz</small></button>').join('') + '</div><p>tap them in the world too, when you stand near.</p>');
   $('#pbody').onclick = e => { const b = e.target.closest('[data-s]'); if (b) ping(+b.dataset.s); }; }
 let breathT = 0;
-function openYoga(){ show('<h2 id="ptitle">the meditation altar</h2><span class="k">a snake-skin mat · candles · breathe with the circle</span><div class="breath" id="brc"><i></i><b id="brw">in</b></div><div class="row"><button class="btn" id="brgo">begin</button></div><p class="k">four in, four hold, six out. the field plays softly around you.</p><h3 class="sub3">time with her</h3><p>meditation, yoga or a slow walk together, in berlin or online.</p><div class="row"><a class="btn" href="mailto:helleroid@gmail.com?subject=' + encodeURIComponent('time with helleroid · meditation / yoga') + '">book time with her</a></div>');
-  const steps = [['in', 4000, 1], ['hold', 4000, 1], ['out', 6000, .45]]; let k = 0;
-  const run = () => { if (!$('#brc')) return; const [w, d, sc] = steps[k % 3]; $('#brw').textContent = w; $('#brc').style.setProperty('--d', d + 'ms'); $('#brc').style.setProperty('--s', sc); k++; breathT = setTimeout(run, d); };
-  $('#brgo').onclick = () => { clearTimeout(breathT); if ($('#brgo').textContent === 'begin'){ k = 0; run(); $('#brgo').textContent = 'stop'; } else { $('#brgo').textContent = 'begin'; $('#brc').style.setProperty('--s', .45); } }; }
+const TSVG = '<svg class="tstair" viewBox="0 0 300 162" role="img" aria-label="four layers rising to the right: body and earth, fire, mind and air, spirit and water"><path d="M10 140H80V108H150V76H220V44H290" fill="none" stroke="rgba(244,240,255,.35)" stroke-width="1.2"/>'
+  + LAYERS.map((L, k) => '<line x1="' + (10 + k * 70) + '" y1="' + (140 - k * 32) + '" x2="' + (80 + k * 70) + '" y2="' + (140 - k * 32) + '" stroke="' + L.c + '" stroke-width="3"/><text x="' + (45 + k * 70) + '" y="' + (128 - k * 32) + '" fill="' + L.c + '" font-size="13" text-anchor="middle">' + L.name + '</text><text x="' + (45 + k * 70) + '" y="' + (152 - k * 32) + '" fill="rgba(244,240,255,.6)" font-size="10.5" text-anchor="middle">' + Math.round(108 * Math.pow(4 / 3, k)) + ' hz</text>').join('') + '</svg>';
+function openYoga(){ show('<h2 id="ptitle">cyber tantra</h2><span class="k">yoga of the mind · a circle of stones · crystal stairs</span>'
+  + '<h3 class="sub3">yoga</h3><p>from sanskrit <i>yuj</i>: to yoke, to join. yoga names union, the state of union with the source.</p>'
+  + '<h3 class="sub3">in her words</h3><p class="her">in yoga, our goal is awareness. awareness is seeing things as you are. it is a spiritual practice, and a practice of deep love, which comes from acceptance, from finding the source, from creating from a space of truth.</p>'
+  + '<h3 class="sub3">tantra</h3><p>from sanskrit <i>tan</i>: to stretch, to weave. a tantra is also the warp on a loom, the threads that everything else is woven through.</p>'
+  + '<h3 class="sub3">the right-hand path</h3><p><i>dakshinachara</i>, the right-hand way of tantra: devotional practice that keeps its rites inward and symbolic.</p>'
+  + '<h3 class="sub3">four layers</h3>' + TSVG + '<p class="k">the crystal stairs climb through them, each landing a perfect fourth higher.</p>'
+  + '<h3 class="sub3">practice · yoga of the mind</h3><div class="breath" id="brc"><i></i><b id="brw">in</b></div><div class="row"><button class="btn" id="brgo">begin</button><button class="btn ghost" id="climbB">climb the stairs</button></div>'
+  + '<p class="k">sit on a stone. four in, four hold, six out. with each new breath a tone sounds, one layer higher, then back to the ground.</p>'
+  + '<h3 class="sub3">time with her</h3><p>meditation, yoga or a slow walk together, in berlin or online.</p><div class="row"><a class="btn" href="mailto:helleroid@gmail.com?subject=' + encodeURIComponent('time with helleroid · meditation / yoga') + '">book time with her</a></div>');
+  const steps = [['in', 4000, 1], ['hold', 4000, 1], ['out', 6000, .45]]; let k = 0, lv = 0;
+  const run = () => { if (!$('#brc')) return; const [w, d, sc] = steps[k % 3]; if (w === 'in'){ stairTone(108 * Math.pow(4 / 3, lv % 4), .32); lv++; } $('#brw').textContent = w; $('#brc').style.setProperty('--d', d + 'ms'); $('#brc').style.setProperty('--s', sc); k++; breathT = setTimeout(run, d); };
+  $('#brgo').onclick = () => { clearTimeout(breathT); if ($('#brgo').textContent === 'begin'){ k = 0; lv = 0; run(); $('#brgo').textContent = 'stop'; } else { $('#brgo').textContent = 'begin'; $('#brc').style.setProperty('--s', .45); } };
+  $('#climbB').onclick = () => { clearTimeout(breathT); closePanel(); startClimb(); }; }
+// a soft bell-like tone for the stairs and the breath, quieter and shorter than the forks
+function stairTone(hz, amp = .5){ audio(); const C = S.ctx; if (!C) return; const t = C.currentTime, g = C.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16 * amp, t + .02); g.gain.exponentialRampToValueAtTime(.0006, t + 9); g.connect(S.out);
+  [[hz, 1], [hz * 1.003, .5], [hz * 2, .1], [hz * 3.01, .025]].forEach(([f, a]) => { const o = C.createOscillator(), og = C.createGain(); o.frequency.value = f; og.gain.value = a; o.connect(og); og.connect(g); o.start(t); o.stop(t + 9.2); }); }
+// climbing: the ghost walks to the first step, rises landing by landing, rests in the water at the top, then floats back down
+const CLIMB = {on: 0, ph: 0, p: 0, hold: 0, dir: 1, y: 0, tx: 0, tz: 0};
+function startClimb(){ audio(); const n = STEPS[0]; Object.assign(CLIMB, {on: 1, ph: 0, p: 0, hold: 0, dir: 1}); target.set(n.x, 1.1, n.z); CLIMB.tx = target.x; CLIMB.tz = target.z; $('#prompt').classList.remove('on'); }
+function endClimb(){ CLIMB.on = 0; if (openT === stairT) openT = null; if (near){ $('#prompt').innerHTML = '<b>▸</b> ' + esc(near.act); $('#prompt').classList.add('on'); } }
+function climbArrive(k){ stairTone(108 * Math.pow(4 / 3, k), .55); if (stairFx.lbl[k]) stairFx.lbl[k].userData.lit = 1; }
+function climbTick(dt){
+  if (!CLIMB.on){ if (CLIMB.y > 0) CLIMB.y = Math.max(0, CLIMB.y - dt * 2.4); return; }
+  if (target.x !== CLIMB.tx || target.z !== CLIMB.tz){ endClimb(); return; }   // a tap or a key takes you off the stairs
+  if (CLIMB.ph === 0){ const n = STEPS[0]; if (Math.hypot(spirit.position.x - n.x, spirit.position.z - n.z) > .15) return; CLIMB.ph = 1; climbArrive(0); CLIMB.hold = 1.2; }
+  if (CLIMB.hold > 0) CLIMB.hold -= dt;
+  else { const last = STEPS.length - 1; CLIMB.p += dt * (CLIMB.dir > 0 ? 1.6 : 4.5) * CLIMB.dir;
+    if (CLIMB.dir > 0){ const nx = LAND.find(i => i > CLIMB.p - dt * 1.6 && i <= CLIMB.p); if (nx !== undefined){ CLIMB.p = nx; const k = LAND.indexOf(nx); climbArrive(k); CLIMB.hold = nx === last ? 7 : 2.6; if (nx === last) CLIMB.dir = -1; } }
+    else if (CLIMB.p <= 0){ CLIMB.p = 0; endClimb(); } }
+  const i = Math.min(STEPS.length - 2, Math.floor(CLIMB.p)), f = THREE.MathUtils.clamp(CLIMB.p - i, 0, 1), a = STEPS[i], b = STEPS[i + 1], e = f * f * (3 - 2 * f);
+  spirit.position.x = a.x + (b.x - a.x) * e; spirit.position.z = a.z + (b.z - a.z) * e; CLIMB.y = a.y + (b.y - a.y) * e;
+  target.set(spirit.position.x, 1.1, spirit.position.z); CLIMB.tx = target.x; CLIMB.tz = target.z; }
+function stairsTick(dt){ stairFx.rings.forEach((r, i) => { r.rotation.z += dt * (i ? -.5 : .35); r.rotation.y = Math.sin(time * .3 + i) * .4; });
+  const w = stairFx.water; if (w){ const q = Math.sin(time * 1.3) * .045; w.scale.set(1 + q, 1 - q, 1 + q * .5); w.position.y += Math.sin(time * .8) * .0015; }
+  stairFx.lbl.forEach(l => { if (!l) return; const u = l.userData; u.lit = Math.max(0, (u.lit || 0) - dt * .25); l.material.opacity = .3 + u.lit * .7; }); }
+
 function openGallery(){ show('<h2 id="ptitle">her gallery</h2><span class="k">drawings and paintings · originals</span><div class="mixes">' + WORKS.map(([f, t]) => '<a class="mx" href="../assets/works/' + f + '.webp" target="_blank" rel="noopener" style="--c:url(../assets/works/' + f + '.webp)"><b>' + esc(t) + '</b><small>original</small></a>').join('') + '</div><p class="k">paintings for sale come here next, each with its price.</p><div class="row"><a class="btn" href="mailto:helleroid@gmail.com?subject=' + encodeURIComponent('a work from your gallery') + '">ask about a work</a><a class="btn ghost" href="../work/">work with me</a></div>'); }
 function openVoice(){ show('<h2 id="ptitle">her voice corner</h2><span class="k">a microphone · papers on the voice and tuning</span><p>the vocal tract, source and filter, breath, and her two forks: notes she keeps while working with voice and sound.</p><div class="row"><a class="btn" href="../work/#music">voice and music work</a></div>'); }
 const DESIGN = [{t: 'raum 33', k: 'business card concepts · ceramics, jewelry, textiles · november 2026', dir: '../assets/design/raum33/', n: 14}];
@@ -1820,11 +1881,12 @@ function frame(now){
   const kx = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0), kz = (keys.arrowdown || keys.s ? 1 : 0) - (keys.arrowup || keys.w ? 1 : 0);
   if (kx || kz){ target.set(spirit.position.x + kx * 2, 1.1, spirit.position.z + kz * 2); hideHint(); }
   if (sv.x || sv.y) target.set(spirit.position.x + sv.x * 2.2, 1.1, spirit.position.z + sv.y * 2.2);
+  climbTick(dt);
   tmp.copy(target).sub(spirit.position); tmp.y = 0; const dist = tmp.length();
   if (dist > .05){ tmp.normalize().multiplyScalar(Math.min(dist, 7 * dt)); spirit.position.add(tmp); }
   spirit.position.x = THREE.MathUtils.clamp(spirit.position.x, -40, 40); spirit.position.z = THREE.MathUtils.clamp(spirit.position.z, -40, 40);
   jumpV -= 18 * dt; jumpY = Math.max(0, jumpY + jumpV * dt); if (jumpY === 0) jumpV = Math.max(0, jumpV);
-  spirit.position.y = 1.1 + HILL(spirit.position.x, spirit.position.z) + jumpY + Math.sin(time * 2.2) * .12; halo.material.opacity = .8 + Math.sin(time * 3) * .15;
+  spirit.position.y = 1.1 + HILL(spirit.position.x, spirit.position.z) + jumpY + CLIMB.y + Math.sin(time * 2.2) * .12; halo.material.opacity = .8 + Math.sin(time * 3) * .15;
   for (let i = TRAIL - 1; i > 0; i--){ tp[i * 3] = tp[(i - 1) * 3] + (Math.random() - .5) * .02; tp[i * 3 + 1] = tp[(i - 1) * 3 + 1] + .01; tp[i * 3 + 2] = tp[(i - 1) * 3 + 2] + (Math.random() - .5) * .02; }
   tp[0] = spirit.position.x; tp[1] = spirit.position.y; tp[2] = spirit.position.z; trailGeo.attributes.position.needsUpdate = true;
   // the camera follows from behind and above
@@ -1874,7 +1936,7 @@ function frame(now){
   gardenPalms.forEach(p => { p.rotation.z = Math.sin(time * .3 + p.userData.k * 1.7) * .015; p.rotation.x = Math.sin(time * .23 + p.userData.k) * .012; });
   crtEyes.forEach(m => { const u = m.userData; m.position.y = u.y + Math.sin(time * .25 + u.k * 2) * .15; m.material.opacity = .42 + Math.sin(time * 1.7 + u.k) * .04 + (Math.sin(time * 23 + u.k * 5) > .97 ? .12 : 0); });
   mysticMat.uniforms.uT.value = time; mysticG.position.y = mysticG.userData.y + Math.sin(time * .5) * .08; mysticG.rotation.y = .12 + Math.sin(time * .2) * .08;
-  flames.forEach((f, i) => { f.scale.y = 1.6 + Math.sin(time * 9 + i * 2) * .25; }); logG.position.y = .35 + Math.sin(time * .7) * .09;  if (gongDisc && gongDisc.userData.ring > 0){ const u = gongDisc.userData; u.ring = Math.max(0, u.ring - dt / 12); gongDisc.rotation.x = Math.sin(time * 3.1) * .05 * u.ring; gongDisc.rotation.z = Math.sin(time * 2.3) * .02 * u.ring; } candleLight.intensity = 4.5 + Math.sin(time * 7) * .6;
+  flames.forEach((f, i) => { f.scale.y = 1.6 + Math.sin(time * 9 + i * 2) * .25; }); stairsTick(dt); logG.position.y = .35 + Math.sin(time * .7) * .09;  if (gongDisc && gongDisc.userData.ring > 0){ const u = gongDisc.userData; u.ring = Math.max(0, u.ring - dt / 12); gongDisc.rotation.x = Math.sin(time * 3.1) * .05 * u.ring; gongDisc.rotation.z = Math.sin(time * 2.3) * .02 * u.ring; } candleLight.intensity = 4.5 + Math.sin(time * 7) * .6;
   roomLight.intensity = 9 + Math.sin(time * .8) * 1.5 + (G.on || OWN.playing ? pulse * 7 : 0);
   // the radio sinks into the pool, or floats back home
   if (RA.on){ RA.t = Math.min(1, RA.t + dt / RA.d); const k = RA.t; radio.position.lerpVectors(RA.a, RA.b, k); radio.position.y += Math.sin(k * Math.PI) * RA.h; radio.rotation.x = k * Math.PI * 2 * (radioState.wet ? 1 : -1);
@@ -1892,8 +1954,8 @@ function frame(now){
   // what is near
   let best = null, bd = 1e9; things.forEach(t => { const d = Math.hypot(spirit.position.x - t.x, spirit.position.z - t.z); if (d < t.r && d < bd){ best = t; bd = d; } });
   if (best !== near && best === forksT && S.ctx && time - (S.forkT || -99) > 20){ S.forkT = time; strikeFork(0, .6); setTimeout(() => strikeFork(1, .6), 750); }   // coming close: 108 and 144 hz, a perfect fourth
-  if (best !== near){ near = best; if (near && openT !== near){ $('#prompt').innerHTML = '<b>▸</b> ' + esc(near.act); $('#prompt').classList.add('on'); } else $('#prompt').classList.remove('on'); }
-  const z = near === null ? '' : near.open === openRoom ? 'room' : near.open === openField || near.open === openYoga ? 'field' : near.open === openTea || near.open === openInner || near.open === openBowls || near.open === openGrove ? 'tea' : near.open === openShadow ? 'shadow' : '';
+  if (best !== near){ near = best; if (near && openT !== near && !CLIMB.on){ $('#prompt').innerHTML = '<b>▸</b> ' + esc(near.act); $('#prompt').classList.add('on'); } else $('#prompt').classList.remove('on'); }
+  const z = near === null ? '' : near.open === openRoom ? 'room' : near.open === openField ? 'field' : near.open === openTea || near.open === openInner || near.open === openBowls || near.open === openGrove ? 'tea' : near.open === openShadow ? 'shadow' : '';
   if (z !== zone){ zone = z; if (zone !== 'shadow') deep = false; ramp(S.shd, zone === 'shadow' ? (deep ? .5 : .28) : 0, 2.5); ramp(S.tea, zone === 'tea' ? .38 : 0, 2.5); if (zone === 'tea') S.nextBowl = time + 3; if (zone !== 'room') TRK.hold = false; ramp(S.sub, zone === 'room' ? .18 : 0, 1.5); ramp(S.pad, zone === 'field' ? .45 : 0, 2); if (S.padF) S.padF.frequency.setTargetAtTime(zone === 'field' ? 1500 : zone === 'room' ? 260 : 700, S.ctx.currentTime, .6); }
   // the bass leaks out of the room, muffled with distance, and the dark portal answers with a hum
   if (S.ctx && G.lp && time - HUM.t > .2){ HUM.t = time; const sp = spirit.position, sst = (e0, e1, x) => { const k = THREE.MathUtils.clamp((x - e0) / (e1 - e0), 0, 1); return k * k * (3 - 2 * k); };

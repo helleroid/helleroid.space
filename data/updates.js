@@ -29,6 +29,7 @@ window.HELLEROID_UPDATES = {
   notify: "if you would like to receive notifications, leave your email or your instagram, and i will let you know.",
   today: { date: "4 dec 2026", plan: [] },
   log: [
+    { date: "4 dec 2026", text: "a yoga space beside the tuning forks: a circle of stones and crystal stairs through four layers (first version)" },
     { date: "4 dec 2026", text: "the harbour (beta) behind the far portal; the stop button in the bass room works; quieter background noise" },
     { date: "4 dec 2026", text: "the gallery without walls, the design obelisk, the cosmic palm garden, the violet gong" },
     { date: "4 dec 2026", text: "the bass room floats, three new studio demos, lighter sound on phones" },
