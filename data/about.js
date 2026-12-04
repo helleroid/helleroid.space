@@ -2,6 +2,7 @@
    this file is the content of helleroid.space/about.
    you can change it right on the page: open helleroid.space/about/?edit, change the text, press "save to site".
    fields are the parts of the practice; every entry on the path names the fields it touches.
+   articles: the texts on the bookshelf in the world, each { "title": "…", "where": "substack / a magazine", "date": "…", "url": "https://…" }.
    photos are the observations: the pictures in the archive and the collage behind the page. covers are the release artwork. */
 window.HELLEROID_ABOUT = {
   "name": "helleroid",
@@ -18,6 +19,7 @@ window.HELLEROID_ABOUT = {
     "i believe the path of an artist is a spiritual path. this page is a map of mine: where it started, which fields it moves through and how they feed each other."
   ],
   "motto": "i’m here to create, to observe, to make beauty and to explore love.",
+  "articles": [],
   "approach": "diving deep into psychodynamics, body and spiritual practices, and experimenting with sonic science and novel techniques, i blend influences from music, fine arts, technology, fashion, architecture and cinema. i slice and transform genres, layering samples, processed vocals, live instruments and field recordings into immersive electronic soundscapes.",
   "fields": [
     { "id": "voice", "label": "voice", "color": "#d0636c" },
