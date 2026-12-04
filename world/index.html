@@ -6,7 +6,7 @@
 <title>helleroid · world</title>
 <meta name="description" content="a world you walk through as a spirit: a studio, a radio in the water, a lavender field, the bass room and portals into ambient mixes.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400..600;1,400..600&family=Jacquard+24&family=Jacquarda+Bastarda+9&family=Pirata+One&family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400..600;1,400..600&family=Jacquard+24&family=Jacquarda+Bastarda+9&family=Pirata+One&family=Silkscreen&family=VT323&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400..600;1,400..600&family=Jacquard+24&family=Jacquarda+Bastarda+9&family=Pirata+One&family=Silkscreen&family=VT323&display=swap"></noscript>
 <style>
 /* VOICE   lowercase, quiet, present. her words first.
    IDEA    mystical realism: a dark room that is also the end of space. you walk as a spirit and meet her artifacts:
@@ -614,7 +614,11 @@ const spine = (title, hue) => { const c = document.createElement('canvas'); c.wi
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
 const ALTAR = new THREE.Vector3(-14.2, 0, 8.4), altar = new THREE.Group();   // near the tea, with the rituals
 const ART = ['../assets/about/figure.webp', '../assets/about/totem.webp', '../assets/about/strokes.webp', '../assets/about/love/flowers.webp', '../assets/about/love/ribbons.webp', '../assets/about/love/blobs.webp', '../assets/about/love/strokes.webp', '../assets/about/love/love-is-viral.webp'];
-const artTx = src => { const t = tl.load(TX(src)); t.colorSpace = THREE.SRGBColorSpace; return t; };
+// pictures load when you walk toward the place they hang in: the first visit on mobile data stays light
+const LZ = new Map();
+const lazy = src => { const t = new THREE.Texture(); LZ.set(t, {src, at: []}); return t; };
+const lzLoad = (t, L) => { LZ.delete(t); tl.load(L.src, x => { t.image = x.image; t.needsUpdate = true; }); };
+const artTx = src => { const t = lazy(TX(src)); t.colorSpace = THREE.SRGBColorSpace; return t; };
 const table = new THREE.Mesh(new THREE.BoxGeometry(3.2, .9, 1.4), new THREE.MeshStandardMaterial({color: '#20141f', roughness: .6, bumpMap: STONE, bumpScale: 1.5})); table.position.y = .45; altar.add(table); blob(0, 0, 4.2, 2.4, .8, altar);
 const cloth = new THREE.Mesh(new THREE.BoxGeometry(3.3, .04, 1.5), new THREE.MeshStandardMaterial({color: '#5b1230', roughness: .9})); cloth.position.y = .92; altar.add(cloth);
 // the open sketchbook: black pages, her drawings on them, lying on a slanted stand
@@ -638,7 +642,7 @@ const candleLight = new THREE.PointLight('#ffb26b', 5, 7, 1.8); candleLight.posi
 add(altar, ALTAR.x, ALTAR.z, {name: 'books & journals', lh: 3.9, act: 'open the books', open: openArt});
 // magazines lying on the floor, with her pictures on the covers
 ['../assets/about/live/12-mental-filter-debut.webp', '../assets/about/live/11-kwia.webp', '../assets/about/photos/16-eye.webp', '../assets/about/live/04-rhythms-rituals.webp'].forEach((src, i) => {
-  const tx = tl.load(TX(src)); tx.colorSpace = THREE.SRGBColorSpace; const mg_ = new THREE.Mesh(new THREE.BoxGeometry(.85, .02, 1.1), [0, 0, 0, 0, 0, 0].map((_, k) => k === 2 ? new THREE.MeshStandardMaterial({map: tx, roughness: .5}) : new THREE.MeshStandardMaterial({color: '#e9e2ef'})));
+  const tx = lazy(TX(src)); tx.colorSpace = THREE.SRGBColorSpace; const mg_ = new THREE.Mesh(new THREE.BoxGeometry(.85, .02, 1.1), [0, 0, 0, 0, 0, 0].map((_, k) => k === 2 ? new THREE.MeshStandardMaterial({map: tx, roughness: .5}) : new THREE.MeshStandardMaterial({color: '#e9e2ef'})));
   mg_.position.set(ALTAR.x + 1.6 + i * .5, .02 + i * .021, ALTAR.z + 2.2 + (i % 2) * .3); mg_.rotation.y = (hash('mg' + i) - .5) * 1.4; scene.add(mg_); });
 // the far portal, back to the portals of the home page
 const far = new THREE.Group(), farDisc = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 8.2), portalMat()); farDisc.material.uniforms.uC.value.set('#c7b4ff'); farDisc.position.y = 4.4;
@@ -956,7 +960,7 @@ let gongDisc = null; const gongG = new THREE.Group(); { const BR = canvasTx(512,
   blob(0, 0, 2.2, 1.4, .6, gongG); }
 gongG.scale.setScalar(1.25); gongG.rotation.y = .45; const gongT = add(gongG, TEA.x - 3.2, TEA.z + 2.6, {name: 'the gong', lh: 3.4, act: 'strike the gong', open: openGong, r: 3, front: 3.2});
 // her ceramics, from her photos: hand-pinched cups and the rose candle holder, glossy, in her own glazes
-const glaze = n => { const t = tl.load('img/glaze-' + n + '.webp'), b = tl.load('img/glaze-' + n + '-bump.webp'); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = b.wrapS = b.wrapT = THREE.MirroredRepeatWrapping;
+const glaze = n => { const t = lazy('img/glaze-' + n + '.webp'), b = lazy('img/glaze-' + n + '-bump.webp'); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = b.wrapS = b.wrapT = THREE.MirroredRepeatWrapping;
   return new THREE.MeshPhysicalMaterial({map: t, bumpMap: b, bumpScale: 3, roughness: .14, metalness: .05, clearcoat: 1, clearcoatRoughness: .04, side: THREE.DoubleSide}); };
 const GLZ = {red: glaze('redmarble'), lav: glaze('lavclose'), navy: glaze('navy')};
 const pinch = (prof, opt = {}) => { const g = new THREE.LatheGeometry(prof.map(([x, y]) => new THREE.Vector2(x, y)), 64), ps = g.attributes.position, v = new THREE.Vector3(), sd = opt.seed || 1;
@@ -1102,7 +1106,7 @@ const WORKS = [['crescents', 'crescents'], ['goggles', 'goggles'], ['paper-creat
 const gallery = new THREE.Group(); { const plaster = new THREE.MeshStandardMaterial({color: '#d8d3dc', roughness: .92, bumpMap: STONE, bumpScale: .6}), frameM = new THREE.MeshStandardMaterial({color: '#141216', roughness: .5});
   const walls = [[-6, -.2, .45, 2], [0, -1.6, 0, 3], [6, -.2, -.45, 2]]; let w_ = 0;
   walls.forEach(([x, z, ry, n]) => { const wall = new THREE.Group(), panel = new THREE.Mesh(new THREE.BoxGeometry(n === 3 ? 7.6 : 5.2, 3.9, .24), plaster); panel.position.y = 1.95; wall.add(panel);
-    for (let k = 0; k < n; k++){ const [f] = WORKS[w_++ % WORKS.length], tx = tl.load('../assets/works/' + f + '.webp'); tx.colorSpace = THREE.SRGBColorSpace;
+    for (let k = 0; k < n; k++){ const [f] = WORKS[w_++ % WORKS.length], tx = lazy('../assets/works/' + f + '.webp'); tx.colorSpace = THREE.SRGBColorSpace;
       const hgt = 2.1, wid = 1.36, px = (k - (n - 1) / 2) * (n === 3 ? 2.45 : 2.4), fr = new THREE.Mesh(new THREE.BoxGeometry(wid + .14, hgt + .14, .06), frameM); fr.position.set(px, 2.05, .14); wall.add(fr);
       const art = new THREE.Mesh(new THREE.PlaneGeometry(wid, hgt), new THREE.MeshStandardMaterial({map: tx, roughness: .85})); art.position.set(px, 2.05, .175); wall.add(art);
       const plq = new THREE.Mesh(new THREE.BoxGeometry(.22, .07, .015), new THREE.MeshStandardMaterial({color: '#f2efe9', roughness: .7})); plq.position.set(px + wid / 2 - .1, .86, .13); wall.add(plq); }
@@ -1126,7 +1130,7 @@ const fashion = new THREE.Group(); { const chromeM = chrome, black = new THREE.M
   const ring = new THREE.Mesh(new THREE.TorusGeometry(1.55, .07, 14, 72), chromeM); ring.position.set(0, 1.62, 2.1); fashion.add(ring);
   const veil = new THREE.Mesh(new THREE.CircleGeometry(1.5, 48), new THREE.MeshBasicMaterial({color: '#9fffc8', transparent: true, opacity: .07, side: THREE.DoubleSide, depthWrite: false})); veil.position.copy(ring.position); fashion.add(veil);
   // the balaclava on a dress form head
-  const knit = tl.load('img/tx/fashion-knit.webp'); knit.colorSpace = THREE.SRGBColorSpace; knit.wrapS = knit.wrapT = THREE.RepeatWrapping; knit.repeat.set(2, 2);
+  const knit = lazy('img/tx/fashion-knit.webp'); knit.colorSpace = THREE.SRGBColorSpace; knit.wrapS = knit.wrapT = THREE.RepeatWrapping; knit.repeat.set(2, 2);
   const knitM = new THREE.MeshStandardMaterial({map: knit, roughness: .95, bumpMap: knit, bumpScale: .4});
   const head = new THREE.Mesh(lump(new THREE.SphereGeometry(.2, 28, 20), 71, .01), knitM); head.scale.set(.9, 1.22, 1); head.position.y = 1.86;
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(.09, .13, .26, 20), knitM); neck.position.y = 1.58;
@@ -1719,12 +1723,15 @@ function frame(now){
   // on a slow phone the glow steps back
   if (entered && !Q.has('hq') && !SHINY && bloom.enabled && ++perf.n > 30 && perf.n <= 150){ perf.t += dt; if (perf.n === 150 && perf.t / 120 > 1 / 26) bloom.enabled = false; }
   if (entered && !SHINY && !bloom.enabled && perf.m < 150){ perf.m++; perf.t2 += dt; if (perf.m === 150 && perf.t2 / 150 > 1 / 26){ const pr = Math.max(.85, PR * .7); R.setPixelRatio(pr); fx.setPixelRatio(pr); fx.setSize(innerWidth, innerHeight); } }   // still slow: a little less sharp
-  lightPool(dt); cullFar();
+  lightPool(dt); cullFar(); if (LZ.size && (perf.lz = (perf.lz || 0) + 1) % 15 === 0) lazyTick();
   grain.uniforms.uT.value = time;
   if (useFx){ try { fx.render(dt); } catch (e){ useFx = false; console.warn(e); } } else R.render(scene, cam);
 }
 // the web version: a few real lights follow you through the world, the rest wait where they belong (?shiny keeps them all)
 const LP = {v: [], pool: [], t: -1};
+{ scene.updateMatrixWorld(true); const wp = new THREE.Vector3(); scene.traverse(o => { if (!o.isMesh) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m && ['map', 'emissiveMap', 'bumpMap'].forEach(k => { const L = m[k] && LZ.get(m[k]); if (L){ o.getWorldPosition(wp); L.at.push([wp.x, wp.z]); } })); });
+  LZ.forEach((L, t) => { if (!L.at.length || SHINY) lzLoad(t, L); }); }   // ?shiny loads everything at once
+const LZR = PHONE ? 24 : 32, lazyTick = () => { const x = spirit.position.x, z = spirit.position.z; LZ.forEach((L, t) => { if (L.at.some(([a, b]) => Math.hypot(x - a, z - b) < LZR)) lzLoad(t, L); }); };
 if (!SHINY){ scene.updateMatrixWorld(true); const all = []; scene.traverse(o => { if (o.isPointLight && o !== spiritLight) all.push(o); });
   all.forEach(L => { const p = new THREE.Vector3(); L.getWorldPosition(p); LP.v.push({L, p}); L.parent.remove(L); });
   for (let i = 0; i < (LITE ? 2 : PHONE ? 3 : 5); i++){ const l = new THREE.PointLight('#ffffff', 0, 10, 1.6); scene.add(l); LP.pool.push({l, v: null, k: 0}); } }
@@ -1748,6 +1755,7 @@ setTimeout(() => { if (!$('#panel').classList.contains('on') && !near) $('#hint'
 // if the phone takes the graphics memory back, say so and offer a fresh start
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); const d = document.createElement('div'); d.className = 'lost'; d.innerHTML = '<p>the world needs a breath. ' + (window.HS_INAPP ? 'it runs best in your phone’s browser.' : '') + '</p><button class="btn" onclick="location.reload()">open it again</button>'; document.body.appendChild(d); });
 addEventListener('resize', () => { R.setSize(innerWidth, innerHeight, false); if (useFx) fx.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
+if ('serviceWorker' in navigator && isSecureContext && !Q.has('nocache')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 $('#coachOk').onclick = () => { $('#coach').hidden = true; try { localStorage.setItem('hs_world_coach', '1'); } catch (e){} };
 $('#go').onclick = () => { entered = true; let seen = false; try { seen = !!localStorage.getItem('hs_world_coach'); } catch (e){} if (!seen && !Q.has('hq')) setTimeout(() => { $('#coach').hidden = false; }, 1400); audio(); whisper(); $('#enter').classList.add('gone'); setTimeout(() => { $('#enter').style.display = 'none'; }, 1300); };
 cam.position.set(0, 9, 16); look.copy(spirit.position);
