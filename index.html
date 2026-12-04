@@ -238,6 +238,7 @@ html[lang=uk] .lab b{white-space:normal}
 }
 </style>
 <script src="lang.js"></script>
+<script src="inapp.js"></script>
 </head>
 <body>
 <canvas id="fluid" aria-hidden="true"></canvas>
@@ -798,7 +799,7 @@ img.onload = () => { const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D
   gl.uniform1i(U.M, 0); glazeOn = 1; };
 img.src = 'assets/ceramic/marble.jpg';
 let RS = 1;
-let quality = 1;
+let quality = window.HS_INAPP ? .7 : 1;   // lighter inside instagram, telegram and other in-app browsers
 function size(){ RS = Math.min(devicePixelRatio || 1, 2) * (innerWidth < 700 ? .34 : .4) * quality; const px = innerWidth * innerHeight * RS * RS; if (px > 6e5) RS *= Math.sqrt(6e5 / px); cv.width = Math.round(innerWidth * RS); cv.height = Math.round(innerHeight * RS); gl.viewport(0, 0, cv.width, cv.height); }
 const sizer = new ResizeObserver(size); sizer.observe(document.documentElement); size();
 const Ob = new Float32Array(96), Kb = new Float32Array(96);

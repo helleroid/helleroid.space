@@ -36,6 +36,7 @@ a{color:var(--ink)}
 #hint{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;font:italic 500 17px var(--serif);color:var(--dim);text-shadow:0 0 10px #000;pointer-events:none;transition:opacity 1s;text-align:center;width:min(90vw,520px)}
 #panel{position:fixed;z-index:9;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(94vw,560px);max-height:72vh;overflow:auto;padding:18px 20px 20px;display:none}
 #panel.on{display:block}
+.lost{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(10,5,14,.9);color:var(--ink);font:400 20px var(--serif);text-align:center;padding:24px}
 #panel h2{margin:0 0 6px;font:400 34px/1 var(--goth)}
 #panel .k{font:400 16px var(--bast);color:var(--dim)}
 #panel p{margin:8px 0}
@@ -202,6 +203,7 @@ a{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){#grain,#enter .bgp{animation:none}}
 </style>
 <script src="../lang.js"></script>
+<script src="../inapp.js"></script>
 <script src="../data/about.js"></script>
 </head>
 <body>
@@ -249,7 +251,9 @@ const cv = $('#gl');
 const Q = new URLSearchParams(location.search);
 const SHINY = Q.has('shiny') || window.HS_SHINY === true;   // ?shiny: every light on, as in the version saved for the app
 const R = new THREE.WebGLRenderer({canvas: cv, antialias: false, powerPreference: 'high-performance'});
-const PR = Math.min(devicePixelRatio || 1, PHONE ? 1.25 : 1.75);
+// lite: inside instagram, telegram and other in-app browsers, or on phones with little memory, the world runs lighter
+const LITE = !SHINY && (!!window.HS_INAPP || (navigator.deviceMemory || 8) <= 3 || Q.has('lite'));
+const PR = Math.min(devicePixelRatio || 1, LITE ? 1 : PHONE ? 1.25 : 1.75);
 R.setPixelRatio(PR);
 R.setSize(innerWidth, innerHeight, false);
 R.toneMapping = THREE.AgXToneMapping; R.toneMappingExposure = 1;   // agx, the colour of blender
@@ -265,7 +269,7 @@ const key = new THREE.DirectionalLight('#ffd6f2', .5); key.position.set(-8, 14, 
     .forEach(([c, i, p, sz]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(...sz), new THREE.MeshBasicMaterial({color: new THREE.Color(c).multiplyScalar(i)})); m.position.set(...p); env.add(m); });
   scene.environment = new THREE.PMREMGenerator(R).fromScene(env, .035).texture; scene.environmentIntensity = .6; }
 // post: a soft bloom on the lights, agx colour, fine moving grain and a soft vignette
-const fx = new EffectComposer(R, new THREE.WebGLRenderTarget(1, 1, {type: THREE.HalfFloatType, samples: PHONE ? 2 : 4}));
+const fx = new EffectComposer(R, new THREE.WebGLRenderTarget(1, 1, {type: THREE.HalfFloatType, samples: LITE ? 0 : PHONE ? 2 : 4}));
 fx.setPixelRatio(PR); fx.addPass(new RenderPass(scene, cam));
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .6, .55, .88); fx.addPass(bloom);
 { const bs = bloom.setSize.bind(bloom); bloom.setSize = (w, h) => bs(w * (PHONE ? .5 : 1), h * (PHONE ? .5 : 1)); }   // the glow can be softer on phones
@@ -273,8 +277,8 @@ fx.addPass(new OutputPass());
 const grain = new ShaderPass({uniforms: {tDiffuse: {value: null}, uT: {value: 0}},
   vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: 'uniform sampler2D tDiffuse;uniform float uT;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec4 c=texture2D(tDiffuse,vUv);c.rgb+=(h(gl_FragCoord.xy+fract(uT*7.)*97.)-.5)*.055;vec2 q=vUv-.5;c.rgb*=1.-dot(q,q)*.5;gl_FragColor=c;}'});
-fx.addPass(grain); fx.setSize(innerWidth, innerHeight);
-let useFx = true;
+fx.addPass(grain); if (!LITE) fx.setSize(innerWidth, innerHeight);
+let useFx = !LITE;   // lite skips the glow pass: less memory, steadier frames
 const tl = new THREE.TextureLoader();
 const TX = src => /^\.\.\/assets\//.test(src) ? 'img/tx/' + src.slice(10).replace(/\//g, '-').replace(/\.(jpe?g|png)$/, '.webp') : src;   // world-sized copies, light on phone data
 const T0 = performance.now(); let time = 0;
@@ -1723,14 +1727,14 @@ function frame(now){
 const LP = {v: [], pool: [], t: -1};
 if (!SHINY){ scene.updateMatrixWorld(true); const all = []; scene.traverse(o => { if (o.isPointLight && o !== spiritLight) all.push(o); });
   all.forEach(L => { const p = new THREE.Vector3(); L.getWorldPosition(p); LP.v.push({L, p}); L.parent.remove(L); });
-  for (let i = 0; i < (PHONE ? 3 : 5); i++){ const l = new THREE.PointLight('#ffffff', 0, 10, 1.6); scene.add(l); LP.pool.push({l, v: null, k: 0}); } }
+  for (let i = 0; i < (LITE ? 2 : PHONE ? 3 : 5); i++){ const l = new THREE.PointLight('#ffffff', 0, 10, 1.6); scene.add(l); LP.pool.push({l, v: null, k: 0}); } }
 const lightPool = dt => { if (!LP.pool.length) return; const sp = spirit.position;
   if (time - LP.t > .25){ LP.t = time; const best = LP.v.map(v => [v, v.p.distanceToSquared(sp) / Math.max(.5, v.L.intensity)]).sort((a, b) => a[1] - b[1]).slice(0, LP.pool.length).map(x => x[0]);
     LP.pool.forEach(s_ => { if (s_.v && !best.includes(s_.v)) s_.v = null; });
     best.forEach(v => { if (LP.pool.some(s_ => s_.v === v)) return; const s_ = LP.pool.find(q => !q.v); if (!s_) return; s_.v = v; s_.k = 0; s_.l.position.copy(v.p); s_.l.distance = v.L.distance; s_.l.decay = v.L.decay; }); }
   LP.pool.forEach(s_ => { if (s_.v){ s_.k = Math.min(1, s_.k + dt * 2.5); s_.l.intensity = s_.v.L.intensity * s_.k; s_.l.color.copy(s_.v.L.color); } else s_.l.intensity = 0; }); };
 // far things rest: what the fog hides is not drawn
-const CULL = PHONE ? 46 : 58; let cullT = -1;
+const CULL = LITE ? 36 : PHONE ? 46 : 58; let cullT = -1;
 const cullFar = () => { if (SHINY || time - cullT < .3) return; cullT = time;
   things.forEach(t => { if (t.portal) return; const v = Math.hypot(t.x - cam.position.x, t.z - cam.position.z) < CULL; if (t.o.visible !== v){ t.o.visible = v; if (t.l) t.l.visible = v; } }); };
 let entered = false; const perf = {n: 0, t: 0, m: 0, t2: 0};
@@ -1741,7 +1745,9 @@ window.__go = (x, z) => { spirit.position.set(x, 1.1, z); target.set(x, 1.1, z);
 $('#prompt').onclick = () => { if (near){ near.open(); openT = near; } };
 $('#call').onclick = () => { openPhone('hello'); openT = phoneT; };   // she answers from anywhere
 setTimeout(() => { if (!$('#panel').classList.contains('on') && !near) $('#hint').textContent = 'the phone is ringing. walk to it, it’s right in front of you.'; }, 9000);
-addEventListener('resize', () => { R.setSize(innerWidth, innerHeight, false); fx.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
+// if the phone takes the graphics memory back, say so and offer a fresh start
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); const d = document.createElement('div'); d.className = 'lost'; d.innerHTML = '<p>the world needs a breath. ' + (window.HS_INAPP ? 'it runs best in your phone’s browser.' : '') + '</p><button class="btn" onclick="location.reload()">open it again</button>'; document.body.appendChild(d); });
+addEventListener('resize', () => { R.setSize(innerWidth, innerHeight, false); if (useFx) fx.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
 $('#coachOk').onclick = () => { $('#coach').hidden = true; try { localStorage.setItem('hs_world_coach', '1'); } catch (e){} };
 $('#go').onclick = () => { entered = true; let seen = false; try { seen = !!localStorage.getItem('hs_world_coach'); } catch (e){} if (!seen && !Q.has('hq')) setTimeout(() => { $('#coach').hidden = false; }, 1400); audio(); whisper(); $('#enter').classList.add('gone'); setTimeout(() => { $('#enter').style.display = 'none'; }, 1300); };
 cam.position.set(0, 9, 16); look.copy(spirit.position);
