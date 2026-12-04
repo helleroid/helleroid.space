@@ -354,7 +354,7 @@ const NAMES = {
   'her ceramics': ['її кераміка', 'ihre keramik', '彼女の陶器', '她的陶瓷', '그녀의 도자기', 'ses céramiques'],
   'her voice corner': ['її голосовий куточок', 'ihre stimmecke', '彼女の声のコーナー', '她的声音角', '그녀의 목소리 코너', 'su rincón de la voz'],
   'her design folder': ['її дизайн-папка', 'ihre designmappe', '彼女のデザインフォルダ', '她的设计作品夹', '그녀의 디자인 폴더', 'su carpeta de diseño'],
-  'the eyes': ['очі', 'die augen', '目たち', '眼睛们', '눈들', 'los ojos'],
+  'the ghost stone': ['камінь-привид', 'der geisterstein', '幽霊の石', '幽灵之石', '유령의 돌', 'la piedra fantasma'],
   'the construction log': ['журнал будівництва', 'das bautagebuch', '工事の記録', '施工日志', '공사 일지', 'el diario de obra'],
   'the gong': ['гонг', 'der gong', 'ゴング', '锣', '징', 'el gong'],
   'her fashion corner': ['її куточок моди', 'ihre modeecke', '彼女のファッションコーナー', '她的时装角', '그녀의 패션 코너', 'su rincón de moda'],
@@ -1131,8 +1131,13 @@ const sideT = clayTable(.42, .3, .5, 9); sideT.position.set(.75, 0, .7); nook.ad
 const readLight = new THREE.PointLight('#ffcf9a', 4, 6, 1.6); readLight.position.set(-.2, 2.3, 1.3); nook.add(readLight);
 [[1.6, -.6, 'clear', .9], [-1.5, -.4, 'amethyst', .8]].forEach(([x, z, kind, sc], i) => { const c = crystalCluster(60 + i, kind, sc); c.position.set(x, 0, z); nook.add(c); });
 blob(0, 0, 3.6, 2.4, .7, nook);
-// eyes beside the shelf: small round eyes floating over candles and crystals, each its own colour, irises of glassy chrome, dripping light
-const eyeG = new THREE.Group(), eyes = []; {
+// the ghost stone beside the shelf, an eye of light open inside it; small round eyes float around it, each its own colour, irises of glassy chrome, dripping light
+let ghostM = null; const eyeG = new THREE.Group(), eyes = []; { const gtx = artTx('../assets/about/ghost-stone.webp');
+  const geo = lump(new THREE.SphereGeometry(1, 48, 32), 97, .035); geo.scale(.62, 1.2, .24); { const q = geo.attributes.position; for (let i = 0; i < q.count; i++){ const y = q.getY(i); if (y > .7) q.setY(i, .7 + (y - .7) * .6); if (y < -.9) q.setY(i, -.9 + (y + .9) * .3); } /* a standing stone: a calmer crown, a flat foot */ geo.computeVertexNormals(); } geo.computeBoundingBox(); const bb = geo.boundingBox, pp = geo.attributes.position, uv = geo.attributes.uv;
+  for (let i = 0; i < pp.count; i++) uv.setXY(i, (pp.getX(i) - bb.min.x) / (bb.max.x - bb.min.x), (pp.getY(i) - bb.min.y) / (bb.max.y - bb.min.y));   // her face faces you from the front
+  ghostM = new THREE.MeshPhysicalMaterial({map: gtx, emissiveMap: gtx, emissive: '#e4e6ff', emissiveIntensity: .6, roughness: .34, clearcoat: 1, clearcoatRoughness: .14, metalness: .05});
+  const slab = new THREE.Mesh(geo, ghostM); slab.position.y = 1.5; slab.rotation.z = .02; eyeG.add(slab);
+
   const irisTx = (tint, k) => canvasTx(256, 256, (g, w, h) => { const cx = w / 2, cy = h / 2, ri = 104, H = (n) => hash('e' + k + n);
     g.clearRect(0, 0, w, h); let gr = g.createRadialGradient(cx, cy, ri * .9, cx, cy, ri * 1.3); gr.addColorStop(0, 'rgba(20,24,40,.55)'); gr.addColorStop(1, 'rgba(20,24,40,0)'); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, ri * 1.3, 0, 7); g.fill();
     g.save(); g.beginPath(); g.arc(cx, cy, ri, 0, 7); g.clip();
@@ -1149,7 +1154,7 @@ const eyeG = new THREE.Group(), eyes = []; {
     g.restore(); g.strokeStyle = 'rgba(6,8,14,.85)'; g.lineWidth = 5; g.beginPath(); g.arc(cx, cy, ri - 2, 0, 7); g.stroke();
     g.strokeStyle = 'rgba(240,245,255,.55)'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, ri - 6, 3.6, 4.9); g.stroke(); });
   const SPEC = [['#8fd8ff', '#d4dcea'], ['#b48cff', '#d8d0ea'], ['#ffb066', '#e6dccd'], ['#6fe0b8', '#d2e2da'], ['#ff7fa8', '#ead2da'], ['#c9d2e0', '#dadde4'], ['#ff5a4a', '#e4d0cc']];
-  const AT = [[-.55, 1.35, .1], [.1, 1.78, 0], [.62, 1.22, .2], [-.22, 2.18, -.2], [.48, 1.98, -.3], [-.78, 1.86, -.25], [.14, 1.02, .38]];
+  const AT = [[-1.05, 1.35, .35], [.95, 1.8, .3], [1.25, 1.15, .1], [-.8, 2.45, .2], [.55, 2.7, .25], [-1.35, 2.0, -.1], [.2, .95, .75]];
   const beadM = new THREE.MeshBasicMaterial({color: new THREE.Color('#e8eeff').multiplyScalar(2.2)}), bg = new THREE.SphereGeometry(.006, 6, 4), corneaM = new THREE.MeshPhysicalMaterial({color: '#ffffff', transparent: true, opacity: .14, roughness: .04, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 3, depthWrite: false});
   AT.forEach(([x, y, z], e) => { const R = .075 + hash('er' + e) * .03, [tint, scl] = SPEC[e], fl = new THREE.Group(), ball = new THREE.Group();
     ball.add(new THREE.Mesh(new THREE.SphereGeometry(R, 32, 20), new THREE.MeshPhysicalMaterial({color: scl, roughness: .5, sheen: .5, sheenRoughness: .6, sheenColor: new THREE.Color('#e6eeff'), emissive: '#1c2236', emissiveIntensity: .6})));
@@ -1171,33 +1176,48 @@ const eyeG = new THREE.Group(), eyes = []; {
     const fl = new THREE.Mesh(new THREE.SphereGeometry(.026, 8, 6), new THREE.MeshBasicMaterial({color: new THREE.Color('#ffc78a').multiplyScalar(3.5)})); fl.scale.y = 1.8; fl.position.set(x, .2 + hgt + .04, z); eyeG.add(fl); flames.push(fl); });
   [[-.95, -.1, 'amethyst', .45], [.95, -.15, 'clear', .38]].forEach(([x, z, kind, sc], i) => { const c = crystalCluster(80 + i, kind, sc); c.position.set(x, 0, z); eyeG.add(c); });
   const gLight = new THREE.PointLight('#9fb0ff', 1.3, 4, 1.8); gLight.position.set(-.9, 2.3, 1.1); eyeG.add(gLight); }
-eyeG.rotation.y = .12; add(eyeG, 2.3, -25.2, {name: 'the eyes', lh: 2.7, act: 'look into the eyes', open: openMirror, r: 2.4, front: 2.1});
+eyeG.rotation.y = .12; add(eyeG, 2.3, -25.2, {name: 'the ghost stone', lh: 3.1, act: 'look into the stone', open: openMirror, r: 2.4, front: 2.1});
 add(nook, 5.5, -24, {name: 'her reading corner', lh: 3.2, act: 'sit and read', open: openReader, r: 3.4, front: 2.8});
 { const rc = glassChair(41); rc.position.set(RADIO_HOME.x + 1.9, 0, RADIO_HOME.z + 1.4); rc.rotation.y = -.7; scene.add(rc); blob(RADIO_HOME.x + 1.9, RADIO_HOME.z + 1.4, 1.4, 1.2, .5); }
-// her gallery behind the reading corner: three plaster walls with her works; paintings for sale join them with prices
+// her gallery behind the reading corner: no walls; her works float in an arc in gothic frames of liquid chrome, like the creature in the pool
 const WORKS = [['crescents', 'crescents'], ['goggles', 'goggles'], ['paper-creature', 'paper creature'], ['priestess', 'priestess'], ['red-flow', 'red flow'], ['ribs', 'ribs'], ['two-dots', 'two dots']];
-const gallery = new THREE.Group(); { const plaster = new THREE.MeshStandardMaterial({color: '#d8d3dc', roughness: .92, bumpMap: STONE, bumpScale: .6}), frameM = new THREE.MeshStandardMaterial({color: '#141216', roughness: .5});
-  const walls = [[-6, -.2, .45, 2], [0, -1.6, 0, 3], [6, -.2, -.45, 2]]; let w_ = 0;
-  walls.forEach(([x, z, ry, n]) => { const wall = new THREE.Group(), panel = new THREE.Mesh(new THREE.BoxGeometry(n === 3 ? 7.6 : 5.2, 3.9, .24), plaster); panel.position.y = 1.95; wall.add(panel);
-    for (let k = 0; k < n; k++){ const [f] = WORKS[w_++ % WORKS.length], tx = lazy('../assets/works/' + f + '.webp'); tx.colorSpace = THREE.SRGBColorSpace;
-      const hgt = 2.1, wid = 1.36, px = (k - (n - 1) / 2) * (n === 3 ? 2.45 : 2.4), fr = new THREE.Mesh(new THREE.BoxGeometry(wid + .14, hgt + .14, .06), frameM); fr.position.set(px, 2.05, .14); wall.add(fr);
-      const art = new THREE.Mesh(new THREE.PlaneGeometry(wid, hgt), new THREE.MeshStandardMaterial({map: tx, roughness: .85})); art.position.set(px, 2.05, .175); wall.add(art);
-      const plq = new THREE.Mesh(new THREE.BoxGeometry(.22, .07, .015), new THREE.MeshStandardMaterial({color: '#f2efe9', roughness: .7})); plq.position.set(px + wid / 2 - .1, .86, .13); wall.add(plq); }
-    wall.position.set(x, HILL(10 + x, -30 + z) - HILL(10, -30), z); wall.rotation.y = ry; gallery.add(wall); blob(x, z, 3.4, 1, .6, gallery); });
-  const galLight = new THREE.PointLight('#fff1e2', 5, 9, 1.6); galLight.position.set(0, 4, 2); gallery.add(galLight); }
+const gallery = new THREE.Group(), galFloat = []; {
+  // a lancet frame: the sides and the foot around the picture, a pointed arch rising over it, a small rose in the arch, drops of chrome hanging below
+  const lancet = (w, h, seed) => { const g = new THREE.Group(), m = .07, R = .036, V = (x, y) => new THREE.Vector3(x, y, 0);
+    const L = -w / 2 - m, Rr = w / 2 + m, T = h / 2 + m, B = -h / 2 - m;
+    const path = [V(L, B), V(Rr, B), V(Rr, T)], Wd = Rr - L, rad = Wd * .8, th = Math.acos((rad - Rr) / rad);   // a pointed arch: two arcs meeting at the top
+    for (let i = 1; i <= 12; i++){ const a = th * i / 12; path.push(V(Rr - rad + rad * Math.cos(a), T + rad * Math.sin(a))); }
+    for (let i = 11; i >= 0; i--){ const a = th * i / 12; path.push(V(L + rad - rad * Math.cos(a), T + rad * Math.sin(a))); } path.push(V(L, B + .001));
+    const tube = lump(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path, false, 'catmullrom', .2), 200, R, 10, false), 200 + seed, .018); g.add(new THREE.Mesh(tube, liquidChrome));
+    g.add(new THREE.Mesh(lump(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(L, T), V(0, T + .015), V(Rr, T)]), 40, R * .8, 8, false), 260 + seed, .008), liquidChrome));
+    const rose = new THREE.Mesh(new THREE.TorusGeometry(w * .14, R * .7, 8, 40), liquidChrome); rose.position.set(0, T + rad * Math.sin(th) * .42, 0); g.add(rose);
+    for (let k = 0; k < 3; k++){ const d = new THREE.Mesh(new THREE.SphereGeometry(R * 1.5, 12, 10), liquidChrome), x = (hash('gd' + seed + k) - .5) * w * .9, l = 1.6 + hash('gl' + seed + k) * 2.4; d.scale.set(1, l, 1); d.position.set(x, B - R * l * .9, 0); g.add(d); }
+    const tip = new THREE.Mesh(tentacleGeo(.16, 1, 'gt' + seed), liquidChrome); tip.position.set(0, T + rad * Math.sin(th) - .03, 0); tip.rotation.z = .3; g.add(tip);
+    return g; };
+  WORKS.forEach(([f], k) => { const n = WORKS.length, t = k / (n - 1) - .5, ang = t * 1.5, R0 = 7.2;
+    const fg = new THREE.Group(), tx = lazy('../assets/works/' + f + '.webp'); tx.colorSpace = THREE.SRGBColorSpace; const hgt = 2.1, wid = 1.36;
+    const art = new THREE.Mesh(new THREE.PlaneGeometry(wid, hgt), new THREE.MeshStandardMaterial({map: tx, roughness: .85, side: THREE.DoubleSide})); fg.add(art);
+    const fr = lancet(wid, hgt, k); fr.position.z = .01; fg.add(fr);
+    const y = 2.2 + Math.sin(k * 1.7) * .25; fg.position.set(Math.sin(ang) * R0, y, 1.4 - Math.cos(ang) * R0 * .55); fg.rotation.y = -ang * .7; fg.userData = {y, k};
+    gallery.add(fg); galFloat.push(fg); blob(fg.position.x, fg.position.z, 1.6, .7, .35, gallery); });
+  const galLight = new THREE.PointLight('#fff1e2', 5, 10, 1.6); galLight.position.set(0, 4, 2); gallery.add(galLight); }
 [[-3.2, 1.6, 'amethyst', 1.3], [3.4, 1.4, 'clear', 1.1], [0, 2.4, 'amethyst', .9]].forEach(([x, z, kind, sc], i) => { const c = crystalCluster(50 + i, kind, sc); c.position.set(x, 0, z); gallery.add(c); });
 gallery.position.y = HILL(10, -30); add(gallery, 10, -30, {name: 'her gallery', lh: 4.6, act: 'look at her art', open: openGallery, r: 6.5, front: 5.4});
 // her design folder by the gallery: a flat-file chest, an open black folder on it, two boards from her latest identity behind
-const prints = new THREE.Group(); { const steel = new THREE.MeshStandardMaterial({color: '#2b2a30', roughness: .45, metalness: .6}), chest = new THREE.Mesh(new THREE.BoxGeometry(2, .9, 1.1), steel); chest.position.y = .45; prints.add(chest);
-  for (let i = 0; i < 4; i++){ const dr = new THREE.Mesh(new THREE.BoxGeometry(1.9, .02, .02), new THREE.MeshStandardMaterial({color: '#8d8a94', metalness: .8, roughness: .3})); dr.position.set(0, .2 + i * .2, .56); prints.add(dr); }
-  const SH = (c1, c2) => canvasTx(128, 180, (g, w, h) => { g.fillStyle = '#efe9df'; g.fillRect(0, 0, w, h); g.fillStyle = c1; g.fillRect(12, 14, w - 24, h * .55); g.fillStyle = c2; g.fillRect(12, h * .62, w * .55, 8); g.fillRect(12, h * .7, w * .35, 5); g.strokeStyle = 'rgba(0,0,0,.25)'; g.strokeRect(5.5, 5.5, w - 11, h - 11); });
-  const folderM = new THREE.MeshPhysicalMaterial({color: '#0e0d10', roughness: .5, clearcoat: .4}); [[-1, .08], [1, -.08]].forEach(([sd, rz]) => { const cv = new THREE.Mesh(new THREE.BoxGeometry(.86, .02, .62), folderM); cv.position.set(sd * .44, .91, .02); cv.rotation.z = rz * .5; prints.add(cv); });
-  [['t01', -.44], ['t10', .44]].forEach(([t, x]) => { const pg = new THREE.Mesh(new THREE.PlaneGeometry(.78, .52), new THREE.MeshStandardMaterial({map: artTx('../assets/design/raum33/' + t + '.webp'), roughness: .8})); pg.rotation.x = -Math.PI / 2; pg.position.set(x, .93 + Math.abs(x) * .04, .02); pg.rotation.y = x < 0 ? .0 : 0; prints.add(pg); });
-  const SHT = SH('#1d1a22', '#d8452b'); const loose = new THREE.Mesh(new THREE.PlaneGeometry(.4, .56), new THREE.MeshStandardMaterial({map: SHT, roughness: .9})); loose.rotation.set(-Math.PI / 2, 0, .5); loose.position.set(.78, .912, .36); prints.add(loose);
-  [[-.62, 't07'], [.62, 't11']].forEach(([x, t]) => { const fr = new THREE.Mesh(new THREE.BoxGeometry(1.26, .86, .04), new THREE.MeshStandardMaterial({color: '#141216', roughness: .5})); fr.position.set(x, 1.62, -.62); fr.rotation.x = -.16; prints.add(fr);
-    const po = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .8), new THREE.MeshStandardMaterial({map: artTx('../assets/design/raum33/' + t + '.webp'), roughness: .85})); po.position.set(x, 1.62 + .003, -.597); po.rotation.x = -.16; prints.add(po); });
-  blob(0, 0, 2.6, 1.6, .6, prints); }
-prints.position.y = HILL(18.5, -26); add(prints, 18.5, -26, {name: 'her design folder', lh: 2.8, act: 'open her design folder', open: openPrints, r: 2.6, front: 2.4});
+const prints = new THREE.Group(), obel = new THREE.Group(); { const H = 3.5, r0 = .78, r1 = .46;
+  const ob = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, H, 4, 1), new THREE.MeshPhysicalMaterial({color: '#0d0c12', roughness: .22, metalness: .1, clearcoat: 1, clearcoatRoughness: .08, bumpMap: STONE, bumpScale: .5}));
+  ob.rotation.y = Math.PI / 4; ob.position.y = H / 2; obel.add(ob);
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(r1 * 1.02, .5, 4), liquidChrome); cap.rotation.y = Math.PI / 4; cap.position.y = H + .25; obel.add(cap);
+  const lean = Math.atan((r0 - r1) / H);
+  [['t01', 0], ['t07', 1], ['t10', 2], ['t11', 3]].forEach(([t, i]) => { const yh = 1.65, rr = r0 - (r0 - r1) * yh / H, d = rr * Math.SQRT1_2 + .012, a = i * Math.PI / 2;
+    const pf = new THREE.Group(), po = new THREE.Mesh(new THREE.PlaneGeometry(.8, .53), new THREE.MeshStandardMaterial({map: artTx('../assets/design/raum33/' + t + '.webp'), roughness: .7, emissive: '#ffffff', emissiveIntensity: .08}));
+    po.position.z = d; po.rotation.x = -lean; pf.add(po);
+    const line = new THREE.Mesh(new THREE.BoxGeometry(.84, .01, .01), liquidChrome); line.position.set(0, -.32, d + .004); pf.add(line);
+    pf.position.y = yh; pf.rotation.y = a; obel.add(pf); });
+  obel.position.y = .35; obel.userData = {y: .35}; prints.add(obel);
+  const base = new THREE.Mesh(lump(new THREE.CylinderGeometry(1.1, 1.25, .16, 9), 333, .03), rockMat); base.position.y = .08; prints.add(base);
+  blob(0, 0, 2.2, 2.2, .55, prints); }
+prints.position.y = HILL(18.5, -26); add(prints, 18.5, -26, {name: 'her design folder', lh: 4.5, act: 'open her design folder', open: openPrints, r: 2.6, front: 2.4});
 // her fashion corner, past a chrome ring: the knitted balaclava on a stand, a rail of garments, her collage and two digital pieces
 const fashion = new THREE.Group(); { const chromeM = chrome, black = new THREE.MeshStandardMaterial({color: '#111014', roughness: .45, metalness: .3});
   const ring = new THREE.Mesh(new THREE.TorusGeometry(1.55, .07, 14, 72), chromeM); ring.position.set(0, 1.62, 2.1); fashion.add(ring);
@@ -1618,7 +1638,7 @@ function openReader(){ show('<h2 id="ptitle">her reading corner</h2><span class=
     el.innerHTML = L.length ? L.map(a => '<a class="btn ghost" style="display:block;margin:6px 0;text-align:left" href="' + a.url + '" target="_blank" rel="noopener">' + a.title + (a.where ? ' <span class="k">· ' + a.where + (a.date ? ', ' + a.date : '') + '</span>' : '') + '</a>').join('') : 'the first articles are on their way to this shelf.';
     const I = (window.HELLEROID_ABOUT && window.HELLEROID_ABOUT.inspiration) || [], ie = $('#insp'); if (ie) ie.innerHTML = I.length ? I.map(a => '<a class="btn ghost" style="display:block;margin:6px 0;text-align:left" href="' + (a.url || '#') + '" target="_blank" rel="noopener">' + a.title + ' <span class="k">· ' + [a.kind, a.by].filter(Boolean).join(' · ') + '</span></a>').join('') : 'books, studies, practices and services she finds inspiring will stand here.'; };
   if (window.HELLEROID_ABOUT) fill(); else { const sc = document.createElement('script'); sc.src = '../data/about.js'; sc.onload = fill; document.head.appendChild(sc); } }
-function openMirror(){ show('<h2 id="ptitle">the eyes</h2><span class="k">small round eyes floating over candles and crystals · irises of glassy chrome · they look around and drip light</span><div class="book"><div role="img" aria-label="small round eyes in different colours, floating, threads of light dripping from them" style="background:url(../assets/about/eye-orb.webp) center/cover;aspect-ratio:1;border-radius:50%"></div></div><div class="row"><a class="btn" href="../about/">her story</a><a class="btn ghost" href="../work/">work with her</a></div>'); }
+function openMirror(){ show('<h2 id="ptitle">the ghost stone</h2><span class="k">dark glassy stone · an eye open inside it, dripping light · small eyes float around it</span><div class="book"><div role="img" aria-label="an eye of light inside a dark glassy stone" style="background:url(../assets/about/ghost-stone.webp) center/cover;aspect-ratio:720/960;border-radius:42% 42% 36% 36%"></div></div><div class="row"><a class="btn" href="../about/">her story</a><a class="btn ghost" href="../work/">work with her</a></div>'); }
 function openGrove(){ show('<h2 id="ptitle">the grove</h2><span class="k">palms, big leaves, a spring</span><p>a green place beside the tea. sit by the water and listen.</p>'); }
 function crystal(i, soft){ audio(); const C = S.ctx; if (!C) return; const B = BOWLS[i], t = C.currentTime, g = C.createGain(), att = soft ? 2.6 : .03, peak = soft ? .07 : .11;
   if (!S.bwl){ S.bwl = C.createGain(); const dl = C.createDelay(1), fb = C.createGain(), lp = C.createBiquadFilter(); dl.delayTime.value = .29; fb.gain.value = .38; lp.type = 'lowpass'; lp.frequency.value = 2600; S.bwl.connect(S.out); S.bwl.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(S.out); }
@@ -1773,6 +1793,8 @@ function frame(now){
   layers.forEach((l, i) => { l.position.y = l.userData.y + Math.sin(time * .35 + i * 1.3) * .12; l.material.opacity = .34 + Math.sin(time * .5 + i) * .08; });
   eyes.forEach(f => { const u = f.userData; f.position.y = u.y + Math.sin(time * .7 + u.k) * .05; u.ball.rotation.y = Math.sin(time * .23 + u.k) * .35 + Math.sin(time * .07 + u.k * 2) * .15; u.ball.rotation.x = Math.sin(time * .17 + u.k) * .15;
     u.drips.forEach(b => { const d = b.userData, k = (time * .12 + d.s) % 1; b.position.set(d.x, d.top - k * d.len, d.z); b.scale.setScalar(.6 + k * .7); }); });
+  if (ghostM) ghostM.emissiveIntensity = .58 + Math.sin(time * .4) * .14;
+  galFloat.forEach(g => { const u = g.userData; g.position.y = u.y + Math.sin(time * .5 + u.k * 1.3) * .07; }); obel.position.y = obel.userData.y + Math.sin(time * .4) * .06; obel.rotation.y = Math.sin(time * .1) * .15;
   flames.forEach((f, i) => { f.scale.y = 1.6 + Math.sin(time * 9 + i * 2) * .25; }); logG.position.y = .35 + Math.sin(time * .7) * .09;  if (gongDisc && gongDisc.userData.ring > 0){ const u = gongDisc.userData; u.ring = Math.max(0, u.ring - dt / 12); gongDisc.rotation.x = Math.sin(time * 3.1) * .05 * u.ring; gongDisc.rotation.z = Math.sin(time * 2.3) * .02 * u.ring; } candleLight.intensity = 4.5 + Math.sin(time * 7) * .6;
   roomLight.intensity = 9 + Math.sin(time * .8) * 1.5 + (G.on || OWN.playing ? pulse * 7 : 0); ringMat.opacity = .26 + Math.sin(time * .8) * .05;
   // the radio sinks into the pool, or floats back home
