@@ -347,6 +347,7 @@ const NAMES = {
   'her voice corner': ['її голосовий куточок', 'ihre stimmecke', '彼女の声のコーナー', '她的声音角', '그녀의 목소리 코너', 'su rincón de la voz'],
   'her design folder': ['її дизайн-папка', 'ihre designmappe', '彼女のデザインフォルダ', '她的设计作品夹', '그녀의 디자인 폴더', 'su carpeta de diseño'],
   'the ghost stone': ['камінь-привид', 'der geisterstein', '幽霊の石', '幽灵之石', '유령의 돌', 'la piedra fantasma'],
+  'the gong': ['гонг', 'der gong', 'ゴング', '锣', '징', 'el gong'],
   'her gallery': ['її галерея', 'ihre galerie', '彼女のギャラリー', '她的画廊', '그녀의 갤러리', 'su galería'],
   'her reading corner': ['її куточок для читання', 'ihre leseecke', '彼女の読書コーナー', '她的阅读角', '그녀의 독서 공간', 'su rincón de lectura'],
   'the stone chairs': ['кам’яні крісла', 'die steinsessel', '石の椅子', '石椅', '돌 의자', 'las sillas de piedra'],
@@ -931,6 +932,22 @@ FORKS.forEach((F, i) => { const f = new THREE.Group(), L = F.len;
   f.add(tines); f.userData = {tines, ring: 0}; f.position.set(-.2 + i * .4, 1.01, 0); f.rotation.y = .3; forksG.add(f); forkMeshes.push(f); });
 blob(0, 0, 1.8, 1, .6, forksG);
 add(forksG, TEA.x - 3.6, TEA.z - 1.6, {name: 'tuning forks', act: 'strike the forks', open: openForks, front: 1.8, r: 2.2});
+// a gong behind the tea, on a dark wooden frame, hammered bronze with a raised centre
+let gongDisc = null; const gongG = new THREE.Group(); { const BR = canvasTx(512, 512, (g, w, h) => { const r = w / 2, gr = g.createRadialGradient(r, r, 0, r, r, r);
+    gr.addColorStop(0, '#d8a85a'); gr.addColorStop(.16, '#a8742e'); gr.addColorStop(.2, '#6b4519'); gr.addColorStop(.55, '#b0813c'); gr.addColorStop(.9, '#7a5020'); gr.addColorStop(1, '#2a1a0c'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++){ const a = hash('ga' + i) * 6.283, d = Math.sqrt(hash('gd' + i)) * r * .95; g.fillStyle = 'rgba(' + (hash('gc' + i) > .5 ? '255,220,150,' : '40,20,5,') + (.05 + hash('go' + i) * .12) + ')'; g.beginPath(); g.ellipse(r + Math.cos(a) * d, r + Math.sin(a) * d, 4 + hash('gs' + i) * 8, 2 + hash('gt' + i) * 4, a, 0, 7); g.fill(); }
+    g.strokeStyle = 'rgba(30,15,5,.55)'; g.lineWidth = 2; [.21, .5, .86].forEach(k => { g.beginPath(); g.arc(r, r, r * k, 0, 7); g.stroke(); }); });
+  const bronze = new THREE.MeshPhysicalMaterial({map: BR, metalness: .85, roughness: .34, clearcoat: .4, color: '#ffffff'});
+  gongDisc = new THREE.Group(); const disc = new THREE.Mesh(new THREE.CylinderGeometry(.66, .66, .035, 64), [new THREE.MeshStandardMaterial({color: '#3a2510', metalness: .8, roughness: .4}), bronze, bronze]); disc.rotation.x = Math.PI / 2; gongDisc.add(disc);
+  const boss = new THREE.Mesh(new THREE.SphereGeometry(.15, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), bronze); boss.rotation.x = Math.PI / 2; boss.scale.y = .35; boss.position.z = .017; gongDisc.add(boss);
+  gongDisc.position.y = 1.32; gongG.add(gongDisc);
+  [-1, 1].forEach(sd => { const post = new THREE.Mesh(new THREE.BoxGeometry(.11, 2.3, .14), woodDark); post.position.set(sd * .9, 1.15, 0); gongG.add(post); const ft = new THREE.Mesh(new THREE.BoxGeometry(.16, .1, .7), woodDark); ft.position.set(sd * .9, .05, 0); gongG.add(ft);
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .5, 6), new THREE.MeshStandardMaterial({color: '#7a1d1d', roughness: .9})); cord.position.set(sd * .32, 2.05, 0); cord.rotation.z = sd * .55; gongG.add(cord); });
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 2.15, 12), woodDark); bar.rotation.z = Math.PI / 2; bar.position.y = 2.27; gongG.add(bar);
+  [-1, 1].forEach(sd => { const tip = new THREE.Mesh(new THREE.ConeGeometry(.07, .2, 10), woodDark); tip.rotation.z = -sd * Math.PI / 2; tip.position.set(sd * 1.17, 2.27, 0); gongG.add(tip); });
+  const mal = new THREE.Group(), st = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, .55, 8), woodDark), hd = new THREE.Mesh(new THREE.SphereGeometry(.07, 16, 12), new THREE.MeshStandardMaterial({color: '#e9e2d4', roughness: 1})); hd.position.y = .3; mal.add(st, hd); mal.position.set(.98, .95, .12); mal.rotation.z = .15; gongG.add(mal);
+  blob(0, 0, 2.2, 1.4, .6, gongG); }
+gongG.rotation.y = 2.2; add(gongG, TEA.x - 3.2, TEA.z + 2.6, {name: 'the gong', lh: 2.8, act: 'strike the gong', open: openGong, r: 2.4, front: 2.1});
 // her ceramics, from her photos: hand-pinched cups and the rose candle holder, glossy, in her own glazes
 const glaze = n => { const t = tl.load('img/glaze-' + n + '.webp'), b = tl.load('img/glaze-' + n + '-bump.webp'); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = b.wrapS = b.wrapT = THREE.MirroredRepeatWrapping;
   return new THREE.MeshPhysicalMaterial({map: t, bumpMap: b, bumpScale: 3, roughness: .14, metalness: .05, clearcoat: 1, clearcoatRoughness: .04, side: THREE.DoubleSide}); };
@@ -1059,17 +1076,17 @@ const sideT = clayTable(.42, .3, .5, 9); sideT.position.set(.75, 0, .7); nook.ad
 const readLight = new THREE.PointLight('#ffcf9a', 4, 6, 1.6); readLight.position.set(-.2, 2.3, 1.3); nook.add(readLight);
 [[1.6, -.6, 'clear', .9], [-1.5, -.4, 'amethyst', .8]].forEach(([x, z, kind, sc], i) => { const c = crystalCluster(60 + i, kind, sc); c.position.set(x, 0, z); nook.add(c); });
 blob(0, 0, 3.6, 2.4, .7, nook);
-// the ghost stone beside the shelf: a standing slab of dark glassy stone, cracked like dried clay, her face glowing inside it
+// the ghost stone beside the shelf: a tall standing stone of dark glass, her face rising inside it like smoke
 let ghostM = null; const ghostStone = new THREE.Group(); { const gtx = artTx('../assets/about/ghost-stone.webp');
-  const geo = lump(new THREE.SphereGeometry(1, 48, 32), 91, .05); geo.scale(.72, 1.02, .3); geo.computeBoundingBox(); const bb = geo.boundingBox, pp = geo.attributes.position, uv = geo.attributes.uv;
+  const geo = lump(new THREE.SphereGeometry(1, 48, 32), 97, .035); geo.scale(.62, 1.2, .24); { const q = geo.attributes.position; for (let i = 0; i < q.count; i++){ const y = q.getY(i); if (y > .7) q.setY(i, .7 + (y - .7) * .6); if (y < -.9) q.setY(i, -.9 + (y + .9) * .3); } /* a standing stone: a calmer crown, a flat foot */ geo.computeVertexNormals(); } geo.computeBoundingBox(); const bb = geo.boundingBox, pp = geo.attributes.position, uv = geo.attributes.uv;
   for (let i = 0; i < pp.count; i++) uv.setXY(i, (pp.getX(i) - bb.min.x) / (bb.max.x - bb.min.x), (pp.getY(i) - bb.min.y) / (bb.max.y - bb.min.y));   // her face faces you from the front
-  ghostM = new THREE.MeshPhysicalMaterial({map: gtx, emissiveMap: gtx, emissive: '#ffffff', emissiveIntensity: .55, roughness: .22, clearcoat: 1, clearcoatRoughness: .08, metalness: .05});
-  const slab = new THREE.Mesh(geo, ghostM); slab.position.y = 1.45; slab.rotation.z = .05; ghostStone.add(slab);
+  ghostM = new THREE.MeshPhysicalMaterial({map: gtx, emissiveMap: gtx, emissive: '#e4e6ff', emissiveIntensity: .6, roughness: .34, clearcoat: 1, clearcoatRoughness: .14, metalness: .05});
+  const slab = new THREE.Mesh(geo, ghostM); slab.position.y = 1.5; slab.rotation.z = .02; ghostStone.add(slab);
   [[-.5, .2, 30, .55], [.45, .14, 31, .42], [.05, .1, 32, .5]].forEach(([x, y, k, sc]) => { const r = new THREE.Mesh(lump(new THREE.SphereGeometry(sc, 16, 12), k, .08), rockMat); r.scale.set(1.2, .55, .9); r.position.set(x, y, .05); ghostStone.add(r); });
   [[-.78, .5, .22], [.82, .36, .14], [.62, .62, .1]].forEach(([x, z, hgt], i) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(.04, .045, hgt, 12), new THREE.MeshStandardMaterial({color: '#141018', roughness: .6})); c.position.set(x, .3 + hgt / 2, z); ghostStone.add(c);
     const fl = new THREE.Mesh(new THREE.SphereGeometry(.026, 8, 6), new THREE.MeshBasicMaterial({color: new THREE.Color('#ffc78a').multiplyScalar(3.5)})); fl.scale.y = 1.8; fl.position.set(x, .3 + hgt + .04, z); ghostStone.add(fl); flames.push(fl); });
   [[-.95, -.1, 'amethyst', .45], [.95, -.15, 'clear', .38]].forEach(([x, z, kind, sc], i) => { const c = crystalCluster(80 + i, kind, sc); c.position.set(x, 0, z); ghostStone.add(c); });
-  const gLight = new THREE.PointLight('#b9a2ff', 1.6, 4, 1.8); gLight.position.set(-.6, 2.4, 1.2); ghostStone.add(gLight); }
+  const gLight = new THREE.PointLight('#9fb0ff', 1.1, 4, 1.8); gLight.position.set(-1.1, 2.6, .6); ghostStone.add(gLight); }
 ghostStone.rotation.y = .35; add(ghostStone, 2.3, -25.2, {name: 'the ghost stone', lh: 2.9, act: 'look into the stone', open: openMirror, r: 2.4, front: 2.1});
 add(nook, 5.5, -24, {name: 'her reading corner', lh: 3.2, act: 'sit and read', open: openReader, r: 3.4, front: 2.8});
 { const rc = glassChair(41); rc.position.set(RADIO_HOME.x + 1.9, 0, RADIO_HOME.z + 1.4); rc.rotation.y = -.7; scene.add(rc); blob(RADIO_HOME.x + 1.9, RADIO_HOME.z + 1.4, 1.4, 1.2, .5); }
@@ -1487,7 +1504,7 @@ function openReader(){ show('<h2 id="ptitle">her reading corner</h2><span class=
     el.innerHTML = L.length ? L.map(a => '<a class="btn ghost" style="display:block;margin:6px 0;text-align:left" href="' + a.url + '" target="_blank" rel="noopener">' + a.title + (a.where ? ' <span class="k">· ' + a.where + (a.date ? ', ' + a.date : '') + '</span>' : '') + '</a>').join('') : 'the first articles are on their way to this shelf.';
     const I = (window.HELLEROID_ABOUT && window.HELLEROID_ABOUT.inspiration) || [], ie = $('#insp'); if (ie) ie.innerHTML = I.length ? I.map(a => '<a class="btn ghost" style="display:block;margin:6px 0;text-align:left" href="' + (a.url || '#') + '" target="_blank" rel="noopener">' + a.title + ' <span class="k">· ' + [a.kind, a.by].filter(Boolean).join(' · ') + '</span></a>').join('') : 'books, studies, practices and services she finds inspiring will stand here.'; };
   if (window.HELLEROID_ABOUT) fill(); else { const sc = document.createElement('script'); sc.src = '../data/about.js'; sc.onload = fill; document.head.appendChild(sc); } }
-function openMirror(){ show('<h2 id="ptitle">the ghost stone</h2><span class="k">dark glassy stone, cracked like dried clay · her face inside it</span><div class="book"><div role="img" aria-label="her face glowing inside a cracked dark stone" style="background:url(../assets/about/ghost-stone.webp) center/cover;aspect-ratio:720/900;border-radius:46% 46% 40% 40%"></div></div><div class="row"><a class="btn" href="../about/">her story</a><a class="btn ghost" href="../work/">work with her</a></div>'); }
+function openMirror(){ show('<h2 id="ptitle">the ghost stone</h2><span class="k">dark glassy stone · her face rising inside it like smoke</span><div class="book"><div role="img" aria-label="her face rising inside a dark glassy stone" style="background:url(../assets/about/ghost-stone.webp) center/cover;aspect-ratio:720/960;border-radius:42% 42% 36% 36%"></div></div><div class="row"><a class="btn" href="../about/">her story</a><a class="btn ghost" href="../work/">work with her</a></div>'); }
 function openChairs(){ show('<h2 id="ptitle">the stone chairs</h2><span class="k">porous stone · fleece</span><p>sit and look over the lavender field. the field plays softly around you.</p>'); }
 function openGrove(){ show('<h2 id="ptitle">the grove</h2><span class="k">palms, big leaves, a spring</span><p>a green place beside the tea. sit by the water and listen.</p>'); }
 function crystal(i, soft){ audio(); const C = S.ctx; if (!C) return; const B = BOWLS[i], t = C.currentTime, g = C.createGain(), att = soft ? 2.6 : .03, peak = soft ? .07 : .11;
@@ -1499,6 +1516,14 @@ function crystal(i, soft){ audio(); const C = S.ctx; if (!C) return; const B = B
 function openBowls(){ show('<h2 id="ptitle">crystal bowls</h2><span class="k">frosted quartz · five notes of d · strike one or let them sing</span><div class="mixes">' + BOWLS.map((B, i) => '<button class="mx" data-b="' + i + '"><b>' + esc(B.n) + '</b><small>' + B.hz.toFixed(1) + ' hz</small></button>').join('')
     + '<button class="mx" data-sing="1"><b>let them sing</b><small>a slow swell, rim by rim</small></button></div><p>tap a bowl in the world too, when you stand by them.</p>');
   $('#pbody').onclick = e => { const b = e.target.closest('[data-b]'); if (b) crystal(+b.dataset.b); if (e.target.closest('[data-sing]')) [0, 3, 1, 4, 2].forEach((k, j) => setTimeout(() => crystal(k, true), j * 1700)); }; }
+function strikeGong(){ audio(); const C = S.ctx; if (!C) return; const t = C.currentTime, g = C.createGain(), lp = C.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(5200, t); lp.frequency.exponentialRampToValueAtTime(900, t + 9);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .02); g.gain.exponentialRampToValueAtTime(.0004, t + 26); g.connect(lp); lp.connect(S.out);
+  [[1, 1, 0], [1.52, .55, .4], [2.03, .45, .9], [2.71, .35, 1.6], [3.28, .3, 2.2], [4.13, .22, 2.8], [5.21, .16, 3.4], [6.47, .1, 4]].forEach(([r, a, bloom], k) => { const o = C.createOscillator(), og = C.createGain(); o.frequency.setValueAtTime(82 * r * 1.012, t); o.frequency.exponentialRampToValueAtTime(82 * r, t + 3);
+    og.gain.setValueAtTime(a * (bloom ? .25 : 1), t); og.gain.linearRampToValueAtTime(a, t + bloom + .05); og.gain.exponentialRampToValueAtTime(.001, t + 26 - k * 2); o.connect(og); og.connect(g); o.start(t); o.stop(t + 26); });
+  const nb = C.createBuffer(1, C.sampleRate * .3, C.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (C.sampleRate * .05));
+  const ns = C.createBufferSource(), bp = C.createBiquadFilter(), ng = C.createGain(); ns.buffer = nb; bp.type = 'bandpass'; bp.frequency.value = 420; bp.Q.value = .8; ng.gain.value = .5; ns.connect(bp); bp.connect(ng); ng.connect(g); ns.start(t);
+  if (gongDisc) gongDisc.userData.ring = 1; }
+function openGong(){ strikeGong(); show('<h2 id="ptitle">the gong</h2><span class="k">hammered bronze · a dark wooden frame</span><p>strike it to open the ritual, and let it ring out before the first cup.</p><div class="row"><button class="btn" id="gongB">strike again</button></div>'); $('#gongB').onclick = strikeGong; }
 function strikeFork(i){ audio(); const C = S.ctx; if (!C) return; const F = FORKS[i], t = C.currentTime, g = C.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22, t + .015); g.gain.exponentialRampToValueAtTime(.0008, t + 16); g.connect(S.out);
   [[F.hz, 1], [F.hz * 1.004, .5], [F.hz * 2, .06]].forEach(([f, a]) => { const o = C.createOscillator(), og = C.createGain(); o.frequency.value = f; og.gain.value = a; o.connect(og); og.connect(g); o.start(t); o.stop(t + 16.2); });
   const tk = C.createOscillator(), tg = C.createGain(); tk.frequency.value = F.hz * 6.1; tg.gain.setValueAtTime(.04, t); tg.gain.exponentialRampToValueAtTime(.0005, t + .25); tk.connect(tg); tg.connect(S.out); tk.start(t); tk.stop(t + .3);   // the strike
@@ -1616,7 +1641,7 @@ function frame(now){
   bowlMeshes.forEach(m => { const u = m.userData; if (u.ring > 0){ u.ring = Math.max(0, u.ring - dt / 9); m.material.emissiveIntensity = .06 + u.ring * .8; m.scale.set(1 + Math.sin(time * 40 + u.bowl) * .012 * u.ring, 1, 1 + Math.cos(time * 40 + u.bowl) * .012 * u.ring); } });
   forkMeshes.forEach(f => { const u = f.userData; if (u.ring > 0){ u.ring = Math.max(0, u.ring - dt / 16); u.tines.scale.x = 1 + Math.sin(time * 90) * .06 * u.ring; } });
   layers.forEach((l, i) => { l.position.y = l.userData.y + Math.sin(time * .35 + i * 1.3) * .12; l.material.opacity = .34 + Math.sin(time * .5 + i) * .08; });
-  flames.forEach((f, i) => { f.scale.y = 1.6 + Math.sin(time * 9 + i * 2) * .25; }); if (ghostM) ghostM.emissiveIntensity = .5 + Math.sin(time * .6) * .18; candleLight.intensity = 4.5 + Math.sin(time * 7) * .6;
+  flames.forEach((f, i) => { f.scale.y = 1.6 + Math.sin(time * 9 + i * 2) * .25; }); if (gongDisc && gongDisc.userData.ring > 0){ const u = gongDisc.userData; u.ring = Math.max(0, u.ring - dt / 12); gongDisc.rotation.x = Math.sin(time * 3.1) * .05 * u.ring; gongDisc.rotation.z = Math.sin(time * 2.3) * .02 * u.ring; } if (ghostM) ghostM.emissiveIntensity = .58 + Math.sin(time * .4) * .14; candleLight.intensity = 4.5 + Math.sin(time * 7) * .6;
   roomLight.intensity = 9 + Math.sin(time * .8) * 1.5 + (G.on || OWN.playing ? pulse * 7 : 0); ringMat.opacity = .26 + Math.sin(time * .8) * .05;
   // the radio sinks into the pool, or floats back home
   if (RA.on){ RA.t = Math.min(1, RA.t + dt / RA.d); const k = RA.t; radio.position.lerpVectors(RA.a, RA.b, k); radio.position.y += Math.sin(k * Math.PI) * RA.h; radio.rotation.x = k * Math.PI * 2 * (radioState.wet ? 1 : -1);
