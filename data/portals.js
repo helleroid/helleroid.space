@@ -17,6 +17,9 @@
    episodes  for radio: a list of shows, each with a title, who it was for and its soundcloud link
              (no soundcloud link yet? give it a link to the station page instead)
    uk        the ukrainian version of the texts (title, when, by, line, text, links, episodes). what is left out stays in english
+   in        which door it sits behind on the front page (listen, see, enter, read, hire). entries with "in" open from that door's room
+   rooms     for a door: the entries behind it, in order
+   images    a list of image links shown as pages in the room (a presentation, a series)
    theme     optional: the room takes the look of the cover (cover image link, palette "chrome" or "ceramic", accent colour, background, a recoloured room drawing)
 */
 window.HELLEROID = {
@@ -25,8 +28,26 @@ window.HELLEROID = {
     soundcloud: ""
   },
   portals: [
+    // the five doors on the front page. each opens a room that lists what is behind it ("rooms").
+    { id: "listen", kind: "door", shape: "crescent", draw: "arch", title: "listen", line: "releases · radio · mixes",
+      rooms: ["mirrorloop", "mental-filter", "free-transmission", "radio"],
+      links: [{ label: "all music on bandcamp", url: "https://helleroid.bandcamp.com" }],
+      uk: { title: "слухати", line: "релізи · радіо · мікси" } },
+    { id: "hire", kind: "door", shape: "crystal", draw: "friend", icon: "sun", title: "work with me", line: "commissions · sessions · collaborations",
+      rooms: ["work", "collaborate"],
+      links: [{ label: "write to her", url: "mailto:helleroid@gmail.com" }],
+      uk: { title: "працювати зі мною", line: "замовлення · сесії · співпраця" } },
+    { id: "enter", kind: "door", shape: "oval", draw: "liquid", flip: true, title: "enter", line: "walk her world · play the sound lab",
+      rooms: ["world", "sound-space-lab"],
+      uk: { title: "увійти", line: "пройтися її світом · грати в звуковій лабораторії" } },
+    { id: "see", kind: "door", shape: "quad", draw: "frame", title: "see", line: "visual works · design",
+      rooms: ["works", "design"],
+      uk: { title: "дивитися", line: "візуальні роботи · дизайн" } },
+    { id: "read", kind: "door", shape: "tile", draw: "watcher", title: "read", line: "her story · research",
+      rooms: ["story", "research"],
+      uk: { title: "читати", line: "її історія · дослідження" } },
     {
-      id: "mirrorloop", kind: "release", shape: "crescent", draw: "arch",
+      id: "mirrorloop", kind: "release", in: "listen", shape: "", draw: "arch",
       title: "mirrorloop", when: "2 june 2025", by: "self-released ep",
       line: "why cant we just love each other?",
       text: [
@@ -43,7 +64,7 @@ window.HELLEROID = {
       with: []
     },
     {
-      id: "mental-filter", kind: "release", shape: "crystal", draw: "frame",
+      id: "mental-filter", kind: "release", in: "listen", shape: "", draw: "frame",
       title: "mental_filter", when: "17 december 2023", by: "inner_inter",
       line: "scream to whisper, growing love within",
       text: [
@@ -80,7 +101,7 @@ window.HELLEROID = {
       with: []
     },
     {
-      id: "free-transmission", kind: "release", shape: "quad", draw: "frame", flip: true,
+      id: "free-transmission", kind: "release", in: "listen", shape: "", draw: "frame", flip: true,
       title: "free transmission", when: "may 2024", by: "mystictrax",
       line: "sound fragmentation and psychodynamics",
       text: [
@@ -93,7 +114,7 @@ window.HELLEROID = {
       with: []
     },
     {
-      id: "sound-space-lab", kind: "direction", shape: "oval", draw: "arch", flip: true, href: "lab/",
+      id: "sound-space-lab", kind: "direction", in: "enter", shape: "", draw: "arch", flip: true, href: "lab/",
       title: "sound space lab", by: "helleroid",
       line: "test version · tap and draw sounds, hear how space shapes them",
       text: [
@@ -107,7 +128,7 @@ window.HELLEROID = {
       with: []
     },
     {
-      id: "story", kind: "direction", shape: "square", draw: "creature", href: "about/",
+      id: "story", kind: "direction", in: "read", shape: "", draw: "creature", href: "about/",
       title: "story", line: "path, cv and work",
       text: [
         "i hear the sound around me and turn it into sequences, songs and images. for about twenty years music has been the centre: live performance, experimental electronic music, sound design and voice. around it grow video, drawing, ceramics, writing and poetry. it is one practice.",
@@ -118,7 +139,7 @@ window.HELLEROID = {
                "я тут, щоб творити, спостерігати, робити красу і досліджувати любов."] }
     },
     {
-      id: "research", kind: "direction", shape: "ring", draw: "watcher",
+      id: "research", kind: "direction", in: "read", shape: "", draw: "watcher",
       title: "research", line: "artistic and scientific listening",
       text: [
         "emotional architecture: how sound, frequency and space shape what we feel and perceive.",
@@ -132,7 +153,7 @@ window.HELLEROID = {
                "колективний дослідницький простір живе на innerinter.net."] }
     },
     {
-      id: "works", kind: "direction", shape: "tile", draw: "liquid",
+      id: "works", kind: "direction", in: "see", shape: "", draw: "liquid",
       title: "visual works", line: "drawings, liquid motion, portals",
       text: [
         "drawings from the sketchbook, liquid animation and video. the gallery grows here, piece by piece."
@@ -141,7 +162,15 @@ window.HELLEROID = {
       gallery: ["red-flow", "paper-creature", "crescents", "priestess", "ribs", "two-dots", "goggles"]
     },
     {
-      id: "world", kind: "direction", shape: "", href: "world/",
+      id: "design", kind: "direction", in: "see", shape: "", draw: "frame",
+      title: "design", line: "identities · covers · posters · print",
+      text: ["raum 33: business card concepts for a ceramics, jewelry and textiles studio, november 2026. twelve options on four papers and full colour, with print notes."],
+      images: ["assets/design/raum33/01.webp", "assets/design/raum33/02.webp", "assets/design/raum33/03.webp", "assets/design/raum33/04.webp", "assets/design/raum33/05.webp", "assets/design/raum33/06.webp", "assets/design/raum33/07.webp", "assets/design/raum33/08.webp", "assets/design/raum33/09.webp", "assets/design/raum33/10.webp", "assets/design/raum33/11.webp", "assets/design/raum33/12.webp", "assets/design/raum33/13.webp", "assets/design/raum33/14.webp"],
+      links: [{ label: "music design on behance", url: "https://www.behance.net/oanawhoama" }, { label: "hire her for design", url: "mailto:helleroid@gmail.com?subject=design%20commission" }, { label: "her design folder in the world", url: "world/" }],
+      uk: { title: "дизайн", line: "айдентика · обкладинки · постери · друк" }
+    },
+    {
+      id: "world", kind: "direction", in: "enter", shape: "", href: "world/",
       title: "world", by: "helleroid",
       line: "test version · walk through it as a spirit",
       text: [
@@ -155,7 +184,7 @@ window.HELLEROID = {
       with: []
     },
     {
-      id: "radio", kind: "direction", shape: "", draw: "frame", flip: true,
+      id: "radio", kind: "direction", in: "listen", shape: "", draw: "frame", flip: true,
       title: "radio", line: "shows, mixes and transmissions",
       text: [
         "radio shows and mixes by helleroid. every episode plays through the player bar, so you can keep wandering through the portals while it runs."
@@ -173,7 +202,7 @@ window.HELLEROID = {
       ]
     },
     {
-      id: "collaborate", kind: "direction", shape: "", draw: "friend",
+      id: "collaborate", kind: "direction", in: "hire", shape: "", draw: "friend",
       title: "collaborate", line: "this space is built to open",
       text: [
         "artists, labels, platforms and researchers can step in here: shared releases, guest portals, listening sessions, research together.",
@@ -186,7 +215,7 @@ window.HELLEROID = {
         links: [{ label: "працювати з helleroid" }, { label: "helleroid на bandcamp" }] }
     },
     {
-      id: "work", kind: "direction", shape: "", icon: "sun", href: "work/",
+      id: "work", kind: "direction", in: "hire", shape: "", icon: "sun", href: "work/",
       title: "work with me", line: "commissions, collaborations and sessions",
       text: [
         "immersive worlds and creative technology: walkable web worlds, installations and interactive spaces with sound, built with ai under her direction. the world on this site is one of them.",

@@ -22,6 +22,7 @@
 ## the data files
 
 - `data/portals.js`: every portal and room on the front page, with its texts in english and ukrainian, its frequency tags (they become the filter buttons), its soundcloud link, and where it lives (`shape` on the front page, `draw` inside its room). the README explains how to add a release.
+  since 4 dec 2026 the front page has five doors (`kind: "door"`): listen, work with me, enter, see, read. a door lists what is behind it in `rooms`; every other entry names its door with `in` and opens from that door's room (the back arrow returns to the door). `images` shows a list of pictures as pages (the raum 33 presentation in "design"). the frequency filter hides while no release sits on the stage.
 - `data/about.js`: everything on the about page: name, roles, statement, fields, the entries of her path (with pictures), photos, releases with covers, mixes with covers, moving image, mentions, services, contact, love is viral. the world also reads her releases and mixes from here.
 - `data/settings.js`: written by the control panel (positions, fluid, colours, motion, sound).
 - `lang.js`: the switch between english and ukrainian.

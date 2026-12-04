@@ -346,7 +346,7 @@ const NAMES = {
   'her ceramics': ['її кераміка', 'ihre keramik', '彼女の陶器', '她的陶瓷', '그녀의 도자기', 'ses céramiques'],
   'her voice corner': ['її голосовий куточок', 'ihre stimmecke', '彼女の声のコーナー', '她的声音角', '그녀의 목소리 코너', 'su rincón de la voz'],
   'her design folder': ['її дизайн-папка', 'ihre designmappe', '彼女のデザインフォルダ', '她的设计作品夹', '그녀의 디자인 폴더', 'su carpeta de diseño'],
-  'her reflection': ['її відображення', 'ihr spiegelbild', '彼女の映り姿', '她的倒影', '그녀의 반영', 'su reflejo'],
+  'the ghost stone': ['камінь-привид', 'der geisterstein', '幽霊の石', '幽灵之石', '유령의 돌', 'la piedra fantasma'],
   'her gallery': ['її галерея', 'ihre galerie', '彼女のギャラリー', '她的画廊', '그녀의 갤러리', 'su galería'],
   'her reading corner': ['її куточок для читання', 'ihre leseecke', '彼女の読書コーナー', '她的阅读角', '그녀의 독서 공간', 'su rincón de lectura'],
   'the stone chairs': ['кам’яні крісла', 'die steinsessel', '石の椅子', '石椅', '돌 의자', 'las sillas de piedra'],
@@ -1059,16 +1059,18 @@ const sideT = clayTable(.42, .3, .5, 9); sideT.position.set(.75, 0, .7); nook.ad
 const readLight = new THREE.PointLight('#ffcf9a', 4, 6, 1.6); readLight.position.set(-.2, 2.3, 1.3); nook.add(readLight);
 [[1.6, -.6, 'clear', .9], [-1.5, -.4, 'amethyst', .8]].forEach(([x, z, kind, sc], i) => { const c = crystalCluster(60 + i, kind, sc); c.position.set(x, 0, z); nook.add(c); });
 blob(0, 0, 3.6, 2.4, .7, nook);
-// her reflection beside the shelf: a round black mirror holding her photo, gone silver and cracked like dried clay
-const mirror = new THREE.Group(); { const mtx = artTx('../assets/about/reflection.webp');
-  const glass = new THREE.Mesh(new THREE.CircleGeometry(.78, 48), new THREE.MeshPhysicalMaterial({map: mtx, emissiveMap: mtx, emissive: '#ffffff', emissiveIntensity: .6, roughness: .5, clearcoat: .5, clearcoatRoughness: .35, metalness: 0}));
-  glass.position.y = 1.62; mirror.add(glass);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(.8, .055, 12, 64), new THREE.MeshPhysicalMaterial({color: '#0b0a0d', roughness: .25, clearcoat: 1})); rim.position.y = 1.62; mirror.add(rim);
-  const back = new THREE.Mesh(new THREE.CircleGeometry(.84, 48), new THREE.MeshStandardMaterial({color: '#0b0a0d', side: THREE.BackSide})); back.position.set(0, 1.62, -.02); mirror.add(back);
-  const st = new THREE.Mesh(lump(new THREE.SphereGeometry(.42, 18, 12), 77, .05), rockMat); st.scale.set(1.3, .55, .9); st.position.y = .2; mirror.add(st);
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(.035, .05, .7, 10), new THREE.MeshPhysicalMaterial({color: '#0b0a0d', roughness: .3, clearcoat: 1})); stem.position.y = .62; mirror.add(stem);
-  const mLight = new THREE.PointLight('#dfe6ff', 1.2, 3.5, 1.8); mLight.position.set(-.9, 2.6, .5); mirror.add(mLight); }
-mirror.rotation.y = .35; add(mirror, 2.3, -25.2, {name: 'her reflection', lh: 2.7, act: 'look into the mirror', open: openMirror, r: 2.4, front: 2.1});
+// the ghost stone beside the shelf: a standing slab of dark glassy stone, cracked like dried clay, her face glowing inside it
+let ghostM = null; const ghostStone = new THREE.Group(); { const gtx = artTx('../assets/about/ghost-stone.webp');
+  const geo = lump(new THREE.SphereGeometry(1, 48, 32), 91, .05); geo.scale(.72, 1.02, .3); geo.computeBoundingBox(); const bb = geo.boundingBox, pp = geo.attributes.position, uv = geo.attributes.uv;
+  for (let i = 0; i < pp.count; i++) uv.setXY(i, (pp.getX(i) - bb.min.x) / (bb.max.x - bb.min.x), (pp.getY(i) - bb.min.y) / (bb.max.y - bb.min.y));   // her face faces you from the front
+  ghostM = new THREE.MeshPhysicalMaterial({map: gtx, emissiveMap: gtx, emissive: '#ffffff', emissiveIntensity: .55, roughness: .22, clearcoat: 1, clearcoatRoughness: .08, metalness: .05});
+  const slab = new THREE.Mesh(geo, ghostM); slab.position.y = 1.45; slab.rotation.z = .05; ghostStone.add(slab);
+  [[-.5, .2, 30, .55], [.45, .14, 31, .42], [.05, .1, 32, .5]].forEach(([x, y, k, sc]) => { const r = new THREE.Mesh(lump(new THREE.SphereGeometry(sc, 16, 12), k, .08), rockMat); r.scale.set(1.2, .55, .9); r.position.set(x, y, .05); ghostStone.add(r); });
+  [[-.78, .5, .22], [.82, .36, .14], [.62, .62, .1]].forEach(([x, z, hgt], i) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(.04, .045, hgt, 12), new THREE.MeshStandardMaterial({color: '#141018', roughness: .6})); c.position.set(x, .3 + hgt / 2, z); ghostStone.add(c);
+    const fl = new THREE.Mesh(new THREE.SphereGeometry(.026, 8, 6), new THREE.MeshBasicMaterial({color: new THREE.Color('#ffc78a').multiplyScalar(3.5)})); fl.scale.y = 1.8; fl.position.set(x, .3 + hgt + .04, z); ghostStone.add(fl); flames.push(fl); });
+  [[-.95, -.1, 'amethyst', .45], [.95, -.15, 'clear', .38]].forEach(([x, z, kind, sc], i) => { const c = crystalCluster(80 + i, kind, sc); c.position.set(x, 0, z); ghostStone.add(c); });
+  const gLight = new THREE.PointLight('#b9a2ff', 1.6, 4, 1.8); gLight.position.set(-.6, 2.4, 1.2); ghostStone.add(gLight); }
+ghostStone.rotation.y = .35; add(ghostStone, 2.3, -25.2, {name: 'the ghost stone', lh: 2.9, act: 'look into the stone', open: openMirror, r: 2.4, front: 2.1});
 add(nook, 5.5, -24, {name: 'her reading corner', lh: 3.2, act: 'sit and read', open: openReader, r: 3.4, front: 2.8});
 { const rc = glassChair(41); rc.position.set(RADIO_HOME.x + 1.9, 0, RADIO_HOME.z + 1.4); rc.rotation.y = -.7; scene.add(rc); blob(RADIO_HOME.x + 1.9, RADIO_HOME.z + 1.4, 1.4, 1.2, .5); }
 // her gallery behind the reading corner: three plaster walls with her works; paintings for sale join them with prices
@@ -1480,11 +1482,12 @@ function openPrints(){ const P = DESIGN[0], paint = () => { $('#dsv').style.back
     + '<h3 class="sub3">for musicians</h3><div class="mdg">' + MUSIC_D.map(([t, u, img]) => '<a href="' + u + '" target="_blank" rel="noopener"><img loading="lazy" src="' + img + '" alt="" onerror="this.style.opacity=0"><span>' + t + '</span></a>').join('') + '</div>'
     + '<div class="row"><a class="btn" href="mailto:helleroid@gmail.com?subject=design%20commission">hire her for design</a><a class="btn ghost" href="https://www.behance.net/oanawhoama" target="_blank" rel="noopener">behance ↗</a></div>');
   paint(); $('#dsp').onclick = () => { dsI = (dsI + P.n - 1) % P.n; paint(); }; $('#dsx').onclick = () => { dsI = (dsI + 1) % P.n; paint(); }; }
-function openReader(){ show('<h2 id="ptitle">her reading corner</h2><span class="k">a chrome shelf · a stone chair</span><p>her books and journals are on the shelf, and the articles: her essays and the texts written about her work.</p><div class="row"><button class="btn" id="rdB">open her books</button></div><h3 class="sub3">articles</h3><div id="arts" class="k">…</div>'); $('#rdB').onclick = () => openArt();
+function openReader(){ show('<h2 id="ptitle">her reading corner</h2><span class="k">a chrome shelf · a stone chair</span><p>her books and journals are on the shelf, and the articles: her essays and the texts written about her work.</p><div class="row"><button class="btn" id="rdB">open her books</button></div><h3 class="sub3">articles</h3><div id="arts" class="k">…</div><h3 class="sub3">her inspiration</h3><div id="insp" class="k">…</div>'); $('#rdB').onclick = () => openArt();
   const fill = () => { const el = $('#arts'); if (!el) return; const L = (window.HELLEROID_ABOUT && window.HELLEROID_ABOUT.articles) || [];
-    el.innerHTML = L.length ? L.map(a => '<a class="btn ghost" style="display:block;margin:6px 0;text-align:left" href="' + a.url + '" target="_blank" rel="noopener">' + a.title + (a.where ? ' <span class="k">· ' + a.where + (a.date ? ', ' + a.date : '') + '</span>' : '') + '</a>').join('') : 'the first articles are on their way to this shelf.'; };
+    el.innerHTML = L.length ? L.map(a => '<a class="btn ghost" style="display:block;margin:6px 0;text-align:left" href="' + a.url + '" target="_blank" rel="noopener">' + a.title + (a.where ? ' <span class="k">· ' + a.where + (a.date ? ', ' + a.date : '') + '</span>' : '') + '</a>').join('') : 'the first articles are on their way to this shelf.';
+    const I = (window.HELLEROID_ABOUT && window.HELLEROID_ABOUT.inspiration) || [], ie = $('#insp'); if (ie) ie.innerHTML = I.length ? I.map(a => '<a class="btn ghost" style="display:block;margin:6px 0;text-align:left" href="' + (a.url || '#') + '" target="_blank" rel="noopener">' + a.title + ' <span class="k">· ' + [a.kind, a.by].filter(Boolean).join(' · ') + '</span></a>').join('') : 'books, studies, practices and services she finds inspiring will stand here.'; };
   if (window.HELLEROID_ABOUT) fill(); else { const sc = document.createElement('script'); sc.src = '../data/about.js'; sc.onload = fill; document.head.appendChild(sc); } }
-function openMirror(){ show('<h2 id="ptitle">her reflection</h2><span class="k">a round black mirror · her photo, silvered and cracked like dried clay</span><div class="book"><div role="img" aria-label="her reflection in a round mirror" style="background:url(../assets/about/reflection.webp) center/cover;aspect-ratio:720/768;border-radius:50%"></div></div><div class="row"><a class="btn" href="../about/">her story</a><a class="btn ghost" href="../work/">work with her</a></div>'); }
+function openMirror(){ show('<h2 id="ptitle">the ghost stone</h2><span class="k">dark glassy stone, cracked like dried clay · her face inside it</span><div class="book"><div role="img" aria-label="her face glowing inside a cracked dark stone" style="background:url(../assets/about/ghost-stone.webp) center/cover;aspect-ratio:720/900;border-radius:46% 46% 40% 40%"></div></div><div class="row"><a class="btn" href="../about/">her story</a><a class="btn ghost" href="../work/">work with her</a></div>'); }
 function openChairs(){ show('<h2 id="ptitle">the stone chairs</h2><span class="k">porous stone · fleece</span><p>sit and look over the lavender field. the field plays softly around you.</p>'); }
 function openGrove(){ show('<h2 id="ptitle">the grove</h2><span class="k">palms, big leaves, a spring</span><p>a green place beside the tea. sit by the water and listen.</p>'); }
 function crystal(i, soft){ audio(); const C = S.ctx; if (!C) return; const B = BOWLS[i], t = C.currentTime, g = C.createGain(), att = soft ? 2.6 : .03, peak = soft ? .07 : .11;
@@ -1613,7 +1616,7 @@ function frame(now){
   bowlMeshes.forEach(m => { const u = m.userData; if (u.ring > 0){ u.ring = Math.max(0, u.ring - dt / 9); m.material.emissiveIntensity = .06 + u.ring * .8; m.scale.set(1 + Math.sin(time * 40 + u.bowl) * .012 * u.ring, 1, 1 + Math.cos(time * 40 + u.bowl) * .012 * u.ring); } });
   forkMeshes.forEach(f => { const u = f.userData; if (u.ring > 0){ u.ring = Math.max(0, u.ring - dt / 16); u.tines.scale.x = 1 + Math.sin(time * 90) * .06 * u.ring; } });
   layers.forEach((l, i) => { l.position.y = l.userData.y + Math.sin(time * .35 + i * 1.3) * .12; l.material.opacity = .34 + Math.sin(time * .5 + i) * .08; });
-  flames.forEach((f, i) => { f.scale.y = 1.6 + Math.sin(time * 9 + i * 2) * .25; }); candleLight.intensity = 4.5 + Math.sin(time * 7) * .6;
+  flames.forEach((f, i) => { f.scale.y = 1.6 + Math.sin(time * 9 + i * 2) * .25; }); if (ghostM) ghostM.emissiveIntensity = .5 + Math.sin(time * .6) * .18; candleLight.intensity = 4.5 + Math.sin(time * 7) * .6;
   roomLight.intensity = 9 + Math.sin(time * .8) * 1.5 + (G.on || OWN.playing ? pulse * 7 : 0); ringMat.opacity = .26 + Math.sin(time * .8) * .05;
   // the radio sinks into the pool, or floats back home
   if (RA.on){ RA.t = Math.min(1, RA.t + dt / RA.d); const k = RA.t; radio.position.lerpVectors(RA.a, RA.b, k); radio.position.y += Math.sin(k * Math.PI) * RA.h; radio.rotation.x = k * Math.PI * 2 * (radioState.wet ? 1 : -1);

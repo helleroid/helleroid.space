@@ -78,6 +78,8 @@ html[lang=uk] .lab b{white-space:normal}
 #freq button[aria-pressed=true]{color:var(--void);background:var(--glaze);border-color:var(--glaze)}
 #freq button:hover{border-color:var(--rose);color:var(--ink)}
 #resonance{position:absolute;margin:0;font-size:13px;text-align:right}
+.doors{list-style:none;margin:18px 0;padding:0;display:grid;gap:10px}.doors .dr{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;padding:14px 16px;border:1px solid rgba(194,166,255,.3);border-radius:14px;color:var(--ink);text-decoration:none;font:inherit;background:rgba(10,8,14,.35);transition:.25s}.doors .dr:hover{border-color:var(--rose)}.doors .dr b{font:400 26px/1.05 var(--goth)}.doors .dr i{font:13px var(--type);font-style:normal;color:var(--dim)}
+.pages{display:grid;gap:10px;margin:16px 0}.pages img{width:100%;border-radius:8px;display:block}
 #corner{position:absolute;display:flex;flex-wrap:wrap;gap:0 18px;font:14px var(--type)}
 #corner a{color:var(--glaze);text-decoration:none;font:22px var(--goth);padding:8px 0;white-space:nowrap}
 #corner a:hover{color:var(--rose)}
@@ -287,7 +289,7 @@ const SHAPE = {
   oval:    {ar:[432,395], land:[0.6107,0.6177,0.1915,'right'], port:[0.54,0.649,0.412,'below'], open:[0.6059,0.4587,0.1963,0.2642,14.3], glass:[0.4601,0.5157,0.3999,0.4053]},
   square:  {ar:[235,328], land:[0.2334,0.2199,0.1042,'above'], port:[0.08,0.445,0.212,'below'], open:[0.5062,0.4868,0.1368,0.2724,10.1]},
   ring:    {ar:[203,280], land:[0.3688,0.2785,0.09,'below'], port:[0.42,0.445,0.182,'below'], open:[0.4459,0.4888,0.1019,0.1863,166.8]},
-  tile:    {ar:[227,203], land:[0.4929,0.2232,0.1006,'below'], port:[0.68,0.405,0.212,'below'], open:[0.4988,0.4235,0.1238,0.2,75.2]}
+  tile:    {ar:[227,203], land:[0.4929,0.2232,0.1006,'below'], port:[0.38,0.43,0.25,'below'], open:[0.4988,0.4235,0.1238,0.2,75.2]}
 };
 const PLACE = {
   title:{land:[.0284,.0444,.34], port:[.06,.009,.70]},
@@ -337,9 +339,9 @@ applyCfg();
 
 /* ---------- portals on the stage ---------- */
 const placed = DATA.portals.filter(p => p.shape && SHAPE[p.shape]);
-const loose = DATA.portals.filter(p => !p.shape || !SHAPE[p.shape]);
+const loose = DATA.portals.filter(p => (!p.shape || !SHAPE[p.shape]) && !p.in);
 $('#stage').insertAdjacentHTML('beforeend', placed.map((p,i) => {
-  const sub = p.kind === 'release' ? esc(String(p.when).replace(/^.* (\d{4})$/, '$1')) + ' · ' + esc(Object.keys(p.tags || {}).slice(0,2).map(tr).join(' · ')) : esc(p.line || '');
+  const sub = p.kind === 'door' ? esc(p.line || '') : p.kind === 'release' ? esc(String(p.when).replace(/^.* (\d{4})$/, '$1')) + ' · ' + esc(Object.keys(p.tags || {}).slice(0,2).map(tr).join(' · ')) : esc(p.line || '');
   return '<button class="portal it ' + esc(p.shape) + (p.sealed ? ' sealed' : '') + '" data-id="' + esc(p.id) + '" data-shape="' + esc(p.shape) + '" style="--dur:' + (8 + i * 1.3 % 5).toFixed(1) + 's;--fx:' + (i % 2 ? -4 : 5) + 'px;--fy:' + (-5 - i % 4 * 2) + 'px">' +
     '<span class="float"><span class="ink"></span></span><span class="lab"><b>' + esc(p.title) + '</b><i>' + sub + '</i></span></button>';
 }).join(''));
@@ -352,6 +354,7 @@ document.querySelectorAll('.portal').forEach(el => {
 addEventListener('load', () => setTimeout(() => Object.keys(SHAPE).forEach(s => { new Image().src = 'assets/front/raw/' + s + '.webp'; }), 1200));
 // a small chrome sun with a spiral, my own drawing, for the entries that need to be found
 const CICON = {sun: '<svg class="ico" viewBox="-12 -12 24 24" aria-hidden="true"><defs><linearGradient id="chr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#b9b3c8"/><stop offset=".55" stop-color="#6e6880"/><stop offset="1" stop-color="#e9e4f2"/></linearGradient></defs><g fill="none" stroke="url(#chr)" stroke-width="1.6" stroke-linecap="round">' + Array.from({length: 9}, (_, i) => '<path transform="rotate(' + i * 40 + ')" d="M0 -6.2 C1.6 -7.6 -1.4 -8.8 .4 -10.6"/>').join('') + '<circle r="5"/><path d="M0 0 C1.4 0 1.6 -1.6 .4 -2.2 C-1.4 -2.8 -2.6 -.6 -1.8 1 C-.8 2.8 2.4 2.6 3 .4"/></g></svg>'};
+document.querySelectorAll('.portal').forEach(el => { const p = DATA.portals.find(x => x.id === el.dataset.id); if (p && p.icon && CICON[p.icon]) el.querySelector('.lab b').insertAdjacentHTML('afterbegin', CICON[p.icon] + ' '); });
 $('#corner').innerHTML = loose.map(p => '<a href="#' + esc(p.id) + '" data-id="' + esc(p.id) + '"' + (p.icon ? ' class="has-ico"' : '') + '>' + (p.icon && CICON[p.icon] ? CICON[p.icon] + ' ' : '~ ') + esc(p.title) + '</a>').join('');
 document.querySelectorAll('#langs a').forEach(a => { if (a.dataset.lang === (UKR ? 'uk' : 'en')) a.setAttribute('aria-current', 'true'); a.onclick = e => { e.preventDefault(); if (!a.hasAttribute('aria-current')) window.setLang ? setLang(a.dataset.lang) : (location.href = a.href); }; });
 
@@ -385,6 +388,7 @@ const weight = {};
 releases.forEach(p => Object.entries(p.tags || {}).forEach(([t,v]) => weight[t] = (weight[t] || 0) + v));
 const FREQS = Object.keys(weight).sort((a,b) => weight[b] - weight[a]);
 const chosen = new Set();
+if (!placed.some(p => p.kind === 'release')){ $('#freq').style.display = 'none'; $('#resonance').style.display = 'none'; }
 $('#freq').innerHTML = '<button aria-pressed="true" data-f="">all</button>' + FREQS.map(f => '<button aria-pressed="false" data-f="' + esc(f) + '">' + esc(f) + '</button>').join('');
 function score(p){
   if (p.kind !== 'release') return chosen.size ? 0.55 : 1;
@@ -537,6 +541,10 @@ function roomHTML(p){
   }
   if (p.gallery) h += '<div class="gallery">' + p.gallery.map(g => '<img loading="lazy" alt="' + esc(tr('drawing')) + ': ' + esc(g.replace(/-/g,' ')) + '" src="assets/works/' + esc(g) + '.webp">').join('') + '</div>';
   if (p.episodes) h += '<ul class="eps">' + p.episodes.map((e,i) => '<li class="ep">' + (e.soundcloud ? '<button class="go" data-ep="' + i + '" aria-pressed="' + (S.url === e.soundcloud && S.playing) + '" aria-label="' + esc(tr('play')) + ' ' + esc(e.title) + '"><svg viewBox="0 0 16 16"><path d="' + (S.url === e.soundcloud && S.playing ? ICON.pause : ICON.play) + '"/></svg></button>' : '<a class="go" href="' + esc(e.link) + '" aria-label="' + (UKR ? 'слухати ' + esc(e.title) + ' на станції' : 'listen to ' + esc(e.title) + ' on the station') + '"><svg viewBox="0 0 16 16"><path d="M4 2h10v10h-2V5.4l-8.3 8.3-1.4-1.4L10.6 4H4z"/></svg></a>') + '<span><b>' + esc(e.title) + '</b><i>' + esc([e.by, e.when, e.note].filter(Boolean).join(' · ')) + '</i>' + (e.soundcloud ? '<a href="' + esc(e.soundcloud) + '">open on soundcloud</a>' : e.link ? '<a href="' + esc(e.link) + '">' + esc(e.linkLabel || 'listen on the station') + '</a>' : '') + '</span></li>').join('') + '</ul>';
+  if (p.rooms) h += '<ul class="doors">' + p.rooms.map(id => DATA.portals.find(x => x.id === id)).filter(Boolean).map(q => {
+      const sub = q.kind === 'release' ? String(q.when || '').replace(/^.* (\d{4})$/, '$1') + ' · ' + (q.by || '') : (q.line || '');
+      return '<li>' + (q.href ? '<a class="dr" href="' + esc(q.href) + '">' : '<button class="dr" data-sub="' + esc(q.id) + '">') + '<b>' + esc(q.title) + '</b><i>' + esc(sub) + '</i>' + (q.href ? '</a>' : '</button>') + '</li>'; }).join('') + '</ul>';
+  if (p.images) h += '<div class="pages">' + p.images.map((g, i) => '<img loading="lazy" alt="' + esc(p.title) + ' · ' + (i + 1) + '" src="' + esc(g) + '">').join('') + '</div>';
   if (p.links) h += '<p class="links">' + p.links.map(l => '<a href="' + esc(l.url) + '">' + esc(l.label) + '</a>').join('') + '</p>';
   return h;
 }
@@ -715,9 +723,10 @@ function closeRoom(){
   current = null; history.replaceState(null, '', location.pathname);
   el && el.focus({preventScroll:true});
 }
-$('#back').addEventListener('click', closeRoom);
+$('#back').addEventListener('click', () => { const f = current && current._from; if (f){ current._from = null; openRoom(f); } else closeRoom(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#room').hidden) closeRoom(); });
 $('#rbody').addEventListener('click', e => {
+  const sb = e.target.closest('[data-sub]'); if (sb && current){ const from = current.id; openRoom(sb.dataset.sub); if (current) current._from = from; return; }
   const b = e.target.closest('[data-play]'); if (b) return playPortal(DATA.portals.find(x => x.id === b.dataset.play));
   const tk = e.target.closest('[data-track]'); if (tk && current && current.tracks){ const t = current.tracks[+tk.dataset.track]; if (t && t.audio){ if (S.kind === 'audio' && S.audio && S.audio.src.endsWith(t.audio)) S.audio.paused ? S.audio.play() : S.audio.pause(); else playAudio(t.audio, t.title, t.bpm || 0); } return; }
   const g = e.target.closest('[data-ep]'); if (!g || !current || !current.episodes) return;
