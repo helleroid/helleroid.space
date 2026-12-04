@@ -228,7 +228,7 @@ a{color:var(--ink)}
   <h1>helleroid space</h1>
   <p>a world you walk through as a guest, or a ghost. artifacts, water, a field, her studio, all from her mind.</p>
   <div class="row"><button class="btn" id="go">enter as a g(h)ost</button><a class="btn ghost" href="../">back to the portals</a></div>
-  <span class="fn" style="font:400 15px var(--bast);color:var(--dim)">test version · sound on · tap the ground to walk</span>
+  <span class="fn" style="font:400 15px var(--bast);color:var(--dim)">a growing space · next update 5 dec 2026 · sound on · tap the ground to walk</span>
 </div>
 
 <script type="module">
@@ -1529,7 +1529,7 @@ const MUSIC_D = [['OBRIY · logo and promos', 'https://www.behance.net/gallery/1
   ['abu ama · 3d logo', 'https://www.behance.net/gallery/136923563/3d-logo-for-Abu-Ama', 'https://mir-s3-cdn-cf.behance.net/projects/404/ef67c1136923563.Y3JvcCwxMjgwLDEwMDEsMCwxMzk.png'],
   ['teaser', 'https://www.behance.net/gallery/137628499/teaser', 'https://mir-s3-cdn-cf.behance.net/projects/404/996c0a137628499.Y3JvcCw3NDEsNTgwLDMxMywyMTI.png']];
 let dsI = 0;
-function openFashion(){ show('<h2 id="ptitle">her fashion corner</h2><span class="k">garments · knits · collages · past the chrome ring</span><p>her pieces are being edited and arrive here soon.</p><div class="row"><a class="btn" href="mailto:helleroid@gmail.com?subject=fashion">ask about a piece</a><a class="btn ghost" href="../work/">styling and costume</a></div>'); }
+function openFashion(){ show('<h2 id="ptitle">her fashion corner</h2><span class="k">garments · knits · collages · past the chrome ring</span><p>her pieces are being edited.</p><span class="k">will be updated · 5 dec 2026</span><div class="row"><a class="btn" href="mailto:helleroid@gmail.com?subject=fashion">ask about a piece</a><a class="btn ghost" href="../work/">styling and costume</a></div>'); }
 function openPrints(){ const P = DESIGN[0], paint = () => { $('#dsv').style.backgroundImage = 'url(' + P.dir + String(dsI + 1).padStart(2, '0') + '.webp)'; $('#dsn').textContent = (dsI + 1) + ' / ' + P.n; };
   show('<h2 id="ptitle">her design folder</h2><span class="k">identities · covers · posters · print</span><h3 class="sub3">' + P.t + '</h3><span class="k">' + P.k + '</span><div class="book"><div id="dsv" role="img" aria-label="a page from the ' + P.t + ' presentation" style="aspect-ratio:3/2;background:#111 center/contain no-repeat"></div></div><div class="row" style="justify-content:space-between;align-items:center"><button class="btn ghost" id="dsp">‹ page</button><span class="k" id="dsn"></span><button class="btn ghost" id="dsx">page ›</button></div>'
     + '<h3 class="sub3">for musicians</h3><div class="mdg">' + MUSIC_D.map(([t, u, img]) => '<a href="' + u + '" target="_blank" rel="noopener"><img loading="lazy" src="' + img + '" alt="" onerror="this.style.opacity=0"><span>' + t + '</span></a>').join('') + '</div>'
