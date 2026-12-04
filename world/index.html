@@ -729,29 +729,22 @@ const smp = topBox(.5, .07, .34, smpTop, '#2c2b31', smpLit, 1.4); smp.position.s
 const deskLight = new THREE.PointLight('#e2c4ff', 5, 8, 1.6); deskLight.position.set(0, 3, 1.6); desk.add(deskLight);
 blob(0, 0, 4.6, 2.2, .75, desk);
 desk.scale.setScalar(1.25); add(desk, -14.6, -12.8, {name: 'her live table', lh: 3.6, act: 'open her live diaries', open: openStudio, r: 3.4});
-// an old computer at the back of her production desk, cast in liquid chrome with tendrils for legs: the mystic on its green screen, a small oscilloscope on top
-const scopeMat = new THREE.ShaderMaterial({uniforms: {uT: {value: 0}}, toneMapped: false,
+// above her production desk: a dark mirror floating in the air, and in it the mystic as a green hologram
+const mysticMat = new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, uniforms: {map: {value: null}, uT: {value: 0}},
   vertexShader: `varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader: `uniform float uT;varying vec2 vU;void main(){float y=.5+.28*sin(vU.x*18.-uT*3.)*sin(uT*.7+vU.x*2.);float l=smoothstep(.035,.0,abs(vU.y-y));
-    float grid=step(.97,fract(vU.x*8.))+step(.96,fract(vU.y*6.));float sc=.85+.15*sin(vU.y*220.);vec3 c=vec3(.04,.12,.06)+vec3(.35,1.,.45)*l*1.6+vec3(.1,.3,.14)*grid*.5;gl_FragColor=vec4(c*sc,1.);}`});
-const mysticG = new THREE.Group(); { const tx = tl.load('img/mystic.webp'); tx.colorSpace = THREE.SRGBColorSpace; const beige = new THREE.MeshPhysicalMaterial({color: '#9a9cab', metalness: 1, roughness: .32, clearcoat: .35, clearcoatRoughness: .3, iridescence: .25, envMapIntensity: .9}), dark = new THREE.MeshStandardMaterial({color: '#18181f', roughness: .3, metalness: .7}), soft = (w, h, d, k, a) => lump(new THREE.BoxGeometry(w, h, d, 8, 10, 8), k, a);
-  const base = new THREE.Mesh(lump(new THREE.SphereGeometry(.4, 32, 16), 511, .05), beige); base.scale.set(1.05, .22, .8); base.position.y = .1; mysticG.add(base);
-  for (let i = 0; i < 5; i++){ const a = i / 5 * Math.PI * 2 + .3, leg = new THREE.Mesh(tentacleGeo(.2, 1 + (i % 2), 'ml' + i), beige); leg.position.set(Math.cos(a) * .26, .02, Math.sin(a) * .2); leg.rotation.set(Math.PI, -a + Math.PI / 2, 0); mysticG.add(leg); }
-  const caseM = new THREE.Mesh(soft(.66, .8, .58, 512, .03), beige); caseM.position.set(0, .54, -.02); mysticG.add(caseM);
-  const back = new THREE.Mesh(soft(.5, .6, .3, 513, .035), beige); back.position.set(0, .52, -.42); mysticG.add(back);
-  const bez = new THREE.Mesh(new THREE.BoxGeometry(.56, .7, .02), dark); bez.position.set(0, .56, .28); mysticG.add(bez);
-  const scr = new THREE.Mesh(new THREE.PlaneGeometry(.47, .62), new THREE.MeshBasicMaterial({map: tx, toneMapped: false, color: '#e8ffe0'})); scr.position.set(0, .56, .292); mysticG.add(scr);
-  [-.2, -.12].forEach(x => { const k = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .02, 12), dark); k.rotation.x = Math.PI / 2; k.position.set(x, .11, .285); mysticG.add(k); });
-  const led = new THREE.Mesh(new THREE.SphereGeometry(.008, 8, 6), new THREE.MeshBasicMaterial({color: new THREE.Color('#6dff8a').multiplyScalar(2)})); led.position.set(.24, .11, .284); mysticG.add(led);
-  const sc = new THREE.Mesh(soft(.42, .3, .38, 514, .025), beige); sc.position.set(.06, 1.09, -.06); mysticG.add(sc);
-  const sp = new THREE.Mesh(new THREE.PlaneGeometry(.26, .19), scopeMat); sp.position.set(.02, 1.1, .131); mysticG.add(sp);
-  for (let i = 0; i < 3; i++){ const k = new THREE.Mesh(new THREE.CylinderGeometry(.016, .016, .02, 10), dark); k.rotation.x = Math.PI / 2; k.position.set(.19, 1.17 - i * .07, .13); mysticG.add(k); }
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3), new THREE.MeshBasicMaterial({map: glowTex, color: '#3f7a3a', transparent: true, opacity: .4, blending: THREE.AdditiveBlending, depthWrite: false})); glow.position.set(0, .6, .3); mysticG.add(glow);
-  [[[-.33, .14, .2], [-.38, .5, .3], [-.3, .92, .26], [-.1, 1.02, .2]], [[.33, .14, .2], [.4, .42, .31], [.34, .78, .3], [.2, .97, .22]], [[-.12, .95, .25], [0, 1.0, .3], [.14, .93, .26]]].forEach((pts, i) => {
-    mysticG.add(new THREE.Mesh(lump(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), 40, .018 + i * .004, 8, false), 520 + i, .01), beige)); });
-  [[-.2, .2], [.05, .16], [.22, .22]].forEach(([x, l], i) => { const d = new THREE.Mesh(new THREE.SphereGeometry(.022, 10, 8), beige); d.scale.y = 1 + l * 8; d.position.set(x, .2 - l * .4, .29); mysticG.add(d); });
-  mysticG.userData.scr = scr; }
-mysticG.scale.setScalar(1.25); mysticG.rotation.y = .12; mysticG.position.y = 1.25; add(mysticG, -14.6 - .62 * 1.25, -12.8 - .38 * 1.25, {name: 'the mystic', lh: 3.3, act: 'look at the mystic', open: openMystic, r: 1.6, front: 1.9});
+  fragmentShader: `uniform sampler2D map;uniform float uT;varying vec2 vU;float h(float n){return fract(sin(n)*43758.5453);}
+  void main(){float gl=step(.985,h(floor(uT*3.)));vec2 uv=vU+vec2(gl*(h(floor(vU.y*14.)+floor(uT*30.))-.5)*.03,0.);vec3 c=texture2D(map,uv).rgb;float l=dot(c,vec3(.3,.59,.11));
+    float scan=.78+.22*sin(vU.y*420.+uT*3.);float edge=smoothstep(0.,.06,vU.x)*smoothstep(1.,.94,vU.x)*smoothstep(0.,.05,vU.y)*smoothstep(1.,.95,vU.y);
+    gl_FragColor=vec4(vec3(.45,1.,.55)*pow(l,1.15)*1.25*scan*edge*(.8+.2*sin(uT*1.3)),1.);}`});
+const mysticG = new THREE.Group(); { const tx = tl.load('img/mystic.webp'); tx.colorSpace = THREE.SRGBColorSpace; mysticMat.uniforms.map.value = tx;
+  const oval = new THREE.Shape(), N = 48, ow = .62, oh = .82; for (let i = 0; i <= N; i++){ const a = i / N * Math.PI * 2, r = 1 + .04 * Math.sin(a * 5 + 1) + .025 * Math.sin(a * 9), x = Math.cos(a) * ow * r, y = Math.sin(a) * oh * r; i ? oval.lineTo(x, y) : oval.moveTo(x, y); }
+  const mirror = new THREE.Mesh(new THREE.ShapeGeometry(oval, 48), new THREE.MeshStandardMaterial({color: '#07060c', metalness: .7, roughness: .38, transparent: true, opacity: .45, envMapIntensity: 1.2, depthWrite: false, side: THREE.DoubleSide})); mysticG.add(mirror);
+  const holo = new THREE.Mesh(new THREE.PlaneGeometry(.92, 1.23), mysticMat); holo.position.z = .03; mysticG.add(holo);
+  const rim = []; for (let i = 0; i <= N; i++){ const a = i / N * Math.PI * 2, r = 1.02 + .04 * Math.sin(a * 5 + 1) + .025 * Math.sin(a * 9); rim.push(new THREE.Vector3(Math.cos(a) * ow * r, Math.sin(a) * oh * r, 0)); }
+  mysticG.add(new THREE.Mesh(lump(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rim, true), 160, .022, 8, true), 530, .012), new THREE.MeshPhysicalMaterial({color: '#1c1a26', metalness: 1, roughness: .22, clearcoat: .6, iridescence: .3})));
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(2, 2.3), new THREE.MeshBasicMaterial({map: glowTex, color: '#2f6a34', transparent: true, opacity: .28, blending: THREE.AdditiveBlending, depthWrite: false})); glow.position.z = -.12; mysticG.add(glow);
+  mysticG.userData.scr = holo; }
+mysticG.scale.setScalar(1.25); mysticG.rotation.y = .12; mysticG.userData.y = 2.85; mysticG.position.y = 2.85; add(mysticG, -14.6 - .5, -12.8 - .7, {name: 'the mystic', lh: 4.1, act: 'look at the mystic', open: openMystic, r: 1.8, front: 2.2});
 // her bass and the black and red guitar, on stands
 // the bass is brown wood with a clear coat; its strap carries an ornament after chernihiv embroidery: white stitches, red and black, eight-pointed stars
 const WOOD = canvasTx(256, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#45170e'); gr.addColorStop(.5, '#6e2c19'); gr.addColorStop(1, '#45170e'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
@@ -1861,7 +1854,7 @@ function frame(now){
   galFloat.forEach(g => { const u = g.userData; g.position.y = u.y + Math.sin(time * .5 + u.k * 1.3) * .07; }); obel.position.y = obel.userData.y + Math.sin(time * .4) * .06; obel.rotation.y = Math.sin(time * .1) * .15;
   gardenPalms.forEach(p => { p.rotation.z = Math.sin(time * .3 + p.userData.k * 1.7) * .015; p.rotation.x = Math.sin(time * .23 + p.userData.k) * .012; });
   crtEyes.forEach(m => { const u = m.userData; m.position.y = u.y + Math.sin(time * .25 + u.k * 2) * .15; m.material.opacity = .42 + Math.sin(time * 1.7 + u.k) * .04 + (Math.sin(time * 23 + u.k * 5) > .97 ? .12 : 0); });
-  { const sm = mysticG.userData.scr; sm.material.color.setScalar(.92 + Math.sin(time * 31) * .02 + (Math.sin(time * 2.3) > .985 ? .1 : 0)); scopeMat.uniforms.uT.value = time; }
+  mysticMat.uniforms.uT.value = time; mysticG.position.y = mysticG.userData.y + Math.sin(time * .5) * .08; mysticG.rotation.y = .12 + Math.sin(time * .2) * .08;
   flames.forEach((f, i) => { f.scale.y = 1.6 + Math.sin(time * 9 + i * 2) * .25; }); logG.position.y = .35 + Math.sin(time * .7) * .09;  if (gongDisc && gongDisc.userData.ring > 0){ const u = gongDisc.userData; u.ring = Math.max(0, u.ring - dt / 12); gongDisc.rotation.x = Math.sin(time * 3.1) * .05 * u.ring; gongDisc.rotation.z = Math.sin(time * 2.3) * .02 * u.ring; } candleLight.intensity = 4.5 + Math.sin(time * 7) * .6;
   roomLight.intensity = 9 + Math.sin(time * .8) * 1.5 + (G.on || OWN.playing ? pulse * 7 : 0);
   // the radio sinks into the pool, or floats back home
