@@ -1,0 +1,12 @@
+import re, subprocess
+import os
+W = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'world') + '/'
+s = open(W + 'index.html').read()
+mod = re.findall(r'<script type="module">(.*?)</script>', s, re.S)[-1]
+names = sorted(set(re.findall(r'THREE\.([A-Za-z_][A-Za-z0-9_]*)', mod)))
+entry = "export { " + ", ".join(names) + " } from '" + W + "lib/three.module.js';\n"
+for n, f in [('EffectComposer', 'postprocessing/EffectComposer.js'), ('RenderPass', 'postprocessing/RenderPass.js'), ('UnrealBloomPass', 'postprocessing/UnrealBloomPass.js'), ('OutputPass', 'postprocessing/OutputPass.js'), ('ShaderPass', 'postprocessing/ShaderPass.js')]:
+    entry += "export { %s } from '%slib/addons/%s';\n" % (n, W, f)
+open('/tmp/three-entry.js', 'w').write(entry)
+subprocess.run(['esbuild', '/tmp/three-entry.js', '--bundle', '--minify', '--format=esm', '--legal-comments=inline', '--log-level=warning', '--outfile=' + W + 'lib/three.lite.js'], check=True)
+print(len(names), 'three.js names bundled')

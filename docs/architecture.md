@@ -39,6 +39,9 @@
 - `world/audio/`: her three tracks for the bass room (aria overdrive drum mix, tebe nema, soft techno), mp3 at 128 kbps. they stream only when you walk near the bass room.
 - `world/lib/`: three.js (release r188dev) and its post-processing add-ons, copied into the site so it never depends on another server. the world loads one trimmed file, `three.lite.js`: only the parts it uses, bundled and minified with esbuild (about 160 kb over the network). to rebuild it after the world starts using a new three.js class, list every `THREE.Something` the world uses plus the five post-processing passes in an entry file that re-exports them from `three.module.js` and the add-ons, then run `esbuild entry.js --bundle --minify --format=esm --outfile=world/lib/three.lite.js`.
 - speed on phones: a small pool of real lights (3 on phones, 5 on computers) follows you and takes the place of the nearest lights of the world; things hidden in the fog are not drawn; a slow phone first loses the glow, then a little sharpness.
+- area loading: pictures that belong to one place (her drawings and magazines at books & journals, the ceramic glazes) load when you come within about 24 m on a phone, 32 m on a computer. new areas should use `lazyTx(src, [[x, z]])` the same way.
+- `world/sw.js` keeps the world on the visitor's device after the first visit (the page asks the network first, so new versions show at once; pictures, fonts and the 3d library come from the device and refresh in the background; her tracks are never stored). it only runs on https. `?nocache` skips it.
+- rebuilding `three.lite.js`: `tools/build_three.py` (needs esbuild) collects every `THREE.Something` in the world and bundles them with esbuild.
 - `?shiny` at the end of the world's address turns every light on, at full sharpness. the branch `world-shiny` keeps the version from 4 dec 2026 with all lights, for the offline app.
 
 ## fonts

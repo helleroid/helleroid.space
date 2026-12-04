@@ -6,7 +6,7 @@
 <title>helleroid · world</title>
 <meta name="description" content="a world you walk through as a spirit: a studio, a radio in the water, a lavender field, the bass room and portals into ambient mixes.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400..600;1,400..600&family=Jacquard+24&family=Jacquarda+Bastarda+9&family=Pirata+One&family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400..600;1,400..600&family=Jacquard+24&family=Jacquarda+Bastarda+9&family=Pirata+One&family=Silkscreen&family=VT323&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400..600;1,400..600&family=Jacquard+24&family=Jacquarda+Bastarda+9&family=Pirata+One&family=Silkscreen&family=VT323&display=swap"></noscript>
 <style>
 /* VOICE   lowercase, quiet, present. her words first.
    IDEA    mystical realism: a dark room that is also the end of space. you walk as a spirit and meet her artifacts:
@@ -273,6 +273,10 @@ const grain = new ShaderPass({uniforms: {tDiffuse: {value: null}, uT: {value: 0}
 fx.addPass(grain); fx.setSize(innerWidth, innerHeight);
 let useFx = true;
 const tl = new THREE.TextureLoader();
+// pictures that belong to one area load when you walk toward it (first visit on mobile data stays light)
+const LZ = [], imgL = new THREE.ImageLoader();
+const lazyTx = (src, at) => { const t = new THREE.Texture(); LZ.push({src, at, t}); return t; };
+const lazyTick = () => { for (let i = LZ.length - 1; i >= 0; i--){ const L = LZ[i]; if (L.at.some(([x, z]) => Math.hypot(spirit.position.x - x, spirit.position.z - z) < (PHONE ? 24 : 32))){ LZ.splice(i, 1); imgL.load(L.src, img => { L.t.image = img; L.t.needsUpdate = true; }); } } };
 const TX = src => /^\.\.\/assets\//.test(src) ? 'img/tx/' + src.slice(10).replace(/\//g, '-').replace(/\.(jpe?g|png)$/, '.webp') : src;   // world-sized copies, light on phone data
 const T0 = performance.now(); let time = 0;
 
@@ -593,7 +597,7 @@ const spine = (title, hue) => { const c = document.createElement('canvas'); c.wi
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
 const ALTAR = new THREE.Vector3(-14.2, 0, 8.4), altar = new THREE.Group();   // near the tea, with the rituals
 const ART = ['../assets/about/figure.webp', '../assets/about/totem.webp', '../assets/about/strokes.webp', '../assets/about/love/flowers.webp', '../assets/about/love/ribbons.webp', '../assets/about/love/blobs.webp', '../assets/about/love/strokes.webp', '../assets/about/love/love-is-viral.webp'];
-const artTx = src => { const t = tl.load(TX(src)); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const artTx = src => { const t = lazyTx(TX(src), [[ALTAR.x, ALTAR.z]]); t.colorSpace = THREE.SRGBColorSpace; return t; };
 const table = new THREE.Mesh(new THREE.BoxGeometry(3.2, .9, 1.4), new THREE.MeshStandardMaterial({color: '#20141f', roughness: .6, bumpMap: STONE, bumpScale: 1.5})); table.position.y = .45; altar.add(table); blob(0, 0, 4.2, 2.4, .8, altar);
 const cloth = new THREE.Mesh(new THREE.BoxGeometry(3.3, .04, 1.5), new THREE.MeshStandardMaterial({color: '#5b1230', roughness: .9})); cloth.position.y = .92; altar.add(cloth);
 // the open sketchbook: black pages, her drawings on them, lying on a slanted stand
@@ -617,7 +621,7 @@ const candleLight = new THREE.PointLight('#ffb26b', 5, 7, 1.8); candleLight.posi
 add(altar, ALTAR.x, ALTAR.z, {name: 'books & journals', lh: 3.9, act: 'open the books', open: openArt});
 // magazines lying on the floor, with her pictures on the covers
 ['../assets/about/live/12-mental-filter-debut.webp', '../assets/about/live/11-kwia.webp', '../assets/about/photos/16-eye.webp', '../assets/about/live/04-rhythms-rituals.webp'].forEach((src, i) => {
-  const tx = tl.load(TX(src)); tx.colorSpace = THREE.SRGBColorSpace; const mg_ = new THREE.Mesh(new THREE.BoxGeometry(.85, .02, 1.1), [0, 0, 0, 0, 0, 0].map((_, k) => k === 2 ? new THREE.MeshStandardMaterial({map: tx, roughness: .5}) : new THREE.MeshStandardMaterial({color: '#e9e2ef'})));
+  const tx = lazyTx(TX(src), [[ALTAR.x, ALTAR.z]]); tx.colorSpace = THREE.SRGBColorSpace; const mg_ = new THREE.Mesh(new THREE.BoxGeometry(.85, .02, 1.1), [0, 0, 0, 0, 0, 0].map((_, k) => k === 2 ? new THREE.MeshStandardMaterial({map: tx, roughness: .5}) : new THREE.MeshStandardMaterial({color: '#e9e2ef'})));
   mg_.position.set(ALTAR.x + 1.6 + i * .5, .02 + i * .021, ALTAR.z + 2.2 + (i % 2) * .3); mg_.rotation.y = (hash('mg' + i) - .5) * 1.4; scene.add(mg_); });
 // the far portal, back to the portals of the home page
 const far = new THREE.Group(), farDisc = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 8.2), portalMat()); farDisc.material.uniforms.uC.value.set('#c7b4ff'); farDisc.position.y = 4.4;
@@ -896,7 +900,7 @@ FORKS.forEach((F, i) => { const f = new THREE.Group(), L = F.len;
 blob(0, 0, 1.8, 1, .6, forksG);
 add(forksG, TEA.x - 3.6, TEA.z - 1.6, {name: 'tuning forks', act: 'strike the forks', open: openForks, front: 1.8, r: 2.2});
 // her ceramics, from her photos: hand-pinched cups and the rose candle holder, glossy, in her own glazes
-const glaze = n => { const t = tl.load('img/glaze-' + n + '.webp'), b = tl.load('img/glaze-' + n + '-bump.webp'); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = b.wrapS = b.wrapT = THREE.MirroredRepeatWrapping;
+const glaze = n => { const near = [[TEA.x, TEA.z], [ALTAR.x, ALTAR.z], [-14.6, -12.8]], t = lazyTx('img/glaze-' + n + '.webp', near), b = lazyTx('img/glaze-' + n + '-bump.webp', near); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = b.wrapS = b.wrapT = THREE.MirroredRepeatWrapping;
   return new THREE.MeshPhysicalMaterial({map: t, bumpMap: b, bumpScale: 3, roughness: .14, metalness: .05, clearcoat: 1, clearcoatRoughness: .04, side: THREE.DoubleSide}); };
 const GLZ = {red: glaze('redmarble'), lav: glaze('lavclose'), navy: glaze('navy')};
 const pinch = (prof, opt = {}) => { const g = new THREE.LatheGeometry(prof.map(([x, y]) => new THREE.Vector2(x, y)), 64), ps = g.attributes.position, v = new THREE.Vector3(), sd = opt.seed || 1;
@@ -1499,7 +1503,7 @@ function frame(now){
   // on a slow phone the glow steps back
   if (entered && !Q.has('hq') && !SHINY && bloom.enabled && ++perf.n > 30 && perf.n <= 150){ perf.t += dt; if (perf.n === 150 && perf.t / 120 > 1 / 26) bloom.enabled = false; }
   if (entered && !SHINY && !bloom.enabled && perf.m < 150){ perf.m++; perf.t2 += dt; if (perf.m === 150 && perf.t2 / 150 > 1 / 26){ const pr = Math.max(.85, PR * .7); R.setPixelRatio(pr); fx.setPixelRatio(pr); fx.setSize(innerWidth, innerHeight); } }   // still slow: a little less sharp
-  lightPool(dt); cullFar();
+  lightPool(dt); cullFar(); if (LZ.length && (perf.lz = (perf.lz || 0) + 1) % 15 === 0) lazyTick();
   grain.uniforms.uT.value = time;
   if (useFx){ try { fx.render(dt); } catch (e){ useFx = false; console.warn(e); } } else R.render(scene, cam);
 }
@@ -1518,6 +1522,7 @@ const CULL = PHONE ? 46 : 58; let cullT = -1;
 const cullFar = () => { if (SHINY || time - cullT < .3) return; cullT = time;
   things.forEach(t => { if (t.portal) return; const v = Math.hypot(t.x - cam.position.x, t.z - cam.position.z) < CULL; if (t.o.visible !== v){ t.o.visible = v; if (t.l) t.l.visible = v; } }); };
 let entered = false; const perf = {n: 0, t: 0, m: 0, t2: 0};
+if ('serviceWorker' in navigator && isSecureContext && !Q.has('nocache')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 window.__dj = () => LOOPS.map(L => { if (!L.buf) return null; let m = 0; const c = L.buf.getChannelData(0); for (let i = 0; i < c.length; i += 7) m = Math.max(m, Math.abs(c[i])); return [+L.buf.duration.toFixed(2), +m.toFixed(3)]; });   // for tests
 window.__view = v => { window.__V = v; };
 window.__trk = () => ({ok: TRK.ok, on: TRK.on, t: TRK.el ? +TRK.el.currentTime.toFixed(1) : -1, g: TRK.g ? +TRK.g.gain.value.toFixed(2) : -1, hum: +HUM.a.toFixed(2)});   // for tests   // for tests: hold the camera

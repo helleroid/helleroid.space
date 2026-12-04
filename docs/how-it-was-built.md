@@ -76,6 +76,7 @@ the lab is an architect's plan of a space you can hear: you draw sounds into a s
 - **#49** the bass room moves behind her studio, far from the tea, with the dark portal beside it; a volume slider for the sound system, remembered on your device.
 - **#50** a layout and proportions pass: a smaller phone on a dark stone flower table with chrome roots; the booth bigger, in raw rock with glass speakers and two media players, beside her studio; her live table higher with a molten glass chair; a bigger brutalist sound system and a dance floor in the bass room; books & journals near the tea; a tropical grove with a spring; her reading corner behind the water (a chrome shelf, a stone chair); stone chairs behind the lavender field; a glass chair by the radio; a yoga mat with a breathing circle and shapes that sing by the portals; the guitar gets its own body; smaller name labels.
 - **#51** speed: one trimmed three.js file instead of thirteen, a light pool that follows you, far things rest in the fog, a slow phone lowers glow and then sharpness; `?shiny` keeps every light, and the branch `world-shiny` saves the all-lights version for the app.
+- **#53** speed, part two: fonts no longer hold up the first picture; pictures of an area load when you walk toward it; the world stays on your device after the first visit (on https).
 
 ## what is waiting
 
