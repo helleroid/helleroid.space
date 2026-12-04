@@ -644,13 +644,10 @@ const logTx = canvasTx(512, 640, () => {}), drawLog = () => { const c = logTx.im
   (UP.coming || []).slice(0, 5).forEach(t => { g.fillText('· ' + t, 34, y); y += 34; });
   g.font = '22px "Jacquarda Bastarda 9", serif'; g.fillStyle = '#e8f27c'; g.fillText('next update · ' + (UP.next || ''), 34, 596); logTx.needsUpdate = true; };
 drawLog(); if (document.fonts) document.fonts.ready.then(drawLog);
-const logG = new THREE.Group(); { const glass = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.88, .03), new THREE.MeshPhysicalMaterial({color: '#cfc6ff', roughness: .08, metalness: 0, transparent: true, opacity: .16, clearcoat: 1}));
-  glass.position.y = 1.55; const text = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 1.78), new THREE.MeshBasicMaterial({map: logTx, transparent: true, toneMapped: false, opacity: .92})); text.position.set(0, 1.55, .02);
-  const AURA = canvasTx(256, 320, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w * .62); gr.addColorStop(0, 'rgba(190,170,255,.55)'); gr.addColorStop(.55, 'rgba(140,120,255,.18)'); gr.addColorStop(1, 'rgba(120,100,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
-  const aura = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.8), new THREE.MeshBasicMaterial({map: AURA, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false})); aura.position.set(0, 1.55, -.05);
-  const rim = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.52, 1.9, .035)), new THREE.LineBasicMaterial({color: '#d9ccff', transparent: true, opacity: .55, toneMapped: false})); rim.position.y = 1.55;
-  logG.userData.text = text; logG.add(aura, glass, text, rim); blob(0, 0, 1.4, .8, .3, logG); }
-logG.rotation.y = -.5; const logBase = logG.position.y; add(logG, 3.9, -2.1, {name: 'the construction log', lh: 2.7, act: 'read what she is building', open: openUpdates, r: 2.2, front: 1.9});
+const logG = new THREE.Group(); { const glass = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.88, .03), new THREE.MeshPhysicalMaterial({color: '#e6e2f4', roughness: .04, metalness: 0, transparent: true, opacity: .1, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.6, depthWrite: false}));
+  glass.position.y = 1.55; const text = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 1.78), new THREE.MeshBasicMaterial({map: logTx, transparent: true, opacity: .78, color: '#cfcadb', depthWrite: false})); text.position.set(0, 1.55, .02);
+  logG.userData.text = text; logG.add(glass, text); blob(0, 0, 1.4, .8, .3, logG); }
+logG.rotation.y = 0; const logBase = logG.position.y; add(logG, 3.9, -2.1, {name: 'the construction log', lh: 2.7, act: 'read what she is building', open: openUpdates, r: 2.2, front: 1.9});
 let rang = false;
 
 // 8 · her studio corner: gothic books, an open sketchbook, candles, an altar, magazines on the floor
@@ -1776,7 +1773,7 @@ function frame(now){
   layers.forEach((l, i) => { l.position.y = l.userData.y + Math.sin(time * .35 + i * 1.3) * .12; l.material.opacity = .34 + Math.sin(time * .5 + i) * .08; });
   eyes.forEach(f => { const u = f.userData; f.position.y = u.y + Math.sin(time * .7 + u.k) * .05; u.ball.rotation.y = Math.sin(time * .23 + u.k) * .35 + Math.sin(time * .07 + u.k * 2) * .15; u.ball.rotation.x = Math.sin(time * .17 + u.k) * .15;
     u.drips.forEach(b => { const d = b.userData, k = (time * .12 + d.s) % 1; b.position.set(d.x, d.top - k * d.len, d.z); b.scale.setScalar(.6 + k * .7); }); });
-  flames.forEach((f, i) => { f.scale.y = 1.6 + Math.sin(time * 9 + i * 2) * .25; }); logG.position.y = .35 + Math.sin(time * .7) * .09; logG.rotation.y = -.5 + Math.sin(time * .31) * .06; logG.userData.text.material.opacity = .86 + Math.sin(time * 3.1) * .04 + Math.sin(time * 17) * .02; if (gongDisc && gongDisc.userData.ring > 0){ const u = gongDisc.userData; u.ring = Math.max(0, u.ring - dt / 12); gongDisc.rotation.x = Math.sin(time * 3.1) * .05 * u.ring; gongDisc.rotation.z = Math.sin(time * 2.3) * .02 * u.ring; } candleLight.intensity = 4.5 + Math.sin(time * 7) * .6;
+  flames.forEach((f, i) => { f.scale.y = 1.6 + Math.sin(time * 9 + i * 2) * .25; }); logG.position.y = .35 + Math.sin(time * .7) * .09;  if (gongDisc && gongDisc.userData.ring > 0){ const u = gongDisc.userData; u.ring = Math.max(0, u.ring - dt / 12); gongDisc.rotation.x = Math.sin(time * 3.1) * .05 * u.ring; gongDisc.rotation.z = Math.sin(time * 2.3) * .02 * u.ring; } candleLight.intensity = 4.5 + Math.sin(time * 7) * .6;
   roomLight.intensity = 9 + Math.sin(time * .8) * 1.5 + (G.on || OWN.playing ? pulse * 7 : 0); ringMat.opacity = .26 + Math.sin(time * .8) * .05;
   // the radio sinks into the pool, or floats back home
   if (RA.on){ RA.t = Math.min(1, RA.t + dt / RA.d); const k = RA.t; radio.position.lerpVectors(RA.a, RA.b, k); radio.position.y += Math.sin(k * Math.PI) * RA.h; radio.rotation.x = k * Math.PI * 2 * (radioState.wet ? 1 : -1);
