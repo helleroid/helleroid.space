@@ -546,7 +546,7 @@ const flyMat = new THREE.ShaderMaterial({transparent: true, depthWrite: false, b
   const flies = new THREE.Points(fg, flyMat); flies.frustumCulled = false; scene.add(flies); }
 
 // 4 · the bass room: red light and a floating sound system
-const ROOM = new THREE.Vector3(-16.5, 0, -21);   // behind her studio, far from the tea
+const ROOM = new THREE.Vector3(-14, 0, -24.5);   // behind her studio, past a garden of cosmic palms, far from the tea
 const room = new THREE.Group();
 
 const roomLight = new THREE.PointLight('#ff5a70', 9, 12, 1.5); roomLight.position.set(0, 3.5, 0); room.add(roomLight);
@@ -1245,7 +1245,7 @@ const palmTree = (h, k) => { const parts = [], p = new THREE.Group(), trunk = ne
   for (let i = 0; i < 12; i++){ const geo = new THREE.PlaneGeometry(.62, 1.5, 1, 10); geo.translate(0, .75, 0); const ps = geo.attributes.position; for (let q = 0; q < ps.count; q++){ const y = ps.getY(q); ps.setZ(q, -Math.pow(y / 1.5, 2) * .95); } geo.computeVertexNormals();
     const fr = new THREE.Object3D(); fr.rotation.order = 'YXZ'; fr.rotation.set(-(.45 + hash('gt' + i + h) * .75), i * 2.4 + hash('gy' + i + h), 0); fr.position.y = h - .05; fr.scale.setScalar(k * (1 + hash('gs' + i + h) * .5)); fr.updateMatrix(); parts.push(geo.applyMatrix4(fr.matrix)); }
   p.add(new THREE.Mesh(mergeGeos(parts), fm)); return p; };   // all fronds in one draw call, light on phones
-const bigLeaf = (k, seed) => { const p = new THREE.Group(), lm = plantMat(LEAF), stemM = new THREE.MeshStandardMaterial({color: '#3f5e30', roughness: .8});
+const bigLeaf = (k, seed, mat) => { const p = new THREE.Group(), lm = mat || plantMat(LEAF), stemM = new THREE.MeshStandardMaterial({color: '#3f5e30', roughness: .8});
   for (let i = 0; i < 8; i++){ const a = i * 2.3 + hash(seed + 'a' + i), tilt = .3 + hash(seed + 't' + i) * .7, L = (.7 + hash(seed + 'l' + i) * .7) * k, top = new THREE.Vector3(Math.sin(a) * Math.sin(tilt) * L, Math.cos(tilt) * L, Math.cos(a) * Math.sin(tilt) * L);
     const st = new THREE.Mesh(new THREE.CylinderGeometry(.012 * k, .02 * k, L, 6), stemM); st.position.copy(top).multiplyScalar(.5); st.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), top.clone().normalize()); p.add(st);
     const lf = new THREE.Mesh(new THREE.PlaneGeometry(.7 * k, .7 * k), lm); lf.position.copy(top); lf.rotation.order = 'YXZ'; lf.rotation.set(-.9 - hash(seed + 'x' + i) * .5, a, 0); lf.translateY(.3 * k); p.add(lf); } return p; };
@@ -1256,6 +1256,34 @@ for (let i = 0; i < 14; i++){ const a = i / 14 * Math.PI * 2 + hash('ga' + i) * 
 for (let i = 0; i < 9; i++){ const st = new THREE.Mesh(new THREE.DodecahedronGeometry(.25 + hash('gst' + i) * .35, 0), stoneMat); const a = i / 9 * 6.28; st.position.set(Math.cos(a) * 2.5, .1, Math.sin(a) * 2.2); st.scale.y = .55; st.rotation.y = a; grove.add(st); }
 const groveLight = new THREE.PointLight('#9fe6c8', 3, 9, 1.6); groveLight.position.set(0, 2.2, 0); grove.add(groveLight);
 add(grove, GROVE.x, GROVE.z, {name: 'the grove', lh: 5.2, act: 'sit by the spring', open: openGrove, r: 4.2, front: 3.4});
+// a garden of cosmic palms between her studio and the bass room: tall bent trunks with an oil-slick sheen, glowing fronds, pods of light
+const COSMIC = canvasTx(128, 512, (g, w, h) => { g.clearRect(0, 0, w, h); const gr = g.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, '#1d6a70'); gr.addColorStop(.45, '#5a5cff'); gr.addColorStop(.8, '#b45cff'); gr.addColorStop(1, '#ff7fd8');
+  for (let i = 0; i < 38; i++){ const y = h - 10 - i * (h - 20) / 38, L = (w / 2 - 6) * Math.sin(Math.PI * (.12 + .88 * i / 38)) * (.85 + hash('cf' + i) * .2), dy = 18 + hash('cd' + i) * 8;
+    [-1, 1].forEach(sd => { g.fillStyle = gr; g.beginPath(); g.moveTo(w / 2, y); g.quadraticCurveTo(w / 2 + sd * L * .55, y - dy * .2, w / 2 + sd * L, y - dy); g.quadraticCurveTo(w / 2 + sd * L * .5, y - dy * .45, w / 2, y - 5); g.fill(); }); }
+  g.strokeStyle = 'rgba(200,255,250,.95)'; g.lineWidth = 3; g.beginPath(); g.moveTo(w / 2, h); g.lineTo(w / 2, 4); g.stroke();
+  for (let i = 0; i < 60; i++){ g.fillStyle = 'rgba(255,255,255,' + (.4 + hash('cs' + i) * .6) + ')'; g.fillRect(hash('cx' + i) * w, hash('cy' + i) * h, 1.5, 1.5); } });
+const cosmicFrond = new THREE.MeshStandardMaterial({map: COSMIC, alphaTest: .4, side: THREE.DoubleSide, roughness: .5, emissiveMap: COSMIC, emissive: '#ffffff', emissiveIntensity: .4});
+const COSMIC_LEAF = canvasTx(128, 128, (g, w, h) => { g.clearRect(0, 0, w, h); const gr = g.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, '#1d5a6a'); gr.addColorStop(.6, '#6a4cff'); gr.addColorStop(1, '#e07fff'); g.fillStyle = gr;
+  g.beginPath(); g.moveTo(64, 124); g.bezierCurveTo(4, 96, 2, 22, 52, 10); g.quadraticCurveTo(64, 20, 76, 10); g.bezierCurveTo(126, 22, 124, 96, 64, 124); g.fill();
+  g.strokeStyle = 'rgba(190,255,245,.85)'; g.lineWidth = 2; g.beginPath(); g.moveTo(64, 122); g.lineTo(64, 18); for (let i = 0; i < 6; i++){ const y = 110 - i * 16; g.moveTo(64, y); g.quadraticCurveTo(40, y - 10, 22, y - 20); g.moveTo(64, y); g.quadraticCurveTo(88, y - 10, 106, y - 20); } g.stroke(); });
+const cosmicLeafM = new THREE.MeshStandardMaterial({map: COSMIC_LEAF, alphaTest: .45, side: THREE.DoubleSide, roughness: .55, emissiveMap: COSMIC_LEAF, emissive: '#ffffff', emissiveIntensity: .3});
+const cosmicTrunk = new THREE.MeshPhysicalMaterial({color: '#2a2140', roughness: .4, metalness: .35, iridescence: .8, iridescenceIOR: 1.5, bumpMap: STONE, bumpScale: 2});
+const podM = new THREE.MeshBasicMaterial({color: new THREE.Color('#ffd6ff').multiplyScalar(1.7)});
+const cosmicPalm = (h, k, seed) => { const p = new THREE.Group(), bend = (hash(seed + 'b') - .5) * h * .35, tg = new THREE.CylinderGeometry(.09 * k, .2 * k, h, 12, 30);
+  { const q = tg.attributes.position; for (let i = 0; i < q.count; i++){ const y = q.getY(i), t = y / h + .5, rb = 1 + .1 * Math.pow(Math.abs(Math.sin(t * h * 5)), 6); q.setXYZ(i, q.getX(i) * rb + bend * t * t, y + h / 2, q.getZ(i) * rb); } tg.computeVertexNormals(); }
+  p.add(new THREE.Mesh(tg, cosmicTrunk)); const top = new THREE.Vector3(bend, h, 0), parts = [], pods = [], n = 12 + Math.floor(hash(seed + 'n') * 4);
+  for (let i = 0; i < n; i++){ const L = 2.3 * k * (.85 + hash(seed + 'l' + i) * .4), geo = new THREE.PlaneGeometry(.95 * k, L, 1, 14); geo.translate(0, L / 2, 0);
+    const ps = geo.attributes.position; for (let q = 0; q < ps.count; q++){ const y = ps.getY(q); ps.setZ(q, -Math.pow(y / L, 2) * L * .62); } geo.computeVertexNormals();
+    const fr = new THREE.Object3D(); fr.rotation.order = 'YXZ'; fr.rotation.set(-(.35 + hash(seed + 't' + i) * .8), i * 2.4 + hash(seed + 'y' + i), 0); fr.position.copy(top); fr.updateMatrix(); parts.push(geo.applyMatrix4(fr.matrix)); }
+  p.add(new THREE.Mesh(mergeGeos(parts), cosmicFrond));
+  for (let i = 0; i < 9; i++){ const a = hash(seed + 'pa' + i) * 6.28, r = .12 * k + hash(seed + 'pr' + i) * .18 * k, g2 = new THREE.SphereGeometry(.05 * k + hash(seed + 'ps' + i) * .04 * k, 10, 8); g2.translate(top.x + Math.cos(a) * r, h - .15 * k - hash(seed + 'py' + i) * .35 * k, Math.sin(a) * r); pods.push(g2); }
+  p.add(new THREE.Mesh(mergeGeos(pods), podM)); return p; };
+const garden = new THREE.Group(), gardenPalms = [];
+[[-20.4, -16.8, 6.2, 1.25], [-18.2, -19.2, 4.6, 1.05], [-16.7, -16.4, 3.6, .9], [-12.1, -16.9, 5.4, 1.15], [-10.2, -19.4, 6.8, 1.3], [-11.3, -21.6, 3.9, .95], [-19.6, -22.3, 5.1, 1.1]].forEach(([x, z, h, k], i) => {
+  const pl = cosmicPalm(h, k, 'cp' + i); pl.position.set(x, HILL(x, z), z); pl.rotation.y = hash('cpr' + i) * 6.28; pl.userData.k = i; garden.add(pl); gardenPalms.push(pl); blob(x, z, 1.8 * k, 1.8 * k, .5, garden); });
+[[-17.4, -14.9, 1.5], [-11.2, -14.6, 1.3], [-20.8, -14.2, 1.2], [-15.6, -21.3, 1.4], [-9.4, -16.6, 1.1]].forEach(([x, z, k], i) => { const lf = bigLeaf(k, 'cl' + i, cosmicLeafM); lf.position.set(x, HILL(x, z), z); lf.rotation.y = hash('clr' + i) * 6; garden.add(lf); });
+{ const gl = new THREE.PointLight('#9f8bff', 3, 10, 1.6); gl.position.set(-15, 3.2, -18); garden.add(gl); }
+scene.add(garden);
 // out by the portals: a yoga mat and shapes that sing when you touch them
 const SNAKE = canvasTx(256, 512, (c, w, h) => { c.fillStyle = '#c9b48f'; c.fillRect(0, 0, w, h);
   for (let i = 0; i < 70; i++){ const x = hash('sx' + i) * w, y = hash('sy' + i) * h, rx = 14 + hash('sr' + i) * 26, ry = 10 + hash('sq' + i) * 16, a = hash('sa' + i) * 3;
@@ -1780,6 +1808,7 @@ function frame(now){
     u.drips.forEach(b => { const d = b.userData, k = (time * .12 + d.s) % 1; b.position.set(d.x, d.top - k * d.len, d.z); b.scale.setScalar(.6 + k * .7); }); });
   if (ghostM) ghostM.emissiveIntensity = .58 + Math.sin(time * .4) * .14;
   galFloat.forEach(g => { const u = g.userData; g.position.y = u.y + Math.sin(time * .5 + u.k * 1.3) * .07; }); obel.position.y = obel.userData.y + Math.sin(time * .4) * .06; obel.rotation.y = Math.sin(time * .1) * .15;
+  gardenPalms.forEach(p => { p.rotation.z = Math.sin(time * .3 + p.userData.k * 1.7) * .015; p.rotation.x = Math.sin(time * .23 + p.userData.k) * .012; });
   flames.forEach((f, i) => { f.scale.y = 1.6 + Math.sin(time * 9 + i * 2) * .25; }); logG.position.y = .35 + Math.sin(time * .7) * .09;  if (gongDisc && gongDisc.userData.ring > 0){ const u = gongDisc.userData; u.ring = Math.max(0, u.ring - dt / 12); gongDisc.rotation.x = Math.sin(time * 3.1) * .05 * u.ring; gongDisc.rotation.z = Math.sin(time * 2.3) * .02 * u.ring; } candleLight.intensity = 4.5 + Math.sin(time * 7) * .6;
   roomLight.intensity = 9 + Math.sin(time * .8) * 1.5 + (G.on || OWN.playing ? pulse * 7 : 0);
   // the radio sinks into the pool, or floats back home
