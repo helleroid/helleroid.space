@@ -139,6 +139,7 @@ a{color:var(--ink)}
 .diary{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:.7em 0;scrollbar-width:none}.diary figure{flex:0 0 64%;margin:0;scroll-snap-align:start}.diary img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px}.diary figcaption{font:400 15px/1.25 var(--serif);margin-top:.35em}.diary figcaption small{display:block;color:var(--dim)}
 .vol{display:grid;gap:4px;margin:12px 0 4px;font:400 15px var(--bast);color:var(--dim)}.vol input{width:100%;accent-color:var(--pink);height:30px}
 .sub3{margin:16px 0 4px;font:400 26px/1 var(--goth)}
+.fsh{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.fsh figure{margin:0}.fsh img{width:100%;border-radius:6px;display:block;background:#111}.fsh figcaption{margin-top:4px}
 .mdg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.mdg a{color:inherit;text-decoration:none;font-size:12px;line-height:1.2}.mdg img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:4px;background:#222;margin-bottom:4px}
 .breath{position:relative;width:190px;height:190px;margin:14px auto 6px;display:grid;place-items:center}.breath i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--lime);background:radial-gradient(circle,rgba(220,255,140,.18),transparent 70%);transform:scale(var(--s,.45));transition:transform var(--d,4000ms) ease-in-out}.breath b{position:relative;font:400 28px var(--goth)}
 .mixes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
@@ -348,6 +349,7 @@ const NAMES = {
   'her design folder': ['її дизайн-папка', 'ihre designmappe', '彼女のデザインフォルダ', '她的设计作品夹', '그녀의 디자인 폴더', 'su carpeta de diseño'],
   'the ghost stone': ['камінь-привид', 'der geisterstein', '幽霊の石', '幽灵之石', '유령의 돌', 'la piedra fantasma'],
   'the gong': ['гонг', 'der gong', 'ゴング', '锣', '징', 'el gong'],
+  'her fashion corner': ['її куточок моди', 'ihre modeecke', '彼女のファッションコーナー', '她的时装角', '그녀의 패션 코너', 'su rincón de moda'],
   'her gallery': ['її галерея', 'ihre galerie', '彼女のギャラリー', '她的画廊', '그녀의 갤러리', 'su galería'],
   'her reading corner': ['її куточок для читання', 'ihre leseecke', '彼女の読書コーナー', '她的阅读角', '그녀의 독서 공간', 'su rincón de lectura'],
   'the stone chairs': ['кам’яні крісла', 'die steinsessel', '石の椅子', '石椅', '돌 의자', 'las sillas de piedra'],
@@ -938,16 +940,17 @@ let gongDisc = null; const gongG = new THREE.Group(); { const BR = canvasTx(512,
     for (let i = 0; i < 900; i++){ const a = hash('ga' + i) * 6.283, d = Math.sqrt(hash('gd' + i)) * r * .95; g.fillStyle = 'rgba(' + (hash('gc' + i) > .5 ? '255,220,150,' : '40,20,5,') + (.05 + hash('go' + i) * .12) + ')'; g.beginPath(); g.ellipse(r + Math.cos(a) * d, r + Math.sin(a) * d, 4 + hash('gs' + i) * 8, 2 + hash('gt' + i) * 4, a, 0, 7); g.fill(); }
     g.strokeStyle = 'rgba(30,15,5,.55)'; g.lineWidth = 2; [.21, .5, .86].forEach(k => { g.beginPath(); g.arc(r, r, r * k, 0, 7); g.stroke(); }); });
   const bronze = new THREE.MeshPhysicalMaterial({map: BR, metalness: .85, roughness: .34, clearcoat: .4, color: '#ffffff'});
-  gongDisc = new THREE.Group(); const disc = new THREE.Mesh(new THREE.CylinderGeometry(.66, .66, .035, 64), [new THREE.MeshStandardMaterial({color: '#3a2510', metalness: .8, roughness: .4}), bronze, bronze]); disc.rotation.x = Math.PI / 2; gongDisc.add(disc);
-  const boss = new THREE.Mesh(new THREE.SphereGeometry(.15, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), bronze); boss.rotation.x = Math.PI / 2; boss.scale.y = .35; boss.position.z = .017; gongDisc.add(boss);
+  gongDisc = new THREE.Group(); const disc = new THREE.Mesh(new THREE.CylinderGeometry(.66, .66, .035, 64), [new THREE.MeshStandardMaterial({color: '#3a2510', metalness: .8, roughness: .4}), bronze, bronze]); disc.rotation.x = Math.PI / 2; disc.userData.gong = 1; gongDisc.add(disc);
+  const boss = new THREE.Mesh(new THREE.SphereGeometry(.15, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), bronze); boss.rotation.x = Math.PI / 2; boss.scale.y = .35; boss.position.z = .017; boss.userData.gong = 1; gongDisc.add(boss);
   gongDisc.position.y = 1.32; gongG.add(gongDisc);
   [-1, 1].forEach(sd => { const post = new THREE.Mesh(new THREE.BoxGeometry(.11, 2.3, .14), woodDark); post.position.set(sd * .9, 1.15, 0); gongG.add(post); const ft = new THREE.Mesh(new THREE.BoxGeometry(.16, .1, .7), woodDark); ft.position.set(sd * .9, .05, 0); gongG.add(ft);
     const cord = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .5, 6), new THREE.MeshStandardMaterial({color: '#7a1d1d', roughness: .9})); cord.position.set(sd * .32, 2.05, 0); cord.rotation.z = sd * .55; gongG.add(cord); });
   const bar = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 2.15, 12), woodDark); bar.rotation.z = Math.PI / 2; bar.position.y = 2.27; gongG.add(bar);
   [-1, 1].forEach(sd => { const tip = new THREE.Mesh(new THREE.ConeGeometry(.07, .2, 10), woodDark); tip.rotation.z = -sd * Math.PI / 2; tip.position.set(sd * 1.17, 2.27, 0); gongG.add(tip); });
   const mal = new THREE.Group(), st = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, .55, 8), woodDark), hd = new THREE.Mesh(new THREE.SphereGeometry(.07, 16, 12), new THREE.MeshStandardMaterial({color: '#e9e2d4', roughness: 1})); hd.position.y = .3; mal.add(st, hd); mal.position.set(.98, .95, .12); mal.rotation.z = .15; gongG.add(mal);
+  const warm = new THREE.PointLight('#ffcf5a', 3.2, 5, 1.6); warm.position.set(-.9, .5, -.7); gongG.add(warm); const vio = new THREE.PointLight('#8f6bff', 2.4, 6, 1.6); vio.position.set(.6, 3, .4); gongG.add(vio);   // a warm wash from below, violet from above
   blob(0, 0, 2.2, 1.4, .6, gongG); }
-gongG.rotation.y = 2.2; add(gongG, TEA.x - 3.2, TEA.z + 2.6, {name: 'the gong', lh: 2.8, act: 'strike the gong', open: openGong, r: 2.4, front: 2.1});
+gongG.scale.setScalar(1.25); gongG.rotation.y = .45; const gongT = add(gongG, TEA.x - 3.2, TEA.z + 2.6, {name: 'the gong', lh: 3.4, act: 'strike the gong', open: openGong, r: 3, front: 3.2});
 // her ceramics, from her photos: hand-pinched cups and the rose candle holder, glossy, in her own glazes
 const glaze = n => { const t = tl.load('img/glaze-' + n + '.webp'), b = tl.load('img/glaze-' + n + '-bump.webp'); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = b.wrapS = b.wrapT = THREE.MirroredRepeatWrapping;
   return new THREE.MeshPhysicalMaterial({map: t, bumpMap: b, bumpScale: 3, roughness: .14, metalness: .05, clearcoat: 1, clearcoatRoughness: .04, side: THREE.DoubleSide}); };
@@ -1028,7 +1031,7 @@ BOWLS.forEach((B, i) => { const r = B.r, a = -1.05 + i * .525, x = Math.sin(a) *
   head.position.y = .25; stick.add(head); stick.position.set(.15, .26, .25); stick.rotation.set(Math.PI / 2 - .2, 0, .9); bowlsG.add(stick); }
 const bowlLight = new THREE.PointLight('#d8c8ff', 1.5, 5, 1.8); bowlLight.position.set(0, 1.4, .6); bowlsG.add(bowlLight);
 blob(0, 0, 3.6, 1.6, .55, bowlsG);
-const bowlsT = add(bowlsG, TEA.x + 3.6, TEA.z - 2.4, {name: 'crystal bowls', act: 'play the crystal bowls', open: openBowls, front: 2.1, r: 2.4});
+bowlsG.rotation.y = .45; const bowlsT = add(bowlsG, TEA.x - 2.85, TEA.z + 3.32, {name: 'crystal bowls', act: 'play the crystal bowls', open: openBowls, front: 2.1, r: 2.4});
 // plants by her live table: a tall palm in a navy glazed pot, a broad-leaf plant in a lavender one
 const FROND = canvasTx(64, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = '#5a7a3c'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(w / 2, h); g.lineTo(w / 2, 2); g.stroke();
   for (let y = 6; y < h - 8; y += 7){ const L = (w / 2 - 2) * Math.sin(Math.PI * (1 - y / h) * .92 + .12); [-1, 1].forEach(sd => { g.fillStyle = hash('fr' + y + sd) > .5 ? '#3f7a34' : '#2f6429'; g.beginPath(); g.moveTo(w / 2, y + 5); g.quadraticCurveTo(w / 2 + sd * L * .55, y - 1, w / 2 + sd * L, y - 11); g.quadraticCurveTo(w / 2 + sd * L * .45, y + 3, w / 2, y + 8); g.fill(); }); } });
@@ -1114,6 +1117,37 @@ const prints = new THREE.Group(); { const steel = new THREE.MeshStandardMaterial
     const po = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .8), new THREE.MeshStandardMaterial({map: artTx('../assets/design/raum33/' + t + '.webp'), roughness: .85})); po.position.set(x, 1.62 + .003, -.597); po.rotation.x = -.16; prints.add(po); });
   blob(0, 0, 2.6, 1.6, .6, prints); }
 prints.position.y = HILL(18.5, -26); add(prints, 18.5, -26, {name: 'her design folder', lh: 2.8, act: 'open her design folder', open: openPrints, r: 2.6, front: 2.4});
+// her fashion corner, past a chrome ring: the knitted balaclava on a stand, a rail of garments, her collage and two digital pieces
+const fashion = new THREE.Group(); { const chromeM = chrome, black = new THREE.MeshStandardMaterial({color: '#111014', roughness: .45, metalness: .3});
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.55, .07, 14, 72), chromeM); ring.position.set(0, 1.62, 2.1); fashion.add(ring);
+  const veil = new THREE.Mesh(new THREE.CircleGeometry(1.5, 48), new THREE.MeshBasicMaterial({color: '#9fffc8', transparent: true, opacity: .07, side: THREE.DoubleSide, depthWrite: false})); veil.position.copy(ring.position); fashion.add(veil);
+  // the balaclava on a dress form head
+  const knit = tl.load('img/tx/fashion-knit.webp'); knit.colorSpace = THREE.SRGBColorSpace; knit.wrapS = knit.wrapT = THREE.RepeatWrapping; knit.repeat.set(2, 2);
+  const knitM = new THREE.MeshStandardMaterial({map: knit, roughness: .95, bumpMap: knit, bumpScale: .4});
+  const head = new THREE.Mesh(lump(new THREE.SphereGeometry(.2, 28, 20), 71, .01), knitM); head.scale.set(.9, 1.22, 1); head.position.y = 1.86;
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(.09, .13, .26, 20), knitM); neck.position.y = 1.58;
+  const sh = new THREE.Mesh(new THREE.SphereGeometry(.3, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), knitM); sh.scale.set(1.15, .55, .7); sh.position.y = 1.38;
+  const eye = new THREE.Mesh(new THREE.BoxGeometry(.2, .05, .02), new THREE.MeshStandardMaterial({color: '#07080a', roughness: 1})); eye.position.set(0, 1.9, .2);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 1.3, 10), chromeM); pole.position.y = .68; const base = new THREE.Mesh(new THREE.CylinderGeometry(.3, .34, .05, 28), black); base.position.y = .025;
+  const form = new THREE.Group(); form.add(head, neck, sh, eye, pole, base); form.position.set(-1.2, 0, .3); fashion.add(form);
+  // a rail with garments: a plaid coat, a burgundy shirt, a long black skirt
+  const PLAID = canvasTx(256, 256, (g, w, h) => { g.fillStyle = '#5a1f22'; g.fillRect(0, 0, w, h); [['rgba(20,18,24,.75)', 64, 26], ['rgba(140,128,120,.5)', 64, 8], ['rgba(30,40,70,.6)', 32, 6]].forEach(([c, st, wd], k) => { g.fillStyle = c; for (let x = k * 11; x < w; x += st){ g.fillRect(x, 0, wd, h); g.fillRect(0, x, w, wd); } }); });
+  const garment = (mat, len, wide) => { const sp = new THREE.Shape(); sp.moveTo(-.14, 0); sp.lineTo(-wide / 2, -.1); sp.lineTo(-wide / 2 - .06, -.55); sp.lineTo(-wide / 2 + .06, -.56); sp.lineTo(-wide / 2 + .02, -len); sp.lineTo(wide / 2 - .02, -len); sp.lineTo(wide / 2 - .06, -.56); sp.lineTo(wide / 2 + .06, -.55); sp.lineTo(wide / 2, -.1); sp.lineTo(.14, 0); sp.lineTo(0, -.08); sp.closePath();
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sp, {depth: .06, bevelEnabled: true, bevelThickness: .02, bevelSize: .02, bevelSegments: 2}), mat); return m; };
+  const rail = new THREE.Group(); [-1, 1].forEach(sd => { const up = new THREE.Mesh(new THREE.CylinderGeometry(.022, .022, 1.9, 10), chromeM); up.position.set(sd * 1.1, .95, 0); rail.add(up); const ft = new THREE.Mesh(new THREE.BoxGeometry(.06, .04, .5), chromeM); ft.position.set(sd * 1.1, .02, 0); rail.add(ft); });
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, 2.3, 10), chromeM); bar.rotation.z = Math.PI / 2; bar.position.y = 1.88; rail.add(bar);
+  [[-.6, new THREE.MeshStandardMaterial({map: PLAID, roughness: .9}), 1.15, .62, .1], [.05, new THREE.MeshStandardMaterial({color: '#5e1a26', roughness: .75}), .85, .58, -.08], [.65, new THREE.MeshStandardMaterial({color: '#141216', roughness: .6}), 1.4, .5, .05]].forEach(([x, mat, len, wd, ry]) => {
+    const hook = new THREE.Mesh(new THREE.TorusGeometry(.05, .006, 6, 16, Math.PI * 1.4), chromeM); hook.position.set(x, 1.9, 0); rail.add(hook);
+    const gm = garment(mat, len, wd); gm.position.set(x, 1.83, -.03); gm.rotation.y = ry; rail.add(gm); });
+  rail.position.set(1.1, 0, -.6); rail.rotation.y = -.35; fashion.add(rail);
+  // her collage on cardboard, and two digital pieces in black frames
+  const board = (src, w, h, x, z, ry, tilt) => { const g = new THREE.Group(), fr = new THREE.Mesh(new THREE.BoxGeometry(w + .08, h + .08, .04), black), pic = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({color: '#1c2420', roughness: .6, metalness: .2}));   // empty until her edited pictures arrive
+    pic.position.z = .025; g.add(fr, pic); g.position.set(x, h / 2 + .12, z); g.rotation.set(-tilt, ry, 0); fashion.add(g); };
+  board('', .9, 1.6, -.2, -1.5, .05, .1);
+  board('', .78, 1.46, -2.3, -1.0, .45, .06); board('', .8, 1.4, 2.6, -1.6, -.5, .06);
+  const rug = new THREE.Mesh(new THREE.CircleGeometry(2.6, 48), new THREE.MeshStandardMaterial({color: '#141a16', roughness: 1})); rug.rotation.x = -Math.PI / 2; rug.position.y = .012; fashion.add(rug);
+  const fLight = new THREE.PointLight('#c8ffd9', 2.6, 6, 1.6); fLight.position.set(0, 3, .6); fashion.add(fLight); blob(0, 0, 3.2, 2.4, .6, fashion); }
+fashion.position.y = HILL(25.5, -22); fashion.rotation.y = -.45; add(fashion, 25.5, -22, {name: 'her fashion corner', lh: 3.4, act: 'look at her pieces', open: openFashion, r: 3.6, front: 3.4});
 // stone chairs behind the lavender field, to sit and look over it
 const fchairs = new THREE.Group(); [[-3.4, .3, .35], [0, -.5, 0], [3.4, .3, -.35]].forEach(([x, z, ry], i) => { const c = stoneChair(20 + i); c.position.set(x, HILL(16 + x, -20 + z), z); c.rotation.y = ry; c.scale.setScalar(1.15); fchairs.add(c); });
 add(fchairs, 16, -20, {name: 'the stone chairs', lh: 2.4, act: 'sit and look over the field', open: openChairs, r: 4, front: 2.6});
@@ -1208,7 +1242,8 @@ cv.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down
   ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, cam);
   const hit = ray.intersectObjects(things.map(t => t.o), true)[0];
   if (hit && hit.object.userData.shape !== undefined && near === shapesT){ ping(hit.object.userData.shape); hideHint(); return; }
-  if (hit && hit.object.userData.bowl !== undefined && near === bowlsT){ crystal(hit.object.userData.bowl); hideHint(); return; }
+  if (hit && hit.object.userData.gong && (near === bowlsT || near === gongT)){ strikeGong(); hideHint(); return; }
+  if (hit && hit.object.userData.bowl !== undefined && (near === bowlsT || near === gongT)){ crystal(hit.object.userData.bowl); hideHint(); return; }
   if (hit){ let o = hit.object; const t = things.find(t => { let p = o; while (p){ if (p === t.o) return true; p = p.parent; } return false; }); if (t && t !== near && (t.r || 3.2) < 4.5){ goTo(t); hideHint(); return; } }
   const g = ray.intersectObject(floor)[0]; if (g){ target.set(g.point.x, 1.1, g.point.z); hideHint(); } });
 addEventListener('keydown', e => { if ($('#panel').classList.contains('dev') && /^[0-5]$/.test(e.key)){ const b = $('#pbody [data-k="' + e.key + '"]'); if (b){ b.click(); return; } } keys[e.key.toLowerCase()] = true; if (e.key === 'Escape') closePanel(); if (e.key === ' ' && !e.target.closest('input,button,a')){ e.preventDefault(); jump(); } });
@@ -1494,6 +1529,7 @@ const MUSIC_D = [['OBRIY · logo and promos', 'https://www.behance.net/gallery/1
   ['abu ama · 3d logo', 'https://www.behance.net/gallery/136923563/3d-logo-for-Abu-Ama', 'https://mir-s3-cdn-cf.behance.net/projects/404/ef67c1136923563.Y3JvcCwxMjgwLDEwMDEsMCwxMzk.png'],
   ['teaser', 'https://www.behance.net/gallery/137628499/teaser', 'https://mir-s3-cdn-cf.behance.net/projects/404/996c0a137628499.Y3JvcCw3NDEsNTgwLDMxMywyMTI.png']];
 let dsI = 0;
+function openFashion(){ show('<h2 id="ptitle">her fashion corner</h2><span class="k">garments · knits · collages · past the chrome ring</span><p>her pieces are being edited and arrive here soon.</p><div class="row"><a class="btn" href="mailto:helleroid@gmail.com?subject=fashion">ask about a piece</a><a class="btn ghost" href="../work/">styling and costume</a></div>'); }
 function openPrints(){ const P = DESIGN[0], paint = () => { $('#dsv').style.backgroundImage = 'url(' + P.dir + String(dsI + 1).padStart(2, '0') + '.webp)'; $('#dsn').textContent = (dsI + 1) + ' / ' + P.n; };
   show('<h2 id="ptitle">her design folder</h2><span class="k">identities · covers · posters · print</span><h3 class="sub3">' + P.t + '</h3><span class="k">' + P.k + '</span><div class="book"><div id="dsv" role="img" aria-label="a page from the ' + P.t + ' presentation" style="aspect-ratio:3/2;background:#111 center/contain no-repeat"></div></div><div class="row" style="justify-content:space-between;align-items:center"><button class="btn ghost" id="dsp">‹ page</button><span class="k" id="dsn"></span><button class="btn ghost" id="dsx">page ›</button></div>'
     + '<h3 class="sub3">for musicians</h3><div class="mdg">' + MUSIC_D.map(([t, u, img]) => '<a href="' + u + '" target="_blank" rel="noopener"><img loading="lazy" src="' + img + '" alt="" onerror="this.style.opacity=0"><span>' + t + '</span></a>').join('') + '</div>'
