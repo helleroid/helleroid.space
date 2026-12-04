@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<title>helleroid · the harbour · beta</title>
+<meta name="description" content="a first test of walking outside: a wooden dock on dark water in winter fog, boats in the mist, lit windows across the water, two clocks in the sky.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400..600;1,400..600&family=Jacquard+24&family=Jacquarda+Bastarda+9&display=swap">
+<style>
+/* the harbour · beta. the first space outside the world: foggy winter berlin, water, a dock, clocks in the sky.
+   PICTURE soft game render: warm fog, gold reflections, one lamp with a starburst, grain over all.
+   SOUND   water, a far city hum, and one of her tracks as if from another world, clearer near the edge. */
+:root{color-scheme:dark;--ink:#f3ecf4;--dim:#c9bfb4;--lime:#e7f584;--edge:rgba(255,255,255,.16);
+  --goth:"Jacquard 24","Cormorant Garamond",serif;--bast:"Jacquarda Bastarda 9","Cormorant Garamond",serif;--serif:"Cormorant Garamond",Georgia,serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#120e0b;color:var(--ink);font:500 18px/1.45 var(--serif);touch-action:manipulation;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+a{color:var(--ink)}
+:focus-visible{outline:1px solid var(--lime);outline-offset:3px}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#grain{position:fixed;inset:-50%;z-index:5;pointer-events:none;opacity:.08;animation:grain .9s steps(4) infinite;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes grain{25%{transform:translate(3%,-2%)}50%{transform:translate(-2%,3%)}75%{transform:translate(2%,2%)}}
+#top{position:fixed;left:0;right:0;top:0;z-index:8;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:linear-gradient(rgba(10,8,6,.75),transparent)}
+#top a,#top button{font:400 18px var(--bast);color:var(--dim);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+#top a:hover,#top button:hover{color:var(--lime)}
+#where{font:400 26px var(--goth);color:var(--ink);text-shadow:0 0 12px rgba(0,0,0,.7);white-space:nowrap}
+#where small{font:400 15px var(--bast);color:var(--lime);margin-left:8px;vertical-align:middle}
+#hint{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;font:italic 500 17px var(--serif);color:var(--dim);text-shadow:0 0 10px #000;pointer-events:none;transition:opacity 1.5s;text-align:center;width:min(92vw,560px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:400 18px var(--bast);background:var(--lime);color:#100a14;padding:8px 20px;min-height:46px;border-radius:999px;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--edge)}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#enter{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 40%,rgba(60,46,30,.55),rgba(10,8,6,.96) 70%)}
+#enter h1{margin:0;font:400 clamp(50px,10vw,110px)/.9 var(--goth);color:#f5ecdc;text-shadow:0 0 30px rgba(255,210,140,.25)}
+#enter p{margin:0;max-width:34ch;font:italic 500 20px/1.4 var(--serif);color:var(--dim)}
+#enter .k{font:400 15px var(--bast);color:var(--lime)}
+#enter.gone{opacity:0;pointer-events:none;transition:opacity 1.6s}
+@media(max-width:700px){#top a,#top button{font-size:15px}#where{font-size:20px}#where small{display:none}}
+@media(prefers-reduced-motion:reduce){#grain{animation:none}}
+</style>
+<script src="../../inapp.js"></script>
+</head>
+<body>
+<canvas id="gl" aria-label="the harbour: a wooden dock on dark water in fog. drag to look around, tap the dock or use the arrow keys to walk"></canvas>
+<div id="grain" aria-hidden="true"></div>
+<nav id="top" aria-label="the harbour">
+  <a href="../">← back to the world</a>
+  <span id="where">the harbour<small>beta</small></span>
+  <button id="snd" aria-pressed="true">sound on</button>
+</nav>
+<div id="hint">drag to look around · tap the dock to walk<span class="kbd"> · or the arrow keys</span></div>
+<div id="enter">
+  <span class="k">beta · the first test of walking outside</span>
+  <h1>the harbour</h1>
+  <p>foggy winter berlin. dark water, a wooden dock, boats asleep in the mist, two clocks in the sky that do not agree.</p>
+  <div class="row"><button class="btn" id="go">step outside</button><a class="btn ghost" href="../">back to the world</a></div>
+  <span style="font:400 15px var(--bast);color:var(--dim)">sound on · a space that will grow, one place at a time</span>
+</div>
+<script type="module">
+import * as THREE from '../lib/three.lite.js';
+import { EffectComposer, RenderPass, UnrealBloomPass, OutputPass } from '../lib/three.lite.js';
+const $ = s => document.querySelector(s);
+const PHONE = matchMedia('(pointer:coarse)').matches || innerWidth < 760;
+const LITE = !!window.HS_INAPP || (navigator.deviceMemory || 8) <= 3 || /lite/.test(location.search);
+if (!PHONE) document.querySelectorAll('.kbd').forEach(e => e.style.display = 'inline'); else document.querySelectorAll('.kbd').forEach(e => e.style.display = 'none');
+const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 100000) / 100000; };
+const canvasTx = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+
+// renderer, a warm winter fog, soft bloom for the lights
+const R = new THREE.WebGLRenderer({canvas: $('#gl'), antialias: !LITE, powerPreference: 'high-performance'});
+const PR = LITE ? 1 : Math.min(devicePixelRatio, PHONE ? 1.5 : 2); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight);
+R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(), FOG = new THREE.Color('#231b14'); scene.background = new THREE.Color('#15100c'); scene.fog = new THREE.FogExp2(FOG, LITE ? .036 : .031);
+const cam = new THREE.PerspectiveCamera(PHONE ? 70 : 60, innerWidth / innerHeight, .1, 260); cam.position.set(0, 1.62, 3.2);
+const fx = new EffectComposer(R); fx.setPixelRatio(PR); fx.addPass(new RenderPass(scene, cam));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .9, .7, .62); fx.addPass(bloom); fx.addPass(new OutputPass());
+const useFx = !LITE;
+scene.add(new THREE.HemisphereLight('#6a5a48', '#0d0a08', .55));
+const moonish = new THREE.DirectionalLight('#c9b9a0', .25); moonish.position.set(-20, 30, -40); scene.add(moonish);
+
+// glow sprite: lamps, windows seen through fog, the clocks
+const glowTex = canvasTx(128, 128, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
+const glow = (color, size, opacity = 1) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending, fog: false})); s.scale.setScalar(size); return s; };
+const starTx = canvasTx(256, 256, (g, w) => { g.translate(w / 2, w / 2); for (let i = 0; i < 10; i++){ g.rotate(Math.PI / 5 + (hash('r' + i) - .5) * .2); const l = w * (.3 + hash('l' + i) * .2), gr = g.createLinearGradient(0, 0, l, 0); gr.addColorStop(0, 'rgba(255,250,235,.9)'); gr.addColorStop(1, 'rgba(255,250,235,0)'); g.fillStyle = gr; g.fillRect(0, -1.2, l, 2.4); } });
+
+// the dock: dark wet planks laid at an angle, a beam along the water, metal railings in loops, a yellow ladder
+const plankTx = canvasTx(512, 512, (g, w, h) => { g.fillStyle = '#2a2018'; g.fillRect(0, 0, w, h); g.save(); g.translate(w / 2, h / 2); g.rotate(-.5); for (let i = -30; i < 30; i++){ const y = i * 22; g.fillStyle = 'hsl(28,' + (18 + hash('p' + i) * 10) + '%,' + (13 + hash('q' + i) * 7) + '%)'; g.fillRect(-w, y, w * 2, 19); g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(-w, y + 19, w * 2, 3);
+    for (let k = 0; k < 14; k++){ g.fillStyle = 'rgba(255,230,190,' + (.02 + hash('g' + i + k) * .04) + ')'; g.fillRect(-w + hash('x' + i + k) * w * 2, y + 3 + hash('y' + i + k) * 12, 30 + hash('z' + i + k) * 90, 1.5); } } g.restore(); });
+plankTx.wrapS = plankTx.wrapT = THREE.RepeatWrapping; plankTx.repeat.set(8, 1);
+const dock = new THREE.Mesh(new THREE.BoxGeometry(44, .24, 5.2), new THREE.MeshStandardMaterial({map: plankTx, roughness: .55, metalness: .05})); dock.position.set(0, -.12, 2.6); scene.add(dock);
+const beam = new THREE.Mesh(new THREE.BoxGeometry(44, .5, .25), new THREE.MeshStandardMaterial({color: '#1d1611', roughness: .7})); beam.position.set(0, -.32, -.02); scene.add(beam);
+for (let i = 0; i < 12; i++){ const p = new THREE.Mesh(new THREE.CylinderGeometry(.14, .16, 2.4, 10), new THREE.MeshStandardMaterial({color: '#18120e', roughness: .8})); p.position.set(-20 + i * 3.6, -1.2, -.05); scene.add(p); }
+const metal = new THREE.MeshStandardMaterial({color: '#8a8580', roughness: .35, metalness: .85});
+{ const pts = [[0, 0], [0, .92], [.06, 1.02], [.16, 1.05], [2.04, 1.05], [2.14, 1.02], [2.2, .92], [2.2, 0]].map(([x, y]) => new THREE.Vector3(x - 1.1, y, 0));
+  const uGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', .1), 48, .028, 8, false), mid = new THREE.CylinderGeometry(.022, .022, 2.2, 8); mid.rotateZ(Math.PI / 2); mid.translate(0, .5, 0);
+  const N = 16, U = new THREE.InstancedMesh(uGeo, metal, N), M = new THREE.InstancedMesh(mid, metal, N), m4 = new THREE.Matrix4();
+  for (let i = 0; i < N; i++){ m4.makeTranslation(-19.5 + i * 2.6, 0, .12); U.setMatrixAt(i, m4); M.setMatrixAt(i, m4); } scene.add(U, M);
+  const yel = new THREE.MeshStandardMaterial({color: '#d8b02a', roughness: .5, metalness: .3}), lad = new THREE.Group();
+  [-.22, .22].forEach(x => { const r = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 2.6, 8), yel); r.position.set(x, -.3, 0); lad.add(r); });
+  for (let i = 0; i < 6; i++){ const r = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .44, 6), yel); r.rotation.z = Math.PI / 2; r.position.set(0, .7 - i * .38, 0); lad.add(r); }
+  const hoop = new THREE.Mesh(new THREE.TorusGeometry(.22, .025, 8, 24, Math.PI), yel); hoop.position.set(0, 1.0, 0); lad.add(hoop); lad.position.set(13.8, 0, .02); scene.add(lad); }
+
+// the lamp on the dock, a starburst in the fog, a small floodlight on the boards
+const lamp = new THREE.Group(); { const pole = new THREE.Mesh(new THREE.CylinderGeometry(.05, .07, 3.2, 10), metal); pole.position.y = 1.6; lamp.add(pole);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.13, 16, 12), new THREE.MeshBasicMaterial({color: new THREE.Color('#fff2d2').multiplyScalar(3)})); head.position.y = 3.25; lamp.add(head);
+  const g1 = glow('#ffe7b8', 2.4, .6); g1.position.y = 3.25; lamp.add(g1);
+  const star = new THREE.Sprite(new THREE.SpriteMaterial({map: starTx, color: '#fff3dc', transparent: true, opacity: .75, depthWrite: false, blending: THREE.AdditiveBlending, fog: false})); star.scale.setScalar(3.6); star.position.y = 3.25; lamp.add(star); lamp.userData.star = star;
+  const L = new THREE.PointLight('#ffd9a0', 9, 14, 1.6); L.position.y = 3.1; lamp.add(L);
+  const flood = new THREE.Mesh(new THREE.BoxGeometry(.3, .16, .12), new THREE.MeshStandardMaterial({color: '#2a2a2a', roughness: .5})); flood.position.set(-.5, .08, .25); lamp.add(flood);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(.24, .1), new THREE.MeshBasicMaterial({color: new THREE.Color('#fff6e0').multiplyScalar(2.5)})); fl.position.set(-.5, .08, .315); lamp.add(fl);
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(1.6, 32), new THREE.MeshBasicMaterial({map: glowTex, color: '#ffdca8', transparent: true, opacity: .35, depthWrite: false, blending: THREE.AdditiveBlending})); pool.rotation.x = -Math.PI / 2; pool.position.set(-.5, .01, 1.2); lamp.add(pool); }
+lamp.position.set(2.4, 0, .45); scene.add(lamp);
+
+const mists = [];
+// across the water: the long brick building with lit windows, a tall dark tower behind, two clocks high in the dark
+const WIN = []; for (let i = 0; i < 46; i++) if (hash('w' + i) > .22) WIN.push(i);
+const facadeTx = canvasTx(1024, 256, (g, w, h) => { g.fillStyle = '#2a1d14'; g.fillRect(0, 0, w, h); const gr = g.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, 'rgba(255,190,90,.55)'); gr.addColorStop(.5, 'rgba(255,190,90,.12)'); gr.addColorStop(1, 'rgba(255,190,90,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 46; i++){ const x = 10 + i * 22, y = 40 + r * 62, lit = WIN.includes(i) && hash('r' + r + i) > .25; g.fillStyle = lit ? (hash('c' + r + i) > .7 ? '#fff4dc' : '#ffd27a') : '#140e0a'; g.fillRect(x, y, 12, 40); if (lit){ g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + 5, y, 2, 40); g.fillRect(x, y + 18, 12, 2); } }
+  for (let i = 0; i < 12; i++){ g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(i * 88, 0, 6, h); } });
+const across = new THREE.Group(); { const facade = new THREE.Mesh(new THREE.PlaneGeometry(96, 22), new THREE.MeshBasicMaterial({map: facadeTx, color: new THREE.Color('#ffe2b8').multiplyScalar(2.4)})); facade.position.set(0, 9, -52); across.add(facade);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(96, 22, 10), new THREE.MeshStandardMaterial({color: '#1c140e', roughness: .9})); body.position.set(0, 9, -57.1); across.add(body);
+  const quay = new THREE.Mesh(new THREE.BoxGeometry(110, 2.4, 6), new THREE.MeshStandardMaterial({color: '#17110d', roughness: .9})); quay.position.set(0, -.6, -49); across.add(quay);
+  const tower = new THREE.Mesh(new THREE.BoxGeometry(12, 46, 12), new THREE.MeshStandardMaterial({color: '#1a120d', roughness: .9})); tower.position.set(16, 21, -72); tower.rotation.y = Math.PI / 4; across.add(tower);
+  for (let i = 0; i < 9; i++){ const s = glow(hash('cl' + i) > .5 ? '#ffcf80' : '#fff0d0', 1.6 + hash('cs' + i) * 1.6, .35); s.position.set(-50 + hash('cx' + i) * 100, 1.2 + hash('cy' + i) * 1.5, -47.5); across.add(s); } }
+// banks of mist between the dock and the far shore, catching the warm light
+{ const mistTx = canvasTx(256, 128, (g, w, h) => { for (let i = 0; i < 40; i++){ const x = hash('mx' + i) * w, y = h * (.3 + hash('my' + i) * .5), r = 20 + hash('mr' + i) * 50, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); } });
+  [[-10, 4, '#a8916f', .28], [-20, 6, '#8f7a5d', .34], [-32, 9, '#7a6650', .4]].forEach(([z, h, c, o], i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(140, h * 2.4), new THREE.MeshBasicMaterial({map: mistTx, color: c, transparent: true, opacity: o, depthWrite: false, fog: false})); m.position.set(i * 7 - 7, h * .55, z); m.userData.k = i; scene.add(m); mists.push(m); }); }
+scene.add(across);
+const clockTx = () => { const c = document.createElement('canvas'); c.width = c.height = 256; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.userData = {c}; return t; };
+const drawClock = (t, hh, mm) => { const g = t.userData.c.getContext('2d'), w = 256, r = 104; g.clearRect(0, 0, w, w); g.save(); g.translate(w / 2, w / 2); g.strokeStyle = '#bfe0ff'; g.lineCap = 'round';
+  for (let i = 0; i < 12; i++){ g.save(); g.rotate(i * Math.PI / 6); g.lineWidth = i % 3 ? 5 : 9; g.beginPath(); g.moveTo(0, -r); g.lineTo(0, -r + (i % 3 ? 16 : 26)); g.stroke(); g.restore(); }
+  const hand = (a, l, wd) => { g.save(); g.rotate(a); g.lineWidth = wd; g.beginPath(); g.moveTo(0, 8); g.lineTo(0, -l); g.stroke(); g.restore(); };
+  hand((hh % 12 + mm / 60) * Math.PI / 6, r * .5, 8); hand(mm * Math.PI / 30, r * .78, 5); g.restore(); t.needsUpdate = true; };
+const clocks = []; [[11.6, -66.6, Math.PI / 4], [20.4, -66.6, -Math.PI / 4]].forEach(([x, z, ry], i) => { const tx = clockTx(), m = new THREE.Mesh(new THREE.PlaneGeometry(7, 7), new THREE.MeshBasicMaterial({map: tx, transparent: true, depthWrite: false, color: new THREE.Color('#bfe0ff').multiplyScalar(2.2), fog: false, blending: THREE.AdditiveBlending}));
+  m.position.set(x, 33, z); m.rotation.y = ry; scene.add(m); const h = glow('#9fc8ff', 16, .35); h.position.set(x, 33, z + .4); scene.add(h); clocks.push(tx); });
+
+// boats asleep in the mist
+const boats = []; { const white = new THREE.MeshStandardMaterial({color: '#e6e1d8', roughness: .45, emissive: '#4a4238', emissiveIntensity: .6}), dark = new THREE.MeshStandardMaterial({color: '#2c3036', roughness: .15, metalness: .6, emissive: '#1a1c20'}), hullDark = new THREE.MeshStandardMaterial({color: '#14161a', roughness: .5});
+  [[-11, -9.5, 1, .2], [1.5, -11, 1.25, -.08], [12.5, -8, .9, .15], [-26, -15, 1.1, .3]].forEach(([x, z, k, ry], i) => { const b = new THREE.Group();
+    const hg = new THREE.BoxGeometry(7, 1.3, 2.4, 10, 2, 2), p = hg.attributes.position; for (let j = 0; j < p.count; j++){ const px = p.getX(j), t = Math.max(0, (px - 1.5) / 2); p.setZ(j, p.getZ(j) * (1 - t * .85)); if (p.getY(j) < 0) p.setZ(j, p.getZ(j) * .8); p.setY(j, p.getY(j) + t * .25 * Math.sign(p.getY(j) + .65)); } hg.computeVertexNormals();
+    const hull = new THREE.Mesh(hg, white); hull.position.y = .35; b.add(hull); const band = new THREE.Mesh(new THREE.BoxGeometry(5.6, .3, 2.42), hullDark); band.position.set(-.6, -.15, 0); b.add(band);
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(3, 1.1, 1.9), white); cab.position.set(-.8, 1.5, 0); b.add(cab); [-1, 1].forEach(sd => { const win = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .34), dark); win.position.set(-.8, 1.66, sd * .955); if (sd < 0) win.rotation.y = Math.PI; b.add(win); }); const ws = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .4), dark); ws.position.set(.71, 1.66, 0); ws.rotation.y = Math.PI / 2; ws.rotation.x = -.3; b.add(ws);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(2, .5, 1.5), white); top.position.set(-1.1, 2.3, 0); b.add(top); const rail = new THREE.Mesh(new THREE.TorusGeometry(1.15, .025, 6, 32, Math.PI), metal); rail.rotation.x = -Math.PI / 2; rail.scale.set(1.6, .95, 1); rail.position.set(1.4, 1.15, 0); b.add(rail);
+    if (i % 2 === 0){ const lit = new THREE.Mesh(new THREE.PlaneGeometry(.5, .3), new THREE.MeshBasicMaterial({color: new THREE.Color('#ffcf88').multiplyScalar(1.6)})); lit.position.set(-1.6, 1.65, .98); b.add(lit); }
+    b.scale.setScalar(k); b.position.set(x, -.65, z); b.rotation.y = ry; b.userData = {k: i * 1.7, y: -.65}; scene.add(b); boats.push(b); }); }
+
+// the water: dark, rippling, long gold streaks under the lit windows, the lamp mirrored near the dock, a pale blue light under the surface
+const waterMat = new THREE.ShaderMaterial({uniforms: {uT: {value: 0}, uFog: {value: FOG}, uDen: {value: scene.fog.density}, uWin: {value: facadeTx}, uLamp: {value: new THREE.Vector2(2.4, .45)}},
+  vertexShader: `varying vec3 vW;varying float vD;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vec4 mv=viewMatrix*w;vD=-mv.z;gl_Position=projectionMatrix*mv;}`,
+  fragmentShader: `uniform float uT,uDen;uniform vec3 uFog;uniform sampler2D uWin;uniform vec2 uLamp;varying vec3 vW;varying float vD;
+  float n(vec2 p){return sin(p.x)*sin(p.y);}float h(float x){return fract(sin(x*91.3)*43758.5);}
+  void main(){vec2 p=vW.xz;float rip=n(p*vec2(.9,2.3)+vec2(uT*.4,uT*.9))*.5+n(p*vec2(2.1,4.7)-vec2(uT*.7,uT*1.3))*.3+n(p*vec2(4.,9.)+uT*1.6)*.15;
+    vec3 c=vec3(.018,.016,.018)+vec3(.012,.01,.008)*rip;
+    float far=smoothstep(-4.,-46.,p.y);
+    float u=(p.x+48.)/96.*46.+rip*.3*(.3+far);float col=floor(u),fr=fract(u);
+    float lit=step(.58,h(col));float colW=smoothstep(0.,.22,fr)*smoothstep(.7,.42,fr);
+    float dash=smoothstep(.45,.95,.5+.5*sin(p.y*5.5+rip*6.+uT*.7+col*1.7));
+    c+=vec3(1.,.68,.28)*lit*colW*dash*(.08+.75*far)*smoothstep(-48.,-46.,p.y)*1.1;
+    float dl=abs(p.x-uLamp.x+rip*.3);float dash2=smoothstep(.35,.95,.5+.5*sin(p.y*7.+rip*5.+uT*1.1));
+    c+=vec3(1.,.82,.55)*exp(-dl*dl*10.)*exp(-max(0.,-p.y)*.14)*smoothstep(.2,-1.5,p.y)*dash2*.8;
+    vec2 q=p-vec2(-6.,-4.);c+=vec3(.35,.5,1.)*exp(-dot(q,q)*1.2)*max(0.,.2+rip)*(.6+.4*sin(uT*1.3))*.6;
+    float f=1.-exp(-pow(vD*uDen,2.));gl_FragColor=vec4(mix(c,uFog,f),1.);}`});
+const water = new THREE.Mesh(new THREE.PlaneGeometry(240, 120, 1, 1), waterMat); water.rotation.x = -Math.PI / 2; water.position.set(0, -.75, -58); scene.add(water);
+
+// winter in the air: slow flakes and mist
+const flakes = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({color: '#efe6da', size: PHONE ? .05 : .04, transparent: true, opacity: .55, depthWrite: false}));
+{ const N = LITE ? 220 : PHONE ? 380 : 700, a = new Float32Array(N * 3); for (let i = 0; i < N; i++) a.set([(hash('fx' + i) - .5) * 40, hash('fy' + i) * 9, 6 - hash('fz' + i) * 30], i * 3); flakes.geometry.setAttribute('position', new THREE.BufferAttribute(a, 3)); } scene.add(flakes);
+
+// walking: drag to look, tap the dock to walk there, arrow keys or wasd
+let yaw = 0, pitch = .06, goal = null; const keys = {}, ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
+const clampPos = p => { p.x = Math.max(-20.5, Math.min(20.5, p.x)); p.z = Math.max(.55, Math.min(4.8, p.z)); return p; };
+let down = null; const cv = $('#gl');
+cv.addEventListener('pointerdown', e => { down = {x: e.clientX, y: e.clientY, yaw, pitch, t: performance.now(), moved: false}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.hypot(dx, dy) > 6) down.moved = true; if (down.moved){ yaw = down.yaw + dx * .005; pitch = Math.max(-.5, Math.min(.6, down.pitch + dy * .004)); } });
+cv.addEventListener('pointerup', e => { if (down && !down.moved && performance.now() - down.t < 400){ v2.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(v2, cam); const h = ray.intersectObject(dock)[0]; if (h) goal = clampPos(new THREE.Vector3(h.point.x, 1.62, h.point.z)); } down = null; });
+addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; }); addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+// sound: water lapping, a far city hum, her track from another world, clearer near the railing
+const S = {on: true}; const TRACK = '../audio/why-sad-32.mp3';
+const startSound = () => { if (S.ctx) return; const C = S.ctx = new (window.AudioContext || window.webkitAudioContext)(PHONE || LITE ? {latencyHint: 'playback'} : undefined);
+  S.out = C.createGain(); S.out.gain.value = .9; S.out.connect(C.destination);
+  const nb = C.createBuffer(1, C.sampleRate * 3, C.sampleRate), d = nb.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++){ const w = Math.random() * 2 - 1; b = (b + .02 * w) / 1.02; d[i] = b * 3.5; }
+  const noise = () => { const s = C.createBufferSource(); s.buffer = nb; s.loop = true; s.start(); return s; };
+  const lap = C.createBiquadFilter(); lap.type = 'bandpass'; lap.frequency.value = 520; lap.Q.value = .7; const lapG = C.createGain(); lapG.gain.value = .0; noise().connect(lap); lap.connect(lapG); lapG.connect(S.out); S.lapG = lapG;
+  const hum = C.createBiquadFilter(); hum.type = 'lowpass'; hum.frequency.value = 140; const humG = C.createGain(); humG.gain.value = .22; noise().connect(hum); hum.connect(humG); humG.connect(S.out);
+  const el = S.el = new Audio(TRACK); el.loop = true; el.crossOrigin = 'anonymous'; el.preload = 'auto';
+  const src = C.createMediaElementSource(el), lp = S.lp = C.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; lp.Q.value = .4;
+  const dry = C.createGain(); dry.gain.value = .55; const dl = C.createDelay(1.5); dl.delayTime.value = .42; const fb = C.createGain(); fb.gain.value = .38; const wet = C.createGain(); wet.gain.value = .32;
+  src.connect(lp); lp.connect(dry); dry.connect(S.out); lp.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(S.out); el.play().catch(() => {}); };
+$('#snd').onclick = () => { S.on = !S.on; $('#snd').textContent = S.on ? 'sound on' : 'sound off'; $('#snd').setAttribute('aria-pressed', S.on); if (S.ctx){ S.on ? S.ctx.resume() : S.ctx.suspend(); } };
+$('#go').onclick = () => { $('#enter').classList.add('gone'); startSound(); setTimeout(() => { $('#hint').style.opacity = 0; }, 9000); };
+
+// the clocks: one keeps berlin time, the other runs slowly backwards
+const tick = () => { const now = new Date(new Date().toLocaleString('en-US', {timeZone: 'Europe/Berlin'})); drawClock(clocks[0], now.getHours(), now.getMinutes()); const back = 720 - ((now.getHours() * 60 + now.getMinutes()) * 7 % 720); drawClock(clocks[1], Math.floor(back / 60), back % 60); };
+tick(); setInterval(tick, 20000);
+
+const clock = new THREE.Clock(); let time = 0; const fwd = new THREE.Vector3(), side = new THREE.Vector3();
+const frame = () => { const dt = Math.min(clock.getDelta(), .05); time += dt;
+  const mx = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0), mz = (keys.arrowup || keys.w ? 1 : 0) - (keys.arrowdown || keys.s ? 1 : 0);
+  fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw)); side.set(Math.cos(yaw), 0, -Math.sin(yaw));
+  if (mx || mz){ goal = null; cam.position.addScaledVector(fwd, mz * dt * 2.2).addScaledVector(side, mx * dt * 2.2); clampPos(cam.position); }
+  else if (goal){ const d = goal.clone().sub(cam.position); d.y = 0; const l = d.length(); if (l < .05) goal = null; else cam.position.addScaledVector(d.normalize(), Math.min(l, dt * 2)); }
+  cam.position.y = 1.62 + Math.sin(time * 1.4) * .008; cam.rotation.set(0, 0, 0); cam.rotateY(yaw); cam.rotateX(pitch);
+  waterMat.uniforms.uT.value = time; boats.forEach(b => { b.position.y = b.userData.y + Math.sin(time * .7 + b.userData.k) * .05; b.rotation.z = Math.sin(time * .5 + b.userData.k) * .02; });
+  lamp.userData.star.material.rotation = Math.sin(time * .2) * .04; lamp.userData.star.material.opacity = .5 + Math.sin(time * 2.1) * .05; mists.forEach(m => { m.position.x = (m.userData.k * 7 - 7) + Math.sin(time * .04 + m.userData.k) * 6; });
+  { const p = flakes.geometry.attributes.position; for (let i = 0; i < p.count; i++){ let y = p.getY(i) - dt * (.25 + (i % 7) * .03); if (y < -.6) y = 9; p.setY(i, y); p.setX(i, p.getX(i) + Math.sin(time * .5 + i) * dt * .05); } p.needsUpdate = true; }
+  if (S.ctx){ const edge = Math.max(0, Math.min(1, 1 - (cam.position.z - .55) / 4.2)); S.lp.frequency.setTargetAtTime(600 + edge * 3400, S.ctx.currentTime, .4); S.lapG.gain.setTargetAtTime(.12 + edge * .25 + Math.max(0, Math.sin(time * .9)) * .12, S.ctx.currentTime, .3); }
+  useFx ? fx.render() : R.render(scene, cam); requestAnimationFrame(frame); };
+addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); R.setSize(innerWidth, innerHeight); fx.setSize(innerWidth, innerHeight); });
+window.__look = (x, z, y, p) => { cam.position.set(x, 1.62, z); yaw = y; pitch = p; goal = null; };
+frame();
+</script>
+</body>
+</html>

@@ -130,3 +130,11 @@ pictures in the world load when you walk within 24 m (phones) or 32 m (computers
 - the planet x tv render; references for the tea ceremony corner, caves and architecture.
 - the next rooms: the tea ceremony corner with her ceramics, yoga, nature, samples; her avatar in the studio; caves; then sound design per zone and a movement ground.
 - buttons and spacing: a pass to make every control comfortable on phone and ipad.
+
+## spaces outside the world (since 4 dec 2026)
+- `world/outside/` is the first space outside the world: the harbour (beta), a foggy winter dock on dark water after her photos at tempelhofer hafen. it is its own light page with its own scene, so phones only load it when someone steps outside.
+- it uses the same trimmed three.js bundle as the world (`world/lib/three.lite.js`). `tools/build_three.py` collects the three.js names from both pages; run it again after using a new three.js class in either page.
+- the way in: a dark arched door with warm mist and a small clock, behind the far portal in the world ("outside · beta").
+- the harbour's sound: water, a far city hum, and one of her tracks (`world/audio/why-sad-32.mp3` for now) through a low-pass and an echo, clearer near the railing. the track is the `TRACK` line in `world/outside/index.html`.
+- one clock in the sky keeps berlin time, the other runs slowly backwards.
+- next spaces join the same way: a page under `world/`, a door in the world or in another space.
