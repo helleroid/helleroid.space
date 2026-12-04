@@ -10,7 +10,7 @@
    log      what was added, newest first */
 window.HELLEROID_UPDATES = {
   status: "test version",
-  updated: "4 dec 2026 · 16:15 berlin",
+  updated: "4 dec 2026 · 21:05 berlin",
   next: "5 dec 2026",
   message: "today: some design uploads. some spaces are still under construction. you are welcome to give your feedback.",
   done: [
