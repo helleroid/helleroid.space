@@ -219,6 +219,7 @@ html[lang=uk] .lab b{white-space:normal}
 @media(prefers-reduced-motion:reduce){.sp-thorn,.sp-card img,#room h2.chrome,.glass svg.lq .tube,.glass svg.lq .neon,.glass .water::after{animation:none}}
 
 /* player bar */
+#nowt .uc{height:13px;width:auto;margin-left:8px;vertical-align:-2px;opacity:.7}
 #player{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:14px;
   padding:12px max(4vw,14px) calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(7,6,10,.92) 35%)}
 #pp{width:44px;height:44px;border-radius:50%;border:1px solid rgba(243,233,228,.35);display:grid;place-items:center}
@@ -442,6 +443,7 @@ async function playSoundcloud(url, title, bpm){
   S.widget.bind(SC.Widget.Events.FINISH, () => setPlaying(false));
   S.widget.bind(SC.Widget.Events.PLAY_PROGRESS, e => $('#prog').style.setProperty('--p', (e.relativePosition * 100).toFixed(2) + '%'));
   $('#pp').disabled = false; setBar(title, 'listen on soundcloud', url);
+  $('#nowt').insertAdjacentHTML('beforeend', '<img class="uc" src="assets/construction/uc-words.webp" alt="under construction" title="this player is still being built" width="72" height="14">');
 }
 const FX = {};
 function impulse(ctx, sec){
