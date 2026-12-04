@@ -202,6 +202,7 @@ a{color:var(--ink)}
 #where{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
 @media(max-width:700px){#top a,#top button{font-size:15px}#where{font-size:20px;max-width:30vw}#top a{max-width:24vw;overflow:hidden}}
 @media(prefers-reduced-motion:reduce){#grain,#enter .bgp{animation:none}}
+#enter .upd{display:flex;flex-direction:column;gap:3px;align-items:center;margin:16px auto 10px;padding:10px 16px;max-width:420px;border-radius:14px;font:400 15px var(--bast);color:var(--dim);text-align:center}#enter .upd b{font-weight:400;color:var(--ink,#f4f0ff);opacity:.85}#enter .upd small{font-size:13px;line-height:1.35;opacity:.8;margin-top:3px}#enter .upd small:empty{display:none}
 </style>
 <script src="../lang.js"></script>
 <script src="../inapp.js"></script>
@@ -233,7 +234,8 @@ a{color:var(--ink)}
   <h1>helleroid space</h1>
   <p>a world you walk through as a ghost. artifacts, water, a field, her studio, all from her mind.</p>
   <div class="row"><button class="btn" id="go">enter as a ghost</button><a class="btn ghost" href="../">back to the portals</a></div>
-  <span class="fn" style="font:400 15px var(--bast);color:var(--dim)">a growing space · next update <span id="nextUp">5 dec 2026</span> · sound on · tap the ground to walk</span>
+  <div class="upd glass"><span><b>latest update</b> <span id="lastUp">4 dec 2026 · 21:05 berlin</span></span><span><b>next update</b> <span id="nextUp">after the weekend</span></span><small id="upMsg"></small></div>
+  <span class="fn" style="font:400 15px var(--bast);color:var(--dim)">a growing space · sound on · tap the ground to walk</span>
 </div>
 
 <script type="module">
@@ -2023,7 +2025,7 @@ setTimeout(() => { if (!$('#panel').classList.contains('on') && !near) $('#hint'
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); const d = document.createElement('div'); d.className = 'lost'; d.innerHTML = '<p>the world needs a breath. ' + (window.HS_INAPP ? 'it runs best in your phone’s browser.' : '') + '</p><button class="btn" onclick="location.reload()">open it again</button>'; document.body.appendChild(d); });
 addEventListener('resize', () => { R.setSize(innerWidth, innerHeight, false); if (useFx) fx.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
 if ('serviceWorker' in navigator && isSecureContext && !Q.has('nocache')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-if (UP.next && $('#nextUp')) $('#nextUp').textContent = UP.next;
+if (UP.next && $('#nextUp')) $('#nextUp').textContent = UP.next; if (UP.updated && $('#lastUp')) $('#lastUp').textContent = UP.updated; if (UP.message && $('#upMsg')) $('#upMsg').textContent = UP.message;
 $('#coachOk').onclick = () => { $('#coach').hidden = true; try { localStorage.setItem('hs_world_coach', '1'); } catch (e){} };
 $('#go').onclick = () => { entered = true; let seen = false; try { seen = !!localStorage.getItem('hs_world_coach'); } catch (e){} if (!seen && !Q.has('hq')) setTimeout(() => { $('#coach').hidden = false; }, 1400); audio(); whisper(); $('#enter').classList.add('gone'); setTimeout(() => { $('#enter').style.display = 'none'; }, 1300); };
 cam.position.set(0, 9, 16); look.copy(spirit.position);

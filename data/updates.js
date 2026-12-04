@@ -11,7 +11,7 @@
 window.HELLEROID_UPDATES = {
   status: "test version",
   updated: "4 dec 2026 · 21:05 berlin",
-  next: "5 dec 2026",
+  next: "after the weekend",
   message: "today: some design uploads. some spaces are still under construction. you are welcome to give your feedback.",
   done: [
     "the world runs lighter on phones and inside instagram and telegram",
