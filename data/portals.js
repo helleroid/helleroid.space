@@ -186,7 +186,7 @@ window.HELLEROID = {
         links: [{ label: "працювати з helleroid" }, { label: "helleroid на bandcamp" }] }
     },
     {
-      id: "work", kind: "direction", shape: "", icon: "sun",
+      id: "work", kind: "direction", shape: "", icon: "sun", href: "work/",
       title: "work with me", line: "commissions, collaborations and sessions",
       text: [
         "immersive worlds and creative technology: walkable web worlds, installations and interactive spaces with sound, built with ai under her direction. the world on this site is one of them.",
