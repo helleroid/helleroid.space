@@ -262,7 +262,7 @@ R.setSize(innerWidth, innerHeight, false);
 R.toneMapping = THREE.AgXToneMapping; R.toneMappingExposure = 1;   // agx, the colour of blender
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#0b0512');
-scene.fog = new THREE.FogExp2('#1a0a26', .034);
+scene.fog = new THREE.FogExp2('#1a0a26', .034);   // phones get a denser mist below, so far things can rest
 const cam = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, .1, 220);
 scene.add(new THREE.HemisphereLight('#b493ff', '#12061c', .3));
 const key = new THREE.DirectionalLight('#ffd6f2', .5); key.position.set(-8, 14, 6); scene.add(key);
@@ -616,17 +616,25 @@ const phoneT = add(phoneG, TABLE.x, TABLE.z, {name: 'the phone', lh: 2.55, act: 
 // a glass plate beside the phone: what she is building today, what is coming, and a place to leave her a note
 const UP = window.HELLEROID_UPDATES || {today: {plan: []}, coming: [], log: []};
 const logTx = canvasTx(512, 640, () => {}), drawLog = () => { const c = logTx.image, g = c.getContext('2d'), w = c.width; g.clearRect(0, 0, w, c.height);
-  g.fillStyle = '#efeaff'; g.font = '46px "Jacquard 24", serif'; g.fillText('construction log', 34, 70);
-  g.font = '22px "Jacquarda Bastarda 9", serif'; g.fillStyle = '#cdbfff'; g.fillText('today · ' + (UP.today.date || ''), 34, 118);
-  g.font = '26px "Cormorant Garamond", serif'; g.fillStyle = '#f4f0ff'; let y = 160; (UP.today.plan || []).forEach(t => { g.fillText('· ' + t, 34, y); y += 38; });
-  y += 20; g.font = '22px "Jacquarda Bastarda 9", serif'; g.fillStyle = '#cdbfff'; g.fillText('coming', 34, y); y += 40; g.font = '24px "Cormorant Garamond", serif'; g.fillStyle = '#e4ddfa';
-  (UP.coming || []).slice(0, 5).forEach(t => { g.fillText('· ' + t, 34, y); y += 34; });
-  g.font = '22px "Jacquarda Bastarda 9", serif'; g.fillStyle = '#e8f27c'; g.fillText('next update · ' + (UP.next || ''), 34, 596); logTx.needsUpdate = true; };
+  const wrap = (t, x, y, mw, lh) => { let line = ''; t.split(' ').forEach(word => { const tt = line ? line + ' ' + word : word; if (g.measureText(tt).width > mw && line){ g.fillText(line, x, y); y += lh; line = word; } else line = tt; }); if (line){ g.fillText(line, x, y); y += lh; } return y; };
+  g.fillStyle = '#efeaff'; g.font = '44px "Jacquard 24", serif'; g.fillText('construction log', 34, 64);
+  g.font = '20px "Jacquarda Bastarda 9", serif'; g.fillStyle = '#e8f27c'; g.fillText((UP.status || 'test version') + ' · ' + (UP.updated || ''), 34, 100);
+  g.font = 'italic 25px "Cormorant Garamond", serif'; g.fillStyle = '#f4f0ff'; let y = wrap(UP.message || '', 34, 140, 444, 30);
+  y += 12; g.font = '21px "Jacquarda Bastarda 9", serif'; g.fillStyle = '#cdbfff'; g.fillText('done today', 34, y); y += 34; g.font = '22px "Cormorant Garamond", serif'; g.fillStyle = '#e8e2fa';
+  (UP.done || []).slice(0, 6).forEach(t => { y = wrap('· ' + t, 34, y, 444, 27); y += 2; });
+  g.font = 'italic 21px "Cormorant Garamond", serif'; g.fillStyle = '#e8f27c'; wrap(UP.notify || '', 34, 580, 444, 25); logTx.needsUpdate = true; };
 drawLog(); if (document.fonts) document.fonts.ready.then(drawLog);
 const logG = new THREE.Group(); { const glass = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.88, .03), new THREE.MeshPhysicalMaterial({color: '#e6e2f4', roughness: .04, metalness: 0, transparent: true, opacity: .1, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.6, depthWrite: false}));
   glass.position.y = 1.55; const text = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 1.78), new THREE.MeshBasicMaterial({map: logTx, transparent: true, opacity: .78, color: '#cfcadb', depthWrite: false})); text.position.set(0, 1.55, .02);
   logG.userData.text = text; logG.add(glass, text); blob(0, 0, 1.4, .8, .3, logG); }
 logG.rotation.y = 0; const logBase = logG.position.y; add(logG, 3.9, -2.1, {name: 'the construction log', lh: 2.7, act: 'read what she is building', open: openUpdates, r: 2.2, front: 1.9});
+// hel 03 · the mystic: her green-screen self on a small floating monitor beside the phone
+const mysticG = new THREE.Group(); { const tx = tl.load('img/mystic.webp'); tx.colorSpace = THREE.SRGBColorSpace;
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.02, 1.3, .5), new THREE.MeshPhysicalMaterial({color: '#1c2a1e', roughness: .35, metalness: .3, clearcoat: .8})); body.position.set(0, 1.62, -.22); mysticG.add(body);
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(.86, 1.15), new THREE.MeshBasicMaterial({map: tx, toneMapped: false, color: '#e8ffe0'})); scr.position.set(0, 1.62, .035); mysticG.add(scr);
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.8), new THREE.MeshBasicMaterial({map: glowTex, color: '#3f7a3a', transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false})); glow.position.set(0, 1.62, -.5); mysticG.add(glow);
+  mysticG.userData.scr = scr; blob(0, 0, 1.1, .7, .35, mysticG); }
+mysticG.rotation.y = .25; add(mysticG, -1.4, -1.9, {name: 'the mystic', lh: 2.75, act: 'look at the mystic', open: openMystic, r: 2.2, front: 1.7});
 let rang = false;
 
 // 8 · her studio corner: gothic books, an open sketchbook, candles, an altar, magazines on the floor
@@ -1121,10 +1129,6 @@ leafy.position.set(2.45, 0, -.2); desk.add(leafy);
   const cup = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [.035, 0], [.045, .01], [.05, .06], [.047, .062], [.04, .012], [0, .012]].map(([x, y]) => new THREE.Vector2(x, y)), 24), GLZ.red); cup.position.set(.72, 1.0, .46); desk.add(cup);
   const cab = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-1.05, 1.04, -.1), new THREE.Vector3(-.6, 1.01, .25), new THREE.Vector3(-.2, 1.01, .42), new THREE.Vector3(.05, 1.02, .2)]), 30, .006, 6), blk); desk.add(cab); }
 const deskChair = glassChair(31); deskChair.position.set(.35, 0, 1.05); deskChair.rotation.y = Math.PI + .3; deskChair.scale.setScalar(.85); desk.add(deskChair);
-// big speakers behind her live table: tall stacks of stone and graphite, the woofers moving with the bass room
-[-1, 1].forEach(sd => { const g = new THREE.Group(), lo = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.5, .9), stoneMat), hiB = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.05, .82), graphite);
-  lo.position.y = .75; hiB.position.y = 2.03; g.add(lo, hiB); woofer(g, 0, .75, .46, .42); woofer(g, -.24, 2.15, .42, .2); woofer(g, .24, 2.15, .42, .2); woofer(g, 0, 1.78, .42, .09);
-  blob(0, 0, 1.6, 1.2, .7, g); g.position.set(sd * 1.75, 0, -1.9); g.rotation.y = -sd * .22; desk.add(g); });
 // her reading corner behind the water: an organic chrome shelf, a stone chair, a clay side table
 const shelf = new THREE.Group(); { const cells = [[-.75, 2.05, .62, .32], [.45, 2.12, .62, .26], [-.9, 1.42, .5, .3], [.22, 1.5, .72, .3], [-.55, .82, .72, .28], [.72, .86, .46, .3], [.05, .3, .9, .2]];
   cells.forEach(([cx, cy, rx, ry], i) => { const pts = []; for (let k = 0; k < 10; k++){ const a = k / 10 * Math.PI * 2, j = 1 + (hash('sh' + i + k) - .5) * .22; pts.push(new THREE.Vector3(cx + Math.cos(a) * rx * j, cy + Math.sin(a) * ry * j, (hash('sz' + i + k) - .5) * .06)); }
@@ -1306,7 +1310,7 @@ const garden = new THREE.Group(), gardenPalms = [];
   const pl = cosmicPalm(h, k, 'cp' + i); pl.position.set(x, HILL(x, z), z); pl.rotation.y = hash('cpr' + i) * 6.28; pl.userData.k = i; garden.add(pl); gardenPalms.push(pl); blob(x, z, 1.8 * k, 1.8 * k, .5, garden); });
 [[-17.4, -14.9, 1.5], [-11.2, -14.6, 1.3], [-20.8, -14.2, 1.2], [-15.6, -21.3, 1.4], [-9.4, -16.6, 1.1]].forEach(([x, z, k], i) => { const lf = bigLeaf(k, 'cl' + i, cosmicLeafM); lf.position.set(x, HILL(x, z), z); lf.rotation.y = hash('clr' + i) * 6; garden.add(lf); });
 { const gl = new THREE.PointLight('#9f8bff', 3, 10, 1.6); gl.position.set(-15, 3.2, -18); garden.add(gl); }
-scene.add(garden);
+add(garden, -15, -18.5, {r: 0});
 // out by the portals: a yoga mat and shapes that sing when you touch them
 const SNAKE = canvasTx(256, 512, (c, w, h) => { c.fillStyle = '#c9b48f'; c.fillRect(0, 0, w, h);
   for (let i = 0; i < 70; i++){ const x = hash('sx' + i) * w, y = hash('sy' + i) * h, rx = 14 + hash('sr' + i) * 26, ry = 10 + hash('sq' + i) * 16, a = hash('sa' + i) * 3;
@@ -1730,9 +1734,17 @@ const bindNote = () => { const f = $('#sig'); if (!f) return; f.onsubmit = async
     const j = await r.json(); st.textContent = j.success ? 'thank you. it reached her.' : 'it did not go through. try again in a moment.'; if (j.success) f.reset(); } catch (err){ st.textContent = 'no connection. try again in a moment.'; } }; };
 function openSignal(){ show('<h2 id="ptitle">leave her a note</h2><span class="k">a wish, an idea, an offer, a person to meet</span>' + noteForm()); bindNote(); }
 window.__note = () => openSignal();
+function openMystic(){ show('<h2 id="ptitle">the mystic</h2><span class="k">hel 03 · receiving · processing · channeling</span><div class="book"><div role="img" aria-label="her face on a green screen, a hand at her cheek" style="background:url(img/mystic.webp) center/cover;aspect-ratio:600/801"></div></div>'
+    + '<p>reinventing myself and seeing life as a game. going through experiences, exploring creativity as an instrument for healing, creating the space that creates us. a living code, a system: working with it in resonance, being present, listening, integrating. a ghost in the machine, with identities as reflections of others\u2019 thoughts.</p>'); }
 function openUpdates(){ const li = a => a.map(t => '<li>' + esc(t) + '</li>').join('');
-  show('<h2 id="ptitle">the construction log</h2><span class="k">a growing space · next update ' + esc(UP.next || '') + '</span><h3 class="sub3">today · ' + esc(UP.today.date || '') + '</h3><ul class="ul">' + li(UP.today.plan || []) + '</ul><h3 class="sub3">coming</h3><ul class="ul">' + li(UP.coming || []) + '</ul>'
-    + '<h3 class="sub3">added</h3><ul class="ul">' + (UP.log || []).map(l => '<li><span class="k">' + esc(l.date) + '</span> · ' + esc(l.text) + '</li>').join('') + '</ul><h3 class="sub3">leave her a note</h3>' + noteForm()); bindNote(); }
+  show('<h2 id="ptitle">the construction log</h2><span class="k">' + esc(UP.status || 'test version') + ' · updated ' + esc(UP.updated || '') + ' · next update ' + esc(UP.next || '') + '</span><p>' + esc(UP.message || '') + '</p>'
+    + '<h3 class="sub3">done today</h3><ul class="ul">' + li(UP.done || []) + '</ul><h3 class="sub3">coming</h3><ul class="ul">' + li(UP.coming || []) + '</ul>'
+    + '<h3 class="sub3">get news of new versions</h3><form id="ntf" class="sig"><label>' + esc(UP.notify || '') + '<input name="contact" required placeholder="your email or @instagram" autocomplete="email"></label><input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none"><button class="btn" type="submit">let me know</button><p class="k" id="ntfS">used only to tell you about new versions. write to helleroid@gmail.com to be taken off.</p></form>'
+    + '<h3 class="sub3">your feedback</h3>' + noteForm() + '<h3 class="sub3">added</h3><ul class="ul">' + (UP.log || []).map(l => '<li><span class="k">' + esc(l.date) + '</span> · ' + esc(l.text) + '</li>').join('') + '</ul>'); bindNote(); bindNotify(); }
+const bindNotify = () => { const f = $('#ntf'); if (!f) return; f.onsubmit = async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(f)); if (d.botcheck || !d.contact.trim()) return; const C = window.HELLEROID_CONTACT || {email: 'helleroid@gmail.com'}, st = $('#ntfS'), who = d.contact.trim().slice(0, 120);
+  if (!C.web3forms_key){ location.href = 'mailto:' + C.email + '?subject=' + encodeURIComponent('helleroid.space · let me know of new versions') + '&body=' + encodeURIComponent('please let me know of new versions: ' + who); st.textContent = 'your email app opens with it.'; return; }
+  st.textContent = 'sending…'; try { const r = await fetch('https://api.web3forms.com/submit', {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'}, body: JSON.stringify({access_key: C.web3forms_key, subject: 'helleroid.space · notify me', from_name: 'a visitor of helleroid.space', contact: who, page: location.href})});
+    const j = await r.json(); st.textContent = j.success ? 'thank you. she will let you know.' : 'it did not go through. try again in a moment.'; if (j.success) f.reset(); } catch (err){ st.textContent = 'no connection. try again in a moment.'; } }; };
 function openPhone(topic = 'hello'){ rang = true;
   const lines = PH[topic] || PH.hello;
   const scr = '<div class="win"><span>helleroid.html</span><i>_ [] x</i></div>' + (topic === 'hello' ? '<img src="img/lcd-bass.png" alt="helleroid with her bass on the phone screen, in manga pixels">' : '')
@@ -1833,6 +1845,7 @@ function frame(now){
   galFloat.forEach(g => { const u = g.userData; g.position.y = u.y + Math.sin(time * .5 + u.k * 1.3) * .07; }); obel.position.y = obel.userData.y + Math.sin(time * .4) * .06; obel.rotation.y = Math.sin(time * .1) * .15;
   gardenPalms.forEach(p => { p.rotation.z = Math.sin(time * .3 + p.userData.k * 1.7) * .015; p.rotation.x = Math.sin(time * .23 + p.userData.k) * .012; });
   crtEyes.forEach(m => { const u = m.userData; m.position.y = u.y + Math.sin(time * .25 + u.k * 2) * .15; m.material.opacity = .42 + Math.sin(time * 1.7 + u.k) * .04 + (Math.sin(time * 23 + u.k * 5) > .97 ? .12 : 0); });
+  { const sm = mysticG.userData.scr; mysticG.position.y = Math.sin(time * .6) * .05; sm.material.color.setScalar(.92 + Math.sin(time * 31) * .02 + (Math.sin(time * 2.3) > .985 ? .1 : 0)); }
   flames.forEach((f, i) => { f.scale.y = 1.6 + Math.sin(time * 9 + i * 2) * .25; }); logG.position.y = .35 + Math.sin(time * .7) * .09;  if (gongDisc && gongDisc.userData.ring > 0){ const u = gongDisc.userData; u.ring = Math.max(0, u.ring - dt / 12); gongDisc.rotation.x = Math.sin(time * 3.1) * .05 * u.ring; gongDisc.rotation.z = Math.sin(time * 2.3) * .02 * u.ring; } candleLight.intensity = 4.5 + Math.sin(time * 7) * .6;
   roomLight.intensity = 9 + Math.sin(time * .8) * 1.5 + (G.on || OWN.playing ? pulse * 7 : 0);
   // the radio sinks into the pool, or floats back home
@@ -1889,12 +1902,13 @@ const lightPool = dt => { if (!LP.pool.length) return; const sp = spirit.positio
     best.forEach(v => { if (LP.pool.some(s_ => s_.v === v)) return; const s_ = LP.pool.find(q => !q.v); if (!s_) return; s_.v = v; s_.k = 0; s_.l.position.copy(v.p); s_.l.distance = v.L.distance; s_.l.decay = v.L.decay; }); }
   LP.pool.forEach(s_ => { if (s_.v){ s_.k = Math.min(1, s_.k + dt * 2.5); s_.l.intensity = s_.v.L.intensity * s_.k; s_.l.color.copy(s_.v.L.color); } else s_.l.intensity = 0; }); };
 // far things rest: what the fog hides is not drawn
-const CULL = LITE ? 36 : PHONE ? 46 : 58; let cullT = -1;
+const CULL = LITE ? 27 : PHONE ? 33 : 58; let cullT = -1; if (!SHINY) scene.fog.density = LITE ? .046 : PHONE ? .04 : .034;
 const cullFar = () => { if (SHINY || time - cullT < .3) return; cullT = time;
   things.forEach(t => { if (t.portal) return; const v = Math.hypot(t.x - cam.position.x, t.z - cam.position.z) < CULL; if (t.o.visible !== v){ t.o.visible = v; if (t.l) t.l.visible = v; } }); };
 let entered = false; const perf = {n: 0, t: 0, m: 0, t2: 0};
 window.__dj = () => LOOPS.map(L => { if (!L.buf) return null; let m = 0; const c = L.buf.getChannelData(0); for (let i = 0; i < c.length; i += 7) m = Math.max(m, Math.abs(c[i])); return [+L.buf.duration.toFixed(2), +m.toFixed(3)]; });   // for tests
 window.__view = v => { window.__V = v; };
+window.__info = () => ({calls: R.info.render.calls, tris: R.info.render.triangles, geos: R.info.memory.geometries, tex: R.info.memory.textures});
 window.__trk = () => ({ok: TRK.ok, on: TRK.on, t: TRK.el ? +TRK.el.currentTime.toFixed(1) : -1, g: TRK.g ? +TRK.g.gain.value.toFixed(2) : -1, hum: +HUM.a.toFixed(2)});   // for tests   // for tests: hold the camera
 window.__go = (x, z) => { spirit.position.set(x, 1.1, z); target.set(x, 1.1, z); };   // for tests: place the spirit
 $('#prompt').onclick = () => { if (near){ near.open(); openT = near; } };
