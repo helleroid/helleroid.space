@@ -4,7 +4,7 @@ the site is static: github pages serves files, there is no server, no database a
 
 ## what is in place
 
-- **content security policy** on every page (a `<meta http-equiv>` tag in the head). scripts may come only from the site itself and from soundcloud's player api. frames only from soundcloud and bandcamp. fonts from google fonts. data may be sent only to the site, to github's api (the editor) and to web3forms (the note form). plugins (`object`) are off, `<base>` cannot be changed, and http requests are upgraded to https.
+- **content security policy** on every page (a `<meta http-equiv>` tag in the head). scripts may come only from the site itself and from soundcloud's player api. frames only from soundcloud, bandcamp and youtube's privacy-friendly player (youtube-nocookie.com, for the broadcast). fonts from google fonts. data may be sent only to the site, to github's api (the editor) and to web3forms (the note form). plugins (`object`) are off, `<base>` cannot be changed, and http requests are upgraded to https.
 - **referrer policy** `strict-origin-when-cross-origin`: other sites see only `helleroid.space`, never the full address a visitor came from.
 - **visitor input never becomes html.** the note form and the about page form go to email as encoded text. a visitor's own track stays on their device (a blob url) and its name is shown as text.
 - **links that open a new tab** carry `rel="noopener"`.
