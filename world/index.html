@@ -962,13 +962,20 @@ FORKS.forEach((F, i) => { const f = new THREE.Group(), L = F.len;
   f.add(tines); f.userData = {tines, ring: 0}; f.position.set(-.2 + i * .4, 1.01, 0); f.rotation.y = .3; forksG.add(f); forkMeshes.push(f); });
 blob(0, 0, 1.8, 1, .6, forksG);
 add(forksG, TEA.x - 4.2, TEA.z + 3, {name: 'tuning forks', act: 'strike the forks', open: openForks, front: 1.8, r: 2.2});
-// a gong behind the tea, on a dark wooden frame, hammered bronze with a raised centre
-let gongDisc = null; const gongG = new THREE.Group(); { const BR = canvasTx(512, 512, (g, w, h) => { const r = w / 2, gr = g.createRadialGradient(r, r, 0, r, r, r);
-    gr.addColorStop(0, '#d8a85a'); gr.addColorStop(.16, '#a8742e'); gr.addColorStop(.2, '#6b4519'); gr.addColorStop(.55, '#b0813c'); gr.addColorStop(.9, '#7a5020'); gr.addColorStop(1, '#2a1a0c'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 900; i++){ const a = hash('ga' + i) * 6.283, d = Math.sqrt(hash('gd' + i)) * r * .95; g.fillStyle = 'rgba(' + (hash('gc' + i) > .5 ? '255,220,150,' : '40,20,5,') + (.05 + hash('go' + i) * .12) + ')'; g.beginPath(); g.ellipse(r + Math.cos(a) * d, r + Math.sin(a) * d, 4 + hash('gs' + i) * 8, 2 + hash('gt' + i) * 4, a, 0, 7); g.fill(); }
-    g.strokeStyle = 'rgba(30,15,5,.55)'; g.lineWidth = 2; [.21, .5, .86].forEach(k => { g.beginPath(); g.arc(r, r, r * k, 0, 7); g.stroke(); }); });
-  const bronze = new THREE.MeshPhysicalMaterial({map: BR, metalness: .85, roughness: .34, clearcoat: .4, color: '#ffffff'});
-  gongDisc = new THREE.Group(); const disc = new THREE.Mesh(new THREE.CylinderGeometry(.66, .66, .035, 64), [new THREE.MeshStandardMaterial({color: '#3a2510', metalness: .8, roughness: .4}), bronze, bronze]); disc.rotation.x = Math.PI / 2; disc.userData.gong = 1; gongDisc.add(disc);
+// a gong behind the tea, on a dark wooden frame: fluid violet metal with an oil-slick shimmer, a raised centre
+let gongDisc = null; const gongG = new THREE.Group(); { const BR = canvasTx(512, 512, (g, w, h) => {   // fluid violet: warped noise through an oil-slick palette, faint hammered rings
+    const im = g.createImageData(w, h), D = im.data, N = 64, T = new Float32Array(N * N); for (let i = 0; i < N * N; i++) T[i] = hash('gn' + i);
+    const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), at = (a, b) => T[((b & 63) * N) + (a & 63)];
+      return (at(xi, yi) * (1 - u) + at(xi + 1, yi) * u) * (1 - v) + (at(xi, yi + 1) * (1 - u) + at(xi + 1, yi + 1) * u) * v; };
+    const fb = (x, y) => vn(x, y) * .55 + vn(x * 2.1 + 7, y * 2.1 + 3) * .3 + vn(x * 4.3 + 1, y * 4.3 + 9) * .15;
+    const PAL = [[40, 18, 90], [110, 70, 230], [190, 90, 255], [80, 120, 255], [90, 220, 210], [255, 140, 220], [120, 60, 200], [40, 18, 90]];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){ const nx = x / w * 5, ny = y / h * 5, wx = fb(nx + 3.1, ny), wy = fb(nx, ny + 5.7), f = fb(nx + wx * 2.4, ny + wy * 2.4);
+      const d = Math.hypot(x - w / 2, y - h / 2) / (w / 2), t = (f * 1.6 + d * .35) % 1 * (PAL.length - 1), k = Math.floor(t), m = t - k, c0 = PAL[k], c1 = PAL[k + 1];
+      const ring = 1 - .18 * Math.pow(Math.abs(Math.sin(d * 34)), 12) - .25 * Math.exp(-Math.pow((d - .21) / .012, 2)) - .2 * Math.exp(-Math.pow((d - .86) / .015, 2)), e = (1 - Math.pow(Math.max(0, d - .9) / .1, 2) * .6) * ring, o = (y * w + x) * 4;
+      D[o] = (c0[0] + (c1[0] - c0[0]) * m) * e; D[o + 1] = (c0[1] + (c1[1] - c0[1]) * m) * e; D[o + 2] = (c0[2] + (c1[2] - c0[2]) * m) * e; D[o + 3] = 255; }
+    g.putImageData(im, 0, 0); });
+  const bronze = new THREE.MeshPhysicalMaterial({map: BR, metalness: .9, roughness: .2, clearcoat: 1, clearcoatRoughness: .08, iridescence: 1, iridescenceIOR: 1.6, iridescenceThicknessRange: [120, 700], color: '#ffffff', envMapIntensity: 1.4});
+  gongDisc = new THREE.Group(); const disc = new THREE.Mesh(new THREE.CylinderGeometry(.66, .66, .035, 64), [new THREE.MeshPhysicalMaterial({color: '#4a2a8a', metalness: 1, roughness: .25, iridescence: 1, iridescenceIOR: 1.5}), bronze, bronze]); disc.rotation.x = Math.PI / 2; disc.userData.gong = 1; gongDisc.add(disc);
   const boss = new THREE.Mesh(new THREE.SphereGeometry(.15, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), bronze); boss.rotation.x = Math.PI / 2; boss.scale.y = .35; boss.position.z = .017; boss.userData.gong = 1; gongDisc.add(boss);
   gongDisc.position.y = 1.32; gongG.add(gongDisc);
   [-1, 1].forEach(sd => { const post = new THREE.Mesh(new THREE.BoxGeometry(.11, 2.3, .14), woodDark); post.position.set(sd * .9, 1.15, 0); gongG.add(post); const ft = new THREE.Mesh(new THREE.BoxGeometry(.16, .1, .7), woodDark); ft.position.set(sd * .9, .05, 0); gongG.add(ft);
@@ -1634,7 +1641,7 @@ function strikeGong(){ audio(); const C = S.ctx; if (!C) return; const t = C.cur
   const nb = C.createBuffer(1, C.sampleRate * .3, C.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (C.sampleRate * .05));
   const ns = C.createBufferSource(), bp = C.createBiquadFilter(), ng = C.createGain(); ns.buffer = nb; bp.type = 'bandpass'; bp.frequency.value = 420; bp.Q.value = .8; ng.gain.value = .5; ns.connect(bp); bp.connect(ng); ng.connect(g); ns.start(t);
   if (gongDisc) gongDisc.userData.ring = 1; }
-function openGong(){ strikeGong(); show('<h2 id="ptitle">the gong</h2><span class="k">hammered bronze · a dark wooden frame</span><p>strike it to open the ritual, and let it ring out before the first cup.</p><div class="row"><button class="btn" id="gongB">strike again</button></div>'); $('#gongB').onclick = strikeGong; }
+function openGong(){ strikeGong(); show('<h2 id="ptitle">the gong</h2><span class="k">fluid violet metal · a dark wooden frame</span><p>strike it to open the ritual, and let it ring out before the first cup.</p><div class="row"><button class="btn" id="gongB">strike again</button></div>'); $('#gongB').onclick = strikeGong; }
 function strikeFork(i){ audio(); const C = S.ctx; if (!C) return; const F = FORKS[i], t = C.currentTime, g = C.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22, t + .015); g.gain.exponentialRampToValueAtTime(.0008, t + 16); g.connect(S.out);
   [[F.hz, 1], [F.hz * 1.004, .5], [F.hz * 2, .06]].forEach(([f, a]) => { const o = C.createOscillator(), og = C.createGain(); o.frequency.value = f; og.gain.value = a; o.connect(og); og.connect(g); o.start(t); o.stop(t + 16.2); });
   const tk = C.createOscillator(), tg = C.createGain(); tk.frequency.value = F.hz * 6.1; tg.gain.setValueAtTime(.04, t); tg.gain.exponentialRampToValueAtTime(.0005, t + .25); tk.connect(tg); tg.connect(S.out); tk.start(t); tk.stop(t + .3);   // the strike
