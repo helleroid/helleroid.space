@@ -1,30 +1,39 @@
 /* helleroid.space · the construction log
    this is the glass plate beside the phone in the world. change it whenever you work on the space:
-   next    the date of the next update (also shown on the way into the world)
-   today   the plan for the day you are building
-   coming  what is on its way
-   log     what was added, newest first */
+   status   what this version is
+   updated  when this version went up (berlin time)
+   next     the date of the next update (also shown on the way into the world)
+   message  a few words to visitors
+   done     the essential steps of the day
+   coming   what is on its way
+   notify   the line above the "get news" field
+   log      what was added, newest first */
 window.HELLEROID_UPDATES = {
+  status: "test version",
+  updated: "4 dec 2026 · 16:15 berlin",
   next: "5 dec 2026",
-  today: {
-    date: "4 dec 2026",
-    plan: [
-      "building and finishing the about parts",
-      "filling the mixes",
-      "getting hands on unreleased music"
-    ]
-  },
-  coming: [
-    "her alter egos",
-    "her edited fashion pieces",
-    "the tarot deck she is designing",
-    "the quest of uncovering the essence",
-    "a calendar to book time with her"
+  message: "today: some design uploads. some spaces are still under construction. you are welcome to give your feedback.",
+  done: [
+    "the world runs lighter on phones and inside instagram and telegram",
+    "the tea ritual space, laid out after her own drawing",
+    "her gallery: works floating in liquid chrome frames, and a design obelisk",
+    "the bass room: three new demos, exclusive listening from the studio",
+    "a garden of cosmic palms, a creature in the pool, eyes all around"
   ],
+  coming: [
+    "developing artifacts and educational material",
+    "communication forms",
+    "filling the gallery"
+  ],
+  notify: "if you would like to receive notifications, leave your email or your instagram, and i will let you know.",
+  today: { date: "4 dec 2026", plan: [] },
   log: [
+    { date: "4 dec 2026", text: "the gallery without walls, the design obelisk, the cosmic palm garden, the violet gong" },
+    { date: "4 dec 2026", text: "the bass room floats, three new studio demos, lighter sound on phones" },
+    { date: "4 dec 2026", text: "the creature in the pool, the eyes around the ghost stone, the digital eyes behind the far portal" },
     { date: "4 dec 2026", text: "pictures load as you walk, and the world stays on your device after the first visit" },
     { date: "4 dec 2026", text: "a note for instagram and telegram browsers, and a lighter world on phones" },
-    { date: "4 dec 2026", text: "the gong, the crystal bowls and the fashion corner" },
+    { date: "4 dec 2026", text: "the tea ritual space, the gong and the crystal bowls" },
     { date: "4 dec 2026", text: "five doors on the front page, and work with me" }
   ]
 };
