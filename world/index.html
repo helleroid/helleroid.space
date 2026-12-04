@@ -340,6 +340,7 @@ const NAMES = {
   'studio and objects': ['студія і речі', 'studio und objekte', 'スタジオと物', '工作室与物件', '스튜디오와 오브제', 'studio et objets'],
   'the phone': ['телефон', 'das telefon', '電話', '电话', '전화', 'el teléfono'],
   'books & journals': ['книги й щоденники', 'bücher & tagebücher', '本と日記', '书与日记', '책과 일지', 'livres & carnets'],
+  'outside · beta': ['назовні · бета', 'draußen · beta', '外へ · ベータ', '外面 · 测试', '바깥 · 베타', 'afuera · beta'],
   'the far portal': ['далекий портал', 'das ferne portal', '遠い門', '远方之门', '먼 포털', 'il portale lontano'],
   'her live table': ['її лайв-стіл', 'ihr live-tisch', '彼女のライブテーブル', '她的现场台', '그녀의 라이브 테이블', 'su mesa en vivo'],
   'crystal bowls': ['кришталеві чаші', 'die kristallschalen', 'クリスタルボウル', '水晶颂钵', '크리스털 싱잉볼', 'los cuencos de cristal'],
@@ -672,6 +673,18 @@ const far = new THREE.Group(), farDisc = new THREE.Mesh(new THREE.PlaneGeometry(
 far.add(farDisc); far.userData.disc = farDisc;
 far.position.y = HILL(0, -32);
 add(far, 0, -32, {y0: HILL(0, -32), name: 'the far portal', lh: 8.9, front: 3, act: 'go back to the portals', open: () => { location.href = '../'; }, portal: far, r: 4});
+// behind the far portal: a door into the first space outside, the harbour (beta), a separate light page
+const outDoor = new THREE.Group(); { const fr = new THREE.MeshPhysicalMaterial({color: '#1c1a26', metalness: 1, roughness: .25, clearcoat: .6, iridescence: .3});
+  const pts = []; for (let i = 0; i <= 24; i++){ const t = i / 24, a = Math.PI * t; pts.push(new THREE.Vector3(-Math.cos(a) * .9, 2.4 + Math.sin(a) * .9, 0)); } pts.unshift(new THREE.Vector3(-.9, 0, 0)); pts.push(new THREE.Vector3(.9, 0, 0));
+  outDoor.add(new THREE.Mesh(lump(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, .06, 8, false), 600, .015), fr));
+  const sh = new THREE.Shape(); sh.moveTo(-.88, 0); sh.lineTo(-.88, 2.4); sh.absarc(0, 2.4, .88, Math.PI, 0, true); sh.lineTo(.88, 0); sh.lineTo(-.88, 0);
+  const fogTx = canvasTx(64, 128, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h * .62, 2, w / 2, h * .62, h * .6); gr.addColorStop(0, 'rgba(255,226,170,.95)'); gr.addColorStop(.5, 'rgba(200,160,110,.45)'); gr.addColorStop(1, 'rgba(80,60,40,.05)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  const mg = new THREE.ShapeGeometry(sh, 24); { const p = mg.attributes.position, uv = mg.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + .88) / 1.76, p.getY(i) / 3.3); }
+  const mist = new THREE.Mesh(mg, new THREE.MeshBasicMaterial({map: fogTx, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide})); mist.position.z = -.02; outDoor.add(mist);
+  { const ct = canvasTx(256, 256, (g, w) => { g.translate(w / 2, w / 2); g.strokeStyle = '#bfe0ff'; g.lineCap = 'round'; for (let i = 0; i < 12; i++){ g.save(); g.rotate(i * Math.PI / 6); g.lineWidth = i % 3 ? 5 : 9; g.beginPath(); g.moveTo(0, -104); g.lineTo(0, i % 3 ? -88 : -78); g.stroke(); g.restore(); } g.lineWidth = 8; g.beginPath(); g.moveTo(0, 6); g.lineTo(0, -52); g.moveTo(0, 6); g.lineTo(44, -30); g.stroke(); });
+    const cl = new THREE.Mesh(new THREE.PlaneGeometry(.55, .55), new THREE.MeshBasicMaterial({map: ct, transparent: true, color: new THREE.Color('#bfe0ff').multiplyScalar(2), blending: THREE.AdditiveBlending, depthWrite: false})); cl.position.set(0, 3.55, .02); outDoor.add(cl); }
+  outDoor.add(pool('#d8b27a', 3)); }
+outDoor.rotation.y = .3; add(outDoor, -8.6, -36.2, {y0: HILL(-8.6, -36.2), name: 'outside · beta', lh: 4.3, front: 2.4, act: 'step outside: the harbour (beta)', open: () => { location.href = 'outside/'; }, r: 3});
 // behind the far portal: transparent screens of digital eyes, dot by dot like an old monitor, drifting in the dark
 const crtEyes = []; { const dots = (W, H, cell, draw) => canvasTx(W, H, (g, w, h) => { const sw = Math.floor(w / cell), sh = Math.floor(h / cell), sc = document.createElement('canvas'); sc.width = sw; sc.height = sh; const sg = sc.getContext('2d'); draw(sg, sw, sh);
     const px = sg.getImageData(0, 0, sw, sh).data; g.clearRect(0, 0, w, h);
