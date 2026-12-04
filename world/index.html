@@ -229,12 +229,8 @@ a{color:var(--ink)}
 </div>
 
 <script type="module">
-import * as THREE from './lib/three.module.js';
-import { EffectComposer } from './lib/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from './lib/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from './lib/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from './lib/addons/postprocessing/OutputPass.js';
-import { ShaderPass } from './lib/addons/postprocessing/ShaderPass.js';
+import * as THREE from './lib/three.lite.js';   // three.js r188, only the parts the world uses (see docs)
+import { EffectComposer, RenderPass, UnrealBloomPass, OutputPass, ShaderPass } from './lib/three.lite.js';
 const $ = s => document.querySelector(s);
 const D = window.HELLEROID_ABOUT || {releases: [], mixes: []};
 ['gesturestart', 'gesturechange'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive: false}));   // ios: no pinch zoom
@@ -248,6 +244,7 @@ const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul
 /* ---------- the world ---------- */
 const cv = $('#gl');
 const Q = new URLSearchParams(location.search);
+const SHINY = Q.has('shiny') || window.HS_SHINY === true;   // ?shiny: every light on, as in the version saved for the app
 const R = new THREE.WebGLRenderer({canvas: cv, antialias: false, powerPreference: 'high-performance'});
 const PR = Math.min(devicePixelRatio || 1, PHONE ? 1.25 : 1.75);
 R.setPixelRatio(PR);
@@ -1502,11 +1499,27 @@ function frame(now){
   shadowMat.uniforms.uT.value = time;
   scene.fog.color.setRGB((.2 - blue * .09) * (1 - dark * .8), (.1 + blue * .07) * (1 - dark * .85), (.28 + blue * .1) * (1 - dark * .8), THREE.SRGBColorSpace); scene.background.setRGB((.085 - blue * .03) * (1 - dark * .8), (.045 + blue * .03) * (1 - dark * .85), (.13 + blue * .07) * (1 - dark * .8), THREE.SRGBColorSpace);
   // on a slow phone the glow steps back
-  if (entered && !Q.has('hq') && bloom.enabled && ++perf.n > 30 && perf.n <= 150){ perf.t += dt; if (perf.n === 150 && perf.t / 120 > 1 / 26) bloom.enabled = false; }
+  if (entered && !Q.has('hq') && !SHINY && bloom.enabled && ++perf.n > 30 && perf.n <= 150){ perf.t += dt; if (perf.n === 150 && perf.t / 120 > 1 / 26) bloom.enabled = false; }
+  if (entered && !SHINY && !bloom.enabled && perf.m < 150){ perf.m++; perf.t2 += dt; if (perf.m === 150 && perf.t2 / 150 > 1 / 26){ const pr = Math.max(.85, PR * .7); R.setPixelRatio(pr); fx.setPixelRatio(pr); fx.setSize(innerWidth, innerHeight); } }   // still slow: a little less sharp
+  lightPool(dt); cullFar();
   grain.uniforms.uT.value = time;
   if (useFx){ try { fx.render(dt); } catch (e){ useFx = false; console.warn(e); } } else R.render(scene, cam);
 }
-let entered = false; const perf = {n: 0, t: 0};
+// the web version: a few real lights follow you through the world, the rest wait where they belong (?shiny keeps them all)
+const LP = {v: [], pool: [], t: -1};
+if (!SHINY){ scene.updateMatrixWorld(true); const all = []; scene.traverse(o => { if (o.isPointLight && o !== spiritLight) all.push(o); });
+  all.forEach(L => { const p = new THREE.Vector3(); L.getWorldPosition(p); LP.v.push({L, p}); L.parent.remove(L); });
+  for (let i = 0; i < (PHONE ? 3 : 5); i++){ const l = new THREE.PointLight('#ffffff', 0, 10, 1.6); scene.add(l); LP.pool.push({l, v: null, k: 0}); } }
+const lightPool = dt => { if (!LP.pool.length) return; const sp = spirit.position;
+  if (time - LP.t > .25){ LP.t = time; const best = LP.v.map(v => [v, v.p.distanceToSquared(sp) / Math.max(.5, v.L.intensity)]).sort((a, b) => a[1] - b[1]).slice(0, LP.pool.length).map(x => x[0]);
+    LP.pool.forEach(s_ => { if (s_.v && !best.includes(s_.v)) s_.v = null; });
+    best.forEach(v => { if (LP.pool.some(s_ => s_.v === v)) return; const s_ = LP.pool.find(q => !q.v); if (!s_) return; s_.v = v; s_.k = 0; s_.l.position.copy(v.p); s_.l.distance = v.L.distance; s_.l.decay = v.L.decay; }); }
+  LP.pool.forEach(s_ => { if (s_.v){ s_.k = Math.min(1, s_.k + dt * 2.5); s_.l.intensity = s_.v.L.intensity * s_.k; s_.l.color.copy(s_.v.L.color); } else s_.l.intensity = 0; }); };
+// far things rest: what the fog hides is not drawn
+const CULL = PHONE ? 46 : 58; let cullT = -1;
+const cullFar = () => { if (SHINY || time - cullT < .3) return; cullT = time;
+  things.forEach(t => { if (t.portal) return; const v = Math.hypot(t.x - cam.position.x, t.z - cam.position.z) < CULL; if (t.o.visible !== v){ t.o.visible = v; if (t.l) t.l.visible = v; } }); };
+let entered = false; const perf = {n: 0, t: 0, m: 0, t2: 0};
 window.__dj = () => LOOPS.map(L => { if (!L.buf) return null; let m = 0; const c = L.buf.getChannelData(0); for (let i = 0; i < c.length; i += 7) m = Math.max(m, Math.abs(c[i])); return [+L.buf.duration.toFixed(2), +m.toFixed(3)]; });   // for tests
 window.__view = v => { window.__V = v; };
 window.__trk = () => ({ok: TRK.ok, on: TRK.on, t: TRK.el ? +TRK.el.currentTime.toFixed(1) : -1, g: TRK.g ? +TRK.g.gain.value.toFixed(2) : -1, hum: +HUM.a.toFixed(2)});   // for tests   // for tests: hold the camera

@@ -37,7 +37,9 @@
 - `lab/sounds/`: her samples for the lab and the decks: `tebe-nema/`, `bass-intro/`, `kicks/`.
 - `world/img/`: the phone picture (`lcd-bass.png`, her with the bass in manga pixels), her ceramic glazes, and `tx/`: small copies of her pictures sized for the 3d world (the panels still open the full pictures).
 - `world/audio/`: her three tracks for the bass room (aria overdrive drum mix, tebe nema, soft techno), mp3 at 128 kbps. they stream only when you walk near the bass room.
-- `world/lib/`: three.js (release r188dev) and its post-processing add-ons, copied into the site and minified with esbuild so it never depends on another server and loads light on phone data.
+- `world/lib/`: three.js (release r188dev) and its post-processing add-ons, copied into the site so it never depends on another server. the world loads one trimmed file, `three.lite.js`: only the parts it uses, bundled and minified with esbuild (about 160 kb over the network). to rebuild it after the world starts using a new three.js class, list every `THREE.Something` the world uses plus the five post-processing passes in an entry file that re-exports them from `three.module.js` and the add-ons, then run `esbuild entry.js --bundle --minify --format=esm --outfile=world/lib/three.lite.js`.
+- speed on phones: a small pool of real lights (3 on phones, 5 on computers) follows you and takes the place of the nearest lights of the world; things hidden in the fog are not drawn; a slow phone first loses the glow, then a little sharpness.
+- `?shiny` at the end of the world's address turns every light on, at full sharpness. the branch `world-shiny` keeps the version from 4 dec 2026 with all lights, for the offline app.
 
 ## fonts
 
