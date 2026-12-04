@@ -856,7 +856,7 @@ const porcelain = new THREE.MeshPhysicalMaterial({color: '#eef1ea', roughness: .
 const lathe = (pts, m, seg = 40) => new THREE.Mesh(new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg), m);
 const at = (m, x, y, z) => { m.position.set(x, y, z); teaG.add(m); return m; };
 // raw stone underneath; on it a weathered board with layered cloths, set like her own tea table
-const plat = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.8, .18, 9), stoneMat); plat.scale.set(1.08, 1, 1); plat.rotation.y = .2; at(plat, 0, .09, 0);
+// no platform: the board and everything on it hang a little above the ground
 const woodDark = new THREE.MeshStandardMaterial({color: '#3a2518', roughness: .55, bumpMap: STONE, bumpScale: .5});
 const weathered = canvasTx(512, 256, (g, w, h) => { g.fillStyle = '#2a2421'; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 160; i++){ g.strokeStyle = 'rgba(' + (hash('wg' + i) > .5 ? '120,112,104,' : '14,11,10,') + (.08 + hash('wa' + i) * .22) + ')'; g.lineWidth = .6 + hash('wl' + i) * 2; g.beginPath(); let y = hash('wy' + i) * h; g.moveTo(0, y); for (let x = 0; x <= w; x += 32){ y += (hash('wd' + i + x) - .5) * 3; g.lineTo(x, y); } g.stroke(); }
@@ -896,23 +896,21 @@ at(new THREE.Mesh(lump(new THREE.SphereGeometry(.05, 14, 10), 41, .006), new THR
 { const sh = new THREE.Mesh(new THREE.SphereGeometry(.06, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({color: '#f2eee8', roughness: .5})); sh.scale.set(1.2, .4, 1); at(sh, -1.02, .262, -.02);
   const CH = canvasTx(128, 64, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = '#efe8dd'; g.lineWidth = 2.4; for (let i = 0; i < 26; i++){ g.beginPath(); g.moveTo(hash('ch' + i) * w, 0); g.bezierCurveTo(hash('c1' + i) * w, h * .3, hash('c2' + i) * w, h * .7, hash('c3' + i) * w, h); g.stroke(); } });
   const cw = new THREE.Mesh(new THREE.CylinderGeometry(.035, .04, .17, 16, 1, true), new THREE.MeshStandardMaterial({map: CH, alphaTest: .4, roughness: .9, side: THREE.DoubleSide})); cw.rotation.z = Math.PI / 2; cw.rotation.y = .3; at(cw, -.98, .3, .38); }
-// the iron kettle on a small clay brazier with embers
-const brz = at(new THREE.Mesh(new THREE.CylinderGeometry(.2, .16, .26, 20), new THREE.MeshStandardMaterial({color: '#5a3a2c', roughness: .9, bumpMap: STONE, bumpScale: 1.5})), 1.02, .31, -.35);
-const ember = at(new THREE.Mesh(new THREE.PlaneGeometry(.12, .07), new THREE.MeshBasicMaterial({color: new THREE.Color('#ff7a2a').multiplyScalar(2.2), transparent: true, opacity: .9})), 1.02, .27, -.15);
+// a small iron kettle floating at the left of the board
 const iron = new THREE.MeshStandardMaterial({color: '#2b2725', roughness: .55, metalness: .5, bumpMap: STONE, bumpScale: 3});
-const kettle = at(new THREE.Mesh(new THREE.SphereGeometry(.19, 32, 24), iron), 1.02, .6, -.35); kettle.scale.set(1, .78, 1);
-const spout = at(new THREE.Mesh(new THREE.CylinderGeometry(.018, .035, .17, 12), iron), .86, .64, -.35); spout.rotation.z = .9;
-const handle = at(new THREE.Mesh(new THREE.TorusGeometry(.15, .012, 8, 32, Math.PI), iron), 1.02, .7, -.35);
-at(new THREE.Mesh(new THREE.SphereGeometry(.025, 12, 8), iron), 1.02, .76, -.35);
+const kettleG = new THREE.Group(); { const k = new THREE.Mesh(new THREE.SphereGeometry(.19, 32, 24), iron); k.scale.set(1, .78, 1); kettleG.add(k);
+  const sp = new THREE.Mesh(new THREE.CylinderGeometry(.018, .035, .17, 12), iron); sp.position.set(.16, .04, 0); sp.rotation.z = -.9; kettleG.add(sp);
+  const hd = new THREE.Mesh(new THREE.TorusGeometry(.15, .012, 8, 32, Math.PI), iron); hd.position.y = .1; kettleG.add(hd);
+  const kn = new THREE.Mesh(new THREE.SphereGeometry(.025, 12, 8), iron); kn.position.y = .16; kettleG.add(kn); }
+kettleG.scale.setScalar(.62); kettleG.position.set(-1.5, .62, .08); teaG.add(kettleG);
 // incense in a little stone, two cushions, a ring of candles
 at(new THREE.Mesh(new THREE.CylinderGeometry(.09, .1, .07, 12), stoneMat), -1, .22, -.45);
 const incense = at(new THREE.Mesh(new THREE.CylinderGeometry(.004, .004, .42, 6), new THREE.MeshStandardMaterial({color: '#5a2b1a'})), -1, .45, -.45); incense.rotation.z = .12;
 at(new THREE.Mesh(new THREE.SphereGeometry(.012, 8, 6), new THREE.MeshBasicMaterial({color: new THREE.Color('#ff6a2a').multiplyScalar(4)})), -.975, .66, -.45);
 const velvet = new THREE.MeshStandardMaterial({color: '#1d1530', roughness: .9});
-[[0, 1], [-1.15, .7]].forEach(([x, z], k) => { const c = at(new THREE.Mesh(new THREE.BoxGeometry(.72, .12, .72), velvet), x, .25, z); c.rotation.y = k * .5; });
 for (let k = 0; k < 9; k++){ const a = k / 9 * Math.PI * 2 + .3, hgt = .18 + hash('tc' + k) * .14, x = Math.cos(a) * 2.3, z = Math.sin(a) * 2.3;
-  at(new THREE.Mesh(new THREE.CylinderGeometry(.05, .055, hgt, 10), new THREE.MeshStandardMaterial({color: '#efe4d2', roughness: .7})), x, .18 + hgt / 2, z);
-  const fl = at(new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 6), new THREE.MeshBasicMaterial({color: new THREE.Color('#ffd28a').multiplyScalar(4)})), x, .18 + hgt + .055, z); fl.scale.y = 1.8; flames.push(fl); }
+  at(new THREE.Mesh(new THREE.CylinderGeometry(.05, .055, hgt, 10), new THREE.MeshStandardMaterial({color: '#efe4d2', roughness: .7})), x, hgt / 2, z);
+  const fl = at(new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 6), new THREE.MeshBasicMaterial({color: new THREE.Color('#ffd28a').multiplyScalar(4)})), x, hgt + .055, z); fl.scale.y = 1.8; flames.push(fl); }
 const teaLight = new THREE.PointLight('#ffb070', 5, 7, 1.7); teaLight.position.set(0, 1.4, .6); teaG.add(teaLight);
 blob(0, 0, 6, 6, .6, teaG);
 add(teaG, TEA.x, TEA.z, {name: 'the tea ritual', lh: 2.4, act: 'sit for tea', open: openTea, r: 3.4, front: 3.3});
@@ -1040,10 +1038,13 @@ const voiceG = new THREE.Group(); { const ink = new THREE.MeshStandardMaterial({
   ['tract', 'tuning'].forEach((k, i) => { const pp = new THREE.Mesh(new THREE.PlaneGeometry(.45, .6), new THREE.MeshStandardMaterial({map: paperTx(k), roughness: .95, side: THREE.DoubleSide})); pp.position.set(-1.25 + i * .55, 1.7, -.35); pp.rotation.z = (i - .5) * .06; voiceG.add(pp); });
   const wire = new THREE.Mesh(new THREE.CylinderGeometry(.003, .003, 1.3, 4), ink); wire.rotation.z = Math.PI / 2; wire.position.set(-.97, 2.02, -.35); voiceG.add(wire); blob(-.3, 0, 2.4, 1.6, .55, voiceG); }
 add(voiceG, -18.4, -9.4, {name: 'her voice corner', lh: 2.6, act: 'look at her voice notes', open: openVoice, r: 2.6, front: 2.3});
-// velvet floor cushions around the tea, to sit and stay
-{ const VEL = ['#5a1f2c', '#3e4a2c', '#b9787a', '#3a2650', '#6b3a1e'];
-  [[-2.3, 1.2], [-1.1, 2.2], [.3, 2.5], [1.7, 2.0], [-2.9, -.2]].forEach(([x, z], i) => { const cu = new THREE.Mesh(lump(new THREE.SphereGeometry(.42, 24, 14), 90 + i, .02), new THREE.MeshPhysicalMaterial({color: VEL[i], roughness: .85, sheen: 1, sheenRoughness: .5, sheenColor: new THREE.Color('#ffd9e6')}));
-    cu.scale.set(1, .26, 1); cu.position.set(TEA.x + x, .11, TEA.z + z); scene.add(cu); blob(TEA.x + x, TEA.z + z, .9, .9, .45); }); }
+// velvet cushions in soft, uneven shapes, floating around the tea and clear of the board
+const teaCush = []; { const VEL = ['#5a1f2c', '#3e4a2c', '#b9787a', '#3a2650', '#6b3a1e', '#2c3a52', '#7a2f4a'];
+  [[-.8, 1.45], [.8, 1.45], [-2.5, .9], [2.5, .9], [-2.6, -.9], [2.6, -.8], [0, -1.8]].forEach(([x, z], i) => { const cg = new THREE.SphereGeometry(.42, 40, 20), cp = cg.attributes.position, v = new THREE.Vector3(), k = hash('cu' + i) * 6;
+    for (let j = 0; j < cp.count; j++){ v.fromBufferAttribute(cp, j); const a = Math.atan2(v.z, v.x), f = 1 + .09 * Math.sin(2 * a + k) + .05 * Math.sin(3 * a + 2 * k) + .03 * Math.sin(5 * a + k * 3); cp.setXYZ(j, v.x * f, v.y * (1 + .12 * Math.sin(a + k)), v.z * f); }
+    cg.computeVertexNormals(); const vc = new THREE.Color(VEL[i]);
+    const cu = new THREE.Mesh(cg, new THREE.MeshPhysicalMaterial({color: vc, roughness: .9, sheen: .7, sheenRoughness: .45, sheenColor: vc.clone().lerp(new THREE.Color('#ffe6f0'), .35)}));
+    cu.scale.set(1.05 + hash('cw' + i) * .25, .36, .92 + hash('cd' + i) * .2); cu.rotation.y = hash('cr' + i) * 6; cu.position.set(TEA.x + x, .36, TEA.z + z); cu.userData.k = i; scene.add(cu); teaCush.push(cu); blob(TEA.x + x, TEA.z + z, .8, .8, .3); }); }
 // crystal singing bowls where the pond was: frosted quartz, five notes of d around the tea
 const BOWLS = [{n: 'd', hz: 293.66, r: .36}, {n: 'e', hz: 329.63, r: .32}, {n: 'f♯', hz: 369.99, r: .29}, {n: 'a', hz: 440, r: .26}, {n: 'b', hz: 493.88, r: .23}];
 const bowlsG = new THREE.Group(), bowlMeshes = [];
@@ -1226,7 +1227,7 @@ const SMK = 80, smG = new THREE.BufferGeometry(), smP = new Float32Array(SMK * 3
 for (let k = 0; k < SMK; k++) smAge[k] = k / SMK;
 smG.setAttribute('position', new THREE.BufferAttribute(smP, 3));
 const smoke = new THREE.Points(smG, new THREE.PointsMaterial({map: glowTex, color: '#cfc4dd', size: .3, transparent: true, opacity: .2, depthWrite: false, blending: THREE.AdditiveBlending})); scene.add(smoke);
-const SMS = [new THREE.Vector3(TEA.x - .975, .68, TEA.z - .45), new THREE.Vector3(TEA.x + .86, .7, TEA.z - .35)];
+const SMS = [new THREE.Vector3(TEA.x - .975, .68, TEA.z - .45), new THREE.Vector3(TEA.x - 1.4, .7, TEA.z + .08)];
 
 /* ---------- alien nature: glass stems with pink bulbs, like her renders ---------- */
 const stemMat = new THREE.MeshPhysicalMaterial({color: '#b9d3ff', roughness: .12, metalness: .15, clearcoat: 1, transparent: true, opacity: .55, emissive: '#16305e', emissiveIntensity: .55});
@@ -1527,7 +1528,7 @@ function openGlasses(){ show('<h2 id="ptitle">the glasses</h2><span class="k">a 
   $('#gon').onclick = () => { closePanel(); $('#dive').classList.add('on'); setTimeout(() => { location.href = '../lab/'; }, 1300); }; }
 addEventListener('pageshow', () => $('#dive').classList.remove('on'));
 function openTea(){ const pickT = ['entering the inner', 'warming', 'rhythms & rituals'], M = (D.mixes || []).filter(m => pickT.includes(m.title));
-  show('<h2 id="ptitle">the tea ritual</h2><span class="k">gaiwan · chaban · kintsugi cups · an iron kettle · incense</span><p>sit down. the water is warm. this corner holds her meditation and ambient selections.</p><div class="mixes">'
+  show('<h2 id="ptitle">the tea ritual</h2><span class="k">a black gaiwan · layered linen · a shell of leaves · a small iron kettle · incense</span><p>sit down. the water is warm. this corner holds her meditation and ambient selections.</p><div class="mixes">'
     + M.map((m, i) => '<button class="mx" data-m="' + i + '" aria-pressed="' + (RP.url === m.link) + '"' + (m.cover ? ' style="--c:url(' + esc(m.cover) + ')"' : '') + '><b>' + esc(m.title) + '</b><small>' + esc(m.by || '') + '</small></button>').join('')
     + '<button class="mx" data-m="quiet"><b>just sit</b><small>silence, brown noise, the bowl now and then</small></button></div><p class="k" style="margin-top:12px">her own playlist will rest here soon.</p><h3 class="sub3">her teas</h3><p>pu’er · oolong, dong ding · sencha · green teas</p><h3 class="sub3">places for tea and listening</h3><p>places in berlin and beyond where grounding, tea and music meet. her list comes here, and yours too.</p><div class="row"><a class="btn" href="mailto:helleroid@gmail.com?subject=' + encodeURIComponent('a place for tea and listening') + '">recommend a place</a><a class="btn ghost" href="mailto:helleroid@gmail.com?subject=' + encodeURIComponent('a tea session with helleroid') + '">book a tea session</a></div>');
   $('#pbody').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; if (b.dataset.m === 'quiet'){ radioStop(); DJ.decks.forEach(djStop); } else radioPlay(M[+b.dataset.m]);
@@ -1715,7 +1716,7 @@ function frame(now){
   if (zone === 'tea' && time > (S.nextBowl || 0)){ bowl(); S.nextBowl = time + 22 + Math.random() * 14; }
   for (let k = 0; k < SMK; k++){ smAge[k] += dt / 7; if (smAge[k] > 1) smAge[k] -= 1; const a = smAge[k], src = SMS[k % 2], w = k * 1.7;
     smP[k * 3] = src.x + Math.sin(a * 5 + w + time * .3) * .18 * a; smP[k * 3 + 1] = src.y + a * (k % 2 ? 1.3 : 2.8); smP[k * 3 + 2] = src.z + Math.cos(a * 4 + w) * .14 * a; }
-  smG.attributes.position.needsUpdate = true; ember.material.opacity = .75 + Math.sin(time * 3.3) * .15; teaLight.intensity = 4.6 + Math.sin(time * 6.1) * .4;
+  smG.attributes.position.needsUpdate = true; kettleG.position.y = .62 + Math.sin(time * .8) * .04; teaCush.forEach(c => { c.position.y = .36 + Math.sin(time * .6 + c.userData.k * 1.3) * .05; }); teaLight.intensity = 4.6 + Math.sin(time * 6.1) * .4;
   spring.material.uniforms.uT.value = time; danceMat.uniforms.uT.value = time; danceMat.uniforms.uP.value = TRK.on ? Math.min(1, pulse * 1.4) : .15;
   shapeMeshes.forEach(m => { const u = m.userData; u.kick = Math.max(0, u.kick - dt * 1.2); m.rotation.x += dt * (.3 + u.kick * 6); m.rotation.y += dt * (.4 + u.shape * .07); m.position.y = u.y + Math.sin(time * 1.3 + u.shape) * .12 + u.kick * .35; m.material.emissiveIntensity = .15 + u.kick * 1.2; });
   bowlMeshes.forEach(m => { const u = m.userData; if (u.ring > 0){ u.ring = Math.max(0, u.ring - dt / 9); m.material.emissiveIntensity = .06 + u.ring * .8; m.scale.set(1 + Math.sin(time * 40 + u.bowl) * .012 * u.ring, 1, 1 + Math.cos(time * 40 + u.bowl) * .012 * u.ring); } });
