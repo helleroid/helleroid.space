@@ -729,23 +729,27 @@ const smp = topBox(.5, .07, .34, smpTop, '#2c2b31', smpLit, 1.4); smp.position.s
 const deskLight = new THREE.PointLight('#e2c4ff', 5, 8, 1.6); deskLight.position.set(0, 3, 1.6); desk.add(deskLight);
 blob(0, 0, 4.6, 2.2, .75, desk);
 desk.scale.setScalar(1.25); add(desk, -14.6, -12.8, {name: 'her live table', lh: 3.6, act: 'open her live diaries', open: openStudio, r: 3.4});
-// an old computer at the back of her production desk: the mystic on its green screen, a small oscilloscope on top
+// an old computer at the back of her production desk, cast in liquid chrome with tendrils for legs: the mystic on its green screen, a small oscilloscope on top
 const scopeMat = new THREE.ShaderMaterial({uniforms: {uT: {value: 0}}, toneMapped: false,
   vertexShader: `varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader: `uniform float uT;varying vec2 vU;void main(){float y=.5+.28*sin(vU.x*18.-uT*3.)*sin(uT*.7+vU.x*2.);float l=smoothstep(.035,.0,abs(vU.y-y));
     float grid=step(.97,fract(vU.x*8.))+step(.96,fract(vU.y*6.));float sc=.85+.15*sin(vU.y*220.);vec3 c=vec3(.04,.12,.06)+vec3(.35,1.,.45)*l*1.6+vec3(.1,.3,.14)*grid*.5;gl_FragColor=vec4(c*sc,1.);}`});
-const mysticG = new THREE.Group(); { const tx = tl.load('img/mystic.webp'); tx.colorSpace = THREE.SRGBColorSpace; const beige = new THREE.MeshStandardMaterial({color: '#cfc7b2', roughness: .55, bumpMap: STONE, bumpScale: .3}), dark = new THREE.MeshStandardMaterial({color: '#1d211c', roughness: .4});
-  const base = new THREE.Mesh(new THREE.BoxGeometry(.78, .14, .56), beige); base.position.y = .07; mysticG.add(base);
-  const caseM = new THREE.Mesh(new THREE.BoxGeometry(.66, .8, .58), beige); caseM.position.set(0, .54, -.02); mysticG.add(caseM);
-  const back = new THREE.Mesh(new THREE.BoxGeometry(.5, .6, .3), beige); back.position.set(0, .52, -.42); mysticG.add(back);
+const mysticG = new THREE.Group(); { const tx = tl.load('img/mystic.webp'); tx.colorSpace = THREE.SRGBColorSpace; const beige = new THREE.MeshPhysicalMaterial({color: '#9a9cab', metalness: 1, roughness: .32, clearcoat: .35, clearcoatRoughness: .3, iridescence: .25, envMapIntensity: .9}), dark = new THREE.MeshStandardMaterial({color: '#18181f', roughness: .3, metalness: .7}), soft = (w, h, d, k, a) => lump(new THREE.BoxGeometry(w, h, d, 8, 10, 8), k, a);
+  const base = new THREE.Mesh(lump(new THREE.SphereGeometry(.4, 32, 16), 511, .05), beige); base.scale.set(1.05, .22, .8); base.position.y = .1; mysticG.add(base);
+  for (let i = 0; i < 5; i++){ const a = i / 5 * Math.PI * 2 + .3, leg = new THREE.Mesh(tentacleGeo(.2, 1 + (i % 2), 'ml' + i), beige); leg.position.set(Math.cos(a) * .26, .02, Math.sin(a) * .2); leg.rotation.set(Math.PI, -a + Math.PI / 2, 0); mysticG.add(leg); }
+  const caseM = new THREE.Mesh(soft(.66, .8, .58, 512, .03), beige); caseM.position.set(0, .54, -.02); mysticG.add(caseM);
+  const back = new THREE.Mesh(soft(.5, .6, .3, 513, .035), beige); back.position.set(0, .52, -.42); mysticG.add(back);
   const bez = new THREE.Mesh(new THREE.BoxGeometry(.56, .7, .02), dark); bez.position.set(0, .56, .28); mysticG.add(bez);
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(.47, .62), new THREE.MeshBasicMaterial({map: tx, toneMapped: false, color: '#e8ffe0'})); scr.position.set(0, .56, .292); mysticG.add(scr);
   [-.2, -.12].forEach(x => { const k = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .02, 12), dark); k.rotation.x = Math.PI / 2; k.position.set(x, .11, .285); mysticG.add(k); });
   const led = new THREE.Mesh(new THREE.SphereGeometry(.008, 8, 6), new THREE.MeshBasicMaterial({color: new THREE.Color('#6dff8a').multiplyScalar(2)})); led.position.set(.24, .11, .284); mysticG.add(led);
-  const sc = new THREE.Mesh(new THREE.BoxGeometry(.42, .3, .38), beige); sc.position.set(.06, 1.09, -.06); mysticG.add(sc);
+  const sc = new THREE.Mesh(soft(.42, .3, .38, 514, .025), beige); sc.position.set(.06, 1.09, -.06); mysticG.add(sc);
   const sp = new THREE.Mesh(new THREE.PlaneGeometry(.26, .19), scopeMat); sp.position.set(.02, 1.1, .131); mysticG.add(sp);
   for (let i = 0; i < 3; i++){ const k = new THREE.Mesh(new THREE.CylinderGeometry(.016, .016, .02, 10), dark); k.rotation.x = Math.PI / 2; k.position.set(.19, 1.17 - i * .07, .13); mysticG.add(k); }
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3), new THREE.MeshBasicMaterial({map: glowTex, color: '#3f7a3a', transparent: true, opacity: .4, blending: THREE.AdditiveBlending, depthWrite: false})); glow.position.set(0, .6, .3); mysticG.add(glow);
+  [[[-.33, .14, .2], [-.38, .5, .3], [-.3, .92, .26], [-.1, 1.02, .2]], [[.33, .14, .2], [.4, .42, .31], [.34, .78, .3], [.2, .97, .22]], [[-.12, .95, .25], [0, 1.0, .3], [.14, .93, .26]]].forEach((pts, i) => {
+    mysticG.add(new THREE.Mesh(lump(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), 40, .018 + i * .004, 8, false), 520 + i, .01), beige)); });
+  [[-.2, .2], [.05, .16], [.22, .22]].forEach(([x, l], i) => { const d = new THREE.Mesh(new THREE.SphereGeometry(.022, 10, 8), beige); d.scale.y = 1 + l * 8; d.position.set(x, .2 - l * .4, .29); mysticG.add(d); });
   mysticG.userData.scr = scr; }
 mysticG.scale.setScalar(1.25); mysticG.rotation.y = .12; mysticG.position.y = 1.25; add(mysticG, -14.6 - .62 * 1.25, -12.8 - .38 * 1.25, {name: 'the mystic', lh: 3.3, act: 'look at the mystic', open: openMystic, r: 1.6, front: 1.9});
 // her bass and the black and red guitar, on stands
