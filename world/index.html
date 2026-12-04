@@ -360,7 +360,6 @@ const NAMES = {
   'her fashion corner': ['її куточок моди', 'ihre modeecke', '彼女のファッションコーナー', '她的时装角', '그녀의 패션 코너', 'su rincón de moda'],
   'her gallery': ['її галерея', 'ihre galerie', '彼女のギャラリー', '她的画廊', '그녀의 갤러리', 'su galería'],
   'her reading corner': ['її куточок для читання', 'ihre leseecke', '彼女の読書コーナー', '她的阅读角', '그녀의 독서 공간', 'su rincón de lectura'],
-  'the stone chairs': ['кам’яні крісла', 'die steinsessel', '石の椅子', '石椅', '돌 의자', 'las sillas de piedra'],
   'the grove': ['гай', 'der hain', '木立', '小树林', '숲', 'la arboleda'],
   'the meditation altar': ['вівтар для медитації', 'der meditationsaltar', '瞑想の祭壇', '冥想祭坛', '명상 제단', 'el altar de meditación'],
   'the shapes': ['форми', 'die formen', 'かたち', '形状', '형태', 'las formas'],
@@ -525,17 +524,26 @@ const poolLight = new THREE.PointLight('#7fb4ff', 8, 10, 1.6); poolLight.positio
 add(new THREE.Object3D(), POOL.x, POOL.z, {name: 'the water', lh: 1.2, act: 'look into the water', open: openWater, r: 4.6});
 
 // 3 · the lavender field
-const FIELD = new THREE.Vector3(15, 0, -9), STALKS = PHONE ? 420 : 900;
+const FIELD = new THREE.Vector3(15, 0, -9), STALKS = PHONE ? 420 : 900, REC_AT = new THREE.Vector2(12.3, -11.4);
 const stalkGeo = new THREE.ConeGeometry(.06, 1.3, 4); stalkGeo.translate(0, .65, 0);
 const stalkMat = new THREE.MeshStandardMaterial({color: '#9a6bff', emissive: '#3a1660', roughness: .7});
 stalkMat.onBeforeCompile = sh => { sh.uniforms.uT = {value: 0}; stalkMat.userData.sh = sh;
   sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vec4 wp=instanceMatrix*vec4(0.,0.,0.,1.);float sway=sin(uT*1.3+wp.x*.7+wp.z*.5)*.18*position.y;transformed.x+=sway;transformed.z+=sway*.5;'); };
-const stalks = new THREE.InstancedMesh(stalkGeo, stalkMat, STALKS), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
-for (let i = 0; i < STALKS; i++){ const a = hash('la' + i) * Math.PI * 2, r = Math.sqrt(hash('lr' + i)) * 7.5, s = .6 + hash('ls' + i) * .9;
+const EU = new THREE.Object3D(), stalks = new THREE.InstancedMesh(stalkGeo, stalkMat, STALKS), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+for (let i = 0; i < STALKS; i++){ const a = hash('la' + i) * Math.PI * 2, r = Math.sqrt(hash('lr' + i)) * 7.5, s = Math.hypot(FIELD.x + Math.cos(a) * r * 1.3 - REC_AT.x, FIELD.z + Math.sin(a) * r - REC_AT.y) < 1.35 ? 0 : .6 + hash('ls' + i) * .9;
   m4.compose(new THREE.Vector3(FIELD.x + Math.cos(a) * r * 1.3, HILL(FIELD.x + Math.cos(a) * r * 1.3, FIELD.z + Math.sin(a) * r), FIELD.z + Math.sin(a) * r), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), hash('lq' + i) * 6), sc.set(s, s, s)); stalks.setMatrixAt(i, m4); }
 scene.add(stalks);
 const fieldLight = new THREE.PointLight('#c79cff', 10, 16, 1.5); fieldLight.position.set(FIELD.x, 4, FIELD.z); scene.add(fieldLight);
 add(new THREE.Object3D(), FIELD.x, FIELD.z, {name: 'lavender field', lh: 3, act: 'listen in the field', open: openField, r: 8});
+// fireflies over the field: a few soft lights drifting, one draw call
+const flyMat = new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: {uT: {value: 0}, uS: {value: PHONE ? 26 : 34}},
+  vertexShader: `uniform float uT,uS;attribute float aP;varying float vA;void main(){vec3 p=position;p.x+=sin(uT*.31+aP*7.)*1.2+sin(uT*.73+aP*3.)*.4;p.y+=sin(uT*.5+aP*11.)*.35;p.z+=cos(uT*.27+aP*5.)*1.1;
+    vA=pow(.5+.5*sin(uT*(.9+aP)+aP*40.),3.);vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=min(uS*(.6+vA*.4)/-mv.z,9.);gl_Position=projectionMatrix*mv;}`,
+  fragmentShader: `varying float vA;void main(){float d=length(gl_PointCoord-.5);float g=smoothstep(.5,0.,d);g*=g;gl_FragColor=vec4(vec3(1.,.93,.55)*g*(.1+vA*.6),1.);}`});
+{ const N = LITE ? 14 : PHONE ? 22 : 40, pp = new Float32Array(N * 3), ph = new Float32Array(N);
+  for (let i = 0; i < N; i++){ const a = hash('ff' + i) * 6.283, rr = Math.sqrt(hash('fr' + i)) * 8; pp.set([FIELD.x + Math.cos(a) * rr * 1.3, .6 + hash('fy' + i) * 1.6, FIELD.z + Math.sin(a) * rr], i * 3); ph[i] = hash('fp' + i); }
+  const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(pp, 3)); fg.setAttribute('aP', new THREE.BufferAttribute(ph, 1));
+  const flies = new THREE.Points(fg, flyMat); flies.frustumCulled = false; scene.add(flies); }
 
 // 4 · the bass room: red light, ropes, a sound system, a groove
 const ROOM = new THREE.Vector3(-16.5, 0, -21);   // behind her studio, far from the tea
@@ -550,7 +558,7 @@ for (let i = 0; i < 6; i++){ const a = i / 6 * Math.PI * 2, b = a + 2.4, pts = [
 const roomLight = new THREE.PointLight('#ff5a70', 9, 12, 1.5); roomLight.position.set(0, 3.5, 0); room.add(roomLight);
 const coneGeo = new THREE.ConeGeometry(1, .35, 40, 1, true); coneGeo.rotateX(-Math.PI / 2); coneGeo.translate(0, 0, .175);
 const coneMat = new THREE.MeshStandardMaterial({color: '#151318', roughness: .7, metalness: .2, side: THREE.DoubleSide, bumpMap: STONE, bumpScale: .8});
-const ringGeo = new THREE.TorusGeometry(1, .08, 10, 48), woofers = [];
+const ringGeo = new THREE.TorusGeometry(1, .08, 10, 48), woofers = [], floaters = [];
 const woofer = (g, x, y, z, r) => { const cn = new THREE.Mesh(coneGeo, coneMat); cn.scale.setScalar(r); cn.position.set(x, y, z + .005); cn.userData.r = r; g.add(cn); woofers.push(cn);
   const sr = new THREE.Mesh(ringGeo, metal); sr.scale.setScalar(r); sr.position.set(x, y, z + r * .35); g.add(sr); };
 const hornGeo = new THREE.CylinderGeometry(1, .22, .8, 4, 1, true); hornGeo.rotateY(Math.PI / 4); hornGeo.rotateX(Math.PI / 2);
@@ -560,19 +568,27 @@ const hornMat = new THREE.MeshStandardMaterial({color: '#9e98ab', roughness: .3,
   const mid = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1, 1), graphite); mid.position.y = 1.8; g.add(mid); woofer(g, -.34, 1.8, .5, .26); woofer(g, .34, 1.8, .5, .26);
   const hb = new THREE.Mesh(new THREE.BoxGeometry(.7, .4, .5), graphite); hb.position.set(0, 2.5, -.15); g.add(hb);
   const hn = new THREE.Mesh(hornGeo, hornMat); hn.scale.set(.6, .32, .55); hn.position.set(0, 2.5, .12); g.add(hn);
-  g.scale.setScalar(1.35); g.position.set(side * 3.6, 0, -2.6); g.rotation.y = -side * .3; room.add(g); blob(side * 3.6, -2.6, 3.4, 2.8, .85, room); });
+  g.scale.setScalar(1.35); g.position.set(side * 3.6, .45, -2.6); g.rotation.y = -side * .3; g.userData = {y: .45, k: side * 1.7}; room.add(g); floaters.push(g); blob(side * 3.6, -2.6, 3.4, 2.8, .85, room); });
 // brutalist subs in the middle: raw concrete monoliths, a lintel across the top
-[-1, 1].forEach(side => { const mono = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.9, 1.5), stoneMat); mono.position.set(side * 1.05, .95, -3.3); room.add(mono);
-  woofer(room, side * 1.05, .95, -2.55, .68); });
-{ const lintel = new THREE.Mesh(new THREE.BoxGeometry(10.4, .45, 1.2), stoneMat); lintel.position.set(0, 4.55, -2.9); room.add(lintel);
-  [-1, 1].forEach(side => { const col = new THREE.Mesh(new THREE.BoxGeometry(.6, 4.4, .9), stoneMat); col.position.set(side * 5.1, 2.2, -2.9); room.add(col); }); }
-const danceMat = new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: {uT: {value: 0}, uP: {value: 0}},
-  vertexShader: `varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader: `uniform float uT,uP;varying vec2 vU;float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
-  void main(){vec2 c=floor(vU*vec2(9.,6.)),f=fract(vU*vec2(9.,6.));float e=step(.06,f.x)*step(.06,f.y)*step(f.x,.94)*step(f.y,.94);
-    float k=step(.55,h(c+floor(uT*2.07)))*uP+.06;float edge=smoothstep(0.,.12,vU.x)*smoothstep(1.,.88,vU.x)*smoothstep(0.,.15,vU.y)*smoothstep(1.,.85,vU.y);
-    gl_FragColor=vec4(vec3(1.,.16,.32)*k*e*edge*.9,1.);}`});
-const dance = new THREE.Mesh(new THREE.PlaneGeometry(8.5, 5.4), danceMat); dance.rotation.x = -Math.PI / 2; dance.position.set(0, .035, 1.6); room.add(dance);
+[-1, 1].forEach(side => { const mg = new THREE.Group(), mono = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.9, 1.5), stoneMat); mono.position.set(0, .95, -3.3); mg.add(mono);
+  woofer(mg, 0, .95, -2.55, .68); mg.position.set(side * 1.05, .3, 0); mg.userData = {y: .3, k: 2.5 + side}; room.add(mg); floaters.push(mg); blob(side * 1.05, -3.1, 2, 1.8, .6, room); });
+{ const gate = new THREE.Group(), lintel = new THREE.Mesh(new THREE.BoxGeometry(10.4, .45, 1.2), stoneMat); lintel.position.set(0, 4.55, -2.9); gate.add(lintel);
+  [-1, 1].forEach(side => { const col = new THREE.Mesh(new THREE.BoxGeometry(.6, 4.4, .9), stoneMat); col.position.set(side * 5.1, 2.2, -2.9); gate.add(col); }); gate.position.y = .6; gate.userData = {y: .6, k: 4}; room.add(gate); floaters.push(gate); }
+// the floor of the bass room: a fluid, velvet-green surface that ripples out from the subs with the bass
+const bassGrass = {uT: {value: 0}, uP: {value: 0}};
+{ const fg = new THREE.PlaneGeometry(9, 6, PHONE ? 90 : 140, PHONE ? 60 : 94); { const p = fg.attributes.position; for (let i = 0; i < p.count; i++){ const x = p.getX(i), y = p.getY(i), a = Math.atan2(y, x), r = Math.hypot(x / 4.5, y / 3), f = 1 + .07 * Math.sin(3 * a + 1) + .05 * Math.sin(5 * a);
+      if (r > f) p.setXY(i, x * f / r, y * f / r); } }
+  const fm = new THREE.MeshPhysicalMaterial({color: '#2f5a2c', roughness: .85, sheen: 1, sheenRoughness: .35, sheenColor: new THREE.Color('#9fe07a'), emissive: '#0a1608'});
+  fm.onBeforeCompile = sh => { sh.uniforms.uT = bassGrass.uT; sh.uniforms.uP = bassGrass.uP;
+    sh.vertexShader = 'uniform float uT,uP;varying float vH;\n' + sh.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+      vec2 q0=position.xy;
+      float dx=cos(q0.x*1.7+uT*.8)*1.7*sin(q0.y*2.1-uT*.6)*.05+cos(q0.x*3.3-q0.y*2.7+uT*1.3)*3.3*.025;
+      float dy=sin(q0.x*1.7+uT*.8)*cos(q0.y*2.1-uT*.6)*2.1*.05-cos(q0.x*3.3-q0.y*2.7+uT*1.3)*2.7*.025;
+      objectNormal=normalize(vec3(-dx,-dy,1.));`).replace('#include <begin_vertex>', `#include <begin_vertex>
+      vec2 q=position.xy;float d=length(q-vec2(0.,1.9));float w=sin(q.x*1.7+uT*.8)*sin(q.y*2.1-uT*.6)*.08+sin(q.x*3.3-q.y*2.7+uT*1.3)*.035;
+      float rip=sin(d*3.2-uT*7.)*exp(-d*.35)*uP*.12;float edge=smoothstep(1.,.75,length(q/vec2(4.5,3.)));transformed.z+=(w+rip+.06)*edge;vH=(w+rip)*edge;`);
+    sh.fragmentShader = 'varying float vH;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.rgb*=.85+vH*3.;'); };
+  const floor = new THREE.Mesh(fg, fm); floor.rotation.x = -Math.PI / 2; floor.position.set(0, .02, 1.6); room.add(floor); }
 room.position.y = HILL(ROOM.x, ROOM.z); add(room, ROOM.x, ROOM.z, {name: 'the bass room', lh: 6.6, act: 'feel the bass', open: openRoom, r: 5});
 
 // 5 · portals into ambient mixes and her studio objects
@@ -789,7 +805,7 @@ const guard = new THREE.Mesh(new THREE.TorusGeometry(.17, .012, 8, 40, Math.PI),
 recG.add(recBody);
 [0, 1, 2].forEach(i => { const a = i / 3 * Math.PI * 2 + .5, leg = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .82, 8), standMat); leg.position.set(Math.cos(a) * .17, .38, Math.sin(a) * .17); leg.rotation.set(Math.sin(a) * .42, 0, -Math.cos(a) * .42); recG.add(leg); });
 blob(0, 0, 1.1, 1.1, .6, recG);
-const recT = add(recG, 9.2, -15, {name: 'field recorder', lh: 2.3, act: 'open the recordings', open: openRec, r: 2.6, front: 1.7});
+const recT = add(recG, REC_AT.x, REC_AT.y, {name: 'field recorder', lh: 2.3, act: 'open the recordings', open: openRec, r: 2.6, front: 1.7});
 
 // 11 · a handmade glass dj booth: glass on raw stone, two decks and a mixer
 const mixTop = canvasTx(144, 224, (g, w, h) => { g.fillStyle = '#17151b'; g.fillRect(0, 0, w, h);
@@ -1216,9 +1232,6 @@ const fashion = new THREE.Group(); { const chromeM = chrome, black = new THREE.M
   const rug = new THREE.Mesh(new THREE.CircleGeometry(2.6, 48), new THREE.MeshStandardMaterial({color: '#141a16', roughness: 1})); rug.rotation.x = -Math.PI / 2; rug.position.y = .012; fashion.add(rug);
   const fLight = new THREE.PointLight('#c8ffd9', 2.6, 6, 1.6); fLight.position.set(0, 3, .6); fashion.add(fLight); blob(0, 0, 3.2, 2.4, .6, fashion); }
 fashion.position.y = HILL(25.5, -22); fashion.rotation.y = -.45; add(fashion, 25.5, -22, {name: 'her fashion corner', lh: 3.4, act: 'look at her pieces', open: openFashion, r: 3.6, front: 3.4});
-// stone chairs behind the lavender field, to sit and look over it
-const fchairs = new THREE.Group(); [[-3.4, .3, .35], [0, -.5, 0], [3.4, .3, -.35]].forEach(([x, z, ry], i) => { const c = stoneChair(20 + i); c.position.set(x, HILL(16 + x, -20 + z), z); c.rotation.y = ry; c.scale.setScalar(1.15); fchairs.add(c); });
-add(fchairs, 16, -20, {name: 'the stone chairs', lh: 2.4, act: 'sit and look over the field', open: openChairs, r: 4, front: 2.6});
 // a tropical grove with a spring where the bass room was, beside the tea
 // several geometries baked into one, so a whole plant draws at once
 const mergeGeos = list => { const out = new THREE.BufferGeometry(), names = ['position', 'normal', 'uv'], arr = {}, idx = []; let off = 0; names.forEach(n => arr[n] = []);
@@ -1463,11 +1476,11 @@ function openField(){ const m = (D.mixes || []).find(m => m.title === 'warming')
   show('<h2 id="ptitle">lavender field</h2><p>stand in the lavender and listen. the pad you hear is the field breathing.</p>' + (m ? '<p class="k">to walk with: ' + esc(m.title) + (m.by ? ' · ' + esc(m.by) : '') + '</p><div class="row"><a class="btn" href="' + esc(m.link) + '" target="_blank" rel="noopener">play it ↗</a></div>' : '')); }
 const OWN = {el: null, playing: false};
 // her track in the bass room: streamed from the site only when you come near, muffled with distance
-const TRK = {list: [{t: 'aria overdrive · drum mix', f: 'audio/aria-overdrive-drum-mix.mp3'}, {t: 'tebe nema', f: 'audio/tebe-nema.mp3'}, {t: 'soft techno', f: 'audio/soft-techno.mp3'}], i: 0, vol: (() => { try { const v = parseFloat(localStorage.getItem('hs_bass_vol')); return isNaN(v) ? .7 : v; } catch (e){ return .7; } })(), el: null, ok: null, on: false, hold: false, last: -9, avg: 0, data: new Uint8Array(32)};
+const TRK = {list: [{t: 'aria overdrive · drum mix', f: 'audio/aria-overdrive-drum-mix.mp3'}, {t: 'tebe nema', f: 'audio/tebe-nema.mp3'}, {t: 'soft techno demo', f: 'audio/soft-techno-demo.mp3', n: 1}, {t: 'critical design · slowed to 106 bpm', f: 'audio/critical-design-106.mp3', n: 1}, {t: 'why sad · 32 bpm', f: 'audio/why-sad-32.mp3', n: 1}], i: 0, vol: (() => { try { const v = parseFloat(localStorage.getItem('hs_bass_vol')); return isNaN(v) ? .7 : v; } catch (e){ return .7; } })(), el: null, ok: null, on: false, hold: false, last: -9, avg: 0, data: new Uint8Array(32)};
 function trkUnlock(){ if (TRK.el || !S.ctx) return; const C = S.ctx, el = TRK.el = new Audio(); el.loop = false; el.preload = 'none'; el.setAttribute('playsinline', '');
   el.src = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=='; el.play().then(() => el.pause()).catch(() => {});   // a silent touch, so phones let it play later
   el.addEventListener('error', () => { if (el.src.includes('/audio/')) TRK.ok = false; }); el.addEventListener('playing', () => { if (el.src.includes('/audio/')) TRK.ok = true; });
-  el.addEventListener('ended', () => { TRK.i = (TRK.i + 1) % TRK.list.length; });   // the three tracks play one after another
+  el.addEventListener('ended', () => { TRK.i = (TRK.i + 1) % TRK.list.length; });   // her tracks play one after another
   const src = C.createMediaElementSource(el); TRK.an = C.createAnalyser(); TRK.an.fftSize = 64; TRK.g = C.createGain(); TRK.g.gain.value = 0; TRK.lp = C.createBiquadFilter(); TRK.lp.type = 'lowpass'; TRK.lp.frequency.value = 18000;
   src.connect(TRK.an); TRK.an.connect(TRK.lp); TRK.lp.connect(TRK.g); TRK.g.connect(S.out); }
 function playOwn(file){ audio(); const C = S.ctx; if (!C) return;
@@ -1477,7 +1490,7 @@ function playOwn(file){ audio(); const C = S.ctx; if (!C) return;
 function stopOwn(){ if (OWN.el) OWN.el.pause(); OWN.playing = false; }
 function openRoom(){ const picks = ['live set', 'live / hybrid / mixes'], M = (D.mixes || []).filter(m => picks.includes(m.title));
   show('<h2 id="ptitle">the bass room</h2><p style="font:400 26px/1.2 var(--frak)">making something and loving your craft is a hot thing.</p><p>red light, ropes, and a sound system of stone, graphite and metal. a room for the body, for bass, for tantra.</p>'
-    + '<div class="mixes">' + TRK.list.map((T, k) => '<button class="mx" data-t="' + k + '" aria-pressed="' + (k === TRK.i && !TRK.hold) + '"><b>' + T.t + '</b><small>helleroid · her track</small></button>').join('') + M.map((m, i) => '<button class="mx" data-b="' + i + '"' + (m.cover ? ' style="--c:url(' + esc(m.cover) + ')"' : '') + '><b>' + esc(m.title) + '</b><small>' + esc(m.by || '') + '</small></button>').join('') + '</div>'
+    + '<div class="mixes">' + TRK.list.map((T, k) => '<button class="mx" data-t="' + k + '" aria-pressed="' + (k === TRK.i && !TRK.hold) + '"><b>' + T.t + '</b><small>' + (T.n ? 'new demo · exclusive listening from the studio' : 'helleroid · her track') + '</small></button>').join('') + M.map((m, i) => '<button class="mx" data-b="' + i + '"' + (m.cover ? ' style="--c:url(' + esc(m.cover) + ')"' : '') + '><b>' + esc(m.title) + '</b><small>' + esc(m.by || '') + '</small></button>').join('') + '</div>'
     + '<label class="vol">volume of the sound system<input type="range" id="bvol" min="0" max="1" step=".01" value="' + TRK.vol + '"></label>'
     + '<div class="row"><label class="btn" style="cursor:pointer">put your own track<input type="file" accept="audio/*" id="upT" hidden></label><button class="btn ghost" id="stopT">stop it</button></div><p class="k" id="ownN">' + (OWN.playing ? 'playing: ' + esc(OWN.name) : 'your file plays only here, on your device, through the sound system. nothing is uploaded.') + '</p>'
     + '<p class="k">her three tracks play here one after another, and you hear them far around the room, down to the dark portal.</p>');
@@ -1609,7 +1622,6 @@ function openReader(){ show('<h2 id="ptitle">her reading corner</h2><span class=
     const I = (window.HELLEROID_ABOUT && window.HELLEROID_ABOUT.inspiration) || [], ie = $('#insp'); if (ie) ie.innerHTML = I.length ? I.map(a => '<a class="btn ghost" style="display:block;margin:6px 0;text-align:left" href="' + (a.url || '#') + '" target="_blank" rel="noopener">' + a.title + ' <span class="k">· ' + [a.kind, a.by].filter(Boolean).join(' · ') + '</span></a>').join('') : 'books, studies, practices and services she finds inspiring will stand here.'; };
   if (window.HELLEROID_ABOUT) fill(); else { const sc = document.createElement('script'); sc.src = '../data/about.js'; sc.onload = fill; document.head.appendChild(sc); } }
 function openMirror(){ show('<h2 id="ptitle">the eyes</h2><span class="k">small round eyes floating over candles and crystals · irises of glassy chrome · they look around and drip light</span><div class="book"><div role="img" aria-label="small round eyes in different colours, floating, threads of light dripping from them" style="background:url(../assets/about/eye-orb.webp) center/cover;aspect-ratio:1;border-radius:50%"></div></div><div class="row"><a class="btn" href="../about/">her story</a><a class="btn ghost" href="../work/">work with her</a></div>'); }
-function openChairs(){ show('<h2 id="ptitle">the stone chairs</h2><span class="k">porous stone · fleece</span><p>sit and look over the lavender field. the field plays softly around you.</p>'); }
 function openGrove(){ show('<h2 id="ptitle">the grove</h2><span class="k">palms, big leaves, a spring</span><p>a green place beside the tea. sit by the water and listen.</p>'); }
 function crystal(i, soft){ audio(); const C = S.ctx; if (!C) return; const B = BOWLS[i], t = C.currentTime, g = C.createGain(), att = soft ? 2.6 : .03, peak = soft ? .07 : .11;
   if (!S.bwl){ S.bwl = C.createGain(); const dl = C.createDelay(1), fb = C.createGain(), lp = C.createBiquadFilter(); dl.delayTime.value = .29; fb.gain.value = .38; lp.type = 'lowpass'; lp.frequency.value = 2600; S.bwl.connect(S.out); S.bwl.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(S.out); }
@@ -1757,7 +1769,7 @@ function frame(now){
   for (let k = 0; k < SMK; k++){ smAge[k] += dt / 7; if (smAge[k] > 1) smAge[k] -= 1; const a = smAge[k], src = SMS[k % 2], w = k * 1.7;
     smP[k * 3] = src.x + Math.sin(a * 5 + w + time * .3) * .18 * a; smP[k * 3 + 1] = src.y + a * (k % 2 ? 1.3 : 2.8); smP[k * 3 + 2] = src.z + Math.cos(a * 4 + w) * .14 * a; }
   smG.attributes.position.needsUpdate = true; kettleG.position.y = .62 + Math.sin(time * .8) * .04; teaCush.forEach(c => { c.position.y = .36 + Math.sin(time * .6 + c.userData.k * 1.3) * .05; }); teaLight.intensity = 4.6 + Math.sin(time * 6.1) * .4;
-  spring.material.uniforms.uT.value = time; danceMat.uniforms.uT.value = time; danceMat.uniforms.uP.value = TRK.on ? Math.min(1, pulse * 1.4) : .15;
+  spring.material.uniforms.uT.value = time; bassGrass.uT.value = time; bassGrass.uP.value = TRK.on ? Math.min(1, pulse * 1.4) : .05; floaters.forEach(g => { g.position.y = g.userData.y + Math.sin(time * .5 + g.userData.k) * .08; }); flyMat.uniforms.uT.value = time;
   shapeMeshes.forEach(m => { const u = m.userData; u.kick = Math.max(0, u.kick - dt * 1.2); m.rotation.x += dt * (.3 + u.kick * 6); m.rotation.y += dt * (.4 + u.shape * .07); m.position.y = u.y + Math.sin(time * 1.3 + u.shape) * .12 + u.kick * .35; m.material.emissiveIntensity = .15 + u.kick * 1.2; });
   bowlMeshes.forEach(m => { const u = m.userData; if (u.ring > 0){ u.ring = Math.max(0, u.ring - dt / 9); m.material.emissiveIntensity = .06 + u.ring * .8; m.scale.set(1 + Math.sin(time * 40 + u.bowl) * .012 * u.ring, 1, 1 + Math.cos(time * 40 + u.bowl) * .012 * u.ring); } });
   forkMeshes.forEach(f => { const u = f.userData; if (u.ring > 0){ u.ring = Math.max(0, u.ring - dt / 16); u.tines.scale.x = 1 + Math.sin(time * 90) * .06 * u.ring; } });
@@ -1782,7 +1794,7 @@ function frame(now){
   // what is near
   let best = null, bd = 1e9; things.forEach(t => { const d = Math.hypot(spirit.position.x - t.x, spirit.position.z - t.z); if (d < t.r && d < bd){ best = t; bd = d; } });
   if (best !== near){ near = best; if (near && openT !== near){ $('#prompt').innerHTML = '<b>▸</b> ' + esc(near.act); $('#prompt').classList.add('on'); } else $('#prompt').classList.remove('on'); }
-  const z = near === null ? '' : near.open === openRoom ? 'room' : near.open === openField || near.open === openYoga || near.open === openChairs ? 'field' : near.open === openTea || near.open === openInner || near.open === openBowls || near.open === openGrove ? 'tea' : near.open === openShadow ? 'shadow' : '';
+  const z = near === null ? '' : near.open === openRoom ? 'room' : near.open === openField || near.open === openYoga ? 'field' : near.open === openTea || near.open === openInner || near.open === openBowls || near.open === openGrove ? 'tea' : near.open === openShadow ? 'shadow' : '';
   if (z !== zone){ zone = z; if (zone !== 'shadow') deep = false; ramp(S.shd, zone === 'shadow' ? (deep ? .5 : .28) : 0, 2.5); ramp(S.tea, zone === 'tea' ? .38 : 0, 2.5); if (zone === 'tea') S.nextBowl = time + 3; if (zone !== 'room') TRK.hold = false; ramp(S.sub, zone === 'room' ? .18 : 0, 1.5); ramp(S.pad, zone === 'field' ? .45 : 0, 2); if (S.padF) S.padF.frequency.setTargetAtTime(zone === 'field' ? 1500 : zone === 'room' ? 260 : 700, S.ctx.currentTime, .6); }
   // the bass leaks out of the room, muffled with distance, and the dark portal answers with a hum
   if (S.ctx && G.lp && time - HUM.t > .2){ HUM.t = time; const sp = spirit.position, sst = (e0, e1, x) => { const k = THREE.MathUtils.clamp((x - e0) / (e1 - e0), 0, 1); return k * k * (3 - 2 * k); };
