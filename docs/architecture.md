@@ -22,6 +22,7 @@
 ## the data files
 
 - `data/portals.js`: every portal and room on the front page, with its texts in english and ukrainian, its frequency tags (they become the filter buttons), its soundcloud link, and where it lives (`shape` on the front page, `draw` inside its room). the README explains how to add a release.
+  since 4 dec 2026 the front page has five doors (`kind: "door"`): listen, work with me, enter, see, read. a door lists what is behind it in `rooms`; every other entry names its door with `in` and opens from that door's room (the back arrow returns to the door). `images` shows a list of pictures as pages (the raum 33 presentation in "design"). the frequency filter hides while no release sits on the stage.
 - `data/about.js`: everything on the about page: name, roles, statement, fields, the entries of her path (with pictures), photos, releases with covers, mixes with covers, moving image, mentions, services, contact, love is viral. the world also reads her releases and mixes from here.
 - `data/settings.js`: written by the control panel (positions, fluid, colours, motion, sound).
 - `lang.js`: the switch between english and ukrainian.
@@ -35,6 +36,7 @@
 - `assets/mental-filter/`: the mental_filter room.
 - `assets/about/`: the about page: portfolio photos (`live/`), photos (`photos/`), drawing layers (`love/`), mix covers (`mixes/`), the pink background, the totem, the figure.
 - `lab/sounds/`: her samples for the lab and the decks: `tebe-nema/`, `bass-intro/`, `kicks/`.
+- `work/`: the work with me page, a warm dark diagram: her photo under the ivy tower (`work/her.webp`), seven modules (worlds, sound, music, vision, artifacts, ritual, education), each with an ask button to her email. the home menu's sun link and key 6 on the world's phone lead here.
 - `world/img/`: the phone picture (`lcd-bass.png`, her with the bass in manga pixels), her ceramic glazes, and `tx/`: small copies of her pictures sized for the 3d world (the panels still open the full pictures).
 - `world/audio/`: her three tracks for the bass room (aria overdrive drum mix, tebe nema, soft techno), mp3 at 128 kbps. they stream only when you walk near the bass room.
 - `world/lib/`: three.js (release r188dev) and its post-processing add-ons, copied into the site so it never depends on another server. the world loads one trimmed file, `three.lite.js`: only the parts it uses, bundled and minified with esbuild (about 160 kb over the network). to rebuild it after the world starts using a new three.js class, list every `THREE.Something` the world uses plus the five post-processing passes in an entry file that re-exports them from `three.module.js` and the add-ons, then run `esbuild entry.js --bundle --minify --format=esm --outfile=world/lib/three.lite.js`.

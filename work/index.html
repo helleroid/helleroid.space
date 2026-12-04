@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>work with me · helleroid</title>
+<meta name="description" content="helleroid: immersive worlds and creative technology, sound design, music, visual and creative direction, art and sessions. berlin and remote.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%23050507%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%276%27 fill=%27%2396c4ff%27/%3E%3C/svg%3E">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Space+Mono:wght@400;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Space+Mono:wght@400;700&display=swap"></noscript>
+<style>
+/* work with me · a dark diagram: her signal on the left, the modules wired on the right */
+:root{--ink:#f6e8da;--dim:#b49a8a;--blue:#f0a24a;--red:#d8452b;--rose:#eaa39c;--line:#f1dccb;--bg:#120907;--serif:'Cormorant Garamond',Georgia,serif;--grot:'Archivo Black',Impact,'Arial Black',sans-serif;--mono:'Space Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+html{background:radial-gradient(70vw 60vh at 12% 18%,rgba(216,69,43,.22),transparent 70%),radial-gradient(60vw 70vh at 90% 70%,rgba(240,162,74,.14),transparent 70%),var(--bg);background-attachment:fixed;min-height:100%}
+body{background:transparent}
+body{font:14px/1.45 var(--mono);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:-50%;pointer-events:none;z-index:9;opacity:.13;mix-blend-mode:screen;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.2s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-4%)}60%{transform:translate(-2%,3%)}80%{transform:translate(4%,1%)}100%{transform:translate(0,0)}}
+@media (prefers-reduced-motion:reduce){body::before{animation:none}}
+a{color:inherit}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 22px;font-size:12px;letter-spacing:.06em;color:var(--dim)}
+.top a{text-decoration:none}.top a:hover{color:var(--ink)}
+.dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}.dots i+i{background:var(--blue);box-shadow:0 0 10px var(--blue)}
+h1{font:400 clamp(46px,9.5vw,128px)/.86 var(--grot);letter-spacing:-.02em;margin:6px 22px 10px;text-transform:lowercase;filter:url(#rough);text-shadow:0 0 22px rgba(240,162,74,.35)}
+.sub{margin:0 22px 22px;max-width:640px;color:var(--dim);font-size:13px}
+.sub b{color:var(--ink);font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(260px,.85fr) 1.15fr;gap:24px;padding:0 22px 40px;align-items:start}
+.her{position:sticky;top:12px}
+.her img{display:block;width:100%;height:auto;border:1.5px solid var(--line);filter:saturate(1.05)}
+.her::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 60%,rgba(18,9,7,.55));mix-blend-mode:multiply}
+.her .tag{position:absolute;font-size:11px;color:var(--ink);display:flex;align-items:center;gap:6px}
+.her .tag::before{content:'';width:46px;height:0;border-top:1.5px solid var(--line)}
+.her .tag i{display:inline-block;width:9px;height:9px;border:1.5px solid var(--line)}
+.her .tag{text-shadow:0 1px 6px rgba(0,0,0,.8)}.her .t1{top:44%;left:58%}.her .t2{top:72%;left:44%}.her .t3{bottom:3%;left:3%;font-size:12px;z-index:1}
+.her .t3::before{display:none}
+.mods{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:26px 22px}
+.mods::before{content:'';position:absolute;left:-12px;top:20px;bottom:20px;border-left:1.5px solid rgba(232,236,255,.5)}
+.mod{position:relative;border:1.5px solid var(--line);background:rgba(26,13,10,.74);display:flex;flex-direction:column;min-height:240px}
+.mod::before{content:'';position:absolute;left:-13px;top:22px;width:12px;border-top:1.5px solid rgba(232,236,255,.5)}
+.mod::after{content:'';position:absolute;left:-17px;top:18px;width:7px;height:7px;border:1.5px solid var(--line);background:var(--bg)}
+.mod header{display:flex;justify-content:space-between;border-bottom:1.5px solid var(--line);padding:4px 8px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+.mod header span:last-child{color:var(--blue)}
+.mod .in{padding:12px 12px 10px;display:flex;flex-direction:column;gap:8px;flex:1}
+.mod h2{margin:0;font:400 clamp(26px,3vw,36px)/.92 var(--grot);text-transform:lowercase;filter:url(#rough)}
+.mod p{margin:0;color:#ecd9c8;font:400 19px/1.25 var(--serif)}
+.inc{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.inc li{list-style:none;border:1px solid rgba(232,236,255,.55);padding:1px 6px;font-size:11px}
+.inc{padding:0;margin-bottom:0}
+.meter{display:flex;align-items:flex-end;gap:2px;height:22px;margin-top:auto}
+.meter i{flex:1;background:var(--blue);opacity:.75;animation:m 1.6s ease-in-out infinite alternate}
+@keyframes m{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+.meter i{transform-origin:bottom}
+.mod footer{display:flex;justify-content:space-between;align-items:center;border-top:1.5px solid var(--line);padding:6px 8px;font-size:11px}
+.mod footer a{text-decoration:none;font-weight:700;background:var(--ink);color:var(--bg);padding:3px 9px}
+.mod:nth-child(odd) header span:last-child{color:var(--rose)}
+.mod.wide{grid-column:1/-1;min-height:0}
+.mod footer a:hover,.mod footer a:focus-visible{background:var(--blue);outline:none}
+.send{margin:6px 22px 60px;border:1.5px solid var(--line);padding:18px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
+.send h3{margin:0;font:400 clamp(28px,4.4vw,54px)/.9 var(--grot);text-transform:lowercase;filter:url(#rough)}
+.send p{margin:6px 0 0;color:var(--dim);font:400 19px/1.3 var(--serif)}
+.send .go{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.btn{display:block;text-align:center;text-decoration:none;border:1.5px solid var(--line);padding:10px 16px;font-weight:700;letter-spacing:.04em}
+.btn.solid{background:var(--ink);color:var(--bg)}
+.btn:hover,.btn:focus-visible{background:var(--blue);color:var(--bg);outline:none}
+.btn.solid{background:var(--ink)}
+@media (max-width:820px){
+  .grid{grid-template-columns:1fr;gap:10px}
+  .her{position:relative;top:0;max-width:440px;margin:0 auto}
+  .mods{grid-template-columns:1fr;margin-left:14px}
+  .mod{min-height:0}
+  .send{grid-template-columns:1fr;margin-bottom:40px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></svg>
+<div class="top"><a href="../">← helleroid space</a><span class="dots" aria-hidden="true"><i></i><i></i></span><a href="../world/">walk the world ↗</a></div>
+<h1>work with me</h1>
+<p class="sub"><b>helleroid</b> · academically trained artist · ~20 years in music · sound designer · worlds built with ai · berlin and remote</p>
+<div class="grid">
+  <figure class="her" aria-label="helleroid">
+    <img src="her.webp" width="900" height="1200" alt="helleroid in a black beret and a leopard scarf, under a red brick tower covered in red ivy">
+    <span class="tag t1"><i></i>signal 0.357</span>
+    <span class="tag t2"><i></i>heart 0.005</span>
+    <span class="tag t3">status · open for commissions</span>
+  </figure>
+  <div class="mods" id="mods"></div>
+</div>
+<section class="send" aria-labelledby="sendh">
+  <div><h3 id="sendh">send a signal</h3><p>tell what you are making, when, and where. prices on request.</p></div>
+  <div class="go"><a class="btn solid" href="mailto:helleroid@gmail.com?subject=work%20with%20helleroid">write to helleroid@gmail.com</a><a class="btn" href="../world/">walk through the world</a></div>
+</section>
+<script>
+// the modules: what she offers, wired together like a machine
+const MODS = [
+  {n: '01', id: 'worlds', h: 'worlds', p: 'immersive worlds and creative technology: walkable web worlds, installations and interactive spaces with sound, built with ai, directed by helleroid.', inc: ['concept', 'sound', 'build', 'launch']},
+  {n: '02', id: 'sound', h: 'sound', p: 'sound design for film, games, apps, installations and brands.', inc: ['sound identity', 'fx', 'ambiences', 'mix']},
+  {n: '03', id: 'music', h: 'music', p: 'production, vocals, scores and live sets.', inc: ['tracks', 'scores', 'live', 'remix']},
+  {n: '04', id: 'vision', h: 'vision', p: 'visual and creative direction for artists, releases, fashion and brands.', inc: ['concept', 'art direction', 'visuals', 'shows']},
+  {n: '05', id: 'artifacts', h: 'artifacts', p: 'paintings, drawings, ceramics and commissions.', inc: ['originals', 'commissions']},
+  {n: '06', id: 'ritual', h: 'ritual', p: 'jams, rituals, tea and listening sessions, workshops.', inc: ['groups', '1:1', 'online', 'berlin']},
+  {n: '07', id: 'education', h: 'education', p: 'classes, talks, mentoring and consulting on sound, creative technology and working with ai as an artist.', inc: ['classes', 'talks', 'mentoring', 'consulting'], wide: true}
+];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+document.getElementById('mods').innerHTML = MODS.map((m, i) => '<article class="mod' + (m.wide ? ' wide' : '') + '" id="' + m.id + '"><header><span>module ' + m.n + '</span><span>' + (0.1 + i * 0.137).toFixed(3) + '</span></header>'
+  + '<div class="in"><h2>' + esc(m.h) + '</h2><p>' + esc(m.p) + '</p><ul class="inc">' + m.inc.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>'
+  + '<div class="meter" aria-hidden="true">' + Array.from({length: 18}, (_, k) => '<i style="animation-delay:' + (-(k * 137 + i * 91) % 1600) + 'ms"></i>').join('') + '</div></div>'
+  + '<footer><span>price · on request</span><a href="mailto:helleroid@gmail.com?subject=' + encodeURIComponent('work with helleroid · ' + m.h) + '">ask →</a></footer></article>').join('');
+
+</script>
+</body>
+</html>
