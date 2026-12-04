@@ -18,7 +18,8 @@ window.HELLEROID_UPDATES = {
     "the tea ritual space, laid out after her own drawing",
     "her gallery: works floating in liquid chrome frames, and a design obelisk",
     "the bass room: three new demos, exclusive listening from the studio",
-    "a garden of cosmic palms, a creature in the pool, eyes all around"
+    "a garden of cosmic palms, a creature in the pool, eyes all around",
+    "the harbour: a first space outside the world, behind the far portal (beta)"
   ],
   coming: [
     "developing artifacts and educational material",
@@ -28,6 +29,7 @@ window.HELLEROID_UPDATES = {
   notify: "if you would like to receive notifications, leave your email or your instagram, and i will let you know.",
   today: { date: "4 dec 2026", plan: [] },
   log: [
+    { date: "4 dec 2026", text: "the harbour (beta) behind the far portal; the stop button in the bass room works; quieter background noise" },
     { date: "4 dec 2026", text: "the gallery without walls, the design obelisk, the cosmic palm garden, the violet gong" },
     { date: "4 dec 2026", text: "the bass room floats, three new studio demos, lighter sound on phones" },
     { date: "4 dec 2026", text: "the creature in the pool, the eyes around the ghost stone, the digital eyes behind the far portal" },

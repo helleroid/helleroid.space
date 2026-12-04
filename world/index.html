@@ -1252,7 +1252,7 @@ const prints = new THREE.Group(), obel = new THREE.Group(); { const H = 3.5, r0 
   obel.position.y = .35; obel.userData = {y: .35}; prints.add(obel);
   const base = new THREE.Mesh(lump(new THREE.CylinderGeometry(1.1, 1.25, .16, 9), 333, .03), rockMat); base.position.y = .08; prints.add(base);
   blob(0, 0, 2.2, 2.2, .55, prints); }
-prints.position.y = HILL(18.5, -26); add(prints, 18.5, -26, {name: 'her design folder', lh: 4.5, act: 'open her design folder', open: openPrints, r: 2.6, front: 2.4});
+prints.position.y = HILL(18.5, -26); add(prints, 18.5, -26, {name: 'her design folder', lh: 5.4, act: 'open her design folder', open: openPrints, r: 2.6, front: 2.4});
 // her fashion corner, past a chrome ring: the knitted balaclava on a stand, a rail of garments, her collage and two digital pieces
 const fashion = new THREE.Group(); { const chromeM = chrome, black = new THREE.MeshStandardMaterial({color: '#111014', roughness: .45, metalness: .3});
   const ring = new THREE.Mesh(new THREE.TorusGeometry(1.55, .07, 14, 72), chromeM); ring.position.set(0, 1.62, 2.1); fashion.add(ring);
@@ -1424,8 +1424,8 @@ let hinted = true; const hideHint = () => { if (hinted){ hinted = false; $('#hin
 
 /* ---------- sound: a low pad, static on the radio, a sub pulse in the bass room ---------- */
 const S = {on: true, ctx: null, amb: -1};
-const WHISPER = 'audio/whisper.mp3';
-function whisper(){ const C = S.ctx; if (!C || S.wh) return; S.wh = 1;
+const WHISPER = '';   // her whispered intro: put 'audio/whisper.mp3' here once the recording is in world/audio
+function whisper(){ const C = S.ctx; if (!C || S.wh || !WHISPER) return; S.wh = 1;
   fetch(WHISPER).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => C.decodeAudioData(b)).then(buf => {
     const src = C.createBufferSource(), hp = C.createBiquadFilter(), lp = C.createBiquadFilter(), mid = C.createBiquadFilter(), sh = C.createWaveShaper(), g = C.createGain(), cv = new Float32Array(1024);
     for (let i = 0; i < 1024; i++){ const x = i / 511.5 - 1; cv[i] = Math.tanh(x * 2.2) / Math.tanh(2.2); } sh.curve = cv;
@@ -1445,12 +1445,12 @@ function audio(){ if (S.ctx) return; const C = S.ctx = new (window.AudioContext 
   [392, 523.3, 659.3].forEach(f => { const o = C.createOscillator(); o.frequency.value = f; o.connect(S.tone); o.start(); });
   // the sub pulse of the bass room
   S.nb = nb; grooveInit(); setInterval(groove, 250); trkUnlock();
-  { S.shd = C.createGain(); S.shd.gain.value = 0; S.shd.connect(S.out); const n2 = C.createBufferSource(), f2 = C.createBiquadFilter(); n2.buffer = nb; n2.loop = true; f2.type = 'lowpass'; f2.frequency.value = 160; const g2 = C.createGain(); g2.gain.value = .5; n2.connect(f2); f2.connect(g2); g2.connect(S.shd); n2.start();
+  { S.shd = C.createGain(); S.shd.gain.value = 0; S.shd.connect(S.out); const n2 = C.createBufferSource(), f2 = C.createBiquadFilter(); n2.buffer = nb; n2.loop = true; f2.type = 'lowpass'; f2.frequency.value = 160; const g2 = C.createGain(); g2.gain.value = .12; n2.connect(f2); f2.connect(g2); g2.connect(S.shd); n2.start();
     [110, 116.54, 164.8].forEach((f, i) => { const o = C.createOscillator(), g = C.createGain(); o.type = i === 2 ? 'sine' : 'triangle'; o.frequency.value = f; g.gain.value = i === 2 ? .02 : .05; o.connect(g); g.connect(S.shd); o.start(); }); }
   { const bl = C.sampleRate * 6, bb = C.createBuffer(1, bl, C.sampleRate), bd = bb.getChannelData(0); let lo = 0, pk = 0;
     for (let i = 0; i < bl; i++){ lo = (lo + .02 * (Math.random() * 2 - 1)) / 1.02; bd[i] = lo; } const dl = bd[bl - 1] - bd[0]; for (let i = 0; i < bl; i++){ bd[i] -= dl * i / (bl - 1); pk = Math.max(pk, Math.abs(bd[i])); } for (let i = 0; i < bl; i++) bd[i] *= .5 / pk;
     const bs = C.createBufferSource(), bf = C.createBiquadFilter(); bs.buffer = bb; bs.loop = true; bf.type = 'lowpass'; bf.frequency.value = 480;
-    S.tea = C.createGain(); S.tea.gain.value = 0; bs.connect(bf); bf.connect(S.tea); S.tea.connect(S.out); bs.start();
+    S.tea = C.createGain(); S.tea.gain.value = 0; const bsG = C.createGain(); bsG.gain.value = .16; bs.connect(bf); bf.connect(bsG); bsG.connect(S.tea);   // the rumble under the tea: about -30 db S.tea.connect(S.out); bs.start();
     const bed = C.createGain(), bedF = C.createBiquadFilter(); bed.gain.value = .05; bedF.type = 'lowpass'; bedF.frequency.value = 900; bedF.Q.value = .3; bed.connect(bedF); bedF.connect(S.tea);
     [73.42, 110, 146.83, 220].forEach((f, i) => { const o = C.createOscillator(), g = C.createGain(), l = C.createOscillator(), lg = C.createGain(); o.frequency.value = f; o.detune.value = (i - 1.5) * 4; g.gain.value = i === 3 ? .35 : .9;
       l.frequency.value = .05 + i * .013; lg.gain.value = .4; l.connect(lg); lg.connect(g.gain); o.connect(g); g.connect(bed); o.start(); l.start(); }); }
@@ -1537,7 +1537,7 @@ function openRadio(){
   const tune = () => { const v = +$('#dial').value / 1000; radioState.dial = $('#dial').value; needle.position.x = .045 + v * .51;
     const pos = v * (n - 1 + .999), i = Math.round(pos), near = 1 - Math.min(1, Math.abs(pos - i) * 3.2); radioState.idx = near > .5 ? i : -1;
     const m = M[i], sc = radioState.idx >= 0 && isSC(m.link);
-    ramp(S.st, (1 - near) * .09 * (radioState.wet ? .6 : 1), .2); ramp(S.tone, sc ? 0 : near * .03, .2); if (S.stF) S.stF.frequency.setTargetAtTime(radioState.wet ? 380 : 1800, S.ctx.currentTime, .1);
+    ramp(S.st, (1 - near) * .032 * (radioState.wet ? .6 : 1), .2); ramp(S.tone, sc ? 0 : near * .02, .2);   // static between shows: about -30 db if (S.stF) S.stF.frequency.setTargetAtTime(radioState.wet ? 380 : 1800, S.ctx.currentTime, .1);
     clearTimeout(radioState.tm);
     if (radioState.idx >= 0){ $('#stn').textContent = m.title; $('#stby').textContent = m.by || '';
       if (sc){ $('#stgo').style.display = 'none'; $('#stin').textContent = 'it plays in the player at the top. if it stays quiet, tap ▶ there once. it keeps playing while you walk.'; radioState.tm = setTimeout(() => radioPlay(m), 450); }
@@ -1881,7 +1881,7 @@ function frame(now){
     dropGeo.attributes.position.needsUpdate = true; drops.material.opacity = Math.max(0, .95 - SPL.t * .7); water.material.uniforms.uS.value = SPL.t; if (SPL.t > 4) SPL.t = -1; }
   radioT.x = radio.position.x; radioT.z = radio.position.z; if (radioT.l){ radioT.l.position.x = radio.position.x; radioT.l.position.z = radio.position.z; }
   // the radio is the sound of the world: a soft hiss from wherever it stands, louder as you come close
-  if (S.ctx && openT !== radioT){ const dR = Math.hypot(spirit.position.x - radio.position.x, spirit.position.z - radio.position.z), amb = Math.pow(Math.max(0, 1 - dR / 16), 2) * .035 * (radioState.wet ? .6 : 1);
+  if (S.ctx && openT !== radioT){ const dR = Math.hypot(spirit.position.x - radio.position.x, spirit.position.z - radio.position.z), amb = Math.pow(Math.max(0, 1 - dR / 16), 2) * .012 * (radioState.wet ? .6 : 1);   // about -38 db at the radio, fading out
     if (Math.abs(amb - S.amb) > .001){ S.amb = amb; ramp(S.st, amb, .6); S.stF.frequency.setTargetAtTime(radioState.wet ? 380 : 1800, S.ctx.currentTime, .3); } }
   if (RP.w && RP.ready && time - RP.t > .25){ RP.t = time; const dR = Math.hypot(spirit.position.x - radio.position.x, spirit.position.z - radio.position.z), v = Math.round(Math.max(10, 100 * (1 - dR / 34)) * (radioState.wet ? .35 : 1));
     if (Math.abs(v - RP.vol) > 2){ RP.vol = v; try { RP.w.setVolume(v); } catch (e){} }
