@@ -92,6 +92,9 @@ and write `function openThing(){ show('<h2 id="ptitle">…</h2>…'); }`. the na
 
 **test hooks.** `?hq` skips the how-to card and the slow-phone check; `window.__go(x, z)` places the orb; `window.__dj()` reports the decks' loops.
 
+## in-app browsers (instagram, telegram, facebook, tiktok)
+`inapp.js`, loaded on every page, notices when the site opens inside an app's own browser. it shows a note in the opening (in the world: on the entry screen; elsewhere: a bar at the top) asking to open the page in the phone's browser, with "open in chrome" on android, the ••• instruction on iphone (instagram blocks the old safari tricks there) and "copy link". it sets `window.HS_INAPP`; the world then runs lite (no glow pass, pixel ratio 1, two real lights, a shorter view distance) and the front page's liquid runs at 70%. `?inapp` on any address shows the note for testing, `?lite` runs the world lite. if a phone takes the graphics memory back, the world shows a note with "open it again".
+
 ## editing without code
 
 - open `helleroid.space/?edit` (portal page) or `helleroid.space/about/?edit` (about page) on any device.
