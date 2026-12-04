@@ -184,6 +184,28 @@ window.HELLEROID = {
         text: ["артисти, лейбли, платформи й дослідники можуть увійти сюди: спільні релізи, гостьові портали, сесії слухання, спільні дослідження.",
                "напиши helleroid або подивись, що вона пропонує."],
         links: [{ label: "працювати з helleroid" }, { label: "helleroid на bandcamp" }] }
+    },
+    {
+      id: "work", kind: "direction", shape: "", icon: "sun",
+      title: "work with me", line: "commissions, collaborations and sessions",
+      text: [
+        "immersive worlds and creative technology: walkable web worlds, installations and interactive spaces with sound, built with ai under her direction. the world on this site is one of them.",
+        "sound design for film, games, apps, installations and brands.",
+        "music: production, vocals, scores and live sets.",
+        "visual and creative direction for artists, releases and brands.",
+        "art: drawings, ceramics and commissions.",
+        "sessions: creative consultations, jams, rituals and workshops.",
+        "prices on request. write with a few words about your project."
+      ],
+      links: [{ label: "write to helleroid@gmail.com", url: "mailto:helleroid@gmail.com?subject=work%20with%20helleroid" }, { label: "walk through the world", url: "world/" }],
+      uk: { title: "працювати зі мною", line: "замовлення, колаборації та сесії",
+        text: ["іммерсивні світи й креативні технології: вебсвіти, якими можна ходити, інсталяції та інтерактивні простори зі звуком, створені з ai під її режисурою. світ на цьому сайті — один із них.",
+               "саунд-дизайн для кіно, ігор, застосунків, інсталяцій і брендів.",
+               "музика: продакшн, вокал, саундтреки та лайв-сети.",
+               "візуальна й креативна режисура для артистів, релізів і брендів.",
+               "мистецтво: малюнки, кераміка, замовлення.",
+               "сесії: творчі консультації, джеми, ритуали та воркшопи.",
+               "ціна за запитом. напишіть кілька слів про свій проєкт."] }
     }
   ]
 };
