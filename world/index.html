@@ -621,9 +621,11 @@ const logTx = canvasTx(512, 640, () => {}), drawLog = () => { const c = logTx.im
 drawLog(); if (document.fonts) document.fonts.ready.then(drawLog);
 const logG = new THREE.Group(); { const glass = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.88, .03), new THREE.MeshPhysicalMaterial({color: '#cfc6ff', roughness: .08, metalness: 0, transparent: true, opacity: .16, clearcoat: 1}));
   glass.position.y = 1.55; const text = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 1.78), new THREE.MeshBasicMaterial({map: logTx, transparent: true, toneMapped: false, opacity: .92})); text.position.set(0, 1.55, .02);
-  [-1, 1].forEach(sd => { const leg = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .62, 8), chrome); leg.position.set(sd * .6, .31, 0); logG.add(leg); });
-  logG.add(glass, text); blob(0, 0, 1.6, 1, .45, logG); }
-logG.rotation.y = -.5; add(logG, 3.9, -2.1, {name: 'the construction log', lh: 2.7, act: 'read what she is building', open: openUpdates, r: 2.2, front: 1.9});
+  const AURA = canvasTx(256, 320, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w * .62); gr.addColorStop(0, 'rgba(190,170,255,.55)'); gr.addColorStop(.55, 'rgba(140,120,255,.18)'); gr.addColorStop(1, 'rgba(120,100,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  const aura = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.8), new THREE.MeshBasicMaterial({map: AURA, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false})); aura.position.set(0, 1.55, -.05);
+  const rim = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.52, 1.9, .035)), new THREE.LineBasicMaterial({color: '#d9ccff', transparent: true, opacity: .55, toneMapped: false})); rim.position.y = 1.55;
+  logG.userData.text = text; logG.add(aura, glass, text, rim); blob(0, 0, 1.4, .8, .3, logG); }
+logG.rotation.y = -.5; const logBase = logG.position.y; add(logG, 3.9, -2.1, {name: 'the construction log', lh: 2.7, act: 'read what she is building', open: openUpdates, r: 2.2, front: 1.9});
 let rang = false;
 
 // 8 · her studio corner: gothic books, an open sketchbook, candles, an altar, magazines on the floor
@@ -1047,8 +1049,8 @@ const teaCush = []; { const VEL = ['#5a1f2c', '#3e4a2c', '#b9787a', '#3a2650', '
     cu.scale.set(1.05 + hash('cw' + i) * .25, .36, .92 + hash('cd' + i) * .2); cu.rotation.y = hash('cr' + i) * 6; cu.position.set(TEA.x + x, .36, TEA.z + z); cu.userData.k = i; scene.add(cu); teaCush.push(cu); blob(TEA.x + x, TEA.z + z, .8, .8, .3); }); }
 // crystal singing bowls where the pond was: frosted quartz, five notes of d around the tea
 const BOWLS = [{n: 'd', hz: 293.66, r: .36}, {n: 'e', hz: 329.63, r: .32}, {n: 'f♯', hz: 369.99, r: .29}, {n: 'a', hz: 440, r: .26}, {n: 'b', hz: 493.88, r: .23}];
-const bowlsG = new THREE.Group(), bowlMeshes = [];
-BOWLS.forEach((B, i) => { const r = B.r, a = -1.05 + i * .525, x = Math.sin(a) * 1.9, z = -Math.cos(a) * .8 + .5;
+const bowlsG = new THREE.Group(), bowlMeshes = [], BR = 3.9, BA = 50 * Math.PI / 180, BOWL_A = new THREE.Vector3(TEA.x + Math.sin(BA) * BR, 0, TEA.z + Math.cos(BA) * BR);   // the bowls follow the circle of the tea, front right
+BOWLS.forEach((B, i) => { const r = B.r, ph = (16 + i * 17) * Math.PI / 180, x = TEA.x + Math.sin(ph) * BR - BOWL_A.x, z = TEA.z + Math.cos(ph) * BR - BOWL_A.z;
   const prof = [[0, 0], [.72, 0], [.93, .1], [1, .42], [1, .86], [.97, .88], [.955, .44], [.89, .15], [.68, .05], [0, .05]].map(([u, v]) => new THREE.Vector2(u * r, v * r));
   const mat = new THREE.MeshPhysicalMaterial({color: '#eee8f8', roughness: .5, transparent: true, opacity: .86, clearcoat: .7, clearcoatRoughness: .2, emissive: '#c9b4ff', emissiveIntensity: .06, side: THREE.DoubleSide});
   const m = new THREE.Mesh(new THREE.LatheGeometry(prof, 56), mat); m.userData = {bowl: i, ring: 0};
@@ -1056,10 +1058,10 @@ BOWLS.forEach((B, i) => { const r = B.r, a = -1.05 + i * .525, x = Math.sin(a) *
   const pad = new THREE.Mesh(new THREE.TorusGeometry(r * .7, .025, 8, 32), new THREE.MeshStandardMaterial({color: '#2a1d33', roughness: .9})); pad.rotation.x = Math.PI / 2; pad.position.set(x, .225, z); bowlsG.add(pad);
   m.position.set(x, .22, z); bowlsG.add(m); bowlMeshes.push(m); });
 { const stick = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .5, 10), woodDark), head = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .12, 14), new THREE.MeshStandardMaterial({color: '#9a909f', roughness: 1}));
-  head.position.y = .25; stick.add(head); stick.position.set(.15, .26, .25); stick.rotation.set(Math.PI / 2 - .2, 0, .9); bowlsG.add(stick); }
+  head.position.y = .25; stick.add(head); stick.position.set(.55, .26, .7); stick.rotation.set(Math.PI / 2 - .2, 0, .9); bowlsG.add(stick); }
 const bowlLight = new THREE.PointLight('#d8c8ff', 1.5, 5, 1.8); bowlLight.position.set(0, 1.4, .6); bowlsG.add(bowlLight);
-blob(0, 0, 3.6, 1.6, .55, bowlsG);
-const bowlsT = add(bowlsG, TEA.x + 3.8, TEA.z + 3, {name: 'crystal bowls', act: 'play the crystal bowls', open: openBowls, front: 2.1, r: 2.4});
+blob(0, 0, 3.2, 2.4, .5, bowlsG);
+const bowlsT = add(bowlsG, BOWL_A.x, BOWL_A.z, {name: 'crystal bowls', act: 'play the crystal bowls', open: openBowls, front: 2.1, r: 2.4});
 // plants by her live table: a tall palm in a navy glazed pot, a broad-leaf plant in a lavender one
 const FROND = canvasTx(64, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = '#5a7a3c'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(w / 2, h); g.lineTo(w / 2, 2); g.stroke();
   for (let y = 6; y < h - 8; y += 7){ const L = (w / 2 - 2) * Math.sin(Math.PI * (1 - y / h) * .92 + .12); [-1, 1].forEach(sd => { g.fillStyle = hash('fr' + y + sd) > .5 ? '#3f7a34' : '#2f6429'; g.beginPath(); g.moveTo(w / 2, y + 5); g.quadraticCurveTo(w / 2 + sd * L * .55, y - 1, w / 2 + sd * L, y - 11); g.quadraticCurveTo(w / 2 + sd * L * .45, y + 3, w / 2, y + 8); g.fill(); }); } });
@@ -1722,7 +1724,7 @@ function frame(now){
   bowlMeshes.forEach(m => { const u = m.userData; if (u.ring > 0){ u.ring = Math.max(0, u.ring - dt / 9); m.material.emissiveIntensity = .06 + u.ring * .8; m.scale.set(1 + Math.sin(time * 40 + u.bowl) * .012 * u.ring, 1, 1 + Math.cos(time * 40 + u.bowl) * .012 * u.ring); } });
   forkMeshes.forEach(f => { const u = f.userData; if (u.ring > 0){ u.ring = Math.max(0, u.ring - dt / 16); u.tines.scale.x = 1 + Math.sin(time * 90) * .06 * u.ring; } });
   layers.forEach((l, i) => { l.position.y = l.userData.y + Math.sin(time * .35 + i * 1.3) * .12; l.material.opacity = .34 + Math.sin(time * .5 + i) * .08; });
-  flames.forEach((f, i) => { f.scale.y = 1.6 + Math.sin(time * 9 + i * 2) * .25; }); if (gongDisc && gongDisc.userData.ring > 0){ const u = gongDisc.userData; u.ring = Math.max(0, u.ring - dt / 12); gongDisc.rotation.x = Math.sin(time * 3.1) * .05 * u.ring; gongDisc.rotation.z = Math.sin(time * 2.3) * .02 * u.ring; } if (ghostM) ghostM.emissiveIntensity = .58 + Math.sin(time * .4) * .14; candleLight.intensity = 4.5 + Math.sin(time * 7) * .6;
+  flames.forEach((f, i) => { f.scale.y = 1.6 + Math.sin(time * 9 + i * 2) * .25; }); logG.position.y = .35 + Math.sin(time * .7) * .09; logG.rotation.y = -.5 + Math.sin(time * .31) * .06; logG.userData.text.material.opacity = .86 + Math.sin(time * 3.1) * .04 + Math.sin(time * 17) * .02; if (gongDisc && gongDisc.userData.ring > 0){ const u = gongDisc.userData; u.ring = Math.max(0, u.ring - dt / 12); gongDisc.rotation.x = Math.sin(time * 3.1) * .05 * u.ring; gongDisc.rotation.z = Math.sin(time * 2.3) * .02 * u.ring; } if (ghostM) ghostM.emissiveIntensity = .58 + Math.sin(time * .4) * .14; candleLight.intensity = 4.5 + Math.sin(time * 7) * .6;
   roomLight.intensity = 9 + Math.sin(time * .8) * 1.5 + (G.on || OWN.playing ? pulse * 7 : 0); ringMat.opacity = .26 + Math.sin(time * .8) * .05;
   // the radio sinks into the pool, or floats back home
   if (RA.on){ RA.t = Math.min(1, RA.t + dt / RA.d); const k = RA.t; radio.position.lerpVectors(RA.a, RA.b, k); radio.position.y += Math.sin(k * Math.PI) * RA.h; radio.rotation.x = k * Math.PI * 2 * (radioState.wet ? 1 : -1);
