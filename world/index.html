@@ -965,7 +965,7 @@ const deskChair = glassChair(31); deskChair.position.set(.35, 0, 1.05); deskChai
 [-1, 1].forEach(sd => { const g = new THREE.Group(), lo = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.5, .9), stoneMat), hiB = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.05, .82), graphite);
   lo.position.y = .75; hiB.position.y = 2.03; g.add(lo, hiB); woofer(g, 0, .75, .46, .42); woofer(g, -.24, 2.15, .42, .2); woofer(g, .24, 2.15, .42, .2); woofer(g, 0, 1.78, .42, .09);
   blob(0, 0, 1.6, 1.2, .7, g); g.position.set(sd * 1.75, 0, -1.9); g.rotation.y = -sd * .22; desk.add(g); });
-// her reading corner behind the water: an organic chrome shelf, a stone chair, she has fallen asleep over a book
+// her reading corner behind the water: an organic chrome shelf, a stone chair, a clay side table
 const shelf = new THREE.Group(); { const cells = [[-.75, 2.05, .62, .32], [.45, 2.12, .62, .26], [-.9, 1.42, .5, .3], [.22, 1.5, .72, .3], [-.55, .82, .72, .28], [.72, .86, .46, .3], [.05, .3, .9, .2]];
   cells.forEach(([cx, cy, rx, ry], i) => { const pts = []; for (let k = 0; k < 10; k++){ const a = k / 10 * Math.PI * 2, j = 1 + (hash('sh' + i + k) - .5) * .22; pts.push(new THREE.Vector3(cx + Math.cos(a) * rx * j, cy + Math.sin(a) * ry * j, (hash('sz' + i + k) - .5) * .06)); }
     shelf.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true, 'centripetal'), 80, .055, 10, true), chrome));
@@ -976,12 +976,10 @@ const shelf = new THREE.Group(); { const cells = [[-.75, 2.05, .62, .32], [.45, 
   const foot = new THREE.Mesh(new THREE.SphereGeometry(.3, 24, 12), chrome); foot.scale.set(1.4, .55, .8); foot.position.set(-1.05, .1, 0); shelf.add(foot); }
 const nook = new THREE.Group(); shelf.position.set(0, 0, -1.3); nook.add(shelf);
 const nookChair = stoneChair(5); nookChair.position.set(-.35, 0, .45); nookChair.rotation.y = .35; nook.add(nookChair);
-const readerTx = tl.load('img/reader.png'); readerTx.magFilter = THREE.NearestFilter; readerTx.colorSpace = THREE.SRGBColorSpace;
-const reader = new THREE.Mesh(new THREE.PlaneGeometry(.92, 1.38), new THREE.MeshBasicMaterial({map: readerTx, transparent: true, alphaTest: .5, color: '#cfc8d8'})); reader.position.set(-.33, .78, .62); reader.rotation.y = .2; nook.add(reader);
 const sideT = clayTable(.42, .3, .5, 9); sideT.position.set(.75, 0, .7); nook.add(sideT);
 const readLight = new THREE.PointLight('#ffcf9a', 4, 6, 1.6); readLight.position.set(-.2, 2.3, 1.3); nook.add(readLight);
 blob(0, 0, 3.6, 2.4, .7, nook);
-add(nook, 5.5, -24, {name: 'her reading corner', lh: 3.2, act: 'sit with her', open: openReader, r: 3.4, front: 2.8});
+add(nook, 5.5, -24, {name: 'her reading corner', lh: 3.2, act: 'sit and read', open: openReader, r: 3.4, front: 2.8});
 { const rc = glassChair(41); rc.position.set(RADIO_HOME.x + 1.9, 0, RADIO_HOME.z + 1.4); rc.rotation.y = -.7; scene.add(rc); blob(RADIO_HOME.x + 1.9, RADIO_HOME.z + 1.4, 1.4, 1.2, .5); }
 // stone chairs behind the lavender field, to sit and look over it
 const fchairs = new THREE.Group(); [[-3.4, .3, .35], [0, -.5, 0], [3.4, .3, -.35]].forEach(([x, z, ry], i) => { const c = stoneChair(20 + i); c.position.set(x, HILL(16 + x, -20 + z), z); c.rotation.y = ry; c.scale.setScalar(1.15); fchairs.add(c); });
@@ -1336,7 +1334,7 @@ function openYoga(){ show('<h2 id="ptitle">the yoga mat</h2><span class="k">lie 
   const steps = [['in', 4000, 1], ['hold', 4000, 1], ['out', 6000, .45]]; let k = 0;
   const run = () => { if (!$('#brc')) return; const [w, d, sc] = steps[k % 3]; $('#brw').textContent = w; $('#brc').style.setProperty('--d', d + 'ms'); $('#brc').style.setProperty('--s', sc); k++; breathT = setTimeout(run, d); };
   $('#brgo').onclick = () => { clearTimeout(breathT); if ($('#brgo').textContent === 'begin'){ k = 0; run(); $('#brgo').textContent = 'stop'; } else { $('#brgo').textContent = 'begin'; $('#brc').style.setProperty('--s', .45); } }; }
-function openReader(){ show('<h2 id="ptitle">her reading corner</h2><span class="k">a chrome shelf · a stone chair · a book on her lap</span><p>she fell asleep reading. her books and journals are on the shelf.</p><div class="row"><button class="btn" id="rdB">open her books</button></div>'); $('#rdB').onclick = () => openArt(); }
+function openReader(){ show('<h2 id="ptitle">her reading corner</h2><span class="k">a chrome shelf · a stone chair</span><p>her books and journals are on the shelf.</p><div class="row"><button class="btn" id="rdB">open her books</button></div>'); $('#rdB').onclick = () => openArt(); }
 function openChairs(){ show('<h2 id="ptitle">the stone chairs</h2><span class="k">porous stone · fleece</span><p>sit and look over the lavender field. the field plays softly around you.</p>'); }
 function openGrove(){ show('<h2 id="ptitle">the grove</h2><span class="k">palms, big leaves, a spring</span><p>a green place beside the tea. sit by the water and listen.</p>'); }
 function crystal(i, soft){ audio(); const C = S.ctx; if (!C) return; const B = BOWLS[i], t = C.currentTime, g = C.createGain(), att = soft ? 2.6 : .03, peak = soft ? .07 : .11;
