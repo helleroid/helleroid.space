@@ -111,7 +111,7 @@ panel.innerHTML = `
   <label class="cols"><input type="checkbox" data-k="sound.tape" ${CFG.sound.tape ? 'checked' : ''}> pitch follows speed (tape)</label>
 </details>
 <details id="hs-save"><summary>save to the live site</summary>
-  <div class="hint">needs a github key with write access to helleroid.space, kept only on this device. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">make a key</a>: only the helleroid.space repository, permission "contents: read and write".</div>
+  <div class="hint">needs a github key with write access to helleroid.space, kept only on this device. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">make a key</a>: only the helleroid.space repository, permission "contents: read and write", an end date of 90 days at most. press forget when you are done on a shared device.</div>
   <div class="row"><input type="password" id="hs-key" placeholder="github key" autocomplete="off" style="flex:1"><button data-a="forget">forget</button></div>
   <div class="row"><button data-a="save">save to site</button><button data-a="export">download settings</button><button data-a="discard">discard</button></div>
   <div class="st" id="hs-st"></div>
