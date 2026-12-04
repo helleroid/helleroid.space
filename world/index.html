@@ -631,7 +631,7 @@ const spine = (title, hue) => { const c = document.createElement('canvas'); c.wi
   g.fillStyle = 'hsl(' + hue + ',35%,16%)'; g.fillRect(0, 0, 64, 256); g.strokeStyle = 'rgba(230,200,150,.7)'; g.lineWidth = 2; g.strokeRect(6, 8, 52, 240);
   g.save(); g.translate(40, 128); g.rotate(-Math.PI / 2); g.fillStyle = '#e8cfa0'; g.font = '400 30px "Jacquard 24", serif'; g.textAlign = 'center'; g.fillText(title, 0, 0); g.restore();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
-const ALTAR = new THREE.Vector3(-14.2, 0, 8.4), altar = new THREE.Group();   // near the tea, with the rituals
+const ALTAR = new THREE.Vector3(-13.4, 0, 2.2), altar = new THREE.Group();   // near the tea, with the rituals
 const ART = ['../assets/about/figure.webp', '../assets/about/totem.webp', '../assets/about/strokes.webp', '../assets/about/love/flowers.webp', '../assets/about/love/ribbons.webp', '../assets/about/love/blobs.webp', '../assets/about/love/strokes.webp', '../assets/about/love/love-is-viral.webp'];
 // pictures load when you walk toward the place they hang in: the first visit on mobile data stays light
 const LZ = new Map();
@@ -662,7 +662,7 @@ add(altar, ALTAR.x, ALTAR.z, {name: 'books & journals', lh: 3.9, act: 'open the 
 // magazines lying on the floor, with her pictures on the covers
 ['../assets/about/live/12-mental-filter-debut.webp', '../assets/about/live/11-kwia.webp', '../assets/about/photos/16-eye.webp', '../assets/about/live/04-rhythms-rituals.webp'].forEach((src, i) => {
   const tx = lazy(TX(src)); tx.colorSpace = THREE.SRGBColorSpace; const mg_ = new THREE.Mesh(new THREE.BoxGeometry(.85, .02, 1.1), [0, 0, 0, 0, 0, 0].map((_, k) => k === 2 ? new THREE.MeshStandardMaterial({map: tx, roughness: .5}) : new THREE.MeshStandardMaterial({color: '#e9e2ef'})));
-  mg_.position.set(ALTAR.x + 1.6 + i * .5, .02 + i * .021, ALTAR.z + 2.2 + (i % 2) * .3); mg_.rotation.y = (hash('mg' + i) - .5) * 1.4; scene.add(mg_); });
+  mg_.position.set(ALTAR.x - .6 + i * .5, .02 + i * .021, ALTAR.z + 2.4 + (i % 2) * .3); mg_.rotation.y = (hash('mg' + i) - .5) * 1.4; scene.add(mg_); });
 // the far portal, back to the portals of the home page
 const far = new THREE.Group(), farDisc = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 8.2), portalMat()); farDisc.material.uniforms.uC.value.set('#c7b4ff'); farDisc.position.y = 4.4;
 far.add(farDisc, pool('#c7b4ff', 8)); far.userData.disc = farDisc;
@@ -919,7 +919,7 @@ add(teaG, TEA.x, TEA.z, {name: 'the tea ritual', lh: 2.4, act: 'sit for tea', op
 // inner internet: a social portal over the tea ritual, with its own water
 const innerG = new THREE.Group(), innerDisc = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 4.8), portalMat()); innerDisc.material.uniforms.uC.value.set('#6fd6c9'); innerDisc.position.y = 2.6;
 innerG.add(innerDisc, pool('#6fd6c9', 5)); innerG.userData.disc = innerDisc;
-add(innerG, TEA.x + .4, TEA.z - 4.4, {name: 'inner internet', lh: 5.4, act: 'enter inner internet', open: openInner, portal: innerG, front: 2.6, r: 2.6});
+add(innerG, TEA.x + 5.4, TEA.z - 3.2, {name: 'inner internet', lh: 5.4, act: 'enter inner internet', open: openInner, portal: innerG, front: 2.6, r: 3});
 // the shadow portal: black fluid with dark red veins; near it the world goes dark
 const shadowMat = new THREE.ShaderMaterial({transparent: true, side: THREE.DoubleSide, depthWrite: false, uniforms: {uT: {value: 0}, uK: {value: 0}},
   vertexShader: `varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -960,7 +960,7 @@ FORKS.forEach((F, i) => { const f = new THREE.Group(), L = F.len;
     const w = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .03, 24), alu); w.rotation.z = Math.PI / 2; w.position.set(sd * .072, L - .03, 0); tines.add(w); });
   f.add(tines); f.userData = {tines, ring: 0}; f.position.set(-.2 + i * .4, 1.01, 0); f.rotation.y = .3; forksG.add(f); forkMeshes.push(f); });
 blob(0, 0, 1.8, 1, .6, forksG);
-add(forksG, TEA.x - 3.6, TEA.z - 1.6, {name: 'tuning forks', act: 'strike the forks', open: openForks, front: 1.8, r: 2.2});
+add(forksG, TEA.x - 4.2, TEA.z + 3, {name: 'tuning forks', act: 'strike the forks', open: openForks, front: 1.8, r: 2.2});
 // a gong behind the tea, on a dark wooden frame, hammered bronze with a raised centre
 let gongDisc = null; const gongG = new THREE.Group(); { const BR = canvasTx(512, 512, (g, w, h) => { const r = w / 2, gr = g.createRadialGradient(r, r, 0, r, r, r);
     gr.addColorStop(0, '#d8a85a'); gr.addColorStop(.16, '#a8742e'); gr.addColorStop(.2, '#6b4519'); gr.addColorStop(.55, '#b0813c'); gr.addColorStop(.9, '#7a5020'); gr.addColorStop(1, '#2a1a0c'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
@@ -977,7 +977,7 @@ let gongDisc = null; const gongG = new THREE.Group(); { const BR = canvasTx(512,
   const mal = new THREE.Group(), st = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, .55, 8), woodDark), hd = new THREE.Mesh(new THREE.SphereGeometry(.07, 16, 12), new THREE.MeshStandardMaterial({color: '#e9e2d4', roughness: 1})); hd.position.y = .3; mal.add(st, hd); mal.position.set(.98, .95, .12); mal.rotation.z = .15; gongG.add(mal);
   const warm = new THREE.PointLight('#ffcf5a', 3.2, 5, 1.6); warm.position.set(-.9, .5, -.7); gongG.add(warm); const vio = new THREE.PointLight('#8f6bff', 2.4, 6, 1.6); vio.position.set(.6, 3, .4); gongG.add(vio);   // a warm wash from below, violet from above
   blob(0, 0, 2.2, 1.4, .6, gongG); }
-gongG.scale.setScalar(1.25); gongG.rotation.y = .45; const gongT = add(gongG, TEA.x - 3.2, TEA.z + 2.6, {name: 'the gong', lh: 3.4, act: 'strike the gong', open: openGong, r: 3, front: 3.2});
+gongG.scale.setScalar(1.25); const gongT = add(gongG, TEA.x, TEA.z - 4.6, {name: 'the gong', lh: 3.4, act: 'strike the gong', open: openGong, r: 3, front: 1.6, fx: 2});
 // her ceramics, from her photos: hand-pinched cups and the rose candle holder, glossy, in her own glazes
 const glaze = n => { const t = lazy('img/glaze-' + n + '.webp'), b = lazy('img/glaze-' + n + '-bump.webp'); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = b.wrapS = b.wrapT = THREE.MirroredRepeatWrapping;
   return new THREE.MeshPhysicalMaterial({map: t, bumpMap: b, bumpScale: 3, roughness: .14, metalness: .05, clearcoat: 1, clearcoatRoughness: .04, side: THREE.DoubleSide}); };
@@ -1008,7 +1008,7 @@ const cerG = new THREE.Group();
   const m = c ? cerMesh(c, sc) : rose(); if (!c) m.scale.setScalar(sc); m.position.set(x, h, (i % 2) * .25); m.rotation.y = i; cerG.add(m); });
 blob(1.05, 0, 3.6, 1.6, .6, cerG);
 const cerLight = new THREE.PointLight('#ffc2e6', 3, 5, 1.8); cerLight.position.set(1.05, 2, 1.2); cerG.add(cerLight);
-add(cerG, TEA.x + 2.6, TEA.z + 3.4, {name: 'her ceramics', act: 'hold her ceramics', open: openCeramics, front: 2.2, r: 2.6});
+add(cerG, TEA.x + 6.4, TEA.z + 2.6, {name: 'her ceramics', act: 'hold her ceramics', open: openCeramics, front: 2.2, r: 2.6});
 // her own drippy-glazed bowls on the tea board
 [['navy', .52, -.26, .075], ['lav', .62, .3, .06]].forEach(([g_, x, z, r]) => { const b = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [r * .55, 0], [r * .8, r * .2], [r, r * .75], [r * .94, r * .78], [r * .74, r * .22], [0, r * .12]].map(([u, v]) => new THREE.Vector2(u, v)), 32), GLZ[g_]); b.position.set(TEA.x + x, .27, TEA.z + z); scene.add(b); });
 // her voice corner beside the live table: a microphone and papers on the voice, drawn by hand here
@@ -1058,7 +1058,7 @@ BOWLS.forEach((B, i) => { const r = B.r, a = -1.05 + i * .525, x = Math.sin(a) *
   head.position.y = .25; stick.add(head); stick.position.set(.15, .26, .25); stick.rotation.set(Math.PI / 2 - .2, 0, .9); bowlsG.add(stick); }
 const bowlLight = new THREE.PointLight('#d8c8ff', 1.5, 5, 1.8); bowlLight.position.set(0, 1.4, .6); bowlsG.add(bowlLight);
 blob(0, 0, 3.6, 1.6, .55, bowlsG);
-const bowlsT = add(bowlsG, TEA.x + 3.6, TEA.z - 2.4, {name: 'crystal bowls', act: 'play the crystal bowls', open: openBowls, front: 2.1, r: 2.4});
+const bowlsT = add(bowlsG, TEA.x + 3.8, TEA.z + 3, {name: 'crystal bowls', act: 'play the crystal bowls', open: openBowls, front: 2.1, r: 2.4});
 // plants by her live table: a tall palm in a navy glazed pot, a broad-leaf plant in a lavender one
 const FROND = canvasTx(64, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = '#5a7a3c'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(w / 2, h); g.lineTo(w / 2, 2); g.stroke();
   for (let y = 6; y < h - 8; y += 7){ const L = (w / 2 - 2) * Math.sin(Math.PI * (1 - y / h) * .92 + .12); [-1, 1].forEach(sd => { g.fillStyle = hash('fr' + y + sd) > .5 ? '#3f7a34' : '#2f6429'; g.beginPath(); g.moveTo(w / 2, y + 5); g.quadraticCurveTo(w / 2 + sd * L * .55, y - 1, w / 2 + sd * L, y - 11); g.quadraticCurveTo(w / 2 + sd * L * .45, y + 3, w / 2, y + 8); g.fill(); }); } });
@@ -1261,7 +1261,7 @@ const trail = new THREE.Points(trailGeo, new THREE.PointsMaterial({color: '#ff9f
 for (let i = 0; i < TRAIL; i++) tp.set([0, 1.1, 3], i * 3);
 
 /* ---------- walking: tap the ground, or the arrow keys ---------- */
-const goTo = t => target.set(t.x, 1.1, t.z + (t.front || 1.9));
+const goTo = t => target.set(t.x + (t.fx || 0), 1.1, t.z + (t.front || 1.9));   // fx: stand a little to the side
 const target = spirit.position.clone(), ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), keys = {};
 let down = null;
 cv.addEventListener('pointerdown', e => { down = {x: e.clientX, y: e.clientY, t: performance.now()}; });
