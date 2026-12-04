@@ -977,35 +977,12 @@ const shelf = new THREE.Group(); { const cells = [[-.75, 2.05, .62, .32], [.45, 
   const foot = new THREE.Mesh(new THREE.SphereGeometry(.3, 24, 12), chrome); foot.scale.set(1.4, .55, .8); foot.position.set(-1.05, .1, 0); shelf.add(foot); }
 const nook = new THREE.Group(); shelf.position.set(0, 0, -1.3); nook.add(shelf);
 const nookChair = stoneChair(5); nookChair.position.set(-.35, 0, .45); nookChair.rotation.y = .35; nook.add(nookChair);
-// a serpent in dark metal scales holding a slab of pink onyx, beside the shelf
-const serpentTable = () => { const g = new THREE.Group();
-  const SC = canvasTx(128, 128, (c, w, h) => { c.fillStyle = '#121014'; c.fillRect(0, 0, w, h); for (let y = 0; y < 9; y++) for (let x = -1; x < 9; x++){ const cx = x * 16 + (y % 2) * 8, cy = y * 16 - 4, gr = c.createRadialGradient(cx, cy - 3, 1, cx, cy, 10);
-    gr.addColorStop(0, '#8b8693'); gr.addColorStop(.65, '#3b3742'); gr.addColorStop(1, '#0c0b0e'); c.fillStyle = gr; c.beginPath(); c.ellipse(cx, cy, 8.4, 9.6, 0, 0, 7); c.fill(); } });
-  SC.wrapS = SC.wrapT = THREE.RepeatWrapping;
-  const pts = [], helix = (cx, cz, y0, y1, turns, r, a0, n) => { for (let i = 0; i <= n; i++){ const t = i / n, a = a0 + t * turns * Math.PI * 2; pts.push(new THREE.Vector3(cx + Math.cos(a) * r, y0 + (y1 - y0) * t, cz + Math.sin(a) * r)); } };
-  pts.push(new THREE.Vector3(1.05, .03, .32), new THREE.Vector3(.86, .045, .18));
-  helix(.56, 0, .06, .36, 1.25, .13, 0, 14);
-  pts.push(new THREE.Vector3(.3, .22, .16), new THREE.Vector3(.08, .07, .24), new THREE.Vector3(-.14, .055, .1), new THREE.Vector3(-.3, .06, -.12));
-  helix(-.56, 0, .07, .35, 1.5, .13, -.6, 16);
-  pts.push(new THREE.Vector3(-.42, .3, .2), new THREE.Vector3(-.28, .31, .3));
-  const cu = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), N = 220, RS = 12, geo = new THREE.TubeGeometry(cu, N, .05, RS, false), p = geo.attributes.position, v = new THREE.Vector3();
-  for (let i = 0; i <= N; i++){ const u = i / N, c = cu.getPointAt(u), k = Math.min(1, u * 7) * (u > .93 ? 1 - (u - .93) * 3 : 1); for (let j = 0; j <= RS; j++){ const q = i * (RS + 1) + j; v.fromBufferAttribute(p, q).sub(c).multiplyScalar(Math.max(.15, k)).add(c); p.setXYZ(q, v.x, v.y, v.z); } }
-  geo.computeVertexNormals(); SC.repeat.set(cu.getLength() / .07, 2);
-  const body = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({map: SC, bumpMap: SC, bumpScale: 3, metalness: .75, roughness: .36})); g.add(body);
-  const end = cu.getPointAt(1), dir = cu.getTangentAt(1), head = new THREE.Mesh(new THREE.SphereGeometry(.055, 18, 12), body.material); head.scale.set(.85, .62, 1.55);
-  head.position.copy(end).addScaledVector(dir, .05); head.lookAt(head.position.clone().add(dir)); g.add(head);
-  [-1, 1].forEach(sd => { const eye = new THREE.Mesh(new THREE.SphereGeometry(.009, 8, 6), new THREE.MeshStandardMaterial({color: '#0a0a0c', metalness: 1, roughness: .1})); eye.position.set(sd * .04, .02, .03); head.add(eye); });
-  const ONYX = canvasTx(256, 128, (c, w, h) => { c.fillStyle = '#dd9aa0'; c.fillRect(0, 0, w, h);
-    for (let i = 0; i < 40; i++){ const x = hash('ox' + i) * w, y = hash('oy' + i) * h, r = 10 + hash('or' + i) * 40, gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, i % 4 ? 'rgba(250,222,218,.35)' : 'rgba(170,80,95,.25)'); gr.addColorStop(1, 'rgba(250,222,218,0)'); c.fillStyle = gr; c.fillRect(x - r, y - r, r * 2, r * 2); }
-    for (let i = 0; i < 7; i++){ c.strokeStyle = 'rgba(255,246,240,' + (.25 + hash('ov' + i) * .35) + ')'; c.lineWidth = .5 + hash('ow' + i); c.beginPath(); let x = hash('ox2' + i) * w, y = 0; c.moveTo(x, y); while (y < h){ y += 6; x += (hash('od' + i + y) - .5) * 14; c.lineTo(x, y); } c.stroke(); } });
-  const slab = new THREE.Mesh(new THREE.BoxGeometry(1.5, .07, .55), new THREE.MeshPhysicalMaterial({map: ONYX, roughness: .14, clearcoat: 1, clearcoatRoughness: .05})); slab.position.y = .435; g.add(slab);
-  return g; };
-const sideT = serpentTable(); sideT.position.set(1.05, 0, .85); sideT.rotation.y = -.35; nook.add(sideT);
+const sideT = clayTable(.42, .3, .5, 9); sideT.position.set(.75, 0, .7); nook.add(sideT);
 const readLight = new THREE.PointLight('#ffcf9a', 4, 6, 1.6); readLight.position.set(-.2, 2.3, 1.3); nook.add(readLight);
 blob(0, 0, 3.6, 2.4, .7, nook);
 add(nook, 5.5, -24, {name: 'her reading corner', lh: 3.2, act: 'sit and read', open: openReader, r: 3.4, front: 2.8});
 { const rc = glassChair(41); rc.position.set(RADIO_HOME.x + 1.9, 0, RADIO_HOME.z + 1.4); rc.rotation.y = -.7; scene.add(rc); blob(RADIO_HOME.x + 1.9, RADIO_HOME.z + 1.4, 1.4, 1.2, .5); }
-// her gallery: three plaster walls with her works; paintings for sale join them with prices
+// her gallery behind the reading corner: three plaster walls with her works; paintings for sale join them with prices
 const WORKS = [['crescents', 'crescents'], ['goggles', 'goggles'], ['paper-creature', 'paper creature'], ['priestess', 'priestess'], ['red-flow', 'red flow'], ['ribs', 'ribs'], ['two-dots', 'two dots']];
 const gallery = new THREE.Group(); { const plaster = new THREE.MeshStandardMaterial({color: '#d8d3dc', roughness: .92, bumpMap: STONE, bumpScale: .6}), frameM = new THREE.MeshStandardMaterial({color: '#141216', roughness: .5});
   const walls = [[-3.4, -.4, .5, 2], [0, -1.3, 0, 3], [3.4, -.4, -.5, 2]]; let w_ = 0;
@@ -1016,7 +993,7 @@ const gallery = new THREE.Group(); { const plaster = new THREE.MeshStandardMater
       const plq = new THREE.Mesh(new THREE.BoxGeometry(.22, .07, .015), new THREE.MeshStandardMaterial({color: '#f2efe9', roughness: .7})); plq.position.set(px + wid / 2 - .1, .92, .11); wall.add(plq); }
     wall.position.set(x, 0, z); wall.rotation.y = ry; gallery.add(wall); blob(x, z, 2.2, .8, .6, gallery); });
   const galLight = new THREE.PointLight('#fff1e2', 5, 9, 1.6); galLight.position.set(0, 3.2, 1.2); gallery.add(galLight); }
-add(gallery, 13.5, 16.5, {name: 'her gallery', lh: 3.6, act: 'look at her art', open: openGallery, r: 4.8, front: 4.2});
+gallery.position.y = HILL(8.5, -30); add(gallery, 8.5, -30, {name: 'her gallery', lh: 3.6, act: 'look at her art', open: openGallery, r: 4.8, front: 4.2});
 // stone chairs behind the lavender field, to sit and look over it
 const fchairs = new THREE.Group(); [[-3.4, .3, .35], [0, -.5, 0], [3.4, .3, -.35]].forEach(([x, z, ry], i) => { const c = stoneChair(20 + i); c.position.set(x, HILL(16 + x, -20 + z), z); c.rotation.y = ry; c.scale.setScalar(1.15); fchairs.add(c); });
 add(fchairs, 16, -20, {name: 'the stone chairs', lh: 2.4, act: 'sit and look over the field', open: openChairs, r: 4, front: 2.6});
@@ -1397,7 +1374,7 @@ const PH = {
   walk: ['tap the ground to walk. on a laptop, the arrow keys work too.', 'tap twice, or press space, to jump.', 'come close to things and they open. the world turns blue while you look.'],
   me: ['i’m a musician and audio-visual artist from chernihiv, living in berlin.', 'i make music, sound, voice, rituals and images. my path is non-linear.'],
   catalog: ['here is what lives in this world. tap one and i take you there.'],
-  work: ['commissions, collaborations and sessions: worlds, sound, music, vision, art, rituals.', 'tap below and the page opens.'],
+  work: ['commissions, collaborations and sessions: worlds, sound, music, vision, art, rituals, education.', 'tap below and the page opens.'],
   lab: ['the sound space lab is an app on this phone.', 'tap and draw sounds into a space, walk through it, and hear how the space shapes them.']
 };
 const CAT = () => things.filter(t => t.name && t !== phoneT);
