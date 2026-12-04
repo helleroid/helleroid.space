@@ -140,6 +140,7 @@ a{color:var(--ink)}
 .diary{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:.7em 0;scrollbar-width:none}.diary figure{flex:0 0 64%;margin:0;scroll-snap-align:start}.diary img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px}.diary figcaption{font:400 15px/1.25 var(--serif);margin-top:.35em}.diary figcaption small{display:block;color:var(--dim)}
 .vol{display:grid;gap:4px;margin:12px 0 4px;font:400 15px var(--bast);color:var(--dim)}.vol input{width:100%;accent-color:var(--pink);height:30px}
 .sub3{margin:16px 0 4px;font:400 26px/1 var(--goth)}
+.sig label{display:block;margin:10px 0;font:400 17px var(--bast);color:var(--dim)}.sig i{font-style:normal;opacity:.7}.sig select,.sig textarea,.sig input:not([type=checkbox]){display:block;width:100%;margin-top:4px;font:17px var(--serif);color:var(--ink);background:rgba(255,255,255,.06);border:1px solid rgba(194,166,255,.35);border-radius:10px;padding:8px 10px}.sig .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ul{padding-left:18px;margin:6px 0}.ul li{margin:4px 0}
 .fsh{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.fsh figure{margin:0}.fsh img{width:100%;border-radius:6px;display:block;background:#111}.fsh figcaption{margin-top:4px}
 .mdg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.mdg a{color:inherit;text-decoration:none;font-size:12px;line-height:1.2}.mdg img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:4px;background:#222;margin-bottom:4px}
 .breath{position:relative;width:190px;height:190px;margin:14px auto 6px;display:grid;place-items:center}.breath i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--lime);background:radial-gradient(circle,rgba(220,255,140,.18),transparent 70%);transform:scale(var(--s,.45));transition:transform var(--d,4000ms) ease-in-out}.breath b{position:relative;font:400 28px var(--goth)}
@@ -205,6 +206,8 @@ a{color:var(--ink)}
 <script src="../lang.js"></script>
 <script src="../inapp.js"></script>
 <script src="../data/about.js"></script>
+<script src="../data/updates.js"></script>
+<script src="../data/contact.js"></script>
 </head>
 <body>
 <canvas id="gl" aria-label="the world, walk with a tap or with the arrow keys"></canvas>
@@ -230,7 +233,7 @@ a{color:var(--ink)}
   <h1>helleroid space</h1>
   <p>a world you walk through as a guest, or a ghost. artifacts, water, a field, her studio, all from her mind.</p>
   <div class="row"><button class="btn" id="go">enter as a g(h)ost</button><a class="btn ghost" href="../">back to the portals</a></div>
-  <span class="fn" style="font:400 15px var(--bast);color:var(--dim)">a growing space · next update 5 dec 2026 · sound on · tap the ground to walk</span>
+  <span class="fn" style="font:400 15px var(--bast);color:var(--dim)">a growing space · next update <span id="nextUp">5 dec 2026</span> · sound on · tap the ground to walk</span>
 </div>
 
 <script type="module">
@@ -352,6 +355,7 @@ const NAMES = {
   'her voice corner': ['її голосовий куточок', 'ihre stimmecke', '彼女の声のコーナー', '她的声音角', '그녀의 목소리 코너', 'su rincón de la voz'],
   'her design folder': ['її дизайн-папка', 'ihre designmappe', '彼女のデザインフォルダ', '她的设计作品夹', '그녀의 디자인 폴더', 'su carpeta de diseño'],
   'the ghost stone': ['камінь-привид', 'der geisterstein', '幽霊の石', '幽灵之石', '유령의 돌', 'la piedra fantasma'],
+  'the construction log': ['журнал будівництва', 'das bautagebuch', '工事の記録', '施工日志', '공사 일지', 'el diario de obra'],
   'the gong': ['гонг', 'der gong', 'ゴング', '锣', '징', 'el gong'],
   'her fashion corner': ['її куточок моди', 'ihre modeecke', '彼女のファッションコーナー', '她的时装角', '그녀의 패션 코너', 'su rincón de moda'],
   'her gallery': ['її галерея', 'ihre galerie', '彼女のギャラリー', '她的画廊', '그녀의 갤러리', 'su galería'],
@@ -605,6 +609,21 @@ const padTx = canvasTx(128, 160, (g, w, h) => { g.clearRect(0, 0, w, h); for (le
 const pad = new THREE.Mesh(new THREE.PlaneGeometry(.38, .46), new THREE.MeshStandardMaterial({map: padTx, transparent: true, roughness: .4})); pad.position.set(0, -.3, .037); cellG.add(pad);
 const dock = new THREE.Mesh(new THREE.BoxGeometry(.56, .1, .32), new THREE.MeshStandardMaterial({map: marble, color: '#f2e8ff', roughness: .3})); dock.position.y = 1.03; phoneG.add(dock, cellG); const phoneLight = new THREE.PointLight('#ff8fd3', 4, 5, 1.8); phoneLight.position.set(0, 1.8, .8); phoneG.add(phoneLight);
 const phoneT = add(phoneG, TABLE.x, TABLE.z, {name: 'the phone', lh: 2.55, act: 'pick up the phone', open: openPhone, r: 2.2, front: 1.6});
+// a glass plate beside the phone: what she is building today, what is coming, and a place to leave her a note
+const UP = window.HELLEROID_UPDATES || {today: {plan: []}, coming: [], log: []};
+const logTx = canvasTx(512, 640, () => {}), drawLog = () => { const c = logTx.image, g = c.getContext('2d'), w = c.width; g.clearRect(0, 0, w, c.height);
+  g.fillStyle = '#efeaff'; g.font = '46px "Jacquard 24", serif'; g.fillText('construction log', 34, 70);
+  g.font = '22px "Jacquarda Bastarda 9", serif'; g.fillStyle = '#cdbfff'; g.fillText('today · ' + (UP.today.date || ''), 34, 118);
+  g.font = '26px "Cormorant Garamond", serif'; g.fillStyle = '#f4f0ff'; let y = 160; (UP.today.plan || []).forEach(t => { g.fillText('· ' + t, 34, y); y += 38; });
+  y += 20; g.font = '22px "Jacquarda Bastarda 9", serif'; g.fillStyle = '#cdbfff'; g.fillText('coming', 34, y); y += 40; g.font = '24px "Cormorant Garamond", serif'; g.fillStyle = '#e4ddfa';
+  (UP.coming || []).slice(0, 5).forEach(t => { g.fillText('· ' + t, 34, y); y += 34; });
+  g.font = '22px "Jacquarda Bastarda 9", serif'; g.fillStyle = '#e8f27c'; g.fillText('next update · ' + (UP.next || ''), 34, 596); logTx.needsUpdate = true; };
+drawLog(); if (document.fonts) document.fonts.ready.then(drawLog);
+const logG = new THREE.Group(); { const glass = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.88, .03), new THREE.MeshPhysicalMaterial({color: '#cfc6ff', roughness: .08, metalness: 0, transparent: true, opacity: .16, clearcoat: 1}));
+  glass.position.y = 1.55; const text = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 1.78), new THREE.MeshBasicMaterial({map: logTx, transparent: true, toneMapped: false, opacity: .92})); text.position.set(0, 1.55, .02);
+  [-1, 1].forEach(sd => { const leg = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .62, 8), chrome); leg.position.set(sd * .6, .31, 0); logG.add(leg); });
+  logG.add(glass, text); blob(0, 0, 1.6, 1, .45, logG); }
+logG.rotation.y = -.5; add(logG, 3.9, -2.1, {name: 'the construction log', lh: 2.7, act: 'read what she is building', open: openUpdates, r: 2.2, front: 1.9});
 let rang = false;
 
 // 8 · her studio corner: gothic books, an open sketchbook, candles, an altar, magazines on the floor
@@ -1039,7 +1058,7 @@ BOWLS.forEach((B, i) => { const r = B.r, a = -1.05 + i * .525, x = Math.sin(a) *
   head.position.y = .25; stick.add(head); stick.position.set(.15, .26, .25); stick.rotation.set(Math.PI / 2 - .2, 0, .9); bowlsG.add(stick); }
 const bowlLight = new THREE.PointLight('#d8c8ff', 1.5, 5, 1.8); bowlLight.position.set(0, 1.4, .6); bowlsG.add(bowlLight);
 blob(0, 0, 3.6, 1.6, .55, bowlsG);
-bowlsG.rotation.y = .45; const bowlsT = add(bowlsG, TEA.x - 2.85, TEA.z + 3.32, {name: 'crystal bowls', act: 'play the crystal bowls', open: openBowls, front: 2.1, r: 2.4});
+const bowlsT = add(bowlsG, TEA.x + 3.6, TEA.z - 2.4, {name: 'crystal bowls', act: 'play the crystal bowls', open: openBowls, front: 2.1, r: 2.4});
 // plants by her live table: a tall palm in a navy glazed pot, a broad-leaf plant in a lavender one
 const FROND = canvasTx(64, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = '#5a7a3c'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(w / 2, h); g.lineTo(w / 2, 2); g.stroke();
   for (let y = 6; y < h - 8; y += 7){ const L = (w / 2 - 2) * Math.sin(Math.PI * (1 - y / h) * .92 + .12); [-1, 1].forEach(sd => { g.fillStyle = hash('fr' + y + sd) > .5 ? '#3f7a34' : '#2f6429'; g.beginPath(); g.moveTo(w / 2, y + 5); g.quadraticCurveTo(w / 2 + sd * L * .55, y - 1, w / 2 + sd * L, y - 11); g.quadraticCurveTo(w / 2 + sd * L * .45, y + 3, w / 2, y + 8); g.fill(); }); } });
@@ -1592,6 +1611,22 @@ const PAD = [['1', 'walk'], ['2', 'me'], ['3', 'all'], ['4', 'lab'], ['5', 'rec'
 const FLAMES = '<svg class="fl" viewBox="0 0 200 110" preserveAspectRatio="none" aria-hidden="true">' + [[18, 34, 70, 1], [52, 30, 96, -1], [92, 36, 80, 1], [128, 32, 104, -1], [168, 34, 74, 1], [190, 20, 50, -1]].map(([x, w, h, d]) =>
   '<path d="M' + (x - w / 2) + ',110 C' + (x - w / 2) + ',' + (110 - h * .45) + ' ' + (x - d * w * .1) + ',' + (110 - h * .5) + ' ' + (x - d * w * .3) + ',' + (110 - h * .78) + ' C' + (x + d * w * .08) + ',' + (110 - h * .62) + ' ' + (x + d * w * .22) + ',' + (110 - h * .82) + ' ' + (x + d * w * .06) + ',' + (110 - h) + ' C' + (x + d * w * .5) + ',' + (110 - h * .7) + ' ' + (x + w * .52) + ',' + (110 - h * .36) + ' ' + (x + w / 2) + ',110 Z"/>').join('')
   + '</svg>';
+const KINDS = ['a note', 'a recommendation', 'i want to know more about…', 'what i’d like to receive from you', 'what i’d buy, and for how much', 'i can connect you with a person or a project', 'i’d like to support you'];
+const noteForm = () => '<form id="sig" class="sig"><label>what is it<select name="kind">' + KINDS.map(k => '<option>' + k + '</option>').join('') + '</select></label>'
+  + '<label>your note<textarea name="message" rows="4" required placeholder="what would you like from her? what has the most value for you? a person or a project she should meet?"></textarea></label>'
+  + '<label>what would it be worth to you <i>(optional)</i><input name="value" placeholder="a price, a range, or a feeling"></label>'
+  + '<div class="two"><label>your name <i>(optional)</i><input name="name"></label><label>email for an answer <i>(optional)</i><input name="email" type="email"></label></div>'
+  + '<input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none"><button class="btn" type="submit">send it to her</button><p class="k" id="sigS">it goes to her email. name and email are up to you.</p></form>';
+const bindNote = () => { const f = $('#sig'); if (!f) return; f.onsubmit = async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(f)); if (d.botcheck) return; const C = window.HELLEROID_CONTACT || {email: 'helleroid@gmail.com'}, st = $('#sigS');
+  const subject = 'helleroid.space · ' + d.kind, body = d.message + (d.value ? '\n\nworth: ' + d.value : '') + (d.name ? '\n\nfrom: ' + d.name : '');
+  if (!C.web3forms_key){ location.href = 'mailto:' + C.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body); st.textContent = 'your email app opens with the note in it.'; return; }
+  st.textContent = 'sending…'; try { const r = await fetch('https://api.web3forms.com/submit', {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'}, body: JSON.stringify({access_key: C.web3forms_key, subject, from_name: d.name || 'a visitor of helleroid.space', email: d.email || undefined, kind: d.kind, message: d.message, worth: d.value, page: location.href})});
+    const j = await r.json(); st.textContent = j.success ? 'thank you. it reached her.' : 'it did not go through. try again in a moment.'; if (j.success) f.reset(); } catch (err){ st.textContent = 'no connection. try again in a moment.'; } }; };
+function openSignal(){ show('<h2 id="ptitle">leave her a note</h2><span class="k">a wish, an idea, an offer, a person to meet</span>' + noteForm()); bindNote(); }
+window.__note = () => openSignal();
+function openUpdates(){ const li = a => a.map(t => '<li>' + esc(t) + '</li>').join('');
+  show('<h2 id="ptitle">the construction log</h2><span class="k">a growing space · next update ' + esc(UP.next || '') + '</span><h3 class="sub3">today · ' + esc(UP.today.date || '') + '</h3><ul class="ul">' + li(UP.today.plan || []) + '</ul><h3 class="sub3">coming</h3><ul class="ul">' + li(UP.coming || []) + '</ul>'
+    + '<h3 class="sub3">added</h3><ul class="ul">' + (UP.log || []).map(l => '<li><span class="k">' + esc(l.date) + '</span> · ' + esc(l.text) + '</li>').join('') + '</ul><h3 class="sub3">leave her a note</h3>' + noteForm()); bindNote(); }
 function openPhone(topic = 'hello'){ rang = true;
   const lines = PH[topic] || PH.hello;
   const scr = '<div class="win"><span>helleroid.html</span><i>_ [] x</i></div>' + (topic === 'hello' ? '<img src="img/lcd-bass.png" alt="helleroid with her bass on the phone screen, in manga pixels">' : '')
@@ -1601,8 +1636,9 @@ function openPhone(topic = 'hello'){ rang = true;
     + (topic === 'me' ? '<a class="lk" href="../about/">› my story</a>' : '')
     + (topic === 'lab' ? '<a class="lk" href="../lab/">› open the lab</a>' : '')
     + (topic === 'work' ? '<a class="lk" href="../work/">› work with me</a>' : '')
+    + (topic === 'hello' ? '<button class="lk" onclick="window.__note()">› leave her a note</button>' : '')
     + '<ol class="menu">' + MENU.filter(([k]) => KEYMAP[k] !== topic).map(([k, l]) => '<li><button data-k="' + k + '">' + k + ' ' + l + (k === '4' ? '<span class="new">new!</span>' : '') + '</button></li>').join('') + '</ol>'
-    + '<div class="tick"><span>welcome to my world ✶ best viewed with your heart ✶ you are visitor no. 000' + (137 + Math.floor(time) % 800) + ' ✶ sign my guestbook soon ✶</span></div>';
+    + '<div class="tick"><span>welcome to my world ✶ best viewed with your heart ✶ you are visitor no. 000' + (137 + Math.floor(time) % 800) + ' ✶ leave her a note ✶</span></div>';
   show('<div class="cell"><i class="seam"></i><div class="ear"></div><div class="brand">helleroid</div><div class="bezel"><div class="lcd" id="ptitle" aria-label="the phone screen"><i class="sig"></i><i class="bat"></i><div class="px"></div>' + scr + '</div></div>'
     + '<div class="nav"><button data-k="back" aria-label="back to the start">‹</button><span></span><button data-k="0" aria-label="hang up">✕</button></div>'
     + '<div class="pad">' + FLAMES + PAD.map(([k, w]) => '<button data-k="' + k + '"' + (w ? ' aria-label="' + k + ' ' + w + '"' : ' tabindex="-1" aria-hidden="true"') + '><b>' + k + '</b><small>' + w + '</small></button>').join('') + '</div></div>', null, 'dev');
@@ -1756,6 +1792,7 @@ setTimeout(() => { if (!$('#panel').classList.contains('on') && !near) $('#hint'
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); const d = document.createElement('div'); d.className = 'lost'; d.innerHTML = '<p>the world needs a breath. ' + (window.HS_INAPP ? 'it runs best in your phone’s browser.' : '') + '</p><button class="btn" onclick="location.reload()">open it again</button>'; document.body.appendChild(d); });
 addEventListener('resize', () => { R.setSize(innerWidth, innerHeight, false); if (useFx) fx.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
 if ('serviceWorker' in navigator && isSecureContext && !Q.has('nocache')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if (UP.next && $('#nextUp')) $('#nextUp').textContent = UP.next;
 $('#coachOk').onclick = () => { $('#coach').hidden = true; try { localStorage.setItem('hs_world_coach', '1'); } catch (e){} };
 $('#go').onclick = () => { entered = true; let seen = false; try { seen = !!localStorage.getItem('hs_world_coach'); } catch (e){} if (!seen && !Q.has('hq')) setTimeout(() => { $('#coach').hidden = false; }, 1400); audio(); whisper(); $('#enter').classList.add('gone'); setTimeout(() => { $('#enter').style.display = 'none'; }, 1300); };
 cam.position.set(0, 9, 16); look.copy(spirit.position);
