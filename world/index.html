@@ -1270,6 +1270,13 @@ const fashion = new THREE.Group(); { const chromeM = chrome, black = new THREE.M
   board('', .78, 1.46, -2.3, -1.0, .45, .06); board('', .8, 1.4, 2.6, -1.6, -.5, .06);
   const rug = new THREE.Mesh(new THREE.CircleGeometry(2.6, 48), new THREE.MeshStandardMaterial({color: '#141a16', roughness: 1})); rug.rotation.x = -Math.PI / 2; rug.position.y = .012; fashion.add(rug);
   const fLight = new THREE.PointLight('#c8ffd9', 2.6, 6, 1.6); fLight.position.set(0, 3, .6); fashion.add(fLight); blob(0, 0, 3.2, 2.4, .6, fashion); }
+const LOOKS = [{date: '4 dec 2026', f: '2026-12-04', alt: 'her reflection in a shop window at night: black beret, a green and black fleece jacket, wide black trousers, boots; foggy berlin street behind'}];   // newest first
+// her newest look floats in the corner, in a dark mirror rim
+{ const tx = lazy('img/looks/' + LOOKS[0].f + '.webp'); tx.colorSpace = THREE.SRGBColorSpace; const lg = new THREE.Group();
+  lg.add(new THREE.Mesh(new THREE.PlaneGeometry(.96, 1.28), new THREE.MeshStandardMaterial({map: tx, roughness: .6, emissive: '#ffffff', emissiveMap: tx, emissiveIntensity: .45})));
+  const rim = [[-.5, -.66], [.5, -.66], [.5, .66], [-.5, .66]].map(([x, y]) => new THREE.Vector3(x, y, 0));
+  lg.add(new THREE.Mesh(lump(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rim, true, 'catmullrom', .08), 120, .022, 8, true), 540, .01), new THREE.MeshPhysicalMaterial({color: '#1c1a26', metalness: 1, roughness: .22, clearcoat: .6, iridescence: .3})));
+  lg.position.set(2.5, 1.75, 1.9); lg.rotation.y = 0; lg.userData.y = 1.75; fashion.add(lg); fashion.userData.look = lg; }
 fashion.position.y = HILL(25.5, -22); fashion.rotation.y = -.45; add(fashion, 25.5, -22, {name: 'her fashion corner', lh: 3.4, act: 'look at her pieces', open: openFashion, r: 3.6, front: 3.4});
 // a tropical grove with a spring where the bass room was, beside the tea
 // several geometries baked into one, so a whole plant draws at once
@@ -1676,7 +1683,9 @@ const MUSIC_D = [['OBRIY · logo and promos', 'https://www.behance.net/gallery/1
   ['abu ama · 3d logo', 'https://www.behance.net/gallery/136923563/3d-logo-for-Abu-Ama', 'https://mir-s3-cdn-cf.behance.net/projects/404/ef67c1136923563.Y3JvcCwxMjgwLDEwMDEsMCwxMzk.png'],
   ['teaser', 'https://www.behance.net/gallery/137628499/teaser', 'https://mir-s3-cdn-cf.behance.net/projects/404/996c0a137628499.Y3JvcCw3NDEsNTgwLDMxMywyMTI.png']];
 let dsI = 0;
-function openFashion(){ show('<h2 id="ptitle">her fashion corner</h2><span class="k">garments · knits · collages · past the chrome ring</span><p>her pieces are being edited.</p><span class="k">will be updated · 5 dec 2026</span><div class="row"><a class="btn" href="mailto:helleroid@gmail.com?subject=fashion">ask about a piece</a><a class="btn ghost" href="../work/">styling and costume</a></div>'); }
+function openFashion(){ show('<h2 id="ptitle">her fashion corner</h2><span class="k">her looks · garments · knits · past the chrome ring</span>'
+  + LOOKS.map(l => '<h3 class="sub3">look · ' + esc(l.date) + '</h3><div class="book"><div role="img" aria-label="' + esc(l.alt) + '" style="background:url(../assets/looks/' + l.f + '.webp) center/cover;aspect-ratio:3/4"></div></div>').join('')
+  + '<span class="k">more pieces will be added</span><div class="row"><a class="btn" href="mailto:helleroid@gmail.com?subject=fashion">ask about a piece</a><a class="btn ghost" href="../work/">styling and costume</a></div>'); }
 function openPrints(){ const P = DESIGN[0], paint = () => { $('#dsv').style.backgroundImage = 'url(' + P.dir + String(dsI + 1).padStart(2, '0') + '.webp)'; $('#dsn').textContent = (dsI + 1) + ' / ' + P.n; };
   show('<h2 id="ptitle">her design folder</h2><span class="k">identities · covers · posters · print</span><h3 class="sub3">' + P.t + '</h3><span class="k">' + P.k + '</span><div class="book"><div id="dsv" role="img" aria-label="a page from the ' + P.t + ' presentation" style="aspect-ratio:3/2;background:#111 center/contain no-repeat"></div></div><div class="row" style="justify-content:space-between;align-items:center"><button class="btn ghost" id="dsp">‹ page</button><span class="k" id="dsn"></span><button class="btn ghost" id="dsx">page ›</button></div>'
     + '<h3 class="sub3">for musicians</h3><div class="mdg">' + MUSIC_D.map(([t, u, img]) => '<a href="' + u + '" target="_blank" rel="noopener"><img loading="lazy" src="' + img + '" alt="" onerror="this.style.opacity=0"><span>' + t + '</span></a>').join('') + '</div>'
@@ -1855,6 +1864,7 @@ function frame(now){
   gardenPalms.forEach(p => { p.rotation.z = Math.sin(time * .3 + p.userData.k * 1.7) * .015; p.rotation.x = Math.sin(time * .23 + p.userData.k) * .012; });
   crtEyes.forEach(m => { const u = m.userData; m.position.y = u.y + Math.sin(time * .25 + u.k * 2) * .15; m.material.opacity = .42 + Math.sin(time * 1.7 + u.k) * .04 + (Math.sin(time * 23 + u.k * 5) > .97 ? .12 : 0); });
   mysticMat.uniforms.uT.value = time; mysticG.position.y = mysticG.userData.y + Math.sin(time * .5) * .08; mysticG.rotation.y = .12 + Math.sin(time * .2) * .08;
+  if (fashion.userData.look){ const l = fashion.userData.look; l.position.y = l.userData.y + Math.sin(time * .5 + 1) * .06; }
   flames.forEach((f, i) => { f.scale.y = 1.6 + Math.sin(time * 9 + i * 2) * .25; }); logG.position.y = .35 + Math.sin(time * .7) * .09;  if (gongDisc && gongDisc.userData.ring > 0){ const u = gongDisc.userData; u.ring = Math.max(0, u.ring - dt / 12); gongDisc.rotation.x = Math.sin(time * 3.1) * .05 * u.ring; gongDisc.rotation.z = Math.sin(time * 2.3) * .02 * u.ring; } candleLight.intensity = 4.5 + Math.sin(time * 7) * .6;
   roomLight.intensity = 9 + Math.sin(time * .8) * 1.5 + (G.on || OWN.playing ? pulse * 7 : 0);
   // the radio sinks into the pool, or floats back home
