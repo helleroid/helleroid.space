@@ -38,7 +38,7 @@ a{color:var(--ink)}
 #panel.on{display:block}
 .lost{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(10,5,14,.9);color:var(--ink);font:400 20px var(--serif);text-align:center;padding:24px}
 #panel h2{margin:0 0 6px;font:400 34px/1 var(--goth)}
-#panel .k{font:400 16px var(--bast);color:var(--dim)}
+#panel .k{font:italic 500 17px/1.4 var(--serif);color:var(--dim)}
 #panel p{margin:8px 0}
 #panel .x{position:absolute;right:12px;top:10px;font:400 18px var(--bast);color:var(--dim);min-height:40px;min-width:40px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:400 18px var(--bast);background:var(--lime);color:#100a14;padding:8px 20px;min-height:46px;border-radius:999px;text-decoration:none}
@@ -48,7 +48,7 @@ a{color:var(--ink)}
 .crate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
 .crate button{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#1a1020 center/cover;border:1px solid var(--edge)}
 .crate button[aria-pressed=true]{outline:2px solid var(--lime)}
-.crate button span{position:absolute;left:0;right:0;bottom:0;padding:3px 5px;font:400 13px var(--bast);background:linear-gradient(transparent,rgba(0,0,0,.8));text-align:left}
+.crate button span{position:absolute;left:0;right:0;bottom:0;padding:3px 5px;font:600 14px/1.15 var(--serif);background:linear-gradient(transparent,rgba(0,0,0,.8));text-align:left}
 .dial{width:100%;margin:16px 0 6px;accent-color:var(--pink);height:40px}
 .station{font:400 30px/1.05 var(--goth);min-height:1.1em}
 .phone{display:flex;flex-direction:column;gap:8px;margin-top:10px}
@@ -138,9 +138,9 @@ a{color:var(--ink)}
 #np.fold #npF{height:0}
 #npF iframe{display:block;width:100%;height:166px;border:0}
 .diary{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:.7em 0;scrollbar-width:none}.diary figure{flex:0 0 64%;margin:0;scroll-snap-align:start}.diary img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px}.diary figcaption{font:400 15px/1.25 var(--serif);margin-top:.35em}.diary figcaption small{display:block;color:var(--dim)}
-.vol{display:grid;gap:4px;margin:12px 0 4px;font:400 15px var(--bast);color:var(--dim)}.vol input{width:100%;accent-color:var(--pink);height:30px}
+.vol{display:grid;gap:4px;margin:12px 0 4px;font:italic 500 16px var(--serif);color:var(--dim)}.vol input{width:100%;accent-color:var(--pink);height:30px}
 .sub3{margin:16px 0 4px;font:400 26px/1 var(--goth)}
-.sig label{display:block;margin:10px 0;font:400 17px var(--bast);color:var(--dim)}.sig i{font-style:normal;opacity:.7}.sig select,.sig textarea,.sig input:not([type=checkbox]){display:block;width:100%;margin-top:4px;font:17px var(--serif);color:var(--ink);background:rgba(255,255,255,.06);border:1px solid rgba(194,166,255,.35);border-radius:10px;padding:8px 10px}.sig .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ul{padding-left:18px;margin:6px 0}.ul li{margin:4px 0}
+.sig label{display:block;margin:10px 0;font:500 17px/1.4 var(--serif);color:var(--dim)}.sig i{font-style:normal;opacity:.7}.sig select,.sig textarea,.sig input:not([type=checkbox]){display:block;width:100%;margin-top:4px;font:17px var(--serif);color:var(--ink);background:rgba(255,255,255,.06);border:1px solid rgba(194,166,255,.35);border-radius:10px;padding:8px 10px}.sig .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ul{padding-left:18px;margin:6px 0}.ul li{margin:4px 0}
 .fsh{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.fsh figure{margin:0}.fsh img{width:100%;border-radius:6px;display:block;background:#111}.fsh figcaption{margin-top:4px}
 .mdg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.mdg a{color:inherit;text-decoration:none;font-size:12px;line-height:1.2}.mdg img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:4px;background:#222;margin-bottom:4px}
 .her{font-style:italic;opacity:.92}.tstair{display:block;width:100%;max-width:320px;margin:6px auto 2px;font-family:inherit}.breath{position:relative;width:190px;height:190px;margin:14px auto 6px;display:grid;place-items:center}.breath i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--lime);background:radial-gradient(circle,rgba(220,255,140,.18),transparent 70%);transform:scale(var(--s,.45));transition:transform var(--d,4000ms) ease-in-out}.breath b{position:relative;font:400 28px var(--goth)}
@@ -208,7 +208,7 @@ a{color:var(--ink)}
 #where{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
 @media(max-width:700px){#top a,#top button{font-size:15px}#where{font-size:20px;max-width:30vw}#top a{max-width:24vw;overflow:hidden}}
 @media(prefers-reduced-motion:reduce){#grain,#enter .bgp{animation:none}}
-#enter .upd{display:flex;flex-direction:column;gap:3px;align-items:center;margin:16px auto 10px;padding:10px 16px;max-width:420px;border-radius:14px;font:400 15px var(--bast);color:var(--dim);text-align:center}#enter .upd b{font-weight:400;color:var(--ink,#f4f0ff);opacity:.85}#enter .upd small{font-size:13px;line-height:1.35;opacity:.8;margin-top:3px}#enter .upd small:empty{display:none}
+#enter .upd{display:flex;flex-direction:column;gap:3px;align-items:center;margin:16px auto 10px;padding:10px 16px;max-width:420px;border-radius:14px;font:500 17px/1.35 var(--serif);color:var(--dim);text-align:center}#enter .upd b{font-weight:700;color:var(--ink,#f4f0ff);opacity:.9}#enter .upd small{font-size:16px;font-style:italic;line-height:1.35;opacity:.85;margin-top:4px}#enter .upd small:empty{display:none}
 </style>
 <script src="../lang.js"></script>
 <script src="../inapp.js"></script>
@@ -240,8 +240,8 @@ a{color:var(--ink)}
   <h1>helleroid space</h1>
   <p>a world you walk through as a ghost. artifacts, water, a field, her studio, all from her mind.</p>
   <div class="row"><button class="btn" id="go">enter as a ghost</button><a class="btn ghost" href="../">back to the portals</a></div>
-  <div class="upd glass"><span><b>latest update</b> <span id="lastUp">5 dec 2026 · 11:23 berlin</span></span><span><b>next update</b> <span id="nextUp">after the weekend</span></span><small id="upMsg"></small></div>
-  <span class="fn" style="font:400 15px var(--bast);color:var(--dim)">a growing space · sound on · tap the ground to walk</span>
+  <div class="upd glass"><span><b>latest update</b> <span id="lastUp">5 dec 2026 · 11:54 berlin</span></span><span><b>next update</b> <span id="nextUp">after the weekend</span></span><small id="upMsg"></small></div>
+  <span class="fn" style="font:italic 500 17px/1.4 var(--serif);color:var(--dim)">a growing space · sound on · tap the ground to walk</span>
 </div>
 
 <script type="module">

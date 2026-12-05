@@ -10,16 +10,15 @@
    log      what was added, newest first */
 window.HELLEROID_UPDATES = {
   status: "test version",
-  updated: "5 dec 2026 · 11:23 berlin",
+  updated: "5 dec 2026 · 11:54 berlin",
   next: "after the weekend",
   message: "today: some design uploads. some spaces are still under construction. you are welcome to give your feedback.",
   done: [
-    "the world runs lighter on phones and inside instagram and telegram",
-    "the tea ritual space, laid out after her own drawing",
-    "her gallery: works floating in liquid chrome frames, and a design obelisk",
-    "the bass room: three new demos, exclusive listening from the studio",
-    "a garden of cosmic palms, a creature in the pool, eyes all around",
-    "the harbour: a first space outside the world, behind the far portal (beta)"
+    "the darkness: a room inside the portal into the darkness, with a pyramid to climb and a library of the dark (prototype)",
+    "a yoga space beside the tuning forks: sitting stones and crystal stairs through four layers",
+    "the tea ritual: old handmade cups and notes on order and imperfection",
+    "the booth: bigger eq knobs that turn smoothly",
+    "easier to read: sentences in a clear serif"
   ],
   coming: [
     "developing artifacts and educational material",
@@ -29,6 +28,7 @@ window.HELLEROID_UPDATES = {
   notify: "if you would like to receive notifications, leave your email or your instagram, and i will let you know.",
   today: { date: "4 dec 2026", plan: [] },
   log: [
+    { date: "5 dec 2026", text: "easier to read: sentences in a clear serif. the booth: bigger knobs that turn smoothly. the tuning forks now stand beside the stones" },
     { date: "5 dec 2026", text: "the darkness (beta): a room inside the portal into the darkness, through the shadow room. a pyramid to climb, a choice at the top, and the library of the dark" },
     { date: "5 dec 2026", text: "the tea ritual: an old cup mended with gold, an uneven ash-glazed bowl, and notes on order and imperfection" },
     { date: "5 dec 2026", text: "a yoga space beside the tuning forks: a circle of stones and crystal stairs through four layers (first version)" },
