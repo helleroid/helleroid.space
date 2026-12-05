@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08060b">
+<title>audio notes · helleroid</title>
+<meta name="description" content="audio notes: bring in a sound or record one, shape it, and save it in a lighter format. everything happens on your device.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400..700;1,400..600&family=Jacquard+24&family=Jacquarda+Bastarda+9&family=VT323&display=swap">
+<style>
+/* audio notes. a small room for sound: bring in a file or record a note, trim it, slow it down, add space,
+   and save it lighter. nothing leaves the device; the browser does all the work.
+   TYPE jacquard 24 for the name, jacquarda bastarda for buttons, cormorant for anything you read, vt323 for numbers. */
+:root{color-scheme:dark;--ink:#f1ebf4;--dim:#b8adc0;--lime:#e7f584;--pink:#ff7fd0;--edge:rgba(255,255,255,.16);
+  --goth:"Jacquard 24","Cormorant Garamond",serif;--bast:"Jacquarda Bastarda 9","Cormorant Garamond",serif;--serif:"Cormorant Garamond",Georgia,serif;--num:"VT323",monospace}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#2a1530,#08060b 60%) fixed;color:var(--ink);font:500 18px/1.45 var(--serif)}
+a{color:var(--ink)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+#grain{position:fixed;inset:-50%;z-index:0;pointer-events:none;opacity:.08;animation:grain .9s steps(4) infinite;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes grain{25%{transform:translate(3%,-2%)}50%{transform:translate(-2%,3%)}75%{transform:translate(2%,2%)}}
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+nav a{font:400 18px var(--bast);color:var(--dim);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{color:var(--lime)}
+h1{margin:14px 0 4px;font:400 clamp(52px,12vw,92px)/.9 var(--goth);color:#f6ecf8;text-shadow:0 0 26px rgba(255,127,208,.2)}
+.lead{margin:0 0 18px;color:var(--dim);font-style:italic;max-width:46ch}
+.glass{background:rgba(20,12,26,.62);border:1px solid var(--edge);border-radius:18px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+section{padding:16px;margin:0 0 14px}
+h2{margin:0 0 10px;font:400 28px/1 var(--goth)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:400 18px var(--bast);background:var(--lime);color:#120a16;padding:8px 18px;min-height:46px;border-radius:999px;border:0;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--edge)}
+.btn.rec{background:transparent;color:#ff8a8a;border:1px solid rgba(255,120,120,.5)}
+.btn.rec.on{background:#ff6b6b;color:#1a0808}
+.btn[disabled]{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#drop{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:22px 14px;border:1px dashed rgba(255,255,255,.25);border-radius:14px}
+#drop.over{border-color:var(--lime);background:rgba(231,245,132,.06)}
+.note{color:var(--dim);font-style:italic;font-size:16px;margin:8px 0 0}
+.info{font:400 20px/1.1 var(--num);color:#8ff0d0;background:#06110f;border:1px solid #1d3a33;border-radius:6px;padding:4px 8px;display:inline-block;margin-top:6px}
+#wave{display:block;width:100%;height:140px;border-radius:12px;background:#0b0810;border:1px solid #2b2533;touch-action:none;cursor:ew-resize}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin-top:6px}
+@media(max-width:560px){.ctl{grid-template-columns:1fr}}
+.ctl label{display:grid;gap:2px;font-size:17px;color:var(--dim)}
+.ctl label span{display:flex;justify-content:space-between;gap:8px}.ctl label b{font:400 19px var(--num);color:var(--ink);font-weight:400}
+.ctl input[type=range]{width:100%;accent-color:var(--pink);height:32px}
+.tog{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tog label{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--edge);border-radius:999px;font-size:17px;cursor:pointer;min-height:40px}
+.tog input{accent-color:var(--lime);width:18px;height:18px}
+select{background:#0b0810;border:1px solid #2b2533;border-radius:8px;padding:6px 8px;min-height:40px;color:var(--ink);font:500 17px var(--serif)}
+.bar{height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:0;background:var(--lime);transition:width .2s}
+#msg{min-height:1.4em}
+.hide{display:none!important}
+@media(prefers-reduced-motion:reduce){#grain{animation:none}}
+</style>
+</head>
+<body>
+<div id="grain" aria-hidden="true"></div>
+<main>
+  <nav><a href="../">← helleroid space</a><a href="../world/">the world →</a></nav>
+  <h1>audio notes</h1>
+  <p class="lead">bring in a sound or record a note, shape it, and save it lighter. everything happens on your device. nothing is uploaded.</p>
+
+  <section class="glass" aria-labelledby="h-in">
+    <h2 id="h-in">bring in</h2>
+    <div id="drop">
+      <div class="row" style="justify-content:center"><label class="btn" for="file">choose a sound</label><button class="btn rec" id="rec" type="button">● record a note</button></div>
+      <input id="file" type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.aif,.aiff,.flac,.ogg,.opus,.webm,.caf" class="hide">
+      <span class="note">or drop a file here · wav, mp3, m4a (voice memos), aif, flac</span>
+    </div>
+    <div id="meta" class="info hide"></div>
+    <p class="note" id="msg" role="status"></p>
+  </section>
+
+  <section class="glass hide" id="shape" aria-labelledby="h-shape">
+    <h2 id="h-shape">shape</h2>
+    <canvas id="wave" aria-label="the waveform. drag the two edges to trim the start and the end"></canvas>
+    <div class="row" style="margin-top:10px"><button class="btn" id="play" type="button">▶ listen</button><button class="btn ghost" id="stop" type="button">stop</button><span class="info" id="len">0:00</span></div>
+    <p class="note">drag the edges on the waveform to trim. the light part is what you keep.</p>
+    <div class="ctl">
+      <label><span>speed <b id="vSpeed">× 1.00</b></span><input type="range" id="speed" min="0.25" max="1.5" step="0.01" value="1"></label>
+      <label><span>original bpm (optional) <b id="vBpm">–</b></span><input type="range" id="bpm" min="0" max="180" step="1" value="0"></label>
+      <label><span>fade in <b id="vFin">0.0 s</b></span><input type="range" id="fin" min="0" max="8" step="0.1" value="0"></label>
+      <label><span>fade out <b id="vFout">0.0 s</b></span><input type="range" id="fout" min="0" max="12" step="0.1" value="0"></label>
+      <label><span>space (reverb) <b id="vVerb">0 %</b></span><input type="range" id="verb" min="0" max="1" step="0.01" value="0"></label>
+      <label><span>underwater (low-pass) <b id="vLp">open</b></span><input type="range" id="lp" min="0" max="1" step="0.01" value="1"></label>
+    </div>
+    <div class="tog">
+      <label><input type="checkbox" id="rev"> reverse</label>
+      <label><input type="checkbox" id="norm" checked> even out the volume</label>
+      <label><input type="checkbox" id="mono"> mono</label>
+    </div>
+  </section>
+
+  <section class="glass hide" id="out" aria-labelledby="h-out">
+    <h2 id="h-out">save</h2>
+    <div class="row"><label for="sr" style="color:var(--dim)">quality</label><select id="sr"><option value="44100">full · 44.1 khz</option><option value="32000">lighter · 32 khz</option><option value="22050">voice · 22 khz</option></select><span class="info" id="est">–</span></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="saveWav" type="button">save as wav</button><button class="btn ghost" id="saveSmall" type="button">save smaller</button></div>
+    <div class="bar hide" id="prog"><i></i></div>
+    <p class="note" id="smallNote">“save smaller” makes a compressed file (m4a or webm, depending on your browser). it plays the sound through once while it saves, so it takes as long as the sound.</p>
+    <p class="note">for the website, send the saved file to claude: it becomes a light mp3 and goes where it belongs.</p>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+let AC = null, SRC = null, NAME = 'note', R = null, dirty = true, playing = null, rendering = null;
+const ctx = () => AC || (AC = new (window.AudioContext || window.webkitAudioContext)());
+const opt = {a: 0, b: 0, speed: 1, fin: 0, fout: 0, verb: 0, lp: 1, rev: false, norm: true, mono: false, sr: 44100};
+const fmt = s => { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60), r = s % 60; return m + ':' + String(r).padStart(2, '0'); };
+const say = t => { $('#msg').textContent = t || ''; };
+
+// bring in: a file, a drop, or a recording
+async function load(blob, name){ say('opening…'); try { const ab = await blob.arrayBuffer(); SRC = await new Promise((ok, no) => { const p = ctx().decodeAudioData(ab, ok, no); if (p && p.catch) p.catch(no); });
+  } catch (e){ say('this file did not open here. wav, mp3 and m4a work in every browser.'); return; }
+  NAME = (name || 'note').replace(/\.[^.]+$/, '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'note';
+  opt.a = 0; opt.b = SRC.duration; dirty = true; peaks = null;
+  $('#meta').textContent = (name || 'recording') + ' · ' + fmt(SRC.duration) + ' · ' + (SRC.numberOfChannels > 1 ? 'stereo' : 'mono') + ' · ' + (SRC.sampleRate / 1000).toFixed(1) + ' khz';
+  $('#meta').classList.remove('hide'); $('#shape').classList.remove('hide'); $('#out').classList.remove('hide'); say(''); draw(); update(); }
+$('#file').onchange = e => { const f = e.target.files[0]; if (f) load(f, f.name); e.target.value = ''; };
+const dz = $('#drop'); ['dragenter', 'dragover'].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.remove('over'); }));
+dz.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) load(f, f.name); });
+let REC = null;
+$('#rec').onclick = async () => { if (REC){ REC.stop(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ say('recording needs the secure (https) address of the site. you can still choose a voice memo from your files.'); return; }
+  try { const st = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}}); const ch = [];
+    REC = new MediaRecorder(st); REC.ondataavailable = e => e.data.size && ch.push(e.data);
+    REC.onstop = () => { st.getTracks().forEach(t => t.stop()); $('#rec').classList.remove('on'); $('#rec').textContent = '● record a note'; const b = new Blob(ch, {type: REC.mimeType}); REC = null; load(b, 'note ' + new Date().toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}).replace(':', '-')); };
+    REC.start(); $('#rec').classList.add('on'); $('#rec').textContent = '■ stop recording'; say('recording…'); ctx(); } catch (e){ say('the microphone did not open. check that the browser may use it.'); } };
+
+// the waveform, with two edges to trim
+let peaks = null; const cv = $('#wave');
+function draw(){ if (!SRC) return; const dpr = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; cv.width = w * dpr; cv.height = h * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  if (!peaks || peaks.length !== w){ peaks = new Float32Array(w); const c0 = SRC.getChannelData(0), c1 = SRC.numberOfChannels > 1 ? SRC.getChannelData(1) : c0, step = SRC.length / w;
+    for (let x = 0; x < w; x++){ let m = 0; const s = Math.floor(x * step), e = Math.min(SRC.length, Math.floor((x + 1) * step)); for (let i = s; i < e; i += 8){ const v = Math.abs(c0[i] + c1[i]) / 2; if (v > m) m = v; } peaks[x] = m; } }
+  const xa = opt.a / SRC.duration * w, xb = opt.b / SRC.duration * w, mid = h / 2, top = Math.max(...peaks) || 1;
+  g.clearRect(0, 0, w, h); for (let x = 0; x < w; x++){ const in_ = x >= xa && x <= xb, y = peaks[x] / top * (mid - 6); g.fillStyle = in_ ? '#ff9fdc' : 'rgba(255,255,255,.18)'; g.fillRect(x, mid - y, 1, Math.max(1, y * 2)); }
+  g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 0, xa, h); g.fillRect(xb, 0, w - xb, h);
+  [xa, xb].forEach(x => { g.fillStyle = '#e7f584'; g.fillRect(x - 1.5, 0, 3, h); g.beginPath(); g.arc(x, h - 12, 9, 0, Math.PI * 2); g.fill(); });
+  if (playing){ const t = (ctx().currentTime - playing.t0) * opt.speed, x = xa + (opt.rev ? (xb - xa) * (1 - t / (opt.b - opt.a)) : t / SRC.duration * w); if (t >= 0 && t <= opt.b - opt.a){ g.fillStyle = '#fff'; g.fillRect(x, 0, 1.5, h); } } }
+let drag = null;
+cv.addEventListener('pointerdown', e => { if (!SRC) return; const r = cv.getBoundingClientRect(), t = (e.clientX - r.left) / r.width * SRC.duration; drag = Math.abs(t - opt.a) < Math.abs(t - opt.b) ? 'a' : 'b'; cv.setPointerCapture(e.pointerId); move(e); });
+cv.addEventListener('pointermove', e => drag && move(e));
+cv.addEventListener('pointerup', () => { drag = null; });
+function move(e){ const r = cv.getBoundingClientRect(), t = Math.max(0, Math.min(SRC.duration, (e.clientX - r.left) / r.width * SRC.duration));
+  if (drag === 'a') opt.a = Math.min(t, opt.b - .05); else opt.b = Math.max(t, opt.a + .05); dirty = true; update(); draw(); }
+addEventListener('resize', () => { peaks = null; draw(); });
+
+// the controls
+const fields = {speed: v => '× ' + (+v).toFixed(2), fin: v => (+v).toFixed(1) + ' s', fout: v => (+v).toFixed(1) + ' s', verb: v => Math.round(v * 100) + ' %', lp: v => v >= .99 ? 'open' : Math.round(300 + Math.pow(v, 2) * 18000) + ' hz'};
+Object.keys(fields).forEach(k => $('#' + k).addEventListener('input', e => { opt[k] = +e.target.value; dirty = true; update(); }));
+$('#bpm').addEventListener('input', update);
+['rev', 'norm', 'mono'].forEach(k => $('#' + k).addEventListener('change', e => { opt[k] = e.target.checked; dirty = true; update(); }));
+$('#sr').addEventListener('change', e => { opt.sr = +e.target.value; dirty = true; update(); });
+function outLen(){ return (opt.b - opt.a) / opt.speed + (opt.verb > 0 ? 2.8 : 0); }
+function update(){ Object.keys(fields).forEach(k => { $('#v' + k[0].toUpperCase() + k.slice(1)).textContent = fields[k](opt[k]); });
+  const bpm = +$('#bpm').value; $('#vBpm').textContent = bpm ? bpm + ' → ' + (bpm * opt.speed).toFixed(1) : '–';
+  if (!SRC) return; const L = outLen(), ch = opt.mono ? 1 : Math.min(2, SRC.numberOfChannels); $('#len').textContent = fmt(L);
+  $('#est').textContent = 'wav ≈ ' + (L * opt.sr * ch * 2 / 1048576).toFixed(1) + ' mb · smaller ≈ ' + (L * 96000 / 8 / 1048576).toFixed(1) + ' mb'; }
+
+// rendering: trim, reverse, speed, fades, low-pass, space, then even out the volume
+function ir(c, sec){ const n = Math.floor(c.sampleRate * sec), b = c.createBuffer(2, n, c.sampleRate); for (let ch = 0; ch < 2; ch++){ const d = b.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); } return b; }
+async function render(){ if (!dirty && R) return R; if (rendering) return rendering;
+  rendering = (async () => { const s0 = Math.floor(opt.a * SRC.sampleRate), s1 = Math.floor(opt.b * SRC.sampleRate), len = s1 - s0, ch = opt.mono ? 1 : Math.min(2, SRC.numberOfChannels), dur = len / SRC.sampleRate / opt.speed;
+    const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new OC(ch, Math.ceil(outLen() * opt.sr), opt.sr);
+    const piece = oc.createBuffer(SRC.numberOfChannels, len, SRC.sampleRate); for (let c = 0; c < SRC.numberOfChannels; c++){ const d = SRC.getChannelData(c).slice(s0, s1); if (opt.rev) d.reverse(); piece.getChannelData(c).set(d); }
+    const bs = oc.createBufferSource(); bs.buffer = piece; bs.playbackRate.value = opt.speed;
+    const env = oc.createGain(), fi = Math.min(opt.fin, dur), fo = Math.min(opt.fout, dur - fi); env.gain.setValueAtTime(fi > 0 ? 0 : 1, 0); if (fi > 0) env.gain.linearRampToValueAtTime(1, fi);
+    if (fo > 0){ env.gain.setValueAtTime(1, dur - fo); env.gain.linearRampToValueAtTime(0, dur); } bs.connect(env); let node = env;
+    if (opt.lp < .99){ const f = oc.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 300 + Math.pow(opt.lp, 2) * 18000; f.Q.value = .5; env.connect(f); node = f; }
+    const dry = oc.createGain(); dry.gain.value = 1 - opt.verb * .45; node.connect(dry); dry.connect(oc.destination);
+    if (opt.verb > 0){ const cv_ = oc.createConvolver(); cv_.buffer = ir(oc, 2.8); const wet = oc.createGain(); wet.gain.value = opt.verb * .8; node.connect(cv_); cv_.connect(wet); wet.connect(oc.destination); }
+    bs.start(0); const out = await new Promise(ok => { oc.oncomplete = e => ok(e.renderedBuffer); const p = oc.startRendering(); if (p && p.then) p.then(ok); });
+    if (opt.norm){ let pk = 0; for (let c = 0; c < out.numberOfChannels; c++){ const d = out.getChannelData(c); for (let i = 0; i < d.length; i++){ const v = Math.abs(d[i]); if (v > pk) pk = v; } }
+      if (pk > 0){ const k = .89 / pk; for (let c = 0; c < out.numberOfChannels; c++){ const d = out.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] *= k; } } }
+    R = out; dirty = false; rendering = null; return out; })();
+  return rendering; }
+
+// listening
+function stop(){ if (playing){ try { playing.s.stop(); } catch (e){} playing = null; } $('#play').textContent = '▶ listen'; draw(); }
+$('#stop').onclick = stop;
+$('#play').onclick = async () => { if (!SRC) return; if (playing){ stop(); return; } const C = ctx(); if (C.state === 'suspended') await C.resume(); say('preparing…');
+  const b = await render(); say(''); const s = C.createBufferSource(); s.buffer = b; s.connect(C.destination); s.start(); playing = {s, t0: C.currentTime}; $('#play').textContent = '❚❚ pause';
+  s.onended = () => { if (playing && playing.s === s) stop(); }; const tick = () => { if (!playing) return; draw(); requestAnimationFrame(tick); }; tick(); };
+
+// saving: wav anywhere, a smaller file where the browser can make one
+function wav(buf){ const ch = buf.numberOfChannels, n = buf.length, sr = buf.sampleRate, dv = new DataView(new ArrayBuffer(44 + n * ch * 2)), w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); dv.setUint32(4, 36 + n * ch * 2, true); w(8, 'WAVE'); w(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, ch, true); dv.setUint32(24, sr, true); dv.setUint32(28, sr * ch * 2, true); dv.setUint16(32, ch * 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, n * ch * 2, true);
+  const C = []; for (let c = 0; c < ch; c++) C.push(buf.getChannelData(c)); let o = 44;
+  for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++){ const v = Math.max(-1, Math.min(1, C[c][i])); dv.setInt16(o, v < 0 ? v * 32768 : v * 32767, true); o += 2; }
+  return new Blob([dv], {type: 'audio/wav'}); }
+function give(blob, ext){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = NAME + (opt.speed !== 1 ? '-x' + opt.speed.toFixed(2) : '') + '.' + ext; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  say('saved: ' + a.download + ' · ' + (blob.size / 1048576).toFixed(1) + ' mb'); }
+$('#saveWav').onclick = async () => { if (!SRC) return; say('preparing…'); give(wav(await render()), 'wav'); };
+const SMALL = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
+if (!SMALL){ $('#saveSmall').disabled = true; $('#smallNote').textContent = 'this browser cannot make a smaller file. save as wav, or send the file to claude for a light mp3.'; }
+$('#saveSmall').onclick = async () => { if (!SRC || !SMALL) return; const C = ctx(); if (C.state === 'suspended') await C.resume(); const b = await render(); stop();
+  const dst = C.createMediaStreamDestination(), s = C.createBufferSource(); s.buffer = b; s.connect(dst); const ch = [];
+  const rec = new MediaRecorder(dst.stream, {mimeType: SMALL, audioBitsPerSecond: 96000}); rec.ondataavailable = e => e.data.size && ch.push(e.data);
+  const pr = $('#prog'), bar = pr.querySelector('i'); pr.classList.remove('hide'); $('#saveSmall').disabled = true; $('#saveWav').disabled = true;
+  rec.onstop = () => { pr.classList.add('hide'); bar.style.width = 0; $('#saveSmall').disabled = false; $('#saveWav').disabled = false; give(new Blob(ch, {type: SMALL.split(';')[0]}), SMALL.includes('mp4') ? 'm4a' : SMALL.includes('ogg') ? 'ogg' : 'webm'); };
+  rec.start(); const t0 = C.currentTime; s.start(); say('making the smaller file…');
+  const tick = () => { if (rec.state !== 'recording') return; bar.style.width = Math.min(100, (C.currentTime - t0) / b.duration * 100) + '%'; requestAnimationFrame(tick); }; tick();
+  s.onended = () => setTimeout(() => rec.state === 'recording' && rec.stop(), 200); };
+update();
+</script>
+</body>
+</html>

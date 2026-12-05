@@ -38,7 +38,7 @@ window.HELLEROID = {
       links: [{ label: "write to her", url: "mailto:helleroid@gmail.com" }],
       uk: { title: "працювати зі мною", line: "замовлення · сесії · співпраця" } },
     { id: "enter", kind: "door", shape: "oval", draw: "liquid", flip: true, title: "enter", line: "walk her world · play the sound lab",
-      rooms: ["world", "sound-space-lab"],
+      rooms: ["world", "sound-space-lab", "audio-notes"],
       uk: { title: "увійти", line: "пройтися її світом · грати в звуковій лабораторії" } },
     { id: "see", kind: "door", shape: "quad", draw: "frame", title: "see", line: "visual works · design",
       rooms: ["works", "design"],
@@ -168,6 +168,20 @@ window.HELLEROID = {
       images: ["assets/design/raum33/01.webp", "assets/design/raum33/02.webp", "assets/design/raum33/03.webp", "assets/design/raum33/04.webp", "assets/design/raum33/05.webp", "assets/design/raum33/06.webp", "assets/design/raum33/07.webp", "assets/design/raum33/08.webp", "assets/design/raum33/09.webp", "assets/design/raum33/10.webp", "assets/design/raum33/11.webp", "assets/design/raum33/12.webp", "assets/design/raum33/13.webp", "assets/design/raum33/14.webp"],
       links: [{ label: "music design on behance", url: "https://www.behance.net/oanawhoama" }, { label: "hire her for design", url: "mailto:helleroid@gmail.com?subject=design%20commission" }, { label: "her design folder in the world", url: "world/" }],
       uk: { title: "дизайн", line: "айдентика · обкладинки · постери · друк" }
+    },
+    {
+      id: "audio-notes", kind: "direction", in: "enter", shape: "", href: "notes/",
+      title: "audio notes", by: "helleroid",
+      line: "test version · bring in a sound or record a note, shape it, save it lighter",
+      text: [
+        "a small room for sound: open a file or record a voice note, trim it, slow it down, add space or go underwater, and save it as wav or as a smaller file. everything happens on your device; nothing is uploaded."
+      ],
+      uk: { title: "аудіонотатки", line: "тестова версія · принеси звук або запиши нотатку, зміни його, збережи легшим",
+        text: ["маленька кімната для звуку: відкрий файл або запиши голосову нотатку, обріж, сповільни, додай простору чи занур під воду, і збережи як wav або менший файл. усе відбувається на твоєму пристрої; нічого не завантажується."] },
+      tags: {},
+      soundcloud: "", audio: "", bpm: 0,
+      bandcamp: null,
+      with: []
     },
     {
       id: "world", kind: "direction", in: "enter", shape: "", href: "world/",
