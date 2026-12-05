@@ -49,6 +49,7 @@ a{color:var(--ink)}
 #choice.on{opacity:1;pointer-events:auto}
 #choice .k{font:400 15px var(--bast);color:var(--lime)}
 #choice p{margin:0;max-width:30ch;font:italic 500 24px/1.35 var(--serif);color:#fff;text-shadow:0 0 18px rgba(0,0,0,.9)}
+#gate{position:fixed;z-index:14;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,10px);display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 26px 18px;border-radius:20px;text-align:center;opacity:0;pointer-events:none;transition:opacity .8s,transform .8s;width:max-content;max-width:92vw}#gate.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}#gate .k{font:400 16px var(--bast);color:var(--lime)}#gate p{margin:0;font:italic 500 22px/1.3 var(--serif)}
 #white{position:fixed;inset:0;z-index:13;background:#fbf8ff;opacity:0;pointer-events:none;transition:opacity 7s ease-in}
 #white.on{opacity:1}
 #after{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;opacity:0;pointer-events:none;transition:opacity 2s}
@@ -82,6 +83,7 @@ a{color:var(--ink)}
   <p>your old self is dead. you have a choice: dissolve into the whole, or come back with this new self.</p>
   <div class="row"><button class="btn ghost" id="dissolve">dissolve into the whole</button><button class="btn" id="comeback">come back with the new self</button></div>
 </div>
+<div id="gate" class="glass" role="dialog" aria-label="a layer of the pyramid"><span class="k" id="gk"></span><p>face what owns you here.</p><button class="btn" id="master">master it</button></div>
 <div id="white" aria-hidden="true"></div>
 <div id="after" role="dialog" aria-label="dissolved"><p>dissolved into the whole</p><div class="row"><button class="btn" id="again">begin again</button><a class="btn ghost" href="../" style="color:#2a1f33;border-color:rgba(40,30,50,.3)">back to the world</a></div></div>
 <div id="toast"></div>
@@ -146,6 +148,7 @@ const BOOKS = [
   {t: 'nigredo', k: 'alchemy · the first stage of the great work', p: ['the blackening: matter is broken down, rots and turns black before it can be made new. the stages that follow are albedo, citrinitas and rubedo: the whitening, the yellowing, the reddening.', 'carl jung read the nigredo as the meeting with one’s own shadow, a dark stage that comes before any change.']},
   {t: 'the dark night of the soul', k: 'john of the cross · spain, 16th century', p: ['a poem and a commentary by the spanish mystic. the soul passes through a night of loss, dryness and unknowing on its way to union with god.', 'the darkness belongs to the way: it is where the old ways of holding on fall away.']},
   {t: 'the cloud of unknowing', k: 'anonymous · england, late 14th century', p: ['a guide to contemplative prayer written in middle english. the divine cannot be reached by thought: the seeker sets all knowledge aside under a cloud of forgetting and waits in a cloud of unknowing, reached only by love.', 'this is apophatic theology: speaking of the divine through what it is not, and walking toward darkness instead of light.']},
+  {t: 'ai and the false ego', k: 'her notes · 5 dec 2026', p: ['this technology is like any freedom, any cheat code on the path of spiritual growth: a person who has not dissolved their false ego cannot handle it. that is why we see ai psychosis, and people growing disconnected through technology.', 'going into the dark means building agency: being able to refuse the one thing, or the several things, that once owned you.']},
   {t: 'the shadow', k: 'carl jung · analytical psychology', p: ['the parts of a person the conscious self does not want to see, or does not know it has.', 'meeting the shadow is the first step of becoming whole. shadow work brings these parts into awareness.']}];
 const LIB = new THREE.Vector3(0, 0, -13.2), books = [];
 const titleTx = t => canvasTx(256, 384, (g, w, h) => { g.fillStyle = '#0a0709'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(255,90,90,.55)'; g.lineWidth = 3; g.strokeRect(14, 14, w - 28, h - 28); g.strokeRect(22, 22, w - 44, h - 44);
@@ -153,7 +156,7 @@ const titleTx = t => canvasTx(256, 384, (g, w, h) => { g.fillStyle = '#0a0709'; 
   words.forEach(wd => { const tr = cur ? cur + ' ' + wd : wd; if (g.measureText(tr).width > w - 60 && cur){ lines.push(cur); cur = wd; } else cur = tr; }); lines.push(cur);
   lines.forEach((l, i) => g.fillText(l, w / 2, h / 2 - (lines.length - 1) * 24 + i * 48 + 14)); });
 const candles = [];
-BOOKS.forEach((B, i) => { const a = (i - 2.5) * .36, x = LIB.x + Math.sin(a) * 6, z = LIB.z - Math.cos(a) * 6, grp = new THREE.Group();
+BOOKS.forEach((B, i) => { const a = (i - (BOOKS.length - 1) / 2) * .31, x = LIB.x + Math.sin(a) * 6, z = LIB.z - Math.cos(a) * 6, grp = new THREE.Group();
   const tx = titleTx(B.t); B.tx = tx;
   const cover = new THREE.Mesh(new THREE.BoxGeometry(.95, 1.4, .14), [obsidian, obsidian, obsidian, obsidian, new THREE.MeshBasicMaterial({map: tx, color: '#ffffff'}), obsidian]); cover.position.y = 1.75; grp.add(cover);
   const pages = new THREE.Mesh(new THREE.BoxGeometry(.88, 1.32, .1), new THREE.MeshStandardMaterial({color: '#2a1d1d', roughness: .9})); pages.position.set(.04, 1.75, -.03); grp.add(pages);
@@ -163,7 +166,7 @@ BOOKS.forEach((B, i) => { const a = (i - 2.5) * .36, x = LIB.x + Math.sin(a) * 6
   grp.position.set(x, 0, z); grp.lookAt(LIB.x, 0, LIB.z); scene.add(grp); books.push({B, grp, cover, k: i * 1.3}); });
 [-3.2, 3.2].forEach(x => { const L = new THREE.PointLight('#ff5a3c', 3.2, 9, 1.7); L.position.set(x, 1.4, LIB.z - 4.2); scene.add(L); });
 // her statement, high above the library: hidden until someone comes back down
-const STATEMENT = 'only those who mastered the darkness can really be free';
+const STATEMENT = 'liberation that comes from mastering the darkness';
 const stTx = canvasTx(2048, 256, () => {}); const drawStatement = () => { const g = stTx.userData.c.getContext('2d'); g.clearRect(0, 0, 2048, 256); g.textAlign = 'center'; g.fillStyle = '#ffd9d9'; g.font = '92px "Jacquard 24", serif'; g.fillText(STATEMENT, 1024, 150); stTx.needsUpdate = true; };
 const stMat = new THREE.MeshBasicMaterial({map: stTx, transparent: true, opacity: NEW ? .85 : 0, depthWrite: false, color: new THREE.Color('#ffc4c4').multiplyScalar(1.4), fog: false});
 const statement = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 1.44), stMat); statement.position.set(0, 4.2, LIB.z - 7.2); scene.add(statement);
@@ -203,7 +206,7 @@ addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.key =
 
 // panels for the books
 function closePanel(){ $('#panel').classList.remove('on'); }
-function openBook(B){ $('#pbody').innerHTML = '<h2 id="ptitle">' + esc(B.t) + '</h2><span class="k">' + esc(B.k) + '</span>' + B.p.map(x => '<p>' + x + '</p>').join('') + '<p class="k" style="margin-top:14px">the library of the dark · research in progress</p>'; $('#panel').classList.add('on'); tone(108 / 2 * (1 + books.findIndex(b => b.B === B) % 3 * .25), .25, 5); }
+function openBook(B){ $('#pbody').innerHTML = '<h2 id="ptitle">' + esc(B.t) + '</h2><span class="k">' + esc(B.k) + '</span>' + B.p.map(x => '<p>' + x + '</p>').join('') + '<p class="k" style="margin-top:14px">the library of the dark · research in progress. still to come: buddhism, hinduism, ancient egypt, ancient greece, norse mythology, cosmology.</p>'; $('#panel').classList.add('on'); tone(108 / 2 * (1 + books.findIndex(b => b.B === B) % 3 * .25), .25, 5); }
 $('#px').onclick = closePanel;
 
 // sound: a low drone in a perfect fourth (54 + 72 hz), a dark breath of noise, tones for the layers
@@ -230,6 +233,7 @@ const along = (pts, s, d, out) => { let i = 1; while (i < s.length - 1 && s[i] <
 const RUNS = {up: {pts: UP, s: lens(UP), speed: 1.05}, down: {pts: DOWN, s: lens(DOWN), speed: 1.3}};
 let run = null, runD = 0, lastLayer = -1;
 function climb(){ if (mode !== 'walk') return; startSound(); closePanel(); mode = 'up'; run = RUNS.up; runD = 0; lastLayer = -1; goal = null; $('#act').classList.remove('on'); }
+$('#master').onclick = () => { $('#gate').classList.remove('on'); edges[lastLayer].opacity = 1.6; tone(LAYERS[lastLayer].hz * 2, .2, 6); mode = 'up'; };
 function top(){ mode = 'top'; tone(512, .25, 12); tone(768, .12, 12); setTimeout(() => $('#choice').classList.add('on'), 1600); }
 $('#comeback').onclick = () => { $('#choice').classList.remove('on'); mode = 'down'; run = RUNS.down; runD = 0; lastLayer = 4; };
 $('#dissolve').onclick = () => { $('#choice').classList.remove('on'); mode = 'dissolve'; dissolveT = 0; LAYERS.forEach((L, i) => setTimeout(() => tone(L.hz, .45, 16), i * 400)); if (S.breath) S.breath.gain.setTargetAtTime(.16, S.ctx.currentTime, 3);
@@ -253,12 +257,13 @@ const frame = () => { const dt = Math.min(clock.getDelta(), .05) * (window.__spe
     const nn = nb ? {book: nb.B} : (Math.hypot(cam.position.x - FOOT.x, cam.position.z - FOOT.z) < 2.2 ? {climb: 1} : null);
     if ((nn && nn.book) !== (near && near.book) || !!(nn && nn.climb) !== !!(near && near.climb)){ near = nn; const a = $('#act');
       if (near){ a.innerHTML = '<b>▸</b> ' + esc(near.book ? 'read · ' + near.book.t : 'climb the pyramid'); a.classList.add('on'); } else a.classList.remove('on'); } }
-  else if (run){ runD += dt * run.speed; const total = run.s[run.s.length - 1]; along(run.pts, run.s, Math.min(runD, total), cam.position); cam.position.y += Math.sin(runD * 9) * .02;
+  else if (run && (mode === 'up' || mode === 'down')){ runD += dt * run.speed; const total = run.s[run.s.length - 1]; along(run.pts, run.s, Math.min(runD, total), cam.position); cam.position.y += Math.sin(runD * 9) * .02;
     const h = cam.position.y - 1.62, layer = Math.min(3, Math.floor((h + .05) / TIER));
-    if (mode === 'up'){ yaw += (0 - yaw) * dt * 2; pitch += (.12 - pitch) * dt * 1.5; if (h > (lastLayer + 1) * TIER - .05 && lastLayer < 3){ lastLayer++; tone(LAYERS[lastLayer].hz, .55); edges[lastLayer].opacity = 1; } }
+    if (mode === 'up'){ yaw += (0 - yaw) * dt * 2; pitch += (.12 - pitch) * dt * 1.5; if (h > (lastLayer + 1) * TIER - .05 && lastLayer < 3){ lastLayer++; tone(LAYERS[lastLayer].hz, .55); edges[lastLayer].opacity = 1; mode = 'gate'; $('#gk').textContent = LAYERS[lastLayer].name; $('#gate').classList.add('on'); } }
     else { yaw += (0 - yaw) * dt * 2; pitch += (-.02 - pitch) * dt * 1.5; const lv = Math.floor((h - .05) / TIER); if (lv < lastLayer - 1 && lastLayer > 0){ lastLayer--; tone(LAYERS[lastLayer].hz, .5); } }
     if (runD >= total){ if (mode === 'up'){ run = null; top(); } else arrived(); } }
   else if (mode === 'top'){ pitch += (.28 - pitch) * dt; }
+  else if (mode === 'gate'){ pitch += (.1 - pitch) * dt; }
   else if (mode === 'dissolve'){ dissolveT += dt; cam.position.y += dt * (.25 + dissolveT * .08); pitch += (.9 - pitch) * dt * .4; }
   cam.rotation.set(0, 0, 0); cam.rotateY(yaw); cam.rotateX(pitch);
   // the edges remember the climb and fade back; the apex breathes; books float; candles flicker
@@ -273,7 +278,7 @@ const frame = () => { const dt = Math.min(clock.getDelta(), .05) * (window.__spe
   useFx ? fx.render() : R.render(scene, cam); requestAnimationFrame(frame); };
 addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); R.setSize(innerWidth, innerHeight); fx.setSize(innerWidth, innerHeight); });
 window.__look = (x, z, y, p, h) => { cam.position.set(x, h || 1.62, z); yaw = y; pitch = p; goal = null; };
-window.__story = { climb, state: () => mode, choose: w => $(w === 'dissolve' ? '#dissolve' : '#comeback').click() };
+window.__story = { climb, state: () => mode, master: () => $('#master').click(), choose: w => $(w === 'dissolve' ? '#dissolve' : '#comeback').click() };
 frame();
 </script>
 </body>
