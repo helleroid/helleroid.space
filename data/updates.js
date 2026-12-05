@@ -10,7 +10,7 @@
    log      what was added, newest first */
 window.HELLEROID_UPDATES = {
   status: "test version",
-  updated: "4 dec 2026 · 21:05 berlin",
+  updated: "5 dec 2026 · 10:39 berlin",
   next: "after the weekend",
   message: "today: some design uploads. some spaces are still under construction. you are welcome to give your feedback.",
   done: [
@@ -29,7 +29,8 @@ window.HELLEROID_UPDATES = {
   notify: "if you would like to receive notifications, leave your email or your instagram, and i will let you know.",
   today: { date: "4 dec 2026", plan: [] },
   log: [
-    { date: "4 dec 2026", text: "a yoga space beside the tuning forks: a circle of stones and crystal stairs through four layers (first version)" },
+    { date: "5 dec 2026", text: "the tea ritual: an old cup mended with gold, an uneven ash-glazed bowl, and notes on order and imperfection" },
+    { date: "5 dec 2026", text: "a yoga space beside the tuning forks: a circle of stones and crystal stairs through four layers (first version)" },
     { date: "4 dec 2026", text: "the harbour (beta) behind the far portal; the stop button in the bass room works; quieter background noise" },
     { date: "4 dec 2026", text: "the gallery without walls, the design obelisk, the cosmic palm garden, the violet gong" },
     { date: "4 dec 2026", text: "the bass room floats, three new studio demos, lighter sound on phones" },
