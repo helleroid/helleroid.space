@@ -33,7 +33,7 @@ window.HELLEROID = {
       rooms: ["mirrorloop", "mental-filter", "free-transmission", "radio"],
       links: [{ label: "all music on bandcamp", url: "https://helleroid.bandcamp.com" }],
       uk: { title: "слухати", line: "релізи · радіо · мікси" } },
-    { id: "hire", kind: "door", shape: "crystal", draw: "friend", icon: "sun", title: "work with me", line: "commissions · sessions · collaborations",
+    { id: "hire", kind: "door", shape: "crystal", draw: "friend", title: "work with me", line: "commissions · sessions · collaborations",
       rooms: ["work", "collaborate"],
       links: [{ label: "write to her", url: "mailto:helleroid@gmail.com" }],
       uk: { title: "працювати зі мною", line: "замовлення · сесії · співпраця" } },
@@ -215,7 +215,7 @@ window.HELLEROID = {
         links: [{ label: "працювати з helleroid" }, { label: "helleroid на bandcamp" }] }
     },
     {
-      id: "work", kind: "direction", in: "hire", shape: "", icon: "sun", href: "work/",
+      id: "work", kind: "direction", in: "hire", shape: "", href: "work/",
       title: "work with me", line: "commissions, collaborations and sessions",
       text: [
         "immersive worlds and creative technology: walkable web worlds, installations and interactive spaces with sound, built with ai under her direction. the world on this site is one of them.",
