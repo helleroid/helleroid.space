@@ -72,7 +72,7 @@ a{color:var(--ink)}
 <div id="grain" aria-hidden="true"></div>
 <nav id="top" aria-label="the darkness">
   <a href="../">← back to the world</a>
-  <span id="where">the darkness<small>beta</small></span>
+  <span id="where">the darkness<small>prototype</small></span>
   <button id="snd" aria-pressed="true">sound on</button>
 </nav>
 <div id="hint">drag to look around · tap the water to walk · walk to the pyramid<span class="kbd"> · or the arrow keys</span></div>
@@ -88,11 +88,11 @@ a{color:var(--ink)}
 <div id="after" role="dialog" aria-label="dissolved"><p>dissolved into the whole</p><div class="row"><button class="btn" id="again">begin again</button><a class="btn ghost" href="../" style="color:#2a1f33;border-color:rgba(40,30,50,.3)">back to the world</a></div></div>
 <div id="toast"></div>
 <div id="enter">
-  <span class="k">beta · a room inside the portal into the darkness</span>
+  <span class="k">prototype · a room inside the portal into the darkness</span>
   <h1>the darkness</h1>
   <p>a room for unconventional ways of spiritual practice and development. research on theology and occult practices, and a pyramid to climb.</p>
   <div class="row"><button class="btn" id="go">step into the darkness</button><a class="btn ghost" href="../">back to the world</a></div>
-  <span style="font:400 15px var(--bast);color:var(--dim)">sound on · a room that will grow</span>
+  <span style="font:400 15px var(--bast);color:var(--dim)">a prototype · this spiritual system is still evolving · sound on</span>
 </div>
 <script type="module">
 import * as THREE from '../lib/three.lite.js';
@@ -108,7 +108,7 @@ let NEW = false; try { NEW = localStorage.getItem('hs.newself') === '1'; } catch
 
 // renderer, a black-violet fog, bloom for the edges and lights
 const R = new THREE.WebGLRenderer({canvas: $('#gl'), antialias: !LITE, powerPreference: 'high-performance'});
-const PR = LITE ? 1 : Math.min(devicePixelRatio, PHONE ? 1.5 : 2); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight);
+const PR = LITE ? 1 : Math.min(devicePixelRatio, PHONE ? 1.2 : 1.75); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight);
 R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1; R.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene(), FOG = new THREE.Color('#1d0f1d'); scene.background = FOG.clone(); scene.fog = new THREE.FogExp2(FOG, LITE ? .046 : .038);
 const cam = new THREE.PerspectiveCamera(PHONE ? 70 : 60, innerWidth / innerHeight, .1, 200); cam.position.set(0, 1.62, 9);
@@ -191,7 +191,8 @@ BOOKS.forEach((B, i) => { const a = (i - (BOOKS.length - 1) / 2) * .31, x = LIB.
   const cd = new THREE.Mesh(new THREE.CylinderGeometry(.045, .05, .3, 10), new THREE.MeshStandardMaterial({color: '#1a1214', roughness: .6})); cd.position.set(0, .55, .25); grp.add(cd);
   const fl = new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 6), new THREE.MeshBasicMaterial({color: new THREE.Color('#ff7a4a').multiplyScalar(3)})); fl.position.set(0, .74, .25); fl.scale.y = 1.7; grp.add(fl); candles.push(fl);
   const fg = glow('#ff6a3a', .9, .5); fg.position.copy(fl.position); grp.add(fg);
-  grp.position.set(x, 0, z); grp.lookAt(LIB.x, 0, LIB.z); scene.add(grp); books.push({B, grp, cover, k: i * 1.3}); });
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.6, .9), new THREE.MeshBasicMaterial()); hit.position.y = 1.4; hit.visible = false; grp.add(hit);   // a bigger, invisible target for fingers
+  grp.position.set(x, 0, z); grp.lookAt(LIB.x, 0, LIB.z); scene.add(grp); books.push({B, grp, cover, hit, k: i * 1.3}); });
 [-3.2, 3.2].forEach(x => { const L = new THREE.PointLight('#ff5a3c', 3.2, 9, 1.7); L.position.set(x, 1.4, LIB.z - 4.2); scene.add(L); });
 // her statement, high above the library: hidden until someone comes back down
 const STATEMENT = 'liberation that comes from mastering the darkness';
@@ -225,9 +226,9 @@ const clampPos = p => { const dx = p.x - P.x, dz = p.z - P.z, r = Math.hypot(dx,
 const FOOT = new THREE.Vector3(0, 1.62, FRONT + .5);
 let down = null; const cv = $('#gl');
 cv.addEventListener('pointerdown', e => { S.lookT = 0; down = {x: e.clientX, y: e.clientY, yaw, pitch, t: performance.now(), moved: false}; cv.setPointerCapture(e.pointerId); });
-cv.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.hypot(dx, dy) > 6) down.moved = true; if (down.moved){ yaw = down.yaw + dx * .005; pitch = Math.max(-.6, Math.min(.9, down.pitch + dy * .004)); } });
-cv.addEventListener('pointerup', e => { if (down && !down.moved && performance.now() - down.t < 400 && mode === 'walk'){ v2.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(v2, cam);
-    const hb = ray.intersectObjects(books.map(b => b.cover))[0]; if (hb){ const b = books.find(b => b.cover === hb.object); openBook(b.B); goal = clampPos(new THREE.Vector3().copy(b.grp.position).lerp(LIB, .38).setY(1.62)); }
+cv.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.hypot(dx, dy) > (e.pointerType === 'touch' ? 14 : 6)) down.moved = true; if (down.moved){ yaw = down.yaw + dx * .005; pitch = Math.max(-.6, Math.min(.9, down.pitch + dy * .004)); } });
+cv.addEventListener('pointerup', e => { if (down && !down.moved && performance.now() - down.t < 650 && mode === 'walk'){ v2.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(v2, cam);
+    const hb = ray.intersectObjects(books.map(b => b.hit))[0]; if (hb){ const b = books.find(b => b.hit === hb.object); openBook(b.B); goal = clampPos(new THREE.Vector3().copy(b.grp.position).lerp(LIB, .38).setY(1.62)); }
     else if (ray.intersectObject(pyr, true)[0]) goal = FOOT.clone();
     else { const h = ray.intersectObject(water)[0]; if (h) goal = clampPos(new THREE.Vector3(h.point.x, 1.62, h.point.z)); } } down = null; });
 addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.key === 'Escape') closePanel(); }); addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });

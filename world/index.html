@@ -166,11 +166,17 @@ a{color:var(--ink)}
 .vf{position:relative;width:20px;height:var(--h,90px);margin:0 auto}
 .vf input{position:absolute;left:50%;top:50%;width:var(--h,90px);height:20px;margin:0;transform:translate(-50%,-50%) rotate(-90deg);accent-color:var(--pink)}
 .mixer{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 6px;border-left:1px solid #2b2631;border-right:1px solid #2b2631}
-.chs{display:flex;gap:9px}.ch{display:flex;flex-direction:column;align-items:center;gap:15px}.ch>b{font:400 12px var(--bast);color:var(--dim);margin-bottom:-8px}
-.knob{width:32px;height:32px;border-radius:50%;position:relative;touch-action:none;cursor:ns-resize;background:radial-gradient(circle at 40% 35%,#3d3844,#0d0c10 72%);box-shadow:0 0 0 2px #09080b,0 2px 5px rgba(0,0,0,.6)}
+.chs{display:flex;gap:16px}.ch{display:flex;flex-direction:column;align-items:center;gap:24px}
+@media(max-width:700px){.cdj{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:'a b' 'm m' 'x x';gap:10px}.cdj>.deck:first-child{grid-area:a}.cdj>.deck:nth-child(3){grid-area:b}.cdj>.mixer{grid-area:m;border:0;border-top:1px solid #2b2631;border-bottom:1px solid #2b2631;padding:12px 0 8px}.cdj>.xf{grid-area:x}
+  .chs{flex-direction:column;gap:14px;width:100%}.ch{flex-direction:row;justify-content:center;gap:22px;padding-bottom:14px}.ch>b{margin:0 -6px 0 0}.knob{--ks:50px}}.ch>b{font:400 12px var(--bast);color:var(--dim);margin-bottom:-8px}
+#panel.wide{width:min(96vw,880px);max-height:86vh}
+#panel.wide .jog{max-width:210px;margin:0 auto}#panel.wide .knob{--ks:48px}
+.knob{width:var(--ks,44px);height:var(--ks,44px);border-radius:50%;position:relative;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;background:radial-gradient(circle at 40% 35%,#3d3844,#0d0c10 72%);box-shadow:0 0 0 2px #09080b,0 2px 5px rgba(0,0,0,.6)}
 .knob::before{content:'';position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(from -135deg,rgba(255,255,255,.22) 0 270deg,transparent 270deg);-webkit-mask:radial-gradient(circle,transparent 64%,#000 66%);mask:radial-gradient(circle,transparent 64%,#000 66%)}
-.knob i{position:absolute;inset:0;transform:rotate(var(--r,0deg))}.knob i::before{content:'';position:absolute;left:50%;top:3px;width:2px;height:11px;margin-left:-1px;background:#f4f0f8;border-radius:1px}
-.knob small{position:absolute;top:calc(100% + 1px);left:50%;transform:translateX(-50%);font:400 10px/1 var(--bast);color:var(--dim)}
+.knob i{position:absolute;inset:0;transform:rotate(var(--r,0deg));pointer-events:none}.knob i::before{content:'';position:absolute;left:50%;top:4px;width:3px;height:34%;margin-left:-1.5px;background:#f4f0f8;border-radius:2px}
+.knob.cut{box-shadow:0 0 0 2px #09080b,0 0 12px rgba(255,127,208,.55)}.knob.boost{box-shadow:0 0 0 2px #09080b,0 0 12px rgba(231,245,132,.55)}.knob.kill i::before{background:var(--pink)}
+.knob b{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);font:400 15px/1 'VT323',monospace;color:#8ff0d0;background:#06110f;border:1px solid #1d3a33;border-radius:4px;padding:2px 5px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s;z-index:2}.knob.drag b,.knob:focus-visible b{opacity:1}.knob.drag{cursor:grabbing}
+.knob small{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);font:400 12px/1 var(--bast);color:var(--dim);pointer-events:none}
 .knob:focus-visible{outline:2px solid var(--lime);outline-offset:4px}
 .xf{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,220px) auto;justify-content:center;gap:8px;align-items:center;font:400 14px var(--bast);color:var(--dim)}
 .xf input{width:100%;accent-color:var(--lime);height:30px}
@@ -1030,7 +1036,7 @@ FORKS.forEach((F, i) => { const f = new THREE.Group(), L = F.len;
 blob(0, 0, 1.8, 1, .6, forksG);
 // near where you arrive, so they are seen first; a soft ring of light on the ground breathes while they sound
 { const fr = new THREE.Mesh(new THREE.RingGeometry(.9, 1.05, 48), new THREE.MeshBasicMaterial({color: '#cfe6ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false})); fr.rotation.x = -Math.PI / 2; fr.position.y = .03; forksG.add(fr); forksG.userData.halo = fr; }
-forksG.rotation.y = -.45; const forksT = add(forksG, 2.7, .9, {name: 'tuning forks', act: 'strike the forks', open: openForks, front: 1.8, r: 2.4});
+forksG.rotation.y = -.75; const forksT = add(forksG, 4.1, .6, {name: 'tuning forks', act: 'strike the forks', open: openForks, front: 1.8, r: 2.4});
 // a gong behind the tea, on a dark wooden frame: fluid violet metal with an oil-slick shimmer, a raised centre
 let gongDisc = null; const gongG = new THREE.Group(); { const BR = canvasTx(512, 512, (g, w, h) => {   // fluid violet: warped noise through an oil-slick palette, faint hammered rings
     const im = g.createImageData(w, h), D = im.data, N = 64, T = new Float32Array(N * N); for (let i = 0; i < N * N; i++) T[i] = hash('gn' + i);
@@ -1527,7 +1533,7 @@ $('#snd').onclick = () => { S.on = !S.on; $('#snd').textContent = S.on ? 'sound 
 
 /* ---------- panels ---------- */
 let openT = null;
-function show(html, t, mode = ''){ const pb = $('#pbody'); pb.onpointerdown = pb.onpointermove = pb.onpointerup = pb.onpointercancel = pb.ondblclick = pb.onkeydown = null; pb.innerHTML = html; $('#panel').classList.toggle('dev', mode === 'dev'); $('#panel').classList.toggle('crt', mode === 'crt'); $('#panel').classList.add('on'); $('#prompt').classList.remove('on'); openT = t || null; if (near) near.grow = 1; }
+function show(html, t, mode = ''){ const pb = $('#pbody'); pb.onpointerdown = pb.onpointermove = pb.onpointerup = pb.onpointercancel = pb.ondblclick = pb.onkeydown = null; pb.innerHTML = html; $('#panel').classList.toggle('dev', mode === 'dev'); $('#panel').classList.toggle('crt', mode === 'crt'); $('#panel').classList.toggle('wide', mode === 'wide'); $('#panel').classList.add('on'); $('#prompt').classList.remove('on'); openT = t || null; if (near) near.grow = 1; }
 function closePanel(){ $('#panel').classList.remove('on'); openT = null; ramp(S.st, 0); ramp(S.tone, 0); S.amb = -1; if (near){ $('#prompt').innerHTML = '<b>▸</b> ' + esc(near.act); $('#prompt').classList.add('on'); } }   // still close: offer it again
 $('#px').onclick = closePanel;
 const pick = { rel: -1 };
@@ -1656,7 +1662,7 @@ function djRate(d, r){ if (d.playing){ d.off = djPos(d); d.t0 = S.ctx.currentTim
 function djXf(x){ DJ.xf = x; if (DJ.decks.length){ DJ.decks[0].xg.gain.value = Math.cos(x * Math.PI / 2); DJ.decks[1].xg.gain.value = Math.sin(x * Math.PI / 2); } }
 async function openBooth(){ const M = (D.mixes || []).filter(m => m.title);
   const dk = i => DJ.decks[i], kAng = v => (v >= 0 ? v / 6 : v / 24) * 135, KN = [['hi', 'hi'], ['mid', 'mid'], ['lo', 'low']];
-  const knobH = (i, a, l) => { const v = dk(i) ? dk(i)[a].gain.value : 0; return '<div class="knob" role="slider" tabindex="0" aria-label="' + l + ', channel ' + (i + 1) + '" aria-valuemin="-24" aria-valuemax="6" aria-valuenow="' + v + '" data-d="' + i + '" data-k="' + a + '" style="--r:' + kAng(v) + 'deg"><i></i><small>' + l + '</small></div>'; };
+  const knobH = (i, a, l) => { const v = dk(i) ? dk(i)[a].gain.value : 0; return '<div class="knob" role="slider" tabindex="0" aria-label="' + l + ', channel ' + (i + 1) + '" aria-valuemin="-24" aria-valuemax="6" aria-valuenow="' + v + '" data-d="' + i + '" data-k="' + a + '" style="--r:' + kAng(v) + 'deg"><i></i><b></b><small>' + l + '</small></div>'; };
   const tempoH = i => '<div class="vf" style="--h:76px"><input type="range" data-d="' + i + '" data-a="rate" min="-8" max="8" step=".1" value="' + (dk(i) ? ((dk(i).rate - 1) * 100).toFixed(1) : 0) + '" aria-label="tempo, deck ' + 'ab'[i] + '"></div>';
   const deckH = i => '<div class="deck" data-d="' + i + '"><select aria-label="track on deck ' + 'ab'[i] + '">' + LOOPS.map((L, k) => '<option value="' + k + '"' + (k === i ? ' selected' : '') + '>' + esc(L.name) + '</option>').join('') + '</select>'
     + '<div class="scr"><b class="tn">' + esc(LOOPS[i].name.split(' · ')[0]) + '</b><span class="bpm">124.0</span></div><div class="pos"><i></i></div>'
@@ -1665,11 +1671,14 @@ async function openBooth(){ const M = (D.mixes || []).filter(m => m.title);
   const chH = i => '<div class="ch"><b>' + (i + 1) + '</b>' + KN.map(([a, l]) => knobH(i, a, l)).join('') + '<div class="vf" style="--h:80px"><input type="range" data-d="' + i + '" data-a="vol" min="0" max="1" step=".01" value="' + (dk(i) ? dk(i).vol.gain.value : .85) + '" aria-label="channel ' + (i + 1) + ' fader"></div></div>';
   show('<h2 id="ptitle">the booth</h2><span class="k">a dj simulator with her sounds · glass on raw stone</span><div class="cdj">' + deckH(0) + '<div class="mixer"><div class="chs">' + chH(0) + chH(1) + '</div></div>' + deckH(1)
     + '<div class="xf"><span>a</span><input type="range" id="xf" min="0" max="1" step=".01" value="' + DJ.xf + '" aria-label="crossfader"><span>b</span></div></div>'
-    + '<p class="k" style="margin-top:10px">turn the knobs up or down, spin the platters to nudge. for now the decks hold loops from her sounds. her full tracks come next.</p><h3 style="margin:14px 0 4px;font:400 26px var(--goth)">her mixes</h3><div class="mixes">' + M.map((m, i) => isSC(m.link)
+    + '<p class="k" style="margin-top:10px">drag a knob up or down (or sideways), double-tap it to reset. turn it all the way down to kill that band. spin the platters to nudge. for now the decks hold loops from her sounds. her full tracks come next.</p><h3 style="margin:14px 0 4px;font:400 26px var(--goth)">her mixes</h3><div class="mixes">' + M.map((m, i) => isSC(m.link)
     ? '<button class="mx" data-m="' + i + '" aria-pressed="' + (RP.url === m.link) + '"' + (m.cover ? ' style="--c:url(' + esc(m.cover) + ')"' : '') + '><b>' + esc(m.title) + '</b><small>' + esc(m.by || '') + '</small></button>'
-    : '<a class="mx" href="' + esc(m.link) + '" target="_blank" rel="noopener"' + (m.cover ? ' style="--c:url(' + esc(m.cover) + ')"' : '') + '><b>' + esc(m.title) + ' ↗</b><small>' + esc(m.by || '') + '</small></a>').join('') + '</div>');
+    : '<a class="mx" href="' + esc(m.link) + '" target="_blank" rel="noopener"' + (m.cover ? ' style="--c:url(' + esc(m.cover) + ')"' : '') + '><b>' + esc(m.title) + ' ↗</b><small>' + esc(m.by || '') + '</small></a>').join('') + '</div>', null, 'wide');
   audio(); await djBuild(); if (!DJ.decks.length || !$('.cdj')) return;
-  const setKnob = (k, v) => { v = Math.round(Math.max(-24, Math.min(6, v)) * 2) / 2; k.setAttribute('aria-valuenow', v); k.style.setProperty('--r', kAng(v) + 'deg'); dk(+k.dataset.d)[k.dataset.k].gain.value = v; };
+  const setKnob = (k, v) => { v = Math.round(Math.max(-24, Math.min(6, v)) * 2) / 2; k.setAttribute('aria-valuenow', v); k.style.setProperty('--r', kAng(v) + 'deg');
+    const kill = v <= -24, db = kill ? -48 : v; dk(+k.dataset.d)[k.dataset.k].gain.setTargetAtTime(db, S.ctx.currentTime, .025);   // smooth, no zipper clicks; all the way down kills the band
+    k.classList.toggle('cut', v < 0 && !kill); k.classList.toggle('boost', v > 0); k.classList.toggle('kill', kill); k.querySelector('b').textContent = kill ? 'kill' : (v > 0 ? '+' : '') + v.toFixed(1) + ' db'; };
+  document.querySelectorAll('.knob').forEach(k => setKnob(k, +k.getAttribute('aria-valuenow')));
   const sync = () => document.querySelectorAll('.deck').forEach(el => { const d = dk(+el.dataset.d), p = el.querySelector('[data-a=play]'); p.textContent = d.playing ? '❚❚' : '▶'; p.classList.toggle('on', d.playing);
     el.querySelector('.jog').style.setProperty('--lab', d.L.col); el.querySelector('[data-a=rate]').value = ((d.rate - 1) * 100).toFixed(1); el.querySelector('select').value = LOOPS.indexOf(d.L);
     el.querySelector('.tn').textContent = d.L.name.split(' · ')[0]; el.querySelector('.bpm').textContent = (124 * d.rate).toFixed(1); });
@@ -1678,12 +1687,12 @@ async function openBooth(){ const M = (D.mixes || []).filter(m => m.title);
     el.querySelector('.pos i').style.width = (p / d.L.buf.duration * 100) + '%'; el.querySelector('.jog i').style.setProperty('--a', ((p / 1.8 * 360) % 360).toFixed(1) + 'deg'); }); }; tick();
   let jg = null;
   $('#pbody').onpointerdown = e => { const k = e.target.closest('.knob'), j = e.target.closest('.jog'); if (!k && !j) return; e.preventDefault(); (k || j).setPointerCapture(e.pointerId);
-    if (k){ jg = {k, y: e.clientY, v: +k.getAttribute('aria-valuenow')}; return; }
+    if (k){ const now = performance.now(); if (now - (k._t || 0) < 320){ setKnob(k, 0); k._t = 0; jg = null; return; } k._t = now; jg = {k, x: e.clientX, y: e.clientY, v: +k.getAttribute('aria-valuenow')}; k.classList.add('drag'); return; }
     const r = j.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; jg = {d: dk(+j.dataset.j), cx, cy, a: Math.atan2(e.clientY - cy, e.clientX - cx)}; };
-  $('#pbody').onpointermove = e => { if (!jg) return; if (jg.k) return setKnob(jg.k, jg.v + (jg.y - e.clientY) * .2);
+  $('#pbody').onpointermove = e => { if (!jg) return; if (jg.k) return setKnob(jg.k, jg.v + ((jg.y - e.clientY) + (e.clientX - jg.x) * .6) * .15);
     const a = Math.atan2(e.clientY - jg.cy, e.clientX - jg.cx), d = jg.d; let da = a - jg.a; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; jg.a = a;
     if (d.playing) d.src.playbackRate.setTargetAtTime(d.rate * (1 + Math.max(-.6, Math.min(.6, da * 5))), S.ctx.currentTime, .03); else d.off = ((d.off + da * .25) % d.L.buf.duration + d.L.buf.duration) % d.L.buf.duration; };
-  $('#pbody').onpointerup = $('#pbody').onpointercancel = () => { if (jg && jg.d && jg.d.playing) jg.d.src.playbackRate.setTargetAtTime(jg.d.rate, S.ctx.currentTime, .06); jg = null; };
+  $('#pbody').onpointerup = $('#pbody').onpointercancel = () => { document.querySelectorAll('.knob.drag').forEach(k => k.classList.remove('drag')); if (jg && jg.d && jg.d.playing) jg.d.src.playbackRate.setTargetAtTime(jg.d.rate, S.ctx.currentTime, .06); jg = null; };
   $('#pbody').ondblclick = e => { const k = e.target.closest('.knob'); if (k) setKnob(k, 0); };
   $('#pbody').onkeydown = e => { const k = e.target.closest('.knob'), st = {ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1}[e.key]; if (k && st){ e.preventDefault(); setKnob(k, +k.getAttribute('aria-valuenow') + st); } };
   $('#pbody').onclick = e => { const m = e.target.closest('[data-m]'); if (m){ radioPlay(M[+m.dataset.m]); DJ.decks.forEach(djStop); sync(); $('#pbody').querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', x === m)); return; }
@@ -1714,7 +1723,7 @@ function openTea(){ const pickT = ['entering the inner', 'warming', 'rhythms & r
     $('#pbody').querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', x === b)); }; }
 function openInner(){ show('<h2 id="ptitle">inner internet</h2><span class="k">a social portal · tea, listening, rituals, drawing</span><p>tea ceremonies, listening sessions, rituals on creativity, drawing sessions. a place to build this project together: we collaborate, share and listen to each other.</p><p class="k">soon you enter with your own avatar, in her aesthetic.</p><div class="row"><a class="btn" href="https://innerinter.net" target="_blank" rel="noopener">innerinter.net ↗</a><button class="btn ghost" id="toTea">sit for tea</button></div>');
   $('#toTea').onclick = () => { closePanel(); goTo(things.find(t => t.open === openTea)); }; }
-function openShadow(){ show('<h2 id="ptitle">the shadow room</h2><span class="k">shadow work · darkness · the bardo between</span><p>you enter as a ghost. this is where her dark releases, her shadow work and drawn spaces between dying and being born again will live.</p><h3 class="sub3">inside · the darkness <small>beta</small></h3><p>a room for unconventional ways of spiritual practice and development: a black pyramid to climb, a choice at the top, and a library of the dark.</p><div class="row"><a class="btn" href="darkness/">enter the darkness</a><button class="btn ghost" id="deep">' + (deep ? 'come back to the light' : 'dim the world') + '</button></div>');
+function openShadow(){ show('<h2 id="ptitle">the shadow room</h2><span class="k">shadow work · darkness · the bardo between</span><p>you enter as a ghost. this is where her dark releases, her shadow work and drawn spaces between dying and being born again will live.</p><h3 class="sub3">inside · the darkness <small>prototype</small></h3><p>a room for unconventional ways of spiritual practice and development: a black pyramid to climb, a choice at the top, and a library of the dark.</p><div class="row"><a class="btn" href="darkness/">enter the darkness</a><button class="btn ghost" id="deep">' + (deep ? 'come back to the light' : 'dim the world') + '</button></div>');
   $('#deep').onclick = () => { deep = !deep; $('#deep').textContent = deep ? 'come back to the light' : 'dim the world'; ramp(S.shd, deep ? .5 : .28, 2); }; }
 function ping(i){ audio(); const C = S.ctx; if (!C) return; const t = C.currentTime, f = SHAPES[i].hz, g = C.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .01); g.gain.exponentialRampToValueAtTime(.0005, t + 2.4); g.connect(S.bwl || S.out);
   [[f, 'sine', 1], [f * 2.01, 'triangle', .25], [f * 3.98, 'sine', .08]].forEach(([fr, ty, a]) => { const o = C.createOscillator(), og = C.createGain(); o.type = ty; o.frequency.value = fr; og.gain.value = a; o.connect(og); og.connect(g); o.start(t); o.stop(t + 2.5); });
@@ -2027,7 +2036,7 @@ addEventListener('resize', () => { R.setSize(innerWidth, innerHeight, false); if
 if ('serviceWorker' in navigator && isSecureContext && !Q.has('nocache')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 if (UP.next && $('#nextUp')) $('#nextUp').textContent = UP.next; if (UP.updated && $('#lastUp')) $('#lastUp').textContent = UP.updated; if (UP.message && $('#upMsg')) $('#upMsg').textContent = UP.message;
 $('#coachOk').onclick = () => { $('#coach').hidden = true; try { localStorage.setItem('hs_world_coach', '1'); } catch (e){} };
-$('#go').onclick = () => { entered = true; let seen = false; try { seen = !!localStorage.getItem('hs_world_coach'); } catch (e){} if (!seen && !Q.has('hq')) setTimeout(() => { $('#coach').hidden = false; }, 1400); audio(); whisper(); $('#enter').classList.add('gone'); setTimeout(() => { $('#enter').style.display = 'none'; }, 1300); };
+$('#go').onclick = () => { entered = true; setTimeout(() => { if (S.ctx){ S.forkT = time; strikeFork(0, .45); setTimeout(() => strikeFork(1, .45), 750); } }, 2600); let seen = false; try { seen = !!localStorage.getItem('hs_world_coach'); } catch (e){} if (!seen && !Q.has('hq')) setTimeout(() => { $('#coach').hidden = false; }, 1400); audio(); whisper(); $('#enter').classList.add('gone'); setTimeout(() => { $('#enter').style.display = 'none'; }, 1300); };
 cam.position.set(0, 9, 16); look.copy(spirit.position);
 requestAnimationFrame(frame);
 </script>
