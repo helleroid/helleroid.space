@@ -138,3 +138,5 @@ pictures in the world load when you walk within 24 m (phones) or 32 m (computers
 - the harbour's sound: water, a far city hum, and one of her tracks (`world/audio/why-sad-32.mp3` for now) through a low-pass and an echo, clearer near the railing. the track is the `TRACK` line in `world/outside/index.html`.
 - one clock in the sky keeps berlin time, the other runs slowly backwards.
 - next spaces join the same way: a page under `world/`, a door in the world or in another space.
+
+- `world/darkness/` (since 5 dec 2026): the room inside the portal into the darkness (the shadow room in the world links to it). a black stepped pyramid in four layers with white light at the top; climbing it plays rising fourths (108 → 256 hz). at the top a choice: dissolve into the whole (the screen turns white, begin again) or come back with the new self (down the far side, tones falling, to the library of the dark: six books with short research notes, and her statement above them). coming back is remembered in the browser (`hs.newself`), so the statement stays lit on the next visit. the same three.js bundle; `tools/build_three.py` scans this page too.

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<title>helleroid · the darkness · beta</title>
+<meta name="description" content="a room inside the portal into the darkness: unconventional ways of spiritual practice and development, research on theology and occult practices, and a pyramid to climb.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400..600;1,400..600&family=Jacquard+24&family=Jacquarda+Bastarda+9&display=swap">
+<style>
+/* the darkness · beta. a room inside the portal into the darkness (the shadow room in the world).
+   STORY   a dark stepped pyramid in four layers (body · earth, fire, mind · air, spirit · water) with white light at the top.
+           climbing it is the way of salvation. at the top the old self is dead, and there is a choice: dissolve into
+           the whole, or come back with the new self, down the far side, to the library of the dark and her statement.
+   PICTURE black mirror water, obsidian, thin coloured edges, ash rising, red candle light by the books, grain over all.
+   SOUND   a low drone in a perfect fourth; tones rise in fourths on the way up (108 → 256 hz) and fall on the way down. */
+:root{color-scheme:dark;--ink:#f1ebf6;--dim:#b9aec4;--lime:#e7f584;--blood:#ff6b6b;--edge:rgba(255,255,255,.16);
+  --goth:"Jacquard 24","Cormorant Garamond",serif;--bast:"Jacquarda Bastarda 9","Cormorant Garamond",serif;--serif:"Cormorant Garamond",Georgia,serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#040205;color:var(--ink);font:500 18px/1.45 var(--serif);touch-action:manipulation;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+a{color:var(--ink)}
+:focus-visible{outline:1px solid var(--lime);outline-offset:3px}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#grain{position:fixed;inset:-50%;z-index:5;pointer-events:none;opacity:.09;animation:grain .9s steps(4) infinite;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes grain{25%{transform:translate(3%,-2%)}50%{transform:translate(-2%,3%)}75%{transform:translate(2%,2%)}}
+#top{position:fixed;left:0;right:0;top:0;z-index:8;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:linear-gradient(rgba(4,2,6,.8),transparent)}
+#top a,#top button{font:400 18px var(--bast);color:var(--dim);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+#top a:hover,#top button:hover{color:var(--lime)}
+#where{font:400 26px var(--goth);color:var(--ink);text-shadow:0 0 12px rgba(0,0,0,.7);white-space:nowrap}
+#where small{font:400 15px var(--bast);color:var(--lime);margin-left:8px;vertical-align:middle}
+#hint{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;font:italic 500 17px var(--serif);color:var(--dim);text-shadow:0 0 10px #000;pointer-events:none;transition:opacity 1.2s;text-align:center;width:max-content;max-width:92vw}
+.kbd{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:400 18px var(--bast);background:var(--lime);color:#100a14;padding:8px 20px;min-height:46px;border-radius:999px;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--edge)}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.glass{background:rgba(16,10,20,.62);border:1px solid var(--edge);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#act{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);z-index:9;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;font:400 19px var(--bast);color:var(--ink);padding:10px 22px;min-height:48px;border-radius:999px;white-space:nowrap}
+#act b{color:var(--lime);font-weight:400;margin-right:6px}
+#act.on{opacity:1;pointer-events:auto;transform:translateX(-50%)}
+#panel{position:fixed;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%) scale(.98);width:min(540px,92vw);max-height:78vh;overflow:auto;border-radius:20px;padding:22px 24px 20px;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;-webkit-user-select:text;user-select:text}
+#panel.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+#panel h2{margin:0 0 2px;font:400 34px/1 var(--goth);color:#ffd9d9}
+#panel .k{display:block;font:400 15px var(--bast);color:var(--lime);margin-bottom:10px}
+#panel p{margin:0 0 10px;color:var(--ink)}
+#panel .x{position:sticky;top:0;float:right;font:400 16px var(--bast);color:var(--dim);min-height:40px}
+#choice{position:fixed;inset:0;z-index:14;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 52%,rgba(6,3,10,.72),rgba(6,3,10,.2) 75%);opacity:0;pointer-events:none;transition:opacity 1.6s}
+#choice.on{opacity:1;pointer-events:auto}
+#choice .k{font:400 15px var(--bast);color:var(--lime)}
+#choice p{margin:0;max-width:30ch;font:italic 500 24px/1.35 var(--serif);color:#fff;text-shadow:0 0 18px rgba(0,0,0,.9)}
+#gate{position:fixed;z-index:14;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,10px);display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 26px 18px;border-radius:20px;text-align:center;opacity:0;pointer-events:none;transition:opacity .8s,transform .8s;width:max-content;max-width:92vw}#gate.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}#gate .k{font:400 16px var(--bast);color:var(--lime)}#gate p{margin:0;font:italic 500 22px/1.3 var(--serif)}
+#white{position:fixed;inset:0;z-index:13;background:#fbf8ff;opacity:0;pointer-events:none;transition:opacity 7s ease-in}
+#white.on{opacity:1}
+#after{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;opacity:0;pointer-events:none;transition:opacity 2s}
+#after.on{opacity:1;pointer-events:auto}
+#after p{margin:0;font:400 clamp(34px,7vw,64px)/1 var(--goth);color:#2a1f33}
+#toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9;font:italic 500 19px var(--serif);color:var(--ink);text-shadow:0 0 12px #000;opacity:0;transition:opacity 1.5s;pointer-events:none;text-align:center;max-width:90vw}
+#toast.on{opacity:1}
+#enter{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 40%,rgba(60,20,40,.5),rgba(4,2,6,.96) 70%)}
+#enter h1{margin:0;font:400 clamp(50px,10vw,110px)/.9 var(--goth);color:#f3e6f0;text-shadow:0 0 30px rgba(255,90,120,.22)}
+#enter p{margin:0;max-width:36ch;font:italic 500 20px/1.4 var(--serif);color:var(--dim)}
+#enter .k{font:400 15px var(--bast);color:var(--lime)}
+#enter.gone{opacity:0;pointer-events:none;transition:opacity 1.6s}
+@media(max-width:700px){#top a,#top button{font-size:15px}#where{font-size:20px}#where small{display:none}#choice p{font-size:21px}}
+@media(prefers-reduced-motion:reduce){#grain{animation:none}#white{transition-duration:2s}}
+</style>
+<script src="../../inapp.js"></script>
+</head>
+<body>
+<canvas id="gl" aria-label="the darkness: a black stepped pyramid on dark water, a library of dark books behind it. drag to look around, tap the water to walk"></canvas>
+<div id="grain" aria-hidden="true"></div>
+<nav id="top" aria-label="the darkness">
+  <a href="../">← back to the world</a>
+  <span id="where">the darkness<small>beta</small></span>
+  <button id="snd" aria-pressed="true">sound on</button>
+</nav>
+<div id="hint">drag to look around · tap the water to walk · walk to the pyramid<span class="kbd"> · or the arrow keys</span></div>
+<button id="act" class="glass"></button>
+<section id="panel" class="glass" role="dialog" aria-modal="false" aria-labelledby="ptitle"><button class="x" id="px" aria-label="close">× close</button><div id="pbody"></div></section>
+<div id="choice" role="dialog" aria-label="the top of the pyramid">
+  <span class="k">the top of the pyramid</span>
+  <p>your old self is dead. you have a choice: dissolve into the whole, or come back with this new self.</p>
+  <div class="row"><button class="btn ghost" id="dissolve">dissolve into the whole</button><button class="btn" id="comeback">come back with the new self</button></div>
+</div>
+<div id="gate" class="glass" role="dialog" aria-label="a layer of the pyramid"><span class="k" id="gk"></span><p>face what owns you here.</p><button class="btn" id="master">master it</button></div>
+<div id="white" aria-hidden="true"></div>
+<div id="after" role="dialog" aria-label="dissolved"><p>dissolved into the whole</p><div class="row"><button class="btn" id="again">begin again</button><a class="btn ghost" href="../" style="color:#2a1f33;border-color:rgba(40,30,50,.3)">back to the world</a></div></div>
+<div id="toast"></div>
+<div id="enter">
+  <span class="k">beta · a room inside the portal into the darkness</span>
+  <h1>the darkness</h1>
+  <p>a room for unconventional ways of spiritual practice and development. research on theology and occult practices, and a pyramid to climb.</p>
+  <div class="row"><button class="btn" id="go">step into the darkness</button><a class="btn ghost" href="../">back to the world</a></div>
+  <span style="font:400 15px var(--bast);color:var(--dim)">sound on · a room that will grow</span>
+</div>
+<script type="module">
+import * as THREE from '../lib/three.lite.js';
+import { EffectComposer, RenderPass, UnrealBloomPass, OutputPass } from '../lib/three.lite.js';
+const $ = s => document.querySelector(s);
+const PHONE = matchMedia('(pointer:coarse)').matches || innerWidth < 760;
+const LITE = !!window.HS_INAPP || (navigator.deviceMemory || 8) <= 3 || /lite/.test(location.search);
+if (!PHONE) document.querySelectorAll('.kbd').forEach(e => e.style.display = 'inline');
+const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 100000) / 100000; };
+const canvasTx = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.userData.c = c; return t; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+let NEW = false; try { NEW = localStorage.getItem('hs.newself') === '1'; } catch (e) {}
+
+// renderer, a black-violet fog, bloom for the edges and lights
+const R = new THREE.WebGLRenderer({canvas: $('#gl'), antialias: !LITE, powerPreference: 'high-performance'});
+const PR = LITE ? 1 : Math.min(devicePixelRatio, PHONE ? 1.5 : 2); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight);
+R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1; R.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(), FOG = new THREE.Color('#1d0f1d'); scene.background = FOG.clone(); scene.fog = new THREE.FogExp2(FOG, LITE ? .046 : .038);
+const cam = new THREE.PerspectiveCamera(PHONE ? 70 : 60, innerWidth / innerHeight, .1, 200); cam.position.set(0, 1.62, 9);
+const fx = new EffectComposer(R); fx.setPixelRatio(PR); fx.addPass(new RenderPass(scene, cam));
+fx.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .85, .6, .55)); fx.addPass(new OutputPass());
+const useFx = !LITE;
+scene.add(new THREE.HemisphereLight('#4a3566', '#040205', .75)); { const rim = new THREE.DirectionalLight('#6a4f8f', .35); rim.position.set(-14, 9, 6); scene.add(rim); }
+const glowTex = canvasTx(128, 128, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
+const glow = (color, size, opacity = 1) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending, fog: false})); s.scale.setScalar(size); return s; };
+
+// the sky: a dark haze, olive high up, dusty rose toward the horizon, melting into the fog (palette after her references, 5 dec)
+const sky = new THREE.Mesh(new THREE.SphereGeometry(95, 32, 16), new THREE.ShaderMaterial({side: THREE.DoubleSide, depthWrite: false, fog: false, uniforms: {uFog: {value: FOG}},
+  vertexShader: `varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader: `uniform vec3 uFog;varying vec3 vP;void main(){float y=vP.y;vec3 rose=vec3(.075,.022,.045),olive=vec3(.032,.036,.011);
+    vec3 c=mix(uFog,rose,smoothstep(.0,.16,y));c=mix(c,olive,smoothstep(.2,.62,y));gl_FragColor=vec4(c,1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`}));
+sky.position.set(0, 0, -6); scene.add(sky);
+// a ring of black shards on the horizon, like broken crystal ridges in the haze
+{ const N = LITE ? 70 : 120, sh = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 5), new THREE.MeshStandardMaterial({color: '#0b090d', roughness: .55, metalness: .3, flatShading: true}), N), d = new THREE.Object3D();
+  for (let i = 0; i < N; i++){ const a = hash('sa' + i) * Math.PI * 2, r = 23 + hash('sr' + i) * 11, h = 1.5 + Math.pow(hash('sh' + i), 2) * 8, w = .5 + hash('sw' + i) * 1.6;
+    d.position.set(Math.cos(a) * r, h / 2 - .3, -6 + Math.sin(a) * r); d.rotation.set((hash('sx' + i) - .5) * .7, hash('sy' + i) * 3, (hash('sz' + i) - .5) * .7); d.scale.set(w, h, w * (.5 + hash('sd' + i))); d.updateMatrix(); sh.setMatrixAt(i, d.matrix); }
+  scene.add(sh); }
+// the pyramid: four obsidian tiers, one per layer, thin coloured edges; stairs up the front and down the back
+const P = new THREE.Vector3(0, 0, -6), TIER = 1.2, W = [9, 7, 5, 3];
+const LAYERS = [{name: 'body · earth', c: '#c9a27e', hz: 108}, {name: 'fire', c: '#ff8f6b', hz: 144}, {name: 'mind · air', c: '#e9e3ff', hz: 192}, {name: 'spirit · water', c: '#8fe2ff', hz: 256}];
+const obsidian = new THREE.MeshStandardMaterial({color: '#0c0a12', roughness: .22, metalness: .65});
+const pyr = new THREE.Group(), edges = []; scene.add(pyr);
+W.forEach((w, i) => { const t = new THREE.Mesh(new THREE.BoxGeometry(w, TIER, w), obsidian); t.position.set(P.x, TIER * (i + .5), P.z); pyr.add(t);
+  const em = new THREE.MeshBasicMaterial({color: new THREE.Color(LAYERS[i].c).multiplyScalar(.9), transparent: true, opacity: .55});
+  [[w, .035, .035, 0, w / 2], [w, .035, .035, 0, -w / 2], [.035, .035, w, w / 2, 0], [.035, .035, w, -w / 2, 0]].forEach(([a, b, c, x, z]) => { const e = new THREE.Mesh(new THREE.BoxGeometry(a, b, c), em); e.position.set(P.x + x, TIER * (i + 1), P.z + z); pyr.add(e); });
+  edges.push(em); });
+const STEPS = 16, RISE = TIER * 4 / STEPS, RUN = .225, FRONT = P.z + W[0] / 2 + .55;
+const stairM = new THREE.MeshStandardMaterial({color: '#100d16', roughness: .3, metalness: .5});
+const nose = new THREE.MeshBasicMaterial({color: '#cfc6e8', transparent: true, opacity: .2});
+for (let k = 0; k < STEPS; k++) [1, -1].forEach(sd => { const st = new THREE.Mesh(new THREE.BoxGeometry(1.5, RISE * (k + 1), RUN + .02), stairM); const z = FRONT - RUN * (k + .5);
+  st.position.set(0, RISE * (k + 1) / 2, sd > 0 ? z : 2 * P.z - z); pyr.add(st);
+  const ln = new THREE.Mesh(new THREE.BoxGeometry(1.5, .01, .01), nose); ln.position.set(0, RISE * (k + 1), (sd > 0 ? z : 2 * P.z - z) + sd * (RUN / 2 + .01)); pyr.add(ln); });
+// the white light at the top: a still pillar into the dark, a slow orb
+const beamTx = canvasTx(4, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.75, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,1)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+const apex = new THREE.Group(); { const beam = new THREE.Mesh(new THREE.CylinderGeometry(.18, .55, 40, 24, 1, true), new THREE.MeshBasicMaterial({map: beamTx, color: '#ffffff', transparent: true, opacity: .05, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false}));
+  beam.position.y = 20; apex.add(beam); const orb = new THREE.Mesh(new THREE.SphereGeometry(.32, 32, 18), new THREE.MeshBasicMaterial({color: new THREE.Color('#ffffff').multiplyScalar(3)})); orb.position.y = 2.4; apex.add(orb);
+  const g = glow('#f4f0ff', 3.4, .7); g.position.y = 2.4; apex.add(g); const L = new THREE.PointLight('#efe9ff', 6, 12, 1.6); L.position.y = 2.2; apex.add(L); apex.userData = {orb, g, L, beam}; }
+apex.position.set(P.x, TIER * 4, P.z); scene.add(apex);
+
+// one spiked sphere floats beside the stairs at each layer: what owns you there. mastering it dissolves it
+const mergeNI = geos => { const gs = geos.map(g => g.index ? g.toNonIndexed() : g); let n = 0; gs.forEach(g => n += g.attributes.position.count);
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3); let o = 0; gs.forEach(g => { pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); o += g.attributes.position.count; });
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); return out; };
+const spikyGeo = (r, n, len, seed) => { const parts = [new THREE.SphereGeometry(r, 20, 14)], up = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), m = new THREE.Matrix4(), dir = new THREE.Vector3(), sc = new THREE.Vector3();
+  for (let i = 0; i < n; i++){ const yy = 1 - 2 * (i + .5) / n, rr = Math.sqrt(1 - yy * yy), th = i * 2.39996 + hash(seed) * 6; dir.set(Math.cos(th) * rr, yy, Math.sin(th) * rr); const L = len * (.55 + hash(seed + 'l' + i) * .9);
+    const c = new THREE.ConeGeometry(.028, 1, 5); c.translate(0, .5, 0); q.setFromUnitVectors(up, dir); sc.set(1, L, 1); m.compose(dir.clone().multiplyScalar(r * .92), q, sc); c.applyMatrix4(m); parts.push(c); }
+  return mergeNI(parts); };
+const owners = LAYERS.map((L, k) => { const y = TIER * (k + .5) + .35, zs = FRONT - (y / RISE) * RUN, sp = new THREE.Mesh(spikyGeo(.36, 30, .8, 'o' + k), new THREE.MeshStandardMaterial({color: '#bcc4ae', metalness: .55, roughness: .32, emissive: '#2c3024', flatShading: true}));
+  sp.position.set((k % 2 ? -1 : 1) * 2.1, y + 1.0, zs + .4); scene.add(sp); return {sp, y: sp.position.y, k: k * 1.7, gone: 0, on: 0}; });
+// thin wire orbits around the light at the top
+const wires = []; { const wm = new THREE.MeshStandardMaterial({color: '#8d9184', metalness: .85, roughness: .35});
+  for (let w = 0; w < 3; w++){ const pts = []; for (let i = 0; i < 24; i++){ const a = i / 24 * Math.PI * 2, r = 2.6 + w * .8 + (hash('wr' + w + i) - .5) * .5; pts.push(new THREE.Vector3(Math.cos(a) * r, (hash('wy' + w + i) - .5) * .5, Math.sin(a) * r * (.55 + w * .15))); }
+    const t = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 160, .012, 5, true), wm); t.position.set(P.x, TIER * 4 + 2.2, P.z); t.rotation.set(.35 + w * .4, w * 1.1, (w - 1) * .3); scene.add(t); wires.push(t); } }
+// the library of the dark, behind the pyramid: six black books floating in an arc, red titles, candle light
+const BOOKS = [
+  {t: 'the left-hand path', k: 'tantra · western esotericism', p: ['<i>vāmācāra</i>, sanskrit for the left-hand way, names tantric practice that breaks orthodox rules on purpose. its counterpart <i>dakṣiṇācāra</i>, the right-hand way, keeps to ethical codes and social convention.', 'in the west, helena blavatsky took up the terms in the late 1800s, and the left came to stand for black magic, the right for white. many later occultists read the two as different kinds of working, without good or evil attached.']},
+  {t: 'the descent of inanna', k: 'a sumerian poem · around 1900–1600 bce', p: ['the queen of heaven goes down to the underworld of her sister ereshkigal. at each of seven gates she gives up something of her power, her crown, her jewels, her robe, until she arrives bare, is judged and dies.', 'after three days and three nights help comes, and she returns. modern readers often see in it the shedding of the old self, the meeting with the shadow, and rebirth.']},
+  {t: 'nigredo', k: 'alchemy · the first stage of the great work', p: ['the blackening: matter is broken down, rots and turns black before it can be made new. the stages that follow are albedo, citrinitas and rubedo: the whitening, the yellowing, the reddening.', 'carl jung read the nigredo as the meeting with one’s own shadow, a dark stage that comes before any change.']},
+  {t: 'the dark night of the soul', k: 'john of the cross · spain, 16th century', p: ['a poem and a commentary by the spanish mystic. the soul passes through a night of loss, dryness and unknowing on its way to union with god.', 'the darkness belongs to the way: it is where the old ways of holding on fall away.']},
+  {t: 'the cloud of unknowing', k: 'anonymous · england, late 14th century', p: ['a guide to contemplative prayer written in middle english. the divine cannot be reached by thought: the seeker sets all knowledge aside under a cloud of forgetting and waits in a cloud of unknowing, reached only by love.', 'this is apophatic theology: speaking of the divine through what it is not, and walking toward darkness instead of light.']},
+  {t: 'ai and the false ego', k: 'her notes · 5 dec 2026', p: ['this technology is like any freedom, any cheat code on the path of spiritual growth: a person who has not dissolved their false ego cannot handle it. that is why we see ai psychosis, and people growing disconnected through technology.', 'going into the dark means building agency: being able to refuse the one thing, or the several things, that once owned you.', 'a buddhist monk compares ai to the monkey mind. take away spirituality, belonging and roots, and what is left is intelligence and reasoning: signals and processing that can bring anxiety. what matters is your relationship with this mind.', '<b>monkey mind</b>, from chinese <i>xīnyuán</i> 心猿, the heart-mind monkey: a buddhist image for the restless mind that jumps from branch to branch.']},
+  {t: 'the shadow', k: 'carl jung · analytical psychology', p: ['the parts of a person the conscious self does not want to see, or does not know it has.', 'meeting the shadow is the first step of becoming whole. shadow work brings these parts into awareness.']}];
+const LIB = new THREE.Vector3(0, 0, -13.2), books = [];
+const titleTx = t => canvasTx(256, 384, (g, w, h) => { g.fillStyle = '#0a0709'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(255,90,90,.55)'; g.lineWidth = 3; g.strokeRect(14, 14, w - 28, h - 28); g.strokeRect(22, 22, w - 44, h - 44);
+  g.fillStyle = '#ff6b6b'; g.textAlign = 'center'; g.font = '44px "Jacquard 24", serif'; const words = t.split(' '), lines = []; let cur = '';
+  words.forEach(wd => { const tr = cur ? cur + ' ' + wd : wd; if (g.measureText(tr).width > w - 60 && cur){ lines.push(cur); cur = wd; } else cur = tr; }); lines.push(cur);
+  lines.forEach((l, i) => g.fillText(l, w / 2, h / 2 - (lines.length - 1) * 24 + i * 48 + 14)); });
+const candles = [];
+BOOKS.forEach((B, i) => { const a = (i - (BOOKS.length - 1) / 2) * .31, x = LIB.x + Math.sin(a) * 6, z = LIB.z - Math.cos(a) * 6, grp = new THREE.Group();
+  const tx = titleTx(B.t); B.tx = tx;
+  const cover = new THREE.Mesh(new THREE.BoxGeometry(.95, 1.4, .14), [obsidian, obsidian, obsidian, obsidian, new THREE.MeshBasicMaterial({map: tx, color: '#ffffff'}), obsidian]); cover.position.y = 1.75; grp.add(cover);
+  const pages = new THREE.Mesh(new THREE.BoxGeometry(.88, 1.32, .1), new THREE.MeshStandardMaterial({color: '#2a1d1d', roughness: .9})); pages.position.set(.04, 1.75, -.03); grp.add(pages);
+  const cd = new THREE.Mesh(new THREE.CylinderGeometry(.045, .05, .3, 10), new THREE.MeshStandardMaterial({color: '#1a1214', roughness: .6})); cd.position.set(0, .55, .25); grp.add(cd);
+  const fl = new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 6), new THREE.MeshBasicMaterial({color: new THREE.Color('#ff7a4a').multiplyScalar(3)})); fl.position.set(0, .74, .25); fl.scale.y = 1.7; grp.add(fl); candles.push(fl);
+  const fg = glow('#ff6a3a', .9, .5); fg.position.copy(fl.position); grp.add(fg);
+  grp.position.set(x, 0, z); grp.lookAt(LIB.x, 0, LIB.z); scene.add(grp); books.push({B, grp, cover, k: i * 1.3}); });
+[-3.2, 3.2].forEach(x => { const L = new THREE.PointLight('#ff5a3c', 3.2, 9, 1.7); L.position.set(x, 1.4, LIB.z - 4.2); scene.add(L); });
+// her statement, high above the library: hidden until someone comes back down
+const STATEMENT = 'liberation that comes from mastering the darkness';
+const stTx = canvasTx(2048, 256, () => {}); const drawStatement = () => { const g = stTx.userData.c.getContext('2d'); g.clearRect(0, 0, 2048, 256); g.textAlign = 'center'; g.fillStyle = '#ffd9d9'; g.font = '92px "Jacquard 24", serif'; g.fillText(STATEMENT, 1024, 150); stTx.needsUpdate = true; };
+const stMat = new THREE.MeshBasicMaterial({map: stTx, transparent: true, opacity: NEW ? .85 : 0, depthWrite: false, color: new THREE.Color('#ffc4c4').multiplyScalar(1.4), fog: false});
+const statement = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 1.44), stMat); statement.position.set(0, 4.2, LIB.z - 7.2); scene.add(statement);
+document.fonts && document.fonts.load('92px "Jacquard 24"').then(() => { drawStatement(); BOOKS.forEach(B => { const nt = titleTx(B.t); B.tx.userData.c.getContext('2d').drawImage(nt.userData.c, 0, 0); B.tx.needsUpdate = true; nt.dispose(); }); }).catch(drawStatement);
+drawStatement();
+
+// black mirror water: slow ripples, the white pillar mirrored under the pyramid, red flecks near the books
+const waterMat = new THREE.ShaderMaterial({uniforms: {uT: {value: 0}, uFog: {value: FOG}, uDen: {value: scene.fog.density}, uW: {value: 1}},
+  vertexShader: `varying vec3 vW;varying float vD;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vec4 mv=viewMatrix*w;vD=-mv.z;gl_Position=projectionMatrix*mv;}`,
+  fragmentShader: `uniform float uT,uDen,uW;uniform vec3 uFog;varying vec3 vW;varying float vD;
+  float n(vec2 p){return sin(p.x)*sin(p.y);}
+  void main(){vec2 p=vW.xz;float rip=n(p*vec2(.7,1.9)+vec2(uT*.2,uT*.45))*.5+n(p*vec2(1.9,3.7)-vec2(uT*.35,uT*.6))*.3+n(p*3.3+uT*.8)*.15;
+    vec3 c=vec3(.012,.009,.016)+vec3(.012,.008,.016)*rip;
+    float dx=abs(p.x+rip*.25);float col=exp(-dx*dx*1.4)*smoothstep(-1.,-6.,p.y)*smoothstep(-24.,-8.,p.y)*(.5+.5*sin(p.y*6.+rip*4.+uT*.6));
+    c+=vec3(.85,.82,1.)*col*.22*uW;
+    vec2 q=p-vec2(0.,-17.5);c+=vec3(1.,.3,.2)*exp(-dot(q,q)*.05)*max(0.,rip+.2)*.18;
+    float f=1.-exp(-pow(vD*uDen,2.));gl_FragColor=vec4(mix(c,uFog,f),1.);}`});
+const water = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), waterMat); water.rotation.x = -Math.PI / 2; water.position.set(0, -.02, -6); scene.add(water);
+
+// ash rising slowly, a few embers
+const ash = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({color: '#8a7f92', size: PHONE ? .045 : .035, transparent: true, opacity: .5, depthWrite: false}));
+{ const N = LITE ? 200 : PHONE ? 360 : 650, a = new Float32Array(N * 3); for (let i = 0; i < N; i++) a.set([(hash('ax' + i) - .5) * 36, hash('ay' + i) * 12, 8 - hash('az' + i) * 34], i * 3); ash.geometry.setAttribute('position', new THREE.BufferAttribute(a, 3)); } scene.add(ash);
+
+// walking: drag to look, tap the water to walk, arrow keys or wasd; the pyramid can't be walked through
+let yaw = 0, pitch = .08, goal = null, mode = 'walk'; const keys = {}, ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
+const clampPos = p => { const dx = p.x - P.x, dz = p.z - P.z, r = Math.hypot(dx, dz); if (r > 19){ p.x = P.x + dx / r * 19; p.z = P.z + dz / r * 19; }
+  const hw = W[0] / 2 + .45; if (Math.abs(p.x - P.x) < hw && Math.abs(p.z - P.z) < hw){ const ex = hw - Math.abs(p.x - P.x), ez = hw - Math.abs(p.z - P.z); if (ex < ez) p.x = P.x + Math.sign(p.x - P.x || 1) * hw; else p.z = P.z + Math.sign(p.z - P.z || 1) * hw; } return p; };
+const FOOT = new THREE.Vector3(0, 1.62, FRONT + .5);
+let down = null; const cv = $('#gl');
+cv.addEventListener('pointerdown', e => { S.lookT = 0; down = {x: e.clientX, y: e.clientY, yaw, pitch, t: performance.now(), moved: false}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.hypot(dx, dy) > 6) down.moved = true; if (down.moved){ yaw = down.yaw + dx * .005; pitch = Math.max(-.6, Math.min(.9, down.pitch + dy * .004)); } });
+cv.addEventListener('pointerup', e => { if (down && !down.moved && performance.now() - down.t < 400 && mode === 'walk'){ v2.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(v2, cam);
+    const hb = ray.intersectObjects(books.map(b => b.cover))[0]; if (hb){ const b = books.find(b => b.cover === hb.object); openBook(b.B); goal = clampPos(new THREE.Vector3().copy(b.grp.position).lerp(LIB, .38).setY(1.62)); }
+    else if (ray.intersectObject(pyr, true)[0]) goal = FOOT.clone();
+    else { const h = ray.intersectObject(water)[0]; if (h) goal = clampPos(new THREE.Vector3(h.point.x, 1.62, h.point.z)); } } down = null; });
+addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.key === 'Escape') closePanel(); }); addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+// panels for the books
+function closePanel(){ $('#panel').classList.remove('on'); }
+function openBook(B){ $('#pbody').innerHTML = '<h2 id="ptitle">' + esc(B.t) + '</h2><span class="k">' + esc(B.k) + '</span>' + B.p.map(x => '<p>' + x + '</p>').join('') + '<p class="k" style="margin-top:14px">the library of the dark · research in progress. still to come: buddhism, hinduism, ancient egypt, ancient greece, norse mythology, cosmology.</p>'; $('#panel').classList.add('on'); tone(108 / 2 * (1 + books.findIndex(b => b.B === B) % 3 * .25), .25, 5); }
+$('#px').onclick = closePanel;
+
+// sound: a low drone in a perfect fourth (54 + 72 hz), a dark breath of noise, tones for the layers
+const S = {on: true};
+function startSound(){ if (S.ctx) return; const C = S.ctx = new (window.AudioContext || window.webkitAudioContext)(PHONE || LITE ? {latencyHint: 'playback'} : undefined);
+  S.out = C.createGain(); S.out.gain.value = .9; S.out.connect(C.destination);
+  const rv = C.createDelay(2); rv.delayTime.value = .61; const fb = C.createGain(); fb.gain.value = .5; const wet = C.createGain(); wet.gain.value = .35; const lpf = C.createBiquadFilter(); lpf.type = 'lowpass'; lpf.frequency.value = 1800;
+  rv.connect(lpf); lpf.connect(fb); fb.connect(rv); lpf.connect(wet); wet.connect(S.out); S.rv = rv;
+  const dr = S.drone = C.createGain(); dr.gain.value = 0; dr.gain.linearRampToValueAtTime(.07, C.currentTime + 5); dr.connect(S.out);
+  [[54, 1], [54.3, .6], [72, .5], [108, .08]].forEach(([f, a]) => { const o = C.createOscillator(), g = C.createGain(); o.frequency.value = f; g.gain.value = a; o.connect(g); g.connect(dr); o.start(); });
+  const nb = C.createBuffer(1, C.sampleRate * 3, C.sampleRate), d = nb.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++){ const w = Math.random() * 2 - 1; b = (b + .02 * w) / 1.02; d[i] = b * 3.5; }
+  const ns = C.createBufferSource(); ns.buffer = nb; ns.loop = true; const nf = C.createBiquadFilter(); nf.type = 'lowpass'; nf.frequency.value = 260; const ng = S.breath = C.createGain(); ng.gain.value = .05; ns.connect(nf); nf.connect(ng); ng.connect(S.out); ns.start(); }
+function tone(hz, amp = .5, dur = 9){ const C = S.ctx; if (!C) return; const t = C.currentTime, g = C.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16 * amp, t + .02); g.gain.exponentialRampToValueAtTime(.0006, t + dur); g.connect(S.out); g.connect(S.rv);
+  [[hz, 1], [hz * 1.003, .5], [hz * 2, .1], [hz * 3.01, .025]].forEach(([f, a]) => { const o = C.createOscillator(), og = C.createGain(); o.frequency.value = f; og.gain.value = a; o.connect(og); og.connect(g); o.start(t); o.stop(t + dur + .2); }); }
+$('#snd').onclick = () => { S.on = !S.on; $('#snd').textContent = S.on ? 'sound on' : 'sound off'; $('#snd').setAttribute('aria-pressed', S.on); if (S.ctx){ S.on ? S.ctx.resume() : S.ctx.suspend(); } };
+$('#go').onclick = () => { $('#enter').classList.add('gone'); startSound(); setTimeout(() => { $('#hint').style.opacity = 0; }, 10000); if (NEW) toast('you came back with a new self. her words hang above the library.'); };
+function toast(t){ $('#toast').textContent = t; $('#toast').classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => $('#toast').classList.remove('on'), 6500); }
+
+// the story: climb up the front (tones rise), the choice at the top, then dissolve, or come back down the far side (tones fall)
+const UP = [FOOT.clone(), new THREE.Vector3(0, 1.62, FRONT), new THREE.Vector3(0, 1.62 + TIER * 4, FRONT - RUN * STEPS - .2), new THREE.Vector3(0, 1.62 + TIER * 4, P.z + 1.15)];
+const DOWN = [new THREE.Vector3(0, 1.62 + TIER * 4, P.z + 1.15), new THREE.Vector3(.9, 1.62 + TIER * 4, P.z), new THREE.Vector3(0, 1.62 + TIER * 4, P.z - 1.15), new THREE.Vector3(0, 1.62 + TIER * 4, 2 * P.z - (FRONT - RUN * STEPS - .2)), new THREE.Vector3(0, 1.62, 2 * P.z - FRONT), new THREE.Vector3(0, 1.62, LIB.z + 1.6)];
+const lens = pts => { let L = 0; const s = [0]; for (let i = 1; i < pts.length; i++){ L += pts[i].distanceTo(pts[i - 1]); s.push(L); } return s; };
+const along = (pts, s, d, out) => { let i = 1; while (i < s.length - 1 && s[i] < d) i++; const f = Math.min(1, Math.max(0, (d - s[i - 1]) / (s[i] - s[i - 1] || 1))); return out.copy(pts[i - 1]).lerp(pts[i], f); };
+const RUNS = {up: {pts: UP, s: lens(UP), speed: 1.05}, down: {pts: DOWN, s: lens(DOWN), speed: 1.3}};
+let run = null, runD = 0, lastLayer = -1;
+function climb(){ if (mode !== 'walk') return; startSound(); closePanel(); owners.forEach(o => { o.gone = 0; o.on = 0; o.sp.visible = true; o.sp.scale.setScalar(1); }); mode = 'up'; run = RUNS.up; runD = 0; lastLayer = -1; goal = null; $('#act').classList.remove('on'); }
+$('#master').onclick = () => { $('#gate').classList.remove('on'); owners[lastLayer].on = 0; owners[lastLayer].gone = .001; edges[lastLayer].opacity = 1.6; tone(LAYERS[lastLayer].hz * 2, .2, 6); mode = 'up'; };
+function top(){ mode = 'top'; tone(512, .25, 12); tone(768, .12, 12); setTimeout(() => $('#choice').classList.add('on'), 1600); }
+$('#comeback').onclick = () => { $('#choice').classList.remove('on'); mode = 'down'; run = RUNS.down; runD = 0; lastLayer = 4; };
+$('#dissolve').onclick = () => { $('#choice').classList.remove('on'); mode = 'dissolve'; dissolveT = 0; LAYERS.forEach((L, i) => setTimeout(() => tone(L.hz, .45, 16), i * 400)); if (S.breath) S.breath.gain.setTargetAtTime(.16, S.ctx.currentTime, 3);
+  setTimeout(() => $('#white').classList.add('on'), 800); setTimeout(() => $('#after').classList.add('on'), 9000); };
+$('#again').onclick = () => { $('#after').classList.remove('on'); $('#white').classList.remove('on'); mode = 'walk'; cam.position.set(0, 1.62, 9); yaw = 0; pitch = .08; if (S.breath) S.breath.gain.setTargetAtTime(.05, S.ctx.currentTime, 2); };
+function arrived(){ mode = 'walk'; run = null; try { localStorage.setItem('hs.newself', '1'); } catch (e) {} NEW = true; S.reveal = 0; tone(54, .8, 14); tone(81, .3, 12);
+  S.lookT = 4; toast('you came back with a new self.'); }
+let dissolveT = 0;
+$('#act').onclick = () => { if (near && near.book) openBook(near.book); else if (near) climb(); };
+let near = null;
+
+const clock = new THREE.Clock(); let time = 0; const fwd = new THREE.Vector3(), side = new THREE.Vector3(), tmp = new THREE.Vector3();
+const frame = () => { const dt = Math.min(clock.getDelta(), .05) * (window.__speed || 1); time += dt;
+  if (mode === 'walk'){ const mx = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0), mz = (keys.arrowup || keys.w ? 1 : 0) - (keys.arrowdown || keys.s ? 1 : 0);
+    fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw)); side.set(Math.cos(yaw), 0, -Math.sin(yaw));
+    if (mx || mz){ goal = null; cam.position.addScaledVector(fwd, mz * dt * 2.4).addScaledVector(side, mx * dt * 2.4); clampPos(cam.position); }
+    else if (goal){ tmp.copy(goal).sub(cam.position); tmp.y = 0; const l = tmp.length(); if (l < .05) goal = null; else { cam.position.addScaledVector(tmp.normalize(), Math.min(l, dt * 2.2)); clampPos(cam.position); } }
+    cam.position.y = 1.62 + Math.sin(time * 1.3) * .008; if (S.lookT > 0){ S.lookT -= dt; pitch += (.3 - pitch) * dt * 1.2; yaw += (0 - yaw) * dt * 1.2; }
+    // what is close: the foot of the stairs, or a book
+    let nb = null, nd = 2.4; books.forEach(b => { const d = Math.hypot(cam.position.x - b.grp.position.x, cam.position.z - b.grp.position.z); if (d < nd){ nd = d; nb = b; } });
+    const nn = nb ? {book: nb.B} : (Math.hypot(cam.position.x - FOOT.x, cam.position.z - FOOT.z) < 2.2 ? {climb: 1} : null);
+    if ((nn && nn.book) !== (near && near.book) || !!(nn && nn.climb) !== !!(near && near.climb)){ near = nn; const a = $('#act');
+      if (near){ a.innerHTML = '<b>▸</b> ' + esc(near.book ? 'read · ' + near.book.t : 'climb the pyramid'); a.classList.add('on'); } else a.classList.remove('on'); } }
+  else if (run && (mode === 'up' || mode === 'down')){ runD += dt * run.speed; const total = run.s[run.s.length - 1]; along(run.pts, run.s, Math.min(runD, total), cam.position); cam.position.y += Math.sin(runD * 9) * .02;
+    const h = cam.position.y - 1.62, layer = Math.min(3, Math.floor((h + .05) / TIER));
+    if (mode === 'up'){ yaw += (0 - yaw) * dt * 2; pitch += (.12 - pitch) * dt * 1.5; if (h > (lastLayer + 1) * TIER - .05 && lastLayer < 3){ lastLayer++; tone(LAYERS[lastLayer].hz, .55); edges[lastLayer].opacity = 1; mode = 'gate'; owners[lastLayer].on = 1; $('#gk').textContent = LAYERS[lastLayer].name; $('#gate').classList.add('on'); } }
+    else { yaw += (0 - yaw) * dt * 2; pitch += (-.02 - pitch) * dt * 1.5; const lv = Math.floor((h - .05) / TIER); if (lv < lastLayer - 1 && lastLayer > 0){ lastLayer--; tone(LAYERS[lastLayer].hz, .5); } }
+    if (runD >= total){ if (mode === 'up'){ run = null; top(); } else arrived(); } }
+  else if (mode === 'top'){ pitch += (.28 - pitch) * dt; }
+  else if (mode === 'gate'){ pitch += (.1 - pitch) * dt; }
+  else if (mode === 'dissolve'){ dissolveT += dt; cam.position.y += dt * (.25 + dissolveT * .08); pitch += (.9 - pitch) * dt * .4; }
+  cam.rotation.set(0, 0, 0); cam.rotateY(yaw); cam.rotateX(pitch);
+  // the edges remember the climb and fade back; the apex breathes; books float; candles flicker
+  edges.forEach((m, i) => { m.opacity += (.55 - m.opacity) * dt * .15; });
+  const A = apex.userData, white = mode === 'top' || mode === 'dissolve' ? 1.8 : 1; A.orb.position.y = 2.4 + Math.sin(time * .7) * .08; const od = cam.position.distanceTo(tmp.set(apex.position.x, apex.position.y + 2.4, apex.position.z)); A.g.material.opacity = (.55 + Math.sin(time * 1.1) * .08) * white * Math.min(1, Math.max(.5, (od - .8) / 3)); A.g.scale.setScalar(3.4 * Math.min(1, Math.max(.4, od / 4.5))); A.L.intensity = 6 * white; A.beam.material.opacity = .05 * white * Math.min(1, Math.max(.12, (Math.hypot(cam.position.x - apex.position.x, cam.position.z - apex.position.z) - .6) / 5));
+  if (mode === 'walk' && NEW && S.reveal !== undefined) S.reveal = Math.min(1, S.reveal + dt * .12);
+  stMat.opacity = NEW ? (S.reveal !== undefined ? S.reveal * .85 : .85) : 0; statement.position.y = 4.2 + Math.sin(time * .4) * .06;
+  owners.forEach(o => { o.sp.rotation.y += dt * (o.on ? 1.4 : .25); o.sp.rotation.x += dt * .1; o.sp.position.y = o.y + Math.sin(time * .8 + o.k) * .12;
+    if (o.gone > 0){ o.gone += dt; const u = Math.min(1, o.gone / 1.1); o.sp.scale.setScalar(Math.max(.001, (1 - u) * (1 + u * .6))); o.sp.rotation.y += dt * 8 * (1 - u); if (u >= 1) o.sp.visible = false; }
+    else o.sp.scale.setScalar(o.on ? 1.12 + Math.sin(time * 4) * .06 : 1); o.sp.material.emissiveIntensity = 1; });
+  wires.forEach((w, i) => { w.rotation.y += dt * (.05 + i * .03) * (i % 2 ? -1 : 1); });
+  books.forEach(b => { b.grp.position.y = Math.sin(time * .6 + b.k) * .07; }); candles.forEach((f, i) => { f.scale.y = 1.7 + Math.sin(time * 9 + i * 2) * .3; });
+  waterMat.uniforms.uT.value = time; waterMat.uniforms.uW.value = A.L.intensity / 6;
+  { const p = ash.geometry.attributes.position; for (let i = 0; i < p.count; i++){ let y = p.getY(i) + dt * (.08 + (i % 5) * .025); if (y > 12) y = 0; p.setY(i, y); p.setX(i, p.getX(i) + Math.sin(time * .3 + i) * dt * .04); } p.needsUpdate = true; }
+  if (S.ctx && S.drone && mode !== 'dissolve'){ const lib = Math.max(0, 1 - Math.hypot(cam.position.x - LIB.x, cam.position.z - LIB.z) / 9); S.drone.gain.setTargetAtTime(.06 + lib * .03, S.ctx.currentTime, .5); }
+  useFx ? fx.render() : R.render(scene, cam); requestAnimationFrame(frame); };
+addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); R.setSize(innerWidth, innerHeight); fx.setSize(innerWidth, innerHeight); });
+window.__look = (x, z, y, p, h) => { cam.position.set(x, h || 1.62, z); yaw = y; pitch = p; goal = null; };
+window.__story = { climb, state: () => mode, master: () => $('#master').click(), choose: w => $(w === 'dissolve' ? '#dissolve' : '#comeback').click() };
+frame();
+</script>
+</body>
+</html>

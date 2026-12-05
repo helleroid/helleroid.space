@@ -10,7 +10,7 @@
    log      what was added, newest first */
 window.HELLEROID_UPDATES = {
   status: "test version",
-  updated: "5 dec 2026 · 10:39 berlin",
+  updated: "5 dec 2026 · 11:23 berlin",
   next: "after the weekend",
   message: "today: some design uploads. some spaces are still under construction. you are welcome to give your feedback.",
   done: [
@@ -29,6 +29,7 @@ window.HELLEROID_UPDATES = {
   notify: "if you would like to receive notifications, leave your email or your instagram, and i will let you know.",
   today: { date: "4 dec 2026", plan: [] },
   log: [
+    { date: "5 dec 2026", text: "the darkness (beta): a room inside the portal into the darkness, through the shadow room. a pyramid to climb, a choice at the top, and the library of the dark" },
     { date: "5 dec 2026", text: "the tea ritual: an old cup mended with gold, an uneven ash-glazed bowl, and notes on order and imperfection" },
     { date: "5 dec 2026", text: "a yoga space beside the tuning forks: a circle of stones and crystal stairs through four layers (first version)" },
     { date: "4 dec 2026", text: "the harbour (beta) behind the far portal; the stop button in the bass room works; quieter background noise" },
