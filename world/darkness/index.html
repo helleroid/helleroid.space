@@ -110,7 +110,7 @@ let NEW = false; try { NEW = localStorage.getItem('hs.newself') === '1'; } catch
 const R = new THREE.WebGLRenderer({canvas: $('#gl'), antialias: !LITE, powerPreference: 'high-performance'});
 const PR = LITE ? 1 : Math.min(devicePixelRatio, PHONE ? 1.5 : 2); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight);
 R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1; R.outputColorSpace = THREE.SRGBColorSpace;
-const scene = new THREE.Scene(), FOG = new THREE.Color('#0b0610'); scene.background = new THREE.Color('#050307'); scene.fog = new THREE.FogExp2(FOG, LITE ? .05 : .042);
+const scene = new THREE.Scene(), FOG = new THREE.Color('#1d0f1d'); scene.background = FOG.clone(); scene.fog = new THREE.FogExp2(FOG, LITE ? .046 : .038);
 const cam = new THREE.PerspectiveCamera(PHONE ? 70 : 60, innerWidth / innerHeight, .1, 200); cam.position.set(0, 1.62, 9);
 const fx = new EffectComposer(R); fx.setPixelRatio(PR); fx.addPass(new RenderPass(scene, cam));
 fx.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .85, .6, .55)); fx.addPass(new OutputPass());
@@ -119,6 +119,20 @@ scene.add(new THREE.HemisphereLight('#4a3566', '#040205', .75)); { const rim = n
 const glowTex = canvasTx(128, 128, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
 const glow = (color, size, opacity = 1) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending, fog: false})); s.scale.setScalar(size); return s; };
 
+// the sky: a dark haze, olive high up, dusty rose toward the horizon, melting into the fog (palette after her references, 5 dec)
+const sky = new THREE.Mesh(new THREE.SphereGeometry(95, 32, 16), new THREE.ShaderMaterial({side: THREE.DoubleSide, depthWrite: false, fog: false, uniforms: {uFog: {value: FOG}},
+  vertexShader: `varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader: `uniform vec3 uFog;varying vec3 vP;void main(){float y=vP.y;vec3 rose=vec3(.075,.022,.045),olive=vec3(.032,.036,.011);
+    vec3 c=mix(uFog,rose,smoothstep(.0,.16,y));c=mix(c,olive,smoothstep(.2,.62,y));gl_FragColor=vec4(c,1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`}));
+sky.position.set(0, 0, -6); scene.add(sky);
+// a ring of black shards on the horizon, like broken crystal ridges in the haze
+{ const N = LITE ? 70 : 120, sh = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 5), new THREE.MeshStandardMaterial({color: '#0b090d', roughness: .55, metalness: .3, flatShading: true}), N), d = new THREE.Object3D();
+  for (let i = 0; i < N; i++){ const a = hash('sa' + i) * Math.PI * 2, r = 23 + hash('sr' + i) * 11, h = 1.5 + Math.pow(hash('sh' + i), 2) * 8, w = .5 + hash('sw' + i) * 1.6;
+    d.position.set(Math.cos(a) * r, h / 2 - .3, -6 + Math.sin(a) * r); d.rotation.set((hash('sx' + i) - .5) * .7, hash('sy' + i) * 3, (hash('sz' + i) - .5) * .7); d.scale.set(w, h, w * (.5 + hash('sd' + i))); d.updateMatrix(); sh.setMatrixAt(i, d.matrix); }
+  scene.add(sh); }
 // the pyramid: four obsidian tiers, one per layer, thin coloured edges; stairs up the front and down the back
 const P = new THREE.Vector3(0, 0, -6), TIER = 1.2, W = [9, 7, 5, 3];
 const LAYERS = [{name: 'body · earth', c: '#c9a27e', hz: 108}, {name: 'fire', c: '#ff8f6b', hz: 144}, {name: 'mind · air', c: '#e9e3ff', hz: 192}, {name: 'spirit · water', c: '#8fe2ff', hz: 256}];
@@ -141,6 +155,20 @@ const apex = new THREE.Group(); { const beam = new THREE.Mesh(new THREE.Cylinder
   const g = glow('#f4f0ff', 3.4, .7); g.position.y = 2.4; apex.add(g); const L = new THREE.PointLight('#efe9ff', 6, 12, 1.6); L.position.y = 2.2; apex.add(L); apex.userData = {orb, g, L, beam}; }
 apex.position.set(P.x, TIER * 4, P.z); scene.add(apex);
 
+// one spiked sphere floats beside the stairs at each layer: what owns you there. mastering it dissolves it
+const mergeNI = geos => { const gs = geos.map(g => g.index ? g.toNonIndexed() : g); let n = 0; gs.forEach(g => n += g.attributes.position.count);
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3); let o = 0; gs.forEach(g => { pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); o += g.attributes.position.count; });
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); return out; };
+const spikyGeo = (r, n, len, seed) => { const parts = [new THREE.SphereGeometry(r, 20, 14)], up = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), m = new THREE.Matrix4(), dir = new THREE.Vector3(), sc = new THREE.Vector3();
+  for (let i = 0; i < n; i++){ const yy = 1 - 2 * (i + .5) / n, rr = Math.sqrt(1 - yy * yy), th = i * 2.39996 + hash(seed) * 6; dir.set(Math.cos(th) * rr, yy, Math.sin(th) * rr); const L = len * (.55 + hash(seed + 'l' + i) * .9);
+    const c = new THREE.ConeGeometry(.028, 1, 5); c.translate(0, .5, 0); q.setFromUnitVectors(up, dir); sc.set(1, L, 1); m.compose(dir.clone().multiplyScalar(r * .92), q, sc); c.applyMatrix4(m); parts.push(c); }
+  return mergeNI(parts); };
+const owners = LAYERS.map((L, k) => { const y = TIER * (k + .5) + .35, zs = FRONT - (y / RISE) * RUN, sp = new THREE.Mesh(spikyGeo(.36, 30, .8, 'o' + k), new THREE.MeshStandardMaterial({color: '#bcc4ae', metalness: .55, roughness: .32, emissive: '#2c3024', flatShading: true}));
+  sp.position.set((k % 2 ? -1 : 1) * 2.1, y + 1.0, zs + .4); scene.add(sp); return {sp, y: sp.position.y, k: k * 1.7, gone: 0, on: 0}; });
+// thin wire orbits around the light at the top
+const wires = []; { const wm = new THREE.MeshStandardMaterial({color: '#8d9184', metalness: .85, roughness: .35});
+  for (let w = 0; w < 3; w++){ const pts = []; for (let i = 0; i < 24; i++){ const a = i / 24 * Math.PI * 2, r = 2.6 + w * .8 + (hash('wr' + w + i) - .5) * .5; pts.push(new THREE.Vector3(Math.cos(a) * r, (hash('wy' + w + i) - .5) * .5, Math.sin(a) * r * (.55 + w * .15))); }
+    const t = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 160, .012, 5, true), wm); t.position.set(P.x, TIER * 4 + 2.2, P.z); t.rotation.set(.35 + w * .4, w * 1.1, (w - 1) * .3); scene.add(t); wires.push(t); } }
 // the library of the dark, behind the pyramid: six black books floating in an arc, red titles, candle light
 const BOOKS = [
   {t: 'the left-hand path', k: 'tantra · western esotericism', p: ['<i>vāmācāra</i>, sanskrit for the left-hand way, names tantric practice that breaks orthodox rules on purpose. its counterpart <i>dakṣiṇācāra</i>, the right-hand way, keeps to ethical codes and social convention.', 'in the west, helena blavatsky took up the terms in the late 1800s, and the left came to stand for black magic, the right for white. many later occultists read the two as different kinds of working, without good or evil attached.']},
@@ -232,8 +260,8 @@ const lens = pts => { let L = 0; const s = [0]; for (let i = 1; i < pts.length; 
 const along = (pts, s, d, out) => { let i = 1; while (i < s.length - 1 && s[i] < d) i++; const f = Math.min(1, Math.max(0, (d - s[i - 1]) / (s[i] - s[i - 1] || 1))); return out.copy(pts[i - 1]).lerp(pts[i], f); };
 const RUNS = {up: {pts: UP, s: lens(UP), speed: 1.05}, down: {pts: DOWN, s: lens(DOWN), speed: 1.3}};
 let run = null, runD = 0, lastLayer = -1;
-function climb(){ if (mode !== 'walk') return; startSound(); closePanel(); mode = 'up'; run = RUNS.up; runD = 0; lastLayer = -1; goal = null; $('#act').classList.remove('on'); }
-$('#master').onclick = () => { $('#gate').classList.remove('on'); edges[lastLayer].opacity = 1.6; tone(LAYERS[lastLayer].hz * 2, .2, 6); mode = 'up'; };
+function climb(){ if (mode !== 'walk') return; startSound(); closePanel(); owners.forEach(o => { o.gone = 0; o.on = 0; o.sp.visible = true; o.sp.scale.setScalar(1); }); mode = 'up'; run = RUNS.up; runD = 0; lastLayer = -1; goal = null; $('#act').classList.remove('on'); }
+$('#master').onclick = () => { $('#gate').classList.remove('on'); owners[lastLayer].on = 0; owners[lastLayer].gone = .001; edges[lastLayer].opacity = 1.6; tone(LAYERS[lastLayer].hz * 2, .2, 6); mode = 'up'; };
 function top(){ mode = 'top'; tone(512, .25, 12); tone(768, .12, 12); setTimeout(() => $('#choice').classList.add('on'), 1600); }
 $('#comeback').onclick = () => { $('#choice').classList.remove('on'); mode = 'down'; run = RUNS.down; runD = 0; lastLayer = 4; };
 $('#dissolve').onclick = () => { $('#choice').classList.remove('on'); mode = 'dissolve'; dissolveT = 0; LAYERS.forEach((L, i) => setTimeout(() => tone(L.hz, .45, 16), i * 400)); if (S.breath) S.breath.gain.setTargetAtTime(.16, S.ctx.currentTime, 3);
@@ -259,7 +287,7 @@ const frame = () => { const dt = Math.min(clock.getDelta(), .05) * (window.__spe
       if (near){ a.innerHTML = '<b>▸</b> ' + esc(near.book ? 'read · ' + near.book.t : 'climb the pyramid'); a.classList.add('on'); } else a.classList.remove('on'); } }
   else if (run && (mode === 'up' || mode === 'down')){ runD += dt * run.speed; const total = run.s[run.s.length - 1]; along(run.pts, run.s, Math.min(runD, total), cam.position); cam.position.y += Math.sin(runD * 9) * .02;
     const h = cam.position.y - 1.62, layer = Math.min(3, Math.floor((h + .05) / TIER));
-    if (mode === 'up'){ yaw += (0 - yaw) * dt * 2; pitch += (.12 - pitch) * dt * 1.5; if (h > (lastLayer + 1) * TIER - .05 && lastLayer < 3){ lastLayer++; tone(LAYERS[lastLayer].hz, .55); edges[lastLayer].opacity = 1; mode = 'gate'; $('#gk').textContent = LAYERS[lastLayer].name; $('#gate').classList.add('on'); } }
+    if (mode === 'up'){ yaw += (0 - yaw) * dt * 2; pitch += (.12 - pitch) * dt * 1.5; if (h > (lastLayer + 1) * TIER - .05 && lastLayer < 3){ lastLayer++; tone(LAYERS[lastLayer].hz, .55); edges[lastLayer].opacity = 1; mode = 'gate'; owners[lastLayer].on = 1; $('#gk').textContent = LAYERS[lastLayer].name; $('#gate').classList.add('on'); } }
     else { yaw += (0 - yaw) * dt * 2; pitch += (-.02 - pitch) * dt * 1.5; const lv = Math.floor((h - .05) / TIER); if (lv < lastLayer - 1 && lastLayer > 0){ lastLayer--; tone(LAYERS[lastLayer].hz, .5); } }
     if (runD >= total){ if (mode === 'up'){ run = null; top(); } else arrived(); } }
   else if (mode === 'top'){ pitch += (.28 - pitch) * dt; }
@@ -271,6 +299,10 @@ const frame = () => { const dt = Math.min(clock.getDelta(), .05) * (window.__spe
   const A = apex.userData, white = mode === 'top' || mode === 'dissolve' ? 1.8 : 1; A.orb.position.y = 2.4 + Math.sin(time * .7) * .08; const od = cam.position.distanceTo(tmp.set(apex.position.x, apex.position.y + 2.4, apex.position.z)); A.g.material.opacity = (.55 + Math.sin(time * 1.1) * .08) * white * Math.min(1, Math.max(.5, (od - .8) / 3)); A.g.scale.setScalar(3.4 * Math.min(1, Math.max(.4, od / 4.5))); A.L.intensity = 6 * white; A.beam.material.opacity = .05 * white * Math.min(1, Math.max(.12, (Math.hypot(cam.position.x - apex.position.x, cam.position.z - apex.position.z) - .6) / 5));
   if (mode === 'walk' && NEW && S.reveal !== undefined) S.reveal = Math.min(1, S.reveal + dt * .12);
   stMat.opacity = NEW ? (S.reveal !== undefined ? S.reveal * .85 : .85) : 0; statement.position.y = 4.2 + Math.sin(time * .4) * .06;
+  owners.forEach(o => { o.sp.rotation.y += dt * (o.on ? 1.4 : .25); o.sp.rotation.x += dt * .1; o.sp.position.y = o.y + Math.sin(time * .8 + o.k) * .12;
+    if (o.gone > 0){ o.gone += dt; const u = Math.min(1, o.gone / 1.1); o.sp.scale.setScalar(Math.max(.001, (1 - u) * (1 + u * .6))); o.sp.rotation.y += dt * 8 * (1 - u); if (u >= 1) o.sp.visible = false; }
+    else o.sp.scale.setScalar(o.on ? 1.12 + Math.sin(time * 4) * .06 : 1); o.sp.material.emissiveIntensity = 1; });
+  wires.forEach((w, i) => { w.rotation.y += dt * (.05 + i * .03) * (i % 2 ? -1 : 1); });
   books.forEach(b => { b.grp.position.y = Math.sin(time * .6 + b.k) * .07; }); candles.forEach((f, i) => { f.scale.y = 1.7 + Math.sin(time * 9 + i * 2) * .3; });
   waterMat.uniforms.uT.value = time; waterMat.uniforms.uW.value = A.L.intensity / 6;
   { const p = ash.geometry.attributes.position; for (let i = 0; i < p.count; i++){ let y = p.getY(i) + dt * (.08 + (i % 5) * .025); if (y > 12) y = 0; p.setY(i, y); p.setX(i, p.getX(i) + Math.sin(time * .3 + i) * dt * .04); } p.needsUpdate = true; }
