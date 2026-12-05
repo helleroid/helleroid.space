@@ -240,7 +240,7 @@ a{color:var(--ink)}
   <h1>helleroid space</h1>
   <p>a world you walk through as a ghost. artifacts, water, a field, her studio, all from her mind.</p>
   <div class="row"><button class="btn" id="go">enter as a ghost</button><a class="btn ghost" href="../">back to the portals</a></div>
-  <div class="upd glass"><span><b>latest update</b> <span id="lastUp">5 dec 2026 · 11:54 berlin</span></span><span><b>next update</b> <span id="nextUp">after the weekend</span></span><small id="upMsg"></small></div>
+  <div class="upd glass"><span><b>latest update</b> <span id="lastUp">5 dec 2026 · 13:28 berlin</span></span><span><b>next update</b> <span id="nextUp">after the weekend</span></span><small id="upMsg"></small></div>
   <span class="fn" style="font:italic 500 17px/1.4 var(--serif);color:var(--dim)">a growing space · sound on · tap the ground to walk</span>
 </div>
 
@@ -364,7 +364,7 @@ const NAMES = {
   'her voice corner': ['її голосовий куточок', 'ihre stimmecke', '彼女の声のコーナー', '她的声音角', '그녀의 목소리 코너', 'su rincón de la voz'],
   'her design folder': ['її дизайн-папка', 'ihre designmappe', '彼女のデザインフォルダ', '她的设计作品夹', '그녀의 디자인 폴더', 'su carpeta de diseño'],
   'the ghost stone': ['камінь-привид', 'der geisterstein', '幽霊の石', '幽灵之石', '유령의 돌', 'la piedra fantasma'],
-  'the construction log': ['журнал будівництва', 'das bautagebuch', '工事の記録', '施工日志', '공사 일지', 'el diario de obra'],
+  'the checkpoint station': ['контрольна станція', 'die checkpoint-station', 'チェックポイント・ステーション', '检查站', '체크포인트 스테이션', 'la estación de control'],
   'the gong': ['гонг', 'der gong', 'ゴング', '锣', '징', 'el gong'],
   'her fashion corner': ['її куточок моди', 'ihre modeecke', '彼女のファッションコーナー', '她的时装角', '그녀의 패션 코너', 'su rincón de moda'],
   'her gallery': ['її галерея', 'ihre galerie', '彼女のギャラリー', '她的画廊', '그녀의 갤러리', 'su galería'],
@@ -627,12 +627,12 @@ const padTx = canvasTx(128, 160, (g, w, h) => { g.clearRect(0, 0, w, h); for (le
 const pad = new THREE.Mesh(new THREE.PlaneGeometry(.38, .46), new THREE.MeshStandardMaterial({map: padTx, transparent: true, roughness: .4})); pad.position.set(0, -.3, .037); cellG.add(pad);
 const dock = new THREE.Mesh(new THREE.BoxGeometry(.56, .1, .32), new THREE.MeshStandardMaterial({map: marble, color: '#f2e8ff', roughness: .3})); dock.position.y = 1.03; phoneG.add(dock, cellG); const phoneLight = new THREE.PointLight('#ff8fd3', 4, 5, 1.8); phoneLight.position.set(0, 1.8, .8); phoneG.add(phoneLight);
 const phoneT = add(phoneG, TABLE.x, TABLE.z, {name: 'the phone', lh: 2.55, act: 'pick up the phone', open: openPhone, r: 2.2, front: 1.6});
-// a glass plate beside the phone: what she is building today, what is coming, and a place to leave her a note
+// the checkpoint station, a glass plate beside the phone: a place to leave her a note, then what she built today and what is coming
 const UP = window.HELLEROID_UPDATES || {today: {plan: []}, coming: [], log: []};
 const logTx = canvasTx(512, 640, () => {}), drawLog = () => { const c = logTx.image, g = c.getContext('2d'), w = c.width; g.clearRect(0, 0, w, c.height);
   const wrap = (t, x, y, mw, lh) => { let line = ''; t.split(' ').forEach(word => { const tt = line ? line + ' ' + word : word; if (g.measureText(tt).width > mw && line){ g.fillText(line, x, y); y += lh; line = word; } else line = tt; }); if (line){ g.fillText(line, x, y); y += lh; } return y; };
-  g.fillStyle = '#efeaff'; g.font = '44px "Jacquard 24", serif'; g.fillText('construction log', 34, 64);
-  g.font = '20px "Jacquarda Bastarda 9", serif'; g.fillStyle = '#e8f27c'; g.fillText((UP.status || 'test version') + ' · ' + (UP.updated || ''), 34, 100);
+  g.fillStyle = '#efeaff'; g.font = '44px "Jacquard 24", serif'; g.fillText('checkpoint station', 34, 64);
+  g.font = 'italic 600 23px "Cormorant Garamond", serif'; g.fillStyle = '#e8f27c'; g.fillText('last updated ' + (UP.updated || ''), 34, 100);
   g.font = 'italic 25px "Cormorant Garamond", serif'; g.fillStyle = '#f4f0ff'; let y = wrap(UP.message || '', 34, 140, 444, 30);
   y += 12; g.font = '21px "Jacquarda Bastarda 9", serif'; g.fillStyle = '#cdbfff'; g.fillText('done today', 34, y); y += 34; g.font = '22px "Cormorant Garamond", serif'; g.fillStyle = '#e8e2fa';
   (UP.done || []).slice(0, 6).forEach(t => { y = wrap('· ' + t, 34, y, 444, 27); y += 2; });
@@ -641,7 +641,7 @@ drawLog(); if (document.fonts) document.fonts.ready.then(drawLog);
 const logG = new THREE.Group(); { const glass = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.88, .03), new THREE.MeshPhysicalMaterial({color: '#e6e2f4', roughness: .04, metalness: 0, transparent: true, opacity: .1, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.6, depthWrite: false}));
   glass.position.y = 1.55; const text = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 1.78), new THREE.MeshBasicMaterial({map: logTx, transparent: true, opacity: .78, color: '#cfcadb', depthWrite: false})); text.position.set(0, 1.55, .02);
   logG.userData.text = text; logG.add(glass, text); blob(0, 0, 1.4, .8, .3, logG); }
-logG.rotation.y = 0; const logBase = logG.position.y; add(logG, 3.9, -2.1, {name: 'the construction log', lh: 2.7, act: 'read what she is building', open: openUpdates, r: 2.2, front: 1.9});
+logG.rotation.y = 0; const logBase = logG.position.y; add(logG, 3.9, -2.1, {name: 'the checkpoint station', lh: 2.7, act: 'leave a note · see what is new', open: openUpdates, r: 2.2, front: 1.9});
 let rang = false;
 
 // 8 · her studio corner: gothic books, an open sketchbook, candles, an altar, magazines on the floor
@@ -1849,10 +1849,12 @@ window.__note = () => openSignal();
 function openMystic(){ show('<h2 id="ptitle">the mystic</h2><span class="k">hel 03 · receiving · processing · channeling</span><div class="book"><div role="img" aria-label="her face on a green screen, a hand at her cheek" style="background:url(img/mystic.webp) center/cover;aspect-ratio:600/801"></div></div>'
     + '<p>reinventing myself and seeing life as a game. going through experiences, exploring creativity as an instrument for healing, creating the space that creates us. a living code, a system: working with it in resonance, being present, listening, integrating. a ghost in the machine, with identities as reflections of others\u2019 thoughts.</p>'); }
 function openUpdates(){ const li = a => a.map(t => '<li>' + esc(t) + '</li>').join('');
-  show('<h2 id="ptitle">the construction log</h2><span class="k">' + esc(UP.status || 'test version') + ' · updated ' + esc(UP.updated || '') + ' · next update ' + esc(UP.next || '') + '</span><p>' + esc(UP.message || '') + '</p>'
-    + '<h3 class="sub3">done today</h3><ul class="ul">' + li(UP.done || []) + '</ul><h3 class="sub3">coming</h3><ul class="ul">' + li(UP.coming || []) + '</ul>'
+  show('<h2 id="ptitle">the checkpoint station</h2><span class="k">leave a note for her · see what is new</span>'
+    + '<h3 class="sub3">your feedback</h3>' + noteForm()
     + '<h3 class="sub3">get news of new versions</h3><form id="ntf" class="sig"><label>' + esc(UP.notify || '') + '<input name="contact" required placeholder="your email or @instagram" autocomplete="email"></label><input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none"><button class="btn" type="submit">let me know</button><p class="k" id="ntfS">used only to tell you about new versions. write to helleroid@gmail.com to be taken off.</p></form>'
-    + '<h3 class="sub3">your feedback</h3>' + noteForm() + '<h3 class="sub3">added</h3><ul class="ul">' + (UP.log || []).map(l => '<li><span class="k">' + esc(l.date) + '</span> · ' + esc(l.text) + '</li>').join('') + '</ul>'); bindNote(); bindNotify(); }
+    + '<h3 class="sub3">updates</h3><p class="k">' + esc(UP.status || 'test version') + ' · last updated ' + esc(UP.updated || '') + ' · next update ' + esc(UP.next || '') + '</p><p>' + esc(UP.message || '') + '</p>'
+    + '<h3 class="sub3">done today</h3><ul class="ul">' + li(UP.done || []) + '</ul><h3 class="sub3">coming</h3><ul class="ul">' + li(UP.coming || []) + '</ul>'
+    + '<h3 class="sub3">added</h3><ul class="ul">' + (UP.log || []).map(l => '<li><span class="k">' + esc(l.date) + '</span> · ' + esc(l.text) + '</li>').join('') + '</ul>'); bindNote(); bindNotify(); }
 const bindNotify = () => { const f = $('#ntf'); if (!f) return; f.onsubmit = async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(f)); if (d.botcheck || !d.contact.trim()) return; const C = window.HELLEROID_CONTACT || {email: 'helleroid@gmail.com'}, st = $('#ntfS'), who = d.contact.trim().slice(0, 120);
   if (!C.web3forms_key){ location.href = 'mailto:' + C.email + '?subject=' + encodeURIComponent('helleroid.space · let me know of new versions') + '&body=' + encodeURIComponent('please let me know of new versions: ' + who); st.textContent = 'your email app opens with it.'; return; }
   st.textContent = 'sending…'; try { const r = await fetch('https://api.web3forms.com/submit', {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'}, body: JSON.stringify({access_key: C.web3forms_key, subject: 'helleroid.space · notify me', from_name: 'a visitor of helleroid.space', contact: who, page: location.href})});
