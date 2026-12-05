@@ -1,4 +1,4 @@
-/* helleroid.space · the construction log
+/* helleroid.space · the checkpoint station
    this is the glass plate beside the phone in the world. change it whenever you work on the space:
    status   what this version is
    updated  when this version went up (berlin time)
@@ -10,7 +10,7 @@
    log      what was added, newest first */
 window.HELLEROID_UPDATES = {
   status: "test version",
-  updated: "5 dec 2026 · 11:54 berlin",
+  updated: "5 dec 2026 · 13:28 berlin",
   next: "after the weekend",
   message: "today: some design uploads. some spaces are still under construction. you are welcome to give your feedback.",
   done: [
@@ -18,7 +18,9 @@ window.HELLEROID_UPDATES = {
     "a yoga space beside the tuning forks: sitting stones and crystal stairs through four layers",
     "the tea ritual: old handmade cups and notes on order and imperfection",
     "the booth: bigger eq knobs that turn smoothly",
-    "easier to read: sentences in a clear serif"
+    "easier to read: sentences in a clear serif",
+    "audio notes: a room to bring in a sound, shape it and save it lighter",
+    "the checkpoint station: leave a note first, then see what is new"
   ],
   coming: [
     "developing artifacts and educational material",
@@ -28,6 +30,7 @@ window.HELLEROID_UPDATES = {
   notify: "if you would like to receive notifications, leave your email or your instagram, and i will let you know.",
   today: { date: "4 dec 2026", plan: [] },
   log: [
+    { date: "5 dec 2026", text: "audio notes, a room for sound under the enter door. the construction log is now the checkpoint station, with the feedback form first" },
     { date: "5 dec 2026", text: "easier to read: sentences in a clear serif. the booth: bigger knobs that turn smoothly. the tuning forks now stand beside the stones" },
     { date: "5 dec 2026", text: "the darkness (beta): a room inside the portal into the darkness, through the shadow room. a pyramid to climb, a choice at the top, and the library of the dark" },
     { date: "5 dec 2026", text: "the tea ritual: an old cup mended with gold, an uneven ash-glazed bowl, and notes on order and imperfection" },

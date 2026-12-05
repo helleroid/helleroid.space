@@ -21,7 +21,7 @@
 
 ## the data files
 
-- `data/updates.js`: the construction log on the glass plate beside the phone in the world (today's plan, what is coming, what was added, the next update date, which also shows on the way in).
+- `data/updates.js`: the checkpoint station (until 5 dec called the construction log) on the glass plate beside the phone in the world; its panel shows the feedback form first, then the updates (today's plan, what is coming, what was added, the next update date, which also shows on the way in).
 - `data/contact.js`: where visitors' notes go. with a web3forms access key in it, the "leave her a note" form emails each note to her; without one, it opens the visitor's own email app.
 - `data/portals.js`: every portal and room on the front page, with its texts in english and ukrainian, its frequency tags (they become the filter buttons), its soundcloud link, and where it lives (`shape` on the front page, `draw` inside its room). the README explains how to add a release.
   since 4 dec 2026 the front page has five doors (`kind: "door"`): listen, work with me, enter, see, read. a door lists what is behind it in `rooms`; every other entry names its door with `in` and opens from that door's room (the back arrow returns to the door). `images` shows a list of pictures as pages (the raum 33 presentation in "design"). the frequency filter hides while no release sits on the stage.
