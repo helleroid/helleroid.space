@@ -43,8 +43,13 @@ a{color:var(--ink)}
 #act.on{opacity:1;pointer-events:auto}#act b{color:var(--lime);font-weight:400;margin-right:6px}
 #bike{font:400 17px var(--bast);padding:10px 18px;min-height:48px;border-radius:999px}
 #player{position:fixed;left:50%;transform:translateX(-50%);top:calc(60px + env(safe-area-inset-top));z-index:8;width:min(420px,92vw);border-radius:14px;overflow:hidden;opacity:.92}
-#player iframe{display:block;width:100%;height:42px;border:0}
-#player small{display:block;padding:3px 10px 5px;font:italic 500 14px var(--serif);color:var(--dim)}
+#player .clip{height:120px;overflow:hidden;transition:height .35s ease}
+#player.open .clip{height:310px}
+#player iframe{display:block;width:100%;height:310px;border:0}
+#player .row{display:flex;align-items:center;gap:8px;padding:2px 6px 4px 10px}
+#player small{flex:1;font:italic 500 14px var(--serif);color:var(--dim)}
+#player #tracks{font:400 15px var(--bast);color:var(--ink,#f4f0ff);background:none;border:1px solid var(--edge);border-radius:999px;padding:4px 12px;min-height:32px;cursor:pointer}
+#player.open #tracks{background:var(--lime);color:#120c16;border-color:var(--lime)}
 #hint{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;font:italic 500 17px var(--serif);color:#fff;text-shadow:0 0 10px rgba(0,0,0,.8);pointer-events:none;transition:opacity 1.2s;text-align:center;width:max-content;max-width:92vw}
 #pocket{position:fixed;right:14px;top:calc(112px + env(safe-area-inset-top));z-index:8;font:italic 500 16px var(--serif);color:var(--ink);text-shadow:0 0 8px #000;opacity:0;transition:opacity .6s}
 #pocket.on{opacity:1}
@@ -55,6 +60,8 @@ a{color:var(--ink)}
 #panel p{margin:0 0 10px}
 #panel .x{float:right;font:400 16px var(--bast);color:var(--dim);min-height:40px}
 #enter{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 40%,rgba(40,60,90,.45),rgba(12,10,18,.94) 72%)}
+#enter{overflow-y:auto;overflow-x:hidden;justify-content:flex-start;-webkit-overflow-scrolling:touch}#enter::before,#enter::after{content:"";flex:1 1 0;min-height:0;margin:-9px 0}   /* short screens (in-app browsers): the enter screen scrolls instead of cutting the title off */
+@media(max-height:700px){#enter{gap:10px;padding:16px 20px}#enter h1{font-size:clamp(34px,10vw,52px)}}
 #enter h1{margin:0;font:400 clamp(50px,11vw,108px)/.9 var(--goth);color:#eef6ff;text-shadow:0 0 30px rgba(143,227,255,.25)}
 #enter p{margin:0;max-width:36ch;font:italic 500 20px/1.4 var(--serif);color:var(--dim)}
 #enter .k{font:italic 500 17px var(--serif);color:var(--lime)}
@@ -63,6 +70,7 @@ a{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){#grain{animation:none}}
 </style>
 <script src="../../inapp.js"></script>
+<script src="../../rest.js"></script>
 </head>
 <body>
 <canvas id="gl" aria-label="tempelhofer feld in the fog, seen from a road bike: hands on the handlebars, the old runways ahead"></canvas>
@@ -72,7 +80,7 @@ a{color:var(--ink)}
   <span id="where">tempelhofer feld<small id="mood"></small></span>
   <button id="light" aria-label="another light">↻ light</button>
 </nav>
-<div id="player" class="glass hide-on-enter"><iframe title="mirrorloop on bandcamp" src="about:blank" data-src="https://bandcamp.com/EmbeddedPlayer/album=33132963/size=small/bgcol=0b0a0d/linkcol=8fe3ff/transparent=true/" seamless loading="lazy"></iframe><small>mirrorloop · press play to hear the ep while you ride</small></div>
+<div id="player" class="glass hide-on-enter"><div class="clip"><iframe title="mirrorloop on bandcamp" src="about:blank" data-src="https://bandcamp.com/EmbeddedPlayer/album=33132963/size=large/bgcol=0b0a0d/linkcol=8fe3ff/artwork=small/tracklist=true/transparent=true/" seamless loading="lazy"></iframe></div><div class="row"><small>mirrorloop · five tracks · open the list to choose one</small><button id="tracks" type="button" aria-expanded="false" aria-controls="player">tracks</button></div></div>
 <div id="pocket" aria-live="polite"></div>
 <div id="hint"></div>
 <div id="ctl"><button id="bike" class="glass" type="button">get off the bike</button><button id="act" class="glass" type="button"></button><button id="pedal" type="button" aria-label="hold to pedal">pedal</button></div>
@@ -89,7 +97,8 @@ import * as THREE from '../lib/three.lite.js';
 import { EffectComposer, RenderPass, UnrealBloomPass, OutputPass } from '../lib/three.lite.js';
 const $ = s => document.querySelector(s);
 const PHONE = matchMedia('(pointer:coarse)').matches || innerWidth < 760;
-const LITE = !!window.HS_INAPP || (navigator.deviceMemory || 8) <= 3 || /lite/.test(location.search);
+const QL = window.HS_QUALITY || 'auto';   // the picture chosen on the enter screen (rest.js)
+const LITE = QL === 'light' || (QL !== 'full' && (!!window.HS_INAPP || (navigator.deviceMemory || 8) <= 3 || /lite/.test(location.search)));
 const hash = s => { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 100000) / 100000; };
 const canvasTx = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -103,7 +112,7 @@ let MI = Math.floor(Math.random() * MOODS.length);
 
 // renderer
 const R = new THREE.WebGLRenderer({canvas: $('#gl'), antialias: !LITE, powerPreference: 'high-performance'});
-const PR = LITE ? 1 : Math.min(devicePixelRatio, PHONE ? 1.2 : 1.75); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight);
+const PR = LITE ? 1 : Math.min(devicePixelRatio, QL === 'full' ? 2 : PHONE ? 1.2 : 1.75); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight);
 R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#ffffff', .006);
 const cam = new THREE.PerspectiveCamera(PHONE ? 72 : 62, innerWidth / innerHeight, .04, 3000); scene.add(cam);
@@ -293,7 +302,7 @@ $('#act').onclick = () => { if (S.near) take(S.near); };
 
 // sound: wind, larks, the far city, the freewheel and the tyres
 const A = {};
-function startSound(){ if (A.ctx){ if (A.ctx.state === 'suspended') A.ctx.resume(); return; } const C = A.ctx = new (window.AudioContext || window.webkitAudioContext)(PHONE || LITE ? {latencyHint: 'playback'} : undefined);
+function startSound(){ if (A.ctx){ if (A.ctx.state === 'suspended') A.ctx.resume(); return; } const C = A.ctx = new (window.AudioContext || window.webkitAudioContext)(PHONE || LITE ? {latencyHint: 'playback'} : undefined); if (window.HS_REST) HS_REST.audio(C);
   A.out = C.createGain(); A.out.gain.value = .8; A.out.connect(C.destination);
   const nb = C.createBuffer(1, C.sampleRate * 3, C.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const noise = (type, f, q, gain) => { const s = C.createBufferSource(); s.buffer = nb; s.loop = true; const fl = C.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = C.createGain(); g.gain.value = gain; s.connect(fl); fl.connect(g); g.connect(A.out); s.start(); return {g, fl}; };
@@ -306,14 +315,16 @@ function click(){ const C = A.ctx; if (!C) return; const t = C.currentTime, o = 
 function chime(k){ const C = A.ctx; if (!C) return; const t = C.currentTime; [[523.3, 698.5], [659.3, 880], [392, 523.3]][k].forEach((f, i) => { const o = C.createOscillator(), g = C.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t + i * .12); g.gain.linearRampToValueAtTime(.05, t + i * .12 + .01); g.gain.exponentialRampToValueAtTime(.0005, t + i * .12 + 2.2); o.connect(g); g.connect(A.out); o.start(t + i * .12); o.stop(t + i * .12 + 2.3); }); }
 
 // starting
-const start = auto => { $('#enter').classList.add('gone'); startSound(); S.auto = auto; S.speed = auto ? 4.6 : 0; const ifr = $('#player iframe'); ifr.src = ifr.dataset.src;
+$('#tracks').onclick = () => { const o = $('#player').classList.toggle('open'); $('#tracks').setAttribute('aria-expanded', o); };   // the list of the five tracks opens under the player
+const start = auto => { $('#enter').classList.add('gone'); if (window.HS_REST) HS_REST.enter(); startSound(); S.auto = auto; S.speed = auto ? 4.6 : 0; const ifr = $('#player iframe'); ifr.src = ifr.dataset.src;
   if (auto){ S.u = .02; pd.style.display = 'none'; $('#bike').style.display = 'none'; hint('the bike rides itself. drag to look around. press play on the player above.'); }
   else hint(PHONE ? 'hold “pedal” to ride, drag left or right to steer.' : 'hold “pedal” or the up key to ride, drag or use left and right to steer.'); };
 $('#goRide').onclick = () => start(false); $('#goListen').onclick = () => start(true);
 
 // the frame
 const clock = new THREE.Clock(); let time = 0, nextLark = 3, tickAcc = 0; const tmp = new THREE.Vector3(), fwd = new THREE.Vector3();
-const frame = () => { const dt = Math.min(clock.getDelta(), .05); time += dt;
+const frame = () => { if (window.HS_REST && !HS_REST.frame(performance.now())){ requestAnimationFrame(frame); return; }   // hidden, resting or drowsy: skip this one
+  const dt = Math.min(clock.getDelta(), .05); time += dt;
   if (S.mode === 'ride'){
     if (S.auto){ S.u = (S.u + dt * S.speed / LOOPLEN) % 1; const p = LOOP.getPointAt(S.u), t = LOOP.getTangentAt(S.u); pos.set(p.x, 0, p.z); const want = Math.atan2(-t.x, -t.z); let dy = want - S.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); S.yaw += dy * Math.min(1, dt * 2); S.steer = THREE.MathUtils.clamp(dy * 3, -1, 1); }
     else { const up = S.pedal || keys.arrowup || keys.w, st = (keys.arrowleft || keys.a ? -1 : 0) + (keys.arrowright || keys.d ? 1 : 0) + S.steer, rw = onRunway(pos), vmax = rw ? 8 : 3.8;
@@ -340,11 +351,12 @@ const frame = () => { const dt = Math.min(clock.getDelta(), .05); time += dt;
   if (skin.userData.sh) skin.userData.sh.uniforms.uT.value = time;
   grassU.uT.value = time; grassU.uCam.value.copy(cam.position); sky.position.set(cam.position.x, 0, cam.position.z);
   if (A.ctx){ A.wind.g.gain.setTargetAtTime(.04 + Math.sin(time * .13) * .02 + S.speed * .004, A.ctx.currentTime, .5); if (time > nextLark){ lark(); nextLark = time + 2.5 + Math.random() * 7; } }
-  if (perf.step < 2 && ++perf.n > 60){ perf.t += dt; if (perf.n === 180){ if (perf.t / 120 > 1 / 28){ if (perf.step === 0 && useFx){ useFx = false; } else { R.setPixelRatio(Math.max(.8, R.getPixelRatio() * .75)); } perf.step++; } else perf.step = 2; perf.n = 0; perf.t = 0; } }
+  if (perf.step < 2 && !(window.HS_REST && HS_REST.slow) && ++perf.n > 60){ perf.t += dt; if (perf.n === 180){ if (perf.t / 120 > 1 / 28){ if (perf.step === 0 && useFx){ useFx = false; } else { R.setPixelRatio(Math.max(.8, R.getPixelRatio() * .75)); } perf.step++; } else perf.step = 2; perf.n = 0; perf.t = 0; } }
   useFx ? fx.render() : R.render(scene, cam); requestAnimationFrame(frame); };
-let useFx = !LITE; const perf = {n: 0, t: 0, step: 0};
+let useFx = !LITE; const perf = {n: 0, t: 0, step: QL === 'full' ? 2 : 0};   // full: no stepping down
 addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); layoutRig(); R.setSize(innerWidth, innerHeight); fx.setSize(innerWidth, innerHeight); });
 window.__feld = {S, pos, start, take, FINDS, mood: i => { MI = i; applyMood(); }, off: () => $('#bike').click()};
+if (window.HS_REST) HS_REST.keep = () => (S.auto || S.speed > .3) ? 2 : 1;   // riding keeps the picture moving; the ep may be playing, so the field never pauses itself
 frame();
 </script>
 </body>
