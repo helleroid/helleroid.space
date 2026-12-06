@@ -688,10 +688,10 @@ far.add(farDisc); far.userData.disc = farDisc;
 far.position.y = HILL(0, -32);
 add(far, 0, -32, {y0: HILL(0, -32), name: 'the far portal', lh: 8.9, front: 3, act: 'go back to the portals', open: () => { location.href = '../'; }, portal: far, r: 4});
 // behind the far portal: a door into the first space outside, the harbour (beta), a separate light page
-// mirrorloop: a chrome road-bike wheel turning slowly in blue light beside her music table, the door to tempelhofer feld
+// mirrorloop: a solid chrome disc wheel turning slowly in blue light beside her music table, the door to tempelhofer feld
 const feldG = new THREE.Group(); { const chromeM = new THREE.MeshStandardMaterial({color: '#cfe6f5', metalness: 1, roughness: .16}), tyreM = new THREE.MeshStandardMaterial({color: '#141418', roughness: .8});
   const wheel = new THREE.Group(); wheel.add(new THREE.Mesh(new THREE.TorusGeometry(.62, .03, 10, 64), tyreM), new THREE.Mesh(new THREE.TorusGeometry(.58, .016, 8, 64), chromeM));
-  { const sps = []; for (let k = 0; k < 16; k++) sps.push(new THREE.CylinderGeometry(.004, .004, 1.14, 4).rotateZ(k / 16 * Math.PI)); wheel.add(new THREE.Mesh(mergeGeos(sps), chromeM)); }
+  { const disc = new THREE.Mesh(new THREE.SphereGeometry(.585, 48, 24), new THREE.MeshPhysicalMaterial({color: '#dbeaf6', metalness: 1, roughness: .08, clearcoat: 1, iridescence: .5})); disc.scale.z = .06; wheel.add(disc); }   // a solid disc: one smooth chrome lens, no thin spokes to flicker
   const hub = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .1, 16), chromeM); hub.rotation.x = Math.PI / 2; wheel.add(hub); wheel.position.y = 1.7; feldG.add(wheel); feldG.userData.wheel = wheel;
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color: '#8fe3ff', transparent: true, opacity: .3, depthWrite: false, blending: THREE.AdditiveBlending})); halo.scale.setScalar(2.1); halo.position.y = 1.7; feldG.add(halo);
   feldG.add(pool('#8fe3ff', 2.4)); }
