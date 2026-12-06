@@ -163,7 +163,7 @@ const grass = new THREE.InstancedMesh(bladeGeo, new THREE.ShaderMaterial({unifor
 { const m = new THREE.Matrix4(); for (let i = 0; i < GN; i++){ m.makeTranslation((hash('bx' + i) - .5) * GS, 0, (hash('bz' + i) - .5) * GS); grass.setMatrixAt(i, m); } grass.frustumCulled = false; scene.add(grass); }
 
 // landmarks in the haze: the long curved terminal with its radar ball, the tv tower far away, a fence line, a few trees
-const haze = new THREE.MeshStandardMaterial({color: '#9a9090', roughness: .95});
+const haze = new THREE.MeshStandardMaterial({color: '#9a9090', roughness: .95, flatShading: true});   // the landmarks are low poly with flat facets, like games from the late 90s and early 2000s
 { const ctr = new THREE.Vector3(-760, 0, -420), Rr = 360, segs = 44, winTx = canvasTx(64, 64, (g, w, h) => { g.fillStyle = '#8e8680'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(40,36,40,.55)'; for (let y = 8; y < h; y += 14) for (let x = 4; x < w; x += 10) g.fillRect(x, y, 5, 7); });
   winTx.wrapS = THREE.RepeatWrapping; winTx.repeat.set(6, 3);
   const facade = new THREE.MeshStandardMaterial({map: winTx, roughness: .9, color: '#bdb4ae'});
@@ -171,15 +171,15 @@ const haze = new THREE.MeshStandardMaterial({color: '#9a9090', roughness: .95});
     const L = Math.hypot(x1 - x0, z1 - z0), b = new THREE.Mesh(new THREE.BoxGeometry(L + .5, 26, 34), facade); b.position.set((x0 + x1) / 2, 13, (z0 + z1) / 2); b.rotation.y = -Math.atan2(z1 - z0, x1 - x0); scene.add(b);
     if (i % 11 === 5){ const st = new THREE.Mesh(new THREE.BoxGeometry(18, 36, 40), haze); st.position.copy(b.position).setY(18); st.rotation.y = b.rotation.y; scene.add(st); } }
   const a = .55, rx = ctr.x + Math.cos(a) * (Rr - 10), rz = ctr.z + Math.sin(a) * (Rr - 10);
-  const tw = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 4.5, 30, 12), haze); tw.position.set(rx, 41, rz); scene.add(tw);
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(9, 32, 20), new THREE.MeshStandardMaterial({color: '#f3f1ee', roughness: .5})); ball.position.set(rx, 62, rz); scene.add(ball); }
-const tvMat = new THREE.MeshBasicMaterial({color: '#9aa0aa', transparent: true, opacity: .32, fog: false, depthWrite: false});
-{ const tv = new THREE.Group(), x = -260, z = -1700; const shaft = new THREE.Mesh(new THREE.CylinderGeometry(4, 9, 200, 16), tvMat); shaft.position.y = 100; const sph = new THREE.Mesh(new THREE.SphereGeometry(16, 24, 16), tvMat); sph.position.y = 205;
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 2.2, 110, 8), tvMat); top.position.y = 280; tv.add(shaft, sph, top); tv.position.set(x, 0, z); scene.add(tv); }
+  const tw = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 4.5, 30, 6), haze); tw.position.set(rx, 41, rz); scene.add(tw);
+  const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(9, 1), new THREE.MeshStandardMaterial({color: '#f3f1ee', roughness: .5, flatShading: true})); ball.position.set(rx, 62, rz); scene.add(ball); }
+const tvMat = new THREE.MeshStandardMaterial({color: '#a4aab4', roughness: .8, flatShading: true, transparent: true, opacity: .4, fog: false, depthWrite: false});
+{ const tv = new THREE.Group(), x = -260, z = -1700; const shaft = new THREE.Mesh(new THREE.CylinderGeometry(4, 9, 200, 6), tvMat); shaft.position.y = 100; const sph = new THREE.Mesh(new THREE.IcosahedronGeometry(16, 1), tvMat); sph.position.y = 205;
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 2.2, 110, 5), tvMat); top.position.y = 280; tv.add(shaft, sph, top); tv.position.set(x, 0, z); scene.add(tv); }
 { const post = new THREE.InstancedMesh(new THREE.CylinderGeometry(.04, .04, 1.6, 5), new THREE.MeshStandardMaterial({color: '#6c6c70', metalness: .4, roughness: .6}), 260), m = new THREE.Matrix4();
   for (let i = 0; i < 260; i++){ m.makeTranslation(-650 + i * 5, .8, 118); post.setMatrixAt(i, m); } scene.add(post);
   const wire = new THREE.Mesh(new THREE.BoxGeometry(1300, .02, .02), post.material); wire.position.set(0, 1.45, 118); scene.add(wire); }
-const treeMat = new THREE.MeshStandardMaterial({color: '#3c3a36', roughness: 1});
+const treeMat = new THREE.MeshStandardMaterial({color: '#3c3a36', roughness: 1, flatShading: true});
 for (let i = 0; i < 26; i++){ const t = new THREE.Group(), x = -600 + hash('tx' + i) * 1200, z = 150 + hash('tz' + i) * 90, h = 7 + hash('th' + i) * 7;
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.18, .3, h, 6), treeMat); trunk.position.y = h / 2; t.add(trunk);
   for (let b = 0; b < 6; b++){ const br = new THREE.Mesh(new THREE.CylinderGeometry(.03, .09, h * .45, 4), treeMat); br.position.y = h * (.55 + hash('by' + i + b) * .35); br.rotation.set((hash('bx' + i + b) - .5) * 1.6, hash('br' + i + b) * 6, (hash('bz' + i + b) - .5) * 1.6); t.add(br); }
@@ -307,10 +307,15 @@ function startSound(){ if (A.ctx){ if (A.ctx.state === 'suspended') A.ctx.resume
   const nb = C.createBuffer(1, C.sampleRate * 3, C.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const noise = (type, f, q, gain) => { const s = C.createBufferSource(); s.buffer = nb; s.loop = true; const fl = C.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = C.createGain(); g.gain.value = gain; s.connect(fl); fl.connect(g); g.connect(A.out); s.start(); return {g, fl}; };
   A.wind = noise('lowpass', 420, .4, .05); A.city = noise('lowpass', 140, .7, .03); A.roll = noise('bandpass', 900, .8, 0);
-  A.tick = C.createGain(); A.tick.gain.value = 0; A.tick.connect(A.out); }
-function lark(){ const C = A.ctx; if (!C) return; const t = C.currentTime, g = C.createGain(); g.gain.value = 0; g.connect(A.out); const n = 6 + Math.floor(Math.random() * 10);
+  A.tick = C.createGain(); A.tick.gain.value = 0; A.tick.connect(A.out);
+  // the larks sit far out over the field: softer, darker, wide, with a little air (a short generated reverb)
+  A.far = C.createGain(); A.far.gain.value = .45; const lp = C.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3600; A.far.connect(lp);
+  const ir = C.createBuffer(2, Math.floor(C.sampleRate * 2.4), C.sampleRate); for (let ch = 0; ch < 2; ch++){ const x = ir.getChannelData(ch); for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / x.length, 3.2); }
+  const rv = C.createConvolver(); rv.buffer = ir; const wet = C.createGain(), dry = C.createGain(); wet.gain.value = .55; dry.gain.value = .35;
+  lp.connect(rv); rv.connect(wet); wet.connect(A.out); lp.connect(dry); dry.connect(A.out); }
+function lark(){ const C = A.ctx; if (!C) return; const t = C.currentTime, pan = C.createStereoPanner ? C.createStereoPanner() : null, bus = pan || A.far; if (pan){ pan.pan.value = (Math.random() * 2 - 1) * .9; pan.connect(A.far); } const n = 6 + Math.floor(Math.random() * 10);
   for (let i = 0; i < n; i++){ const o = C.createOscillator(), og = C.createGain(), t0 = t + i * (.07 + Math.random() * .05), f = 2600 + Math.random() * 2400; o.frequency.setValueAtTime(f, t0); o.frequency.exponentialRampToValueAtTime(f * (.8 + Math.random() * .5), t0 + .05);
-    og.gain.setValueAtTime(0, t0); og.gain.linearRampToValueAtTime(.012, t0 + .01); og.gain.exponentialRampToValueAtTime(.0005, t0 + .06); o.connect(og); og.connect(A.out); o.start(t0); o.stop(t0 + .08); } }
+    og.gain.setValueAtTime(0, t0); og.gain.linearRampToValueAtTime(.012, t0 + .01); og.gain.exponentialRampToValueAtTime(.0005, t0 + .06); o.connect(og); og.connect(bus); o.start(t0); o.stop(t0 + .08); } }
 function click(){ const C = A.ctx; if (!C) return; const t = C.currentTime, o = C.createOscillator(), g = C.createGain(); o.type = 'square'; o.frequency.value = 3800; g.gain.setValueAtTime(.006, t); g.gain.exponentialRampToValueAtTime(.0001, t + .012); o.connect(g); g.connect(A.out); o.start(t); o.stop(t + .02); }
 function chime(k){ const C = A.ctx; if (!C) return; const t = C.currentTime; [[523.3, 698.5], [659.3, 880], [392, 523.3]][k].forEach((f, i) => { const o = C.createOscillator(), g = C.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t + i * .12); g.gain.linearRampToValueAtTime(.05, t + i * .12 + .01); g.gain.exponentialRampToValueAtTime(.0005, t + i * .12 + 2.2); o.connect(g); g.connect(A.out); o.start(t + i * .12); o.stop(t + i * .12 + 2.3); }); }
 
@@ -350,7 +355,7 @@ const frame = () => { if (window.HS_REST && !HS_REST.frame(performance.now())){ 
   FINDS.forEach(f => { if (f.got){ f.g.scale.multiplyScalar(Math.pow(.02, dt)); if (f.g.scale.x < .02) f.g.visible = false; } else f.gl.material.opacity = .4 + Math.sin(time * 1.4 + f.k) * .18; });
   if (skin.userData.sh) skin.userData.sh.uniforms.uT.value = time;
   grassU.uT.value = time; grassU.uCam.value.copy(cam.position); sky.position.set(cam.position.x, 0, cam.position.z);
-  if (A.ctx){ A.wind.g.gain.setTargetAtTime(.04 + Math.sin(time * .13) * .02 + S.speed * .004, A.ctx.currentTime, .5); if (time > nextLark){ lark(); nextLark = time + 2.5 + Math.random() * 7; } }
+  if (A.ctx){ A.wind.g.gain.setTargetAtTime(.04 + Math.sin(time * .13) * .02 + S.speed * .004, A.ctx.currentTime, .5); if (time > nextLark){ lark(); nextLark = time + 5 + Math.random() * 10; } }
   if (perf.step < 2 && !(window.HS_REST && HS_REST.slow) && ++perf.n > 60){ perf.t += dt; if (perf.n === 180){ if (perf.t / 120 > 1 / 28){ if (perf.step === 0 && useFx){ useFx = false; } else { R.setPixelRatio(Math.max(.8, R.getPixelRatio() * .75)); } perf.step++; } else perf.step = 2; perf.n = 0; perf.t = 0; } }
   useFx ? fx.render() : R.render(scene, cam); requestAnimationFrame(frame); };
 let useFx = !LITE; const perf = {n: 0, t: 0, step: QL === 'full' ? 2 : 0};   // full: no stepping down
