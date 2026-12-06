@@ -10,17 +10,12 @@
    log      what was added, newest first */
 window.HELLEROID_UPDATES = {
   status: "test version",
-  updated: "5 dec 2026 · 13:28 berlin",
+  updated: "6 dec 2026 · 13:46 berlin",
   next: "after the weekend",
   message: "today: some design uploads. some spaces are still under construction. you are welcome to give your feedback.",
   done: [
-    "the darkness: a room inside the portal into the darkness, with a pyramid to climb and a library of the dark (prototype)",
-    "a yoga space beside the tuning forks: sitting stones and crystal stairs through four layers",
-    "the tea ritual: old handmade cups and notes on order and imperfection",
-    "the booth: bigger eq knobs that turn smoothly",
-    "easier to read: sentences in a clear serif",
-    "audio notes: a room to bring in a sound, shape it and save it lighter",
-    "the checkpoint station: leave a note first, then see what is new"
+    "mirrorloop · tempelhofer feld: ride her bike through the fog, listen to the ep, and find what she left in the grass (prototype)",
+    "the darkness: six books sealed for now"
   ],
   coming: [
     "developing artifacts and educational material",
@@ -30,6 +25,7 @@ window.HELLEROID_UPDATES = {
   notify: "if you would like to receive notifications, leave your email or your instagram, and i will let you know.",
   today: { date: "4 dec 2026", plan: [] },
   log: [
+    { date: "6 dec 2026", text: "mirrorloop · tempelhofer feld, the first listening room for one of her releases. the way in is the chrome wheel beside her music table" },
     { date: "5 dec 2026", text: "audio notes, a room for sound under the enter door. the construction log is now the checkpoint station, with the feedback form first" },
     { date: "5 dec 2026", text: "easier to read: sentences in a clear serif. the booth: bigger knobs that turn smoothly. the tuning forks now stand beside the stones" },
     { date: "5 dec 2026", text: "the darkness (beta): a room inside the portal into the darkness, through the shadow room. a pyramid to climb, a choice at the top, and the library of the dark" },
