@@ -320,8 +320,9 @@ const frame = () => { const dt = Math.min(clock.getDelta(), .05); time += dt;
   FINDS.forEach(f => { if (f.got){ f.g.scale.multiplyScalar(Math.pow(.02, dt)); if (f.g.scale.x < .02) f.g.visible = false; } else f.gl.material.opacity = .4 + Math.sin(time * 1.4 + f.k) * .18; });
   grassU.uT.value = time; grassU.uCam.value.copy(cam.position); sky.position.set(cam.position.x, 0, cam.position.z);
   if (A.ctx){ A.wind.g.gain.setTargetAtTime(.04 + Math.sin(time * .13) * .02 + S.speed * .004, A.ctx.currentTime, .5); if (time > nextLark){ lark(); nextLark = time + 2.5 + Math.random() * 7; } }
+  if (perf.step < 2 && ++perf.n > 60){ perf.t += dt; if (perf.n === 180){ if (perf.t / 120 > 1 / 28){ if (perf.step === 0 && useFx){ useFx = false; } else { R.setPixelRatio(Math.max(.8, R.getPixelRatio() * .75)); } perf.step++; } else perf.step = 2; perf.n = 0; perf.t = 0; } }
   useFx ? fx.render() : R.render(scene, cam); requestAnimationFrame(frame); };
-const useFx = !LITE;
+let useFx = !LITE; const perf = {n: 0, t: 0, step: 0};
 addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); layoutRig(); R.setSize(innerWidth, innerHeight); fx.setSize(innerWidth, innerHeight); });
 window.__feld = {S, pos, start, take, FINDS, mood: i => { MI = i; applyMood(); }, off: () => $('#bike').click()};
 frame();
