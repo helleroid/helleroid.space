@@ -280,7 +280,7 @@ const key = new THREE.DirectionalLight('#ffd6f2', .5); key.position.set(-8, 14, 
     .forEach(([c, i, p, sz]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(...sz), new THREE.MeshBasicMaterial({color: new THREE.Color(c).multiplyScalar(i)})); m.position.set(...p); env.add(m); });
   scene.environment = new THREE.PMREMGenerator(R).fromScene(env, .035).texture; scene.environmentIntensity = .6; }
 // post: a soft bloom on the lights, agx colour, fine moving grain and a soft vignette
-const fx = new EffectComposer(R, new THREE.WebGLRenderTarget(1, 1, {type: THREE.HalfFloatType, samples: LITE ? 0 : PHONE ? 2 : 4}));
+const fx = new EffectComposer(R, new THREE.WebGLRenderTarget(1, 1, {type: THREE.HalfFloatType, samples: LITE || PHONE ? 0 : 4}));
 fx.setPixelRatio(PR); fx.addPass(new RenderPass(scene, cam));
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .6, .55, .88); fx.addPass(bloom);
 { const bs = bloom.setSize.bind(bloom); bloom.setSize = (w, h) => bs(w * (PHONE ? .5 : 1), h * (PHONE ? .5 : 1)); }   // the glow can be softer on phones
@@ -691,7 +691,7 @@ add(far, 0, -32, {y0: HILL(0, -32), name: 'the far portal', lh: 8.9, front: 3, a
 // mirrorloop: a chrome road-bike wheel turning slowly in blue light beside her music table, the door to tempelhofer feld
 const feldG = new THREE.Group(); { const chromeM = new THREE.MeshStandardMaterial({color: '#cfe6f5', metalness: 1, roughness: .16}), tyreM = new THREE.MeshStandardMaterial({color: '#141418', roughness: .8});
   const wheel = new THREE.Group(); wheel.add(new THREE.Mesh(new THREE.TorusGeometry(.62, .03, 10, 64), tyreM), new THREE.Mesh(new THREE.TorusGeometry(.58, .016, 8, 64), chromeM));
-  for (let k = 0; k < 16; k++){ const sp = new THREE.Mesh(new THREE.CylinderGeometry(.004, .004, 1.14, 4), chromeM); sp.rotation.z = k / 16 * Math.PI; wheel.add(sp); }
+  { const sps = []; for (let k = 0; k < 16; k++) sps.push(new THREE.CylinderGeometry(.004, .004, 1.14, 4).rotateZ(k / 16 * Math.PI)); wheel.add(new THREE.Mesh(mergeGeos(sps), chromeM)); }
   const hub = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .1, 16), chromeM); hub.rotation.x = Math.PI / 2; wheel.add(hub); wheel.position.y = 1.7; feldG.add(wheel); feldG.userData.wheel = wheel;
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color: '#8fe3ff', transparent: true, opacity: .3, depthWrite: false, blending: THREE.AdditiveBlending})); halo.scale.setScalar(2.1); halo.position.y = 1.7; feldG.add(halo);
   feldG.add(pool('#8fe3ff', 2.4)); }
@@ -1318,23 +1318,25 @@ const fashion = new THREE.Group(); { const chromeM = chrome, black = new THREE.M
 fashion.position.y = HILL(25.5, -22); fashion.rotation.y = -.45; add(fashion, 25.5, -22, {name: 'her fashion corner', lh: 3.4, act: 'look at her pieces', open: openFashion, r: 3.6, front: 3.4});
 // a tropical grove with a spring where the bass room was, beside the tea
 // several geometries baked into one, so a whole plant draws at once
-const mergeGeos = list => { const out = new THREE.BufferGeometry(), names = ['position', 'normal', 'uv'], arr = {}, idx = []; let off = 0; names.forEach(n => arr[n] = []);
+function mergeGeos(list){   // hoisted, so anything above can use it
+  const out = new THREE.BufferGeometry(), names = ['position', 'normal', 'uv'], arr = {}, idx = []; let off = 0; names.forEach(n => arr[n] = []);
   list.forEach(g => { names.forEach(n => arr[n].push(...g.attributes[n].array)); const ix = g.index ? g.index.array : [...Array(g.attributes.position.count).keys()]; for (const i of ix) idx.push(i + off); off += g.attributes.position.count; });
-  out.setAttribute('position', new THREE.Float32BufferAttribute(arr.position, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(arr.normal, 3)); out.setAttribute('uv', new THREE.Float32BufferAttribute(arr.uv, 2)); out.setIndex(idx); return out; };
+  out.setAttribute('position', new THREE.Float32BufferAttribute(arr.position, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(arr.normal, 3)); out.setAttribute('uv', new THREE.Float32BufferAttribute(arr.uv, 2)); out.setIndex(idx); return out; }
 const palmTree = (h, k) => { const parts = [], p = new THREE.Group(), trunk = new THREE.Mesh(new THREE.CylinderGeometry(.06 * k, .12 * k, h, 10, 8), new THREE.MeshStandardMaterial({color: '#4e3b2f', roughness: .9, bumpMap: STONE, bumpScale: 2}));
   trunk.position.y = h / 2; trunk.rotation.z = (hash('pb' + h) - .5) * .16; p.add(trunk); const fm = plantMat(FROND);
   for (let i = 0; i < 12; i++){ const geo = new THREE.PlaneGeometry(.62, 1.5, 1, 10); geo.translate(0, .75, 0); const ps = geo.attributes.position; for (let q = 0; q < ps.count; q++){ const y = ps.getY(q); ps.setZ(q, -Math.pow(y / 1.5, 2) * .95); } geo.computeVertexNormals();
     const fr = new THREE.Object3D(); fr.rotation.order = 'YXZ'; fr.rotation.set(-(.45 + hash('gt' + i + h) * .75), i * 2.4 + hash('gy' + i + h), 0); fr.position.y = h - .05; fr.scale.setScalar(k * (1 + hash('gs' + i + h) * .5)); fr.updateMatrix(); parts.push(geo.applyMatrix4(fr.matrix)); }
   p.add(new THREE.Mesh(mergeGeos(parts), fm)); return p; };   // all fronds in one draw call, light on phones
-const bigLeaf = (k, seed, mat) => { const p = new THREE.Group(), lm = mat || plantMat(LEAF), stemM = new THREE.MeshStandardMaterial({color: '#3f5e30', roughness: .8});
+const bigLeaf = (k, seed, mat) => { const sg = [], lg = [], p = new THREE.Group(), lm = mat || plantMat(LEAF), stemM = new THREE.MeshStandardMaterial({color: '#3f5e30', roughness: .8});
   for (let i = 0; i < 8; i++){ const a = i * 2.3 + hash(seed + 'a' + i), tilt = .3 + hash(seed + 't' + i) * .7, L = (.7 + hash(seed + 'l' + i) * .7) * k, top = new THREE.Vector3(Math.sin(a) * Math.sin(tilt) * L, Math.cos(tilt) * L, Math.cos(a) * Math.sin(tilt) * L);
-    const st = new THREE.Mesh(new THREE.CylinderGeometry(.012 * k, .02 * k, L, 6), stemM); st.position.copy(top).multiplyScalar(.5); st.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), top.clone().normalize()); p.add(st);
-    const lf = new THREE.Mesh(new THREE.PlaneGeometry(.7 * k, .7 * k), lm); lf.position.copy(top); lf.rotation.order = 'YXZ'; lf.rotation.set(-.9 - hash(seed + 'x' + i) * .5, a, 0); lf.translateY(.3 * k); p.add(lf); } return p; };
+    const st = new THREE.Object3D(); st.position.copy(top).multiplyScalar(.5); st.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), top.clone().normalize()); st.updateMatrix(); sg.push(new THREE.CylinderGeometry(.012 * k, .02 * k, L, 6).applyMatrix4(st.matrix));
+    const lf = new THREE.Object3D(); lf.position.copy(top); lf.rotation.order = 'YXZ'; lf.rotation.set(-.9 - hash(seed + 'x' + i) * .5, a, 0); lf.translateY(.3 * k); lf.updateMatrix(); lg.push(new THREE.PlaneGeometry(.7 * k, .7 * k).applyMatrix4(lf.matrix)); }
+  p.add(new THREE.Mesh(mergeGeos(sg), stemM), new THREE.Mesh(mergeGeos(lg), lm)); return p; };   // eight stems and eight leaves in two draw calls
 const GROVE = new THREE.Vector3(-15.5, 0, 15), grove = new THREE.Group();
 const spring = new THREE.Mesh(new THREE.CircleGeometry(2.3, 72), water.material.clone()); spring.rotation.x = -Math.PI / 2; spring.position.y = .04; grove.add(spring);
 for (let i = 0; i < 14; i++){ const a = i / 14 * Math.PI * 2 + hash('ga' + i) * .4, d = 3 + hash('gd' + i) * 2.8, x = Math.cos(a) * d, z = Math.sin(a) * d * .85;
   const pl = i % 3 === 0 ? bigLeaf(1 + hash('gk' + i) * .6, 'g' + i) : palmTree(2.2 + hash('gh' + i) * 2.6, .9 + hash('gk' + i) * .4); pl.position.set(x, 0, z); pl.rotation.y = hash('gr' + i) * 6; grove.add(pl); }
-for (let i = 0; i < 9; i++){ const st = new THREE.Mesh(new THREE.DodecahedronGeometry(.25 + hash('gst' + i) * .35, 0), stoneMat); const a = i / 9 * 6.28; st.position.set(Math.cos(a) * 2.5, .1, Math.sin(a) * 2.2); st.scale.y = .55; st.rotation.y = a; grove.add(st); }
+{ const sgs = []; for (let i = 0; i < 9; i++){ const st = new THREE.Object3D(); const a = i / 9 * 6.28; st.position.set(Math.cos(a) * 2.5, .1, Math.sin(a) * 2.2); st.scale.y = .55; st.rotation.y = a; st.updateMatrix(); sgs.push(new THREE.DodecahedronGeometry(.25 + hash('gst' + i) * .35, 0).applyMatrix4(st.matrix)); } grove.add(new THREE.Mesh(mergeGeos(sgs), stoneMat)); }
 const groveLight = new THREE.PointLight('#9fe6c8', 3, 9, 1.6); groveLight.position.set(0, 2.2, 0); grove.add(groveLight);
 add(grove, GROVE.x, GROVE.z, {name: 'the grove', lh: 5.2, act: 'sit by the spring', open: openGrove, r: 4.2, front: 3.4});
 // a garden of cosmic palms between her studio and the bass room: tall bent trunks with an oil-slick sheen, glowing fronds, pods of light
@@ -1421,20 +1423,21 @@ const stemMat = new THREE.MeshPhysicalMaterial({color: '#b9d3ff', roughness: .12
 const bulbMat = new THREE.MeshPhysicalMaterial({color: '#ffc2dc', roughness: .15, clearcoat: 1, transparent: true, opacity: .8, emissive: '#5a1d44', emissiveIntensity: .6});
 const bulbGeo = new THREE.SphereGeometry(.16, 20, 14);
 function flora(x, z, n, size, seed){
-  const g = new THREE.Group(); g.position.set(x, 0, z);
+  const g = new THREE.Group(), stems = [], bulbs = []; g.position.set(x, 0, z);
   for (let i = 0; i < n; i++){ const r = k => hash(seed + 's' + i + k), h = (1.2 + r('h') * 2.6) * size, a = r('a') * Math.PI * 2, d = r('d') * .9 * size, pts = [];
     for (let k = 0; k <= 6; k++){ const t = k / 6; pts.push(new THREE.Vector3(Math.cos(a) * d * t + Math.sin(t * 3 + r('w') * 6) * .25 * size * t, t * h, Math.sin(a) * d * t + Math.cos(t * 2.5 + r('v') * 6) * .25 * size * t)); }
-    const c = new THREE.CatmullRomCurve3(pts), stem = new THREE.Mesh(new THREE.TubeGeometry(c, 24, (.025 + r('r') * .03) * size, 6), stemMat); g.add(stem);
-    const tip = c.getPoint(1), b = new THREE.Mesh(bulbGeo, bulbMat); b.position.copy(tip); b.scale.set(1, 1.35, 1).multiplyScalar(.7 + r('b') * .8 * size); g.add(b);
+    const c = new THREE.CatmullRomCurve3(pts); stems.push(new THREE.TubeGeometry(c, 24, (.025 + r('r') * .03) * size, 6));
+    const tip = c.getPoint(1), bs = .7 + r('b') * .8 * size; bulbs.push(bulbGeo.clone().applyMatrix4(new THREE.Matrix4().compose(tip, new THREE.Quaternion(), new THREE.Vector3(bs, bs * 1.35, bs))));
     if (r('t') > .5){ const p2 = c.getPoint(.55), tp2 = [p2, p2.clone().add(new THREE.Vector3((r('x') - .5) * 1.2, .5 + r('y'), (r('z') - .5) * 1.2).multiplyScalar(size))];
-      g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([tp2[0], tp2[0].clone().lerp(tp2[1], .5).add(new THREE.Vector3(0, .3, 0)), tp2[1]]), 12, .018 * size, 5), stemMat)); }
+      stems.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([tp2[0], tp2[0].clone().lerp(tp2[1], .5).add(new THREE.Vector3(0, .3, 0)), tp2[1]]), 12, .018 * size, 5)); }
   }
+  g.add(new THREE.Mesh(mergeGeos(stems), stemMat), new THREE.Mesh(mergeGeos(bulbs), bulbMat));   // one stem mesh and one bulb mesh per plant: two draw calls instead of a dozen
   scene.add(g); return g;
 }
 [[-1, -14, 6, 1, 'p1'], [-6, -19.5, 5, .9, 'p2'], [-12.5, -4, 4, .8, 'c1'], [9.5, -11, 5, 1, 'f1'], [21, -6, 4, .9, 'f2'], [10, 5, 5, 1, 'q1'], [5, 15, 4, .8, 'q2'], [-2, 1, 3, .7, 's1'], [-19, 10, 4, .9, 'r1'], [-9, 18, 5, 1, 'r2']]
   .forEach(([x, z, n, sz, sd]) => flora(x, z, n, sz, sd));
 // each thing hides a bloom that grows when you open it, and the world turns bluer for a while
-things.forEach((t, i) => { t.bloom = flora(t.x + 1.8, t.z - 1.2, 5, 1.1, 'bloom' + i); t.bloom.scale.setScalar(.001); t.grow = 0; });
+things.forEach((t, i) => { t.bloom = flora(t.x + 1.8, t.z - 1.2, 5, 1.1, 'bloom' + i); t.bloom.scale.setScalar(.001); t.bloom.visible = false; t.grow = 0; });   // hidden blooms are not drawn at all
 let blue = 0;
 
 /* ---------- the spirit you walk as ---------- */
@@ -1937,10 +1940,14 @@ function frame(now){
   const mp_ = mg.attributes.position.array; for (let i = 0; i < MOTES; i++){ mp_[i * 3 + 1] += dt * (.12 + (i % 7) * .02); if (mp_[i * 3 + 1] > 14) mp_[i * 3 + 1] = 0; } mg.attributes.position.needsUpdate = true;
   if (pick.rel >= 0) record.rotation.y += dt * 3.5;
   tentacles.forEach(g => { const u = g.userData; g.rotation.z = u.rz + Math.sin(time * .45 + u.k * 1.7) * .09; g.rotation.x = Math.sin(time * .33 + u.k) * .06; g.position.y = -.08 + Math.sin(time * .5 + u.k * 2.1) * .07; }); sleeper.scale.y = .32 + Math.sin(time * .35) * .025;   // she breathes slowly in her sleep
+  let lblBudget = PHONE || LITE ? 1 : 3;
   things.forEach(t => { if (t.portal){ t.portal.userData.disc.material.uniforms.uT.value = time; t.portal.rotation.y = Math.sin(time * .4 + t.x) * .4; } if (t.l){ t.l.position.y = (t.lh || 3.6) + (t.y0 || 0) + Math.sin(time + t.x) * .08; const L = t.l.userData;
-    if (L.glitch > 0){ L.glitch -= dt; const n = L.names[(L.i + 1) % L.names.length]; if (L.glitch <= 0){ L.i = (L.i + 1) % L.names.length; holoDraw(L, L.names[L.i]); L.next = time + 3.5 + Math.random() * 3.5; }
-      else if (Math.random() < .5) holoDraw(L, [...n].map(ch => ch === ' ' || Math.random() < .45 ? ch : GLY[Math.random() * GLY.length | 0]).join('')); }
-    else if (time > L.next && L.names.length > 1){ L.glitch = .32; } } });
+    // languages change only on labels near you, a few redraws per frame at most; phones switch without the glitch frames
+    const lnear = Math.hypot(spirit.position.x - t.x, spirit.position.z - t.z) < (PHONE || LITE ? 24 : 40);
+    if (!lnear){ if (L.glitch > 0){ L.glitch = 0; holoDraw(L, L.names[L.i]); } }
+    else if (L.glitch > 0){ L.glitch -= dt; const n = L.names[(L.i + 1) % L.names.length]; if (L.glitch <= 0){ L.i = (L.i + 1) % L.names.length; holoDraw(L, L.names[L.i]); L.next = time + 3.5 + Math.random() * 3.5; }
+      else if (lblBudget > 0 && Math.random() < .5){ lblBudget--; holoDraw(L, [...n].map(ch => ch === ' ' || Math.random() < .45 ? ch : GLY[Math.random() * GLY.length | 0]).join('')); } }
+    else if (time > L.next && L.names.length > 1 && lblBudget > 0){ lblBudget--; if (PHONE || LITE){ L.i = (L.i + 1) % L.names.length; holoDraw(L, L.names[L.i]); L.next = time + 8 + Math.random() * 8; } else L.glitch = .32; } } });
   lens.material.uniforms.uT.value = time; gfloat.rotation.y = Math.sin(time * .5) * .35; gfloat.position.y = 1.6 + Math.sin(time * 1.2) * .05;
   recLed.visible = openT === recT ? (time % 1 < .6) : true;
   const st = Math.floor(time * 8) % 16; if (st !== trStep){ trStep = st; drawTr(st); }   // the tr-8 runs its pattern
@@ -2004,7 +2011,7 @@ function frame(now){
     HUM.a = sst(13, 2.5, dSh); ramp(S.hum, HUM.a * (TRK.on ? .14 : .08), 1.2); }
   $('#where').textContent = near ? near.name : 'world';
   // blooms grow where you opened something; while a panel is open the world turns bluer
-  things.forEach(t => { if (t.bloom){ const s = t.bloom.scale.x; t.bloom.scale.setScalar(s + ((t.grow ? 1 : .001) - s) * (1 - Math.pow(.25, dt))); t.bloom.rotation.y += dt * .05; } });
+  things.forEach(t => { if (t.bloom){ const s = t.bloom.scale.x; if (!t.grow && s < .01){ t.bloom.visible = false; return; } t.bloom.visible = true; t.bloom.scale.setScalar(s + ((t.grow ? 1 : .001) - s) * (1 - Math.pow(.25, dt))); t.bloom.rotation.y += dt * .05; } });
   blue += ((($('#panel').classList.contains('on')) ? 1 : 0) - blue) * (1 - Math.pow(.3, dt));
   dark += ((zone === 'shadow' ? (deep ? 1 : .6) : 0) - dark) * (1 - Math.pow(.35, dt)); R.toneMappingExposure = 1 - dark * .55; halo.material.opacity *= 1 - dark * .6;
   shadowMat.uniforms.uT.value = time;
@@ -2014,6 +2021,7 @@ function frame(now){
   if (entered && !SHINY && !bloom.enabled && perf.m < 150){ perf.m++; perf.t2 += dt; if (perf.m === 150 && perf.t2 / 150 > 1 / 26){ const pr = Math.max(.85, PR * .7); R.setPixelRatio(pr); fx.setPixelRatio(pr); fx.setSize(innerWidth, innerHeight); } }   // still slow: a little less sharp
   lightPool(dt); cullFar(); if (LZ.size && (perf.lz = (perf.lz || 0) + 1) % 15 === 0) lazyTick();
   grain.uniforms.uT.value = time;
+  R.info.reset();
   if (useFx){ try { fx.render(dt); } catch (e){ useFx = false; console.warn(e); } } else R.render(scene, cam);
 }
 // the web version: a few real lights follow you through the world, the rest wait where they belong (?shiny keeps them all)
@@ -2030,13 +2038,13 @@ const lightPool = dt => { if (!LP.pool.length) return; const sp = spirit.positio
     best.forEach(v => { if (LP.pool.some(s_ => s_.v === v)) return; const s_ = LP.pool.find(q => !q.v); if (!s_) return; s_.v = v; s_.k = 0; s_.l.position.copy(v.p); s_.l.distance = v.L.distance; s_.l.decay = v.L.decay; }); }
   LP.pool.forEach(s_ => { if (s_.v){ s_.k = Math.min(1, s_.k + dt * 2.5); s_.l.intensity = s_.v.L.intensity * s_.k; s_.l.color.copy(s_.v.L.color); } else s_.l.intensity = 0; }); };
 // far things rest: what the fog hides is not drawn
-const CULL = LITE ? 27 : PHONE ? 33 : 58; let cullT = -1; if (!SHINY) scene.fog.density = LITE ? .046 : PHONE ? .04 : .034;
+const CULL = LITE ? 23 : PHONE ? 27 : 58; let cullT = -1; if (!SHINY) scene.fog.density = LITE ? .05 : PHONE ? .046 : .034;   // phones: nearer culling, a little more mist to hide it
 const cullFar = () => { if (SHINY || time - cullT < .3) return; cullT = time;
   things.forEach(t => { if (t.portal) return; const v = Math.hypot(t.x - cam.position.x, t.z - cam.position.z) < CULL; if (t.o.visible !== v){ t.o.visible = v; if (t.l) t.l.visible = v; } }); };
 let entered = false; const perf = {n: 0, t: 0, m: 0, t2: 0};
 window.__dj = () => LOOPS.map(L => { if (!L.buf) return null; let m = 0; const c = L.buf.getChannelData(0); for (let i = 0; i < c.length; i += 7) m = Math.max(m, Math.abs(c[i])); return [+L.buf.duration.toFixed(2), +m.toFixed(3)]; });   // for tests
 window.__view = v => { window.__V = v; };
-window.__info = () => ({calls: R.info.render.calls, tris: R.info.render.triangles, geos: R.info.memory.geometries, tex: R.info.memory.textures});
+window.__scene = () => ({scene, cam, things}); R.info.autoReset = false; window.__info = () => { const i = {calls: R.info.render.calls, tris: R.info.render.triangles, geos: R.info.memory.geometries, tex: R.info.memory.textures}; return i; };
 window.__trk = () => ({ok: TRK.ok, on: TRK.on, t: TRK.el ? +TRK.el.currentTime.toFixed(1) : -1, g: TRK.g ? +TRK.g.gain.value.toFixed(2) : -1, hum: +HUM.a.toFixed(2)});   // for tests   // for tests: hold the camera
 window.__go = (x, z) => { spirit.position.set(x, 1.1, z); target.set(x, 1.1, z); };   // for tests: place the spirit
 $('#prompt').onclick = () => { if (near){ near.open(); openT = near; } };

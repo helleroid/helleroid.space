@@ -115,7 +115,7 @@ const scene = new THREE.Scene(), FOG = new THREE.Color('#1d0f1d'); scene.backgro
 const cam = new THREE.PerspectiveCamera(PHONE ? 70 : 60, innerWidth / innerHeight, .1, 200); cam.position.set(0, 1.62, 9);
 const fx = new EffectComposer(R); fx.setPixelRatio(PR); fx.addPass(new RenderPass(scene, cam));
 fx.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .85, .6, .55)); fx.addPass(new OutputPass());
-const useFx = !LITE;
+let useFx = !LITE; const perf = {n: 0, t: 0, step: 0};
 scene.add(new THREE.HemisphereLight('#4a3566', '#040205', .75)); { const rim = new THREE.DirectionalLight('#6a4f8f', .35); rim.position.set(-14, 9, 6); scene.add(rim); }
 const glowTex = canvasTx(128, 128, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
 const glow = (color, size, opacity = 1) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending, fog: false})); s.scale.setScalar(size); return s; };
@@ -315,6 +315,7 @@ const frame = () => { const dt = Math.min(clock.getDelta(), .05) * (window.__spe
   waterMat.uniforms.uT.value = time; waterMat.uniforms.uW.value = A.L.intensity / 6;
   { const p = ash.geometry.attributes.position; for (let i = 0; i < p.count; i++){ let y = p.getY(i) + dt * (.08 + (i % 5) * .025); if (y > 12) y = 0; p.setY(i, y); p.setX(i, p.getX(i) + Math.sin(time * .3 + i) * dt * .04); } p.needsUpdate = true; }
   if (S.ctx && S.drone && mode !== 'dissolve'){ const lib = Math.max(0, 1 - Math.hypot(cam.position.x - LIB.x, cam.position.z - LIB.z) / 9); S.drone.gain.setTargetAtTime(.06 + lib * .03, S.ctx.currentTime, .5); }
+  if (perf.step < 2 && ++perf.n > 60){ perf.t += dt; if (perf.n === 180){ if (perf.t / 120 > 1 / 28){ if (perf.step === 0 && useFx){ useFx = false; } else { R.setPixelRatio(Math.max(.8, R.getPixelRatio() * .75)); } perf.step++; } else perf.step = 2; perf.n = 0; perf.t = 0; } }
   useFx ? fx.render() : R.render(scene, cam); requestAnimationFrame(frame); };
 addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); R.setSize(innerWidth, innerHeight); fx.setSize(innerWidth, innerHeight); });
 window.__look = (x, z, y, p, h) => { cam.position.set(x, h || 1.62, z); yaw = y; pitch = p; goal = null; };
