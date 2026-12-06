@@ -4,5 +4,5 @@
    opens  the label that sits on the veiled works. change it here, it changes everywhere. */
 window.HS_GALLERY = {
   veil: true,
-  opens: { en: "gallery opening · saturday 12.12", uk: "відкриття галереї · субота 12.12" }
+  opens: { en: "gallery · under construction", uk: "галерея · у розробці" }
 };

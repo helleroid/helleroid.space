@@ -61,7 +61,7 @@
   css.textContent = '#hsRest{position:fixed;inset:0;z-index:99990;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;background:rgba(8,4,12,.9);color:#ece6f4;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}'
     + '#hsRest.on{display:flex}#hsRest h2{margin:0;font:400 clamp(34px,9vw,54px)/1 var(--bast,"Jacquarda Bastarda 9",serif);letter-spacing:.01em}'
     + '#hsRest p{margin:0;max-width:30em;font:italic 500 19px/1.45 var(--serif,"Cormorant Garamond",Georgia,serif);color:rgba(236,230,244,.82)}'
-    + '#hsRest .b{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}'
+    + '#hsRest p.her{font-size:23px;color:#ece6f4;margin-bottom:6px}#hsRest .b{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}'
     + '#hsRest button,#hsRest a{font:400 19px var(--bast,"Jacquarda Bastarda 9",serif);color:#ece6f4;background:none;border:1px solid rgba(220,214,240,.5);border-radius:999px;padding:10px 20px;min-height:46px;text-decoration:none;cursor:pointer}'
     + '#hsRest .go{background:#e8f27c;color:#120a18;border-color:#e8f27c}'
     + '#hsNote{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99980;display:none;align-items:center;gap:12px;max-width:92vw;padding:10px 12px 10px 18px;border-radius:999px;background:rgba(18,10,26,.88);border:1px solid rgba(220,214,240,.32);color:#ece6f4;font:italic 500 17px/1.3 var(--serif,"Cormorant Garamond",Georgia,serif);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}'
@@ -82,7 +82,7 @@
     R.still = true; mode = why; sleep();
     if (why === 'limit') {
       var r = rec(), m = Math.round(r.s / 60);
-      cover('<h2>' + T.rest + '</h2><p>' + T.today(m) + '</p><p>' + T.again + '</p><div class="b">'
+      cover('<h2>' + T.rest + '</h2><p class="her">the time is so stretched, the thought goes so far.</p><p>' + T.today(m) + '</p><p>' + T.again + '</p><div class="b">'
         + (r.x ? '' : '<button type="button" class="go" data-more>' + T.more(EXTRA) + '</button>')
         + '<a href="' + home() + '">' + T.back + '</a></div>');
       var b = box.querySelector('[data-more]');

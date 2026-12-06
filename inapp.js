@@ -22,11 +22,11 @@
     try { if (sessionStorage.getItem('hs_inapp_ok')) return; } catch (e) {}
     var uk = window.LANG === 'uk', name = app === 'this app' ? (uk ? 'цього застосунку' : 'this app') : app;
     var T = uk ? {
-      say: 'ти у вбудованому браузері ' + name + '. щоб усе працювало повністю, відкрий helleroid.space у браузері телефона.',
+      title: 'відкрий у браузері', say: 'ти у вбудованому браузері ' + name + '. щоб усе працювало повністю, відкрий helleroid.space у браузері телефона.', why: name + ' відкриває посилання у своєму маленькому вікні: сторінка отримує менше пам’яті й сили, тож звук, картинка й запис урізаються.',
       how: ios ? 'натисни ••• вгорі праворуч і обери «відкрити в зовнішньому браузері».' : 'натисни ••• вгорі праворуч і обери «відкрити в браузері».',
       chrome: 'відкрити в chrome', copy: 'скопіювати посилання', copied: 'скопійовано', close: 'закрити', point: ios ? '••• · у зовнішньому браузері' : '⋮ · відкрити в браузері'
     } : {
-      say: 'you are in the ' + name + ' browser. for the full experience, open helleroid.space in your phone’s browser.',
+      title: 'open in your browser', say: 'you are in the ' + name + ' browser. for the full experience, open helleroid.space in your phone’s browser.', why: name + ' opens links in its own small window. it gives the page less memory and power, so sound, picture and recording get cut down.',
       how: ios ? 'tap ••• at the top right, then “open in external browser”.' : 'tap ••• at the top right, then “open in browser”.',
       chrome: 'open in chrome', copy: 'copy link', copied: 'copied', close: 'close', point: ios ? '••• · open in external browser' : '⋮ · open in browser'
     };
@@ -36,6 +36,7 @@
       + '.hs-inapp.bar{position:fixed;left:10px;right:10px;top:calc(54px + env(safe-area-inset-top));z-index:99998;max-width:560px;margin:0 auto}'
       + 'html.inapp #enter{padding-top:calc(58px + env(safe-area-inset-top))!important}'
       + '.hs-inapp.card{margin:14px auto 4px;max-width:440px}'
+      + '.hs-inapp .t{display:block;margin:0 0 6px;font:400 24px/1.05 "Jacquard 24","Jacquarda Bastarda 9",serif;color:#e8f27c;letter-spacing:.01em}.hs-inapp p{font-size:16px!important;line-height:1.35!important;max-width:none!important}.hs-inapp p.why{font-size:14px!important;opacity:.78;font-style:italic}'
       + '.hs-inapp p{margin:0 0 6px}.hs-inapp small{display:block;opacity:.75;margin-bottom:10px}'
       + '.hs-inapp .b{display:flex;gap:8px;flex-wrap:wrap}.hs-inapp a,.hs-inapp button{font:inherit;font-size:15px;color:#ece6f4;background:none;border:1px solid rgba(220,214,240,.5);border-radius:999px;padding:7px 14px;min-height:40px;text-decoration:none;cursor:pointer}'
       + '.hs-inapp a.go{background:#e8f27c;color:#120a18;border-color:#e8f27c}.hs-inapp .x{margin-left:auto;border-color:transparent;opacity:.7}'
@@ -47,7 +48,7 @@
     document.head.appendChild(css);
     var box = document.createElement('div'), enter = document.getElementById('enter');
     box.className = 'hs-inapp ' + (enter ? 'card' : 'bar'); box.setAttribute('role', 'note');
-    var h = '<p>' + T.say + '</p><small>' + T.how + '</small><div class="b">';
+    var h = '<b class="t">' + T.title + '</b><p>' + T.say + '</p><p class="why">' + T.why + '</p><small>' + T.how + '</small><div class="b">';
     if (android) h += '<a class="go" href="intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=' + location.protocol.replace(':', '') + ';package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end">' + T.chrome + '</a>';
     h += '<button type="button" class="cp">' + T.copy + '</button><button type="button" class="x" aria-label="' + T.close + '">×</button></div>';
     box.innerHTML = h;
