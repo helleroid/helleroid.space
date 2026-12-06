@@ -349,6 +349,7 @@ const NAMES = {
   'the phone': ['телефон', 'das telefon', '電話', '电话', '전화', 'el teléfono'],
   'books & journals': ['книги й щоденники', 'bücher & tagebücher', '本と日記', '书与日记', '책과 일지', 'livres & carnets'],
   'outside · beta': ['назовні · бета', 'draußen · beta', '外へ · ベータ', '外面 · 测试', '바깥 · 베타', 'afuera · beta'],
+  'mirrorloop · tempelhofer feld': ['mirrorloop · темпельгофер фельд', 'mirrorloop · tempelhofer feld', 'mirrorloop · テンペルホーファー・フェルト', 'mirrorloop · 滕珀尔霍夫广场', 'mirrorloop · 템펠호퍼 펠트', 'mirrorloop · tempelhofer feld'],
   'the far portal': ['далекий портал', 'das ferne portal', '遠い門', '远方之门', '먼 포털', 'il portale lontano'],
   'her live table': ['її лайв-стіл', 'ihr live-tisch', '彼女のライブテーブル', '她的现场台', '그녀의 라이브 테이블', 'su mesa en vivo'],
   'crystal bowls': ['кришталеві чаші', 'die kristallschalen', 'クリスタルボウル', '水晶颂钵', '크리스털 싱잉볼', 'los cuencos de cristal'],
@@ -687,6 +688,15 @@ far.add(farDisc); far.userData.disc = farDisc;
 far.position.y = HILL(0, -32);
 add(far, 0, -32, {y0: HILL(0, -32), name: 'the far portal', lh: 8.9, front: 3, act: 'go back to the portals', open: () => { location.href = '../'; }, portal: far, r: 4});
 // behind the far portal: a door into the first space outside, the harbour (beta), a separate light page
+// mirrorloop: a chrome road-bike wheel turning slowly in blue light beside her music table, the door to tempelhofer feld
+const feldG = new THREE.Group(); { const chromeM = new THREE.MeshStandardMaterial({color: '#cfe6f5', metalness: 1, roughness: .16}), tyreM = new THREE.MeshStandardMaterial({color: '#141418', roughness: .8});
+  const wheel = new THREE.Group(); wheel.add(new THREE.Mesh(new THREE.TorusGeometry(.62, .03, 10, 64), tyreM), new THREE.Mesh(new THREE.TorusGeometry(.58, .016, 8, 64), chromeM));
+  for (let k = 0; k < 16; k++){ const sp = new THREE.Mesh(new THREE.CylinderGeometry(.004, .004, 1.14, 4), chromeM); sp.rotation.z = k / 16 * Math.PI; wheel.add(sp); }
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .1, 16), chromeM); hub.rotation.x = Math.PI / 2; wheel.add(hub); wheel.position.y = 1.7; feldG.add(wheel); feldG.userData.wheel = wheel;
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color: '#8fe3ff', transparent: true, opacity: .3, depthWrite: false, blending: THREE.AdditiveBlending})); halo.scale.setScalar(2.1); halo.position.y = 1.7; feldG.add(halo);
+  feldG.add(pool('#8fe3ff', 2.4)); }
+feldG.rotation.y = .5; add(feldG, -11.4, -16.2, {name: 'mirrorloop · tempelhofer feld', lh: 3.1, front: 2.2, r: 2.4, act: 'ride into tempelhofer feld', open: openFeld});
+function openFeld(){ show('<h2 id="ptitle">mirrorloop</h2><span class="k">a listening room · tempelhofer feld · prototype</span><p>the ep was made in autumn and winter, on long rides across tempelhofer feld. sit on her bike in the fog, listen while it rides itself, or ride, get off and look for what she left in the grass.</p><div class="row"><a class="btn" href="feld/">ride into the feld</a></div>'); }
 const outDoor = new THREE.Group(); { const fr = new THREE.MeshPhysicalMaterial({color: '#1c1a26', metalness: 1, roughness: .25, clearcoat: .6, iridescence: .3});
   const pts = []; for (let i = 0; i <= 24; i++){ const t = i / 24, a = Math.PI * t; pts.push(new THREE.Vector3(-Math.cos(a) * .9, 2.4 + Math.sin(a) * .9, 0)); } pts.unshift(new THREE.Vector3(-.9, 0, 0)); pts.push(new THREE.Vector3(.9, 0, 0));
   outDoor.add(new THREE.Mesh(lump(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, .06, 8, false), 600, .015), fr));
@@ -1962,7 +1972,7 @@ function frame(now){
   gardenPalms.forEach(p => { p.rotation.z = Math.sin(time * .3 + p.userData.k * 1.7) * .015; p.rotation.x = Math.sin(time * .23 + p.userData.k) * .012; });
   crtEyes.forEach(m => { const u = m.userData; m.position.y = u.y + Math.sin(time * .25 + u.k * 2) * .15; m.material.opacity = .42 + Math.sin(time * 1.7 + u.k) * .04 + (Math.sin(time * 23 + u.k * 5) > .97 ? .12 : 0); });
   mysticMat.uniforms.uT.value = time; mysticG.position.y = mysticG.userData.y + Math.sin(time * .5) * .08; mysticG.rotation.y = .12 + Math.sin(time * .2) * .08;
-  flames.forEach((f, i) => { f.scale.y = 1.6 + Math.sin(time * 9 + i * 2) * .25; }); stairsTick(dt); logG.position.y = .35 + Math.sin(time * .7) * .09;  if (gongDisc && gongDisc.userData.ring > 0){ const u = gongDisc.userData; u.ring = Math.max(0, u.ring - dt / 12); gongDisc.rotation.x = Math.sin(time * 3.1) * .05 * u.ring; gongDisc.rotation.z = Math.sin(time * 2.3) * .02 * u.ring; } candleLight.intensity = 4.5 + Math.sin(time * 7) * .6;
+  flames.forEach((f, i) => { f.scale.y = 1.6 + Math.sin(time * 9 + i * 2) * .25; }); feldG.userData.wheel.rotation.z -= dt * .35; stairsTick(dt); logG.position.y = .35 + Math.sin(time * .7) * .09;  if (gongDisc && gongDisc.userData.ring > 0){ const u = gongDisc.userData; u.ring = Math.max(0, u.ring - dt / 12); gongDisc.rotation.x = Math.sin(time * 3.1) * .05 * u.ring; gongDisc.rotation.z = Math.sin(time * 2.3) * .02 * u.ring; } candleLight.intensity = 4.5 + Math.sin(time * 7) * .6;
   roomLight.intensity = 9 + Math.sin(time * .8) * 1.5 + (G.on || OWN.playing ? pulse * 7 : 0);
   // the radio sinks into the pool, or floats back home
   if (RA.on){ RA.t = Math.min(1, RA.t + dt / RA.d); const k = RA.t; radio.position.lerpVectors(RA.a, RA.b, k); radio.position.y += Math.sin(k * Math.PI) * RA.h; radio.rotation.x = k * Math.PI * 2 * (radioState.wet ? 1 : -1);
