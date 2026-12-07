@@ -10,7 +10,7 @@
    log      what was added, newest first */
 window.HELLEROID_UPDATES = {
   status: "test version",
-  updated: "6 dec 2026 · 23:55 berlin",
+  updated: "7 dec 2026 · 02:20 berlin",
   next: "after the weekend",
   message: "some spaces are under construction. you can listen to the full album mirrorloop in tempelhofer feld. you are welcome to give your feedback.",
   done: [
@@ -25,7 +25,8 @@ window.HELLEROID_UPDATES = {
     "the gallery opening",
     "a listening session: tell her if you would come",
     "album rooms: mental filter, free transmission",
-    "the lab: computers, a collider and notes with nyra"
+    "the lab: computers, a collider and notes with nyra",
+    "the booth: a new look (resting until then)"
   ],
   notify: "if you would like to receive notifications, leave your email or your instagram, and i will let you know.",
   today: { date: "4 dec 2026", plan: [] },

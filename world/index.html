@@ -246,7 +246,7 @@ a{color:var(--ink)}
   <h1>helleroid space</h1>
   <p>a world you walk through as a ghost. artifacts, water, a field, her studio, all from her mind.</p>
   <div class="row"><button class="btn" id="go">enter as a ghost</button><a class="btn ghost" href="../">back to the portals</a></div>
-  <div class="upd glass"><span><b>latest update</b> <span id="lastUp">6 dec 2026 · 23:55 berlin</span></span><span><b>next update</b> <span id="nextUp">after the weekend</span></span><small id="upMsg"></small></div>
+  <div class="upd glass"><span><b>latest update</b> <span id="lastUp">7 dec 2026 · 02:20 berlin</span></span><span><b>next update</b> <span id="nextUp">after the weekend</span></span><small id="upMsg"></small></div>
   <span class="fn" style="font:italic 500 17px/1.4 var(--serif);color:var(--dim)">a growing space · sound on · tap the ground to walk</span>
 </div>
 
@@ -893,7 +893,8 @@ const cdjLit = canvasTx(248, 312, (g, w, h) => { g.fillStyle = '#000'; g.fillRec
   const dot = new THREE.Mesh(new THREE.BoxGeometry(.02, .006, .09), new THREE.MeshBasicMaterial({color: '#ff7fd0'})); dot.position.set(0, .015, -.1); jog.add(dot); });
 const mixer = topBox(.36, .08, .56, mixTop, '#1a181e', mixLit, 1.6); mixer.position.set(0, 1.14, 0); booth.add(mixer);
 blob(0, 0, 3.6, 1.8, .7, booth);
-booth.scale.setScalar(1.35); booth.rotation.y = .25; add(booth, -8.4, -11.2, {name: 'the booth', lh: 3.2, act: 'play the decks', open: openBooth, front: 2.6, r: 3});
+const BOOTH_REDESIGN = true;   // her wish (7 dec): the dj setup gets a new look (more 2d, 90s internet, transparent glass, retro-futuristic); until then the booth rests
+booth.scale.setScalar(1.35); booth.rotation.y = .25; add(booth, -8.4, -11.2, {name: 'the booth', lh: 3.2, act: BOOTH_REDESIGN ? 'the booth · being redesigned' : 'play the decks', open: openBooth, front: 2.6, r: 3});
 
 // 13 · the glasses: a simulation inside the simulation; they take you into the sound space lab
 const glassesG = new THREE.Group(), gfloat = new THREE.Group();
@@ -1681,7 +1682,8 @@ function djPlay(d, at){ const C = S.ctx; if (d.src) try { d.src.stop(); } catch 
 function djStop(d){ if (!d.playing) return; d.off = djPos(d); try { d.src.stop(); } catch (e){} d.playing = false; }
 function djRate(d, r){ if (d.playing){ d.off = djPos(d); d.t0 = S.ctx.currentTime; d.src.playbackRate.setTargetAtTime(r, S.ctx.currentTime, .02); } d.rate = r; }
 function djXf(x){ DJ.xf = x; if (DJ.decks.length){ DJ.decks[0].xg.gain.value = Math.cos(x * Math.PI / 2); DJ.decks[1].xg.gain.value = Math.sin(x * Math.PI / 2); } }
-async function openBooth(){ const M = (D.mixes || []).filter(m => m.title);
+async function openBooth(){ if (BOOTH_REDESIGN){ show('<h2 id="ptitle">the booth</h2><span class="k">being redesigned · back soon</span><p>meanwhile, her ep mirrorloop plays in tempelhofer feld.</p><a class="btn" href="feld/">ride into tempelhofer feld</a>'); return; }
+  const M = (D.mixes || []).filter(m => m.title);
   const dk = i => DJ.decks[i], kAng = v => (v >= 0 ? v / 6 : v / 24) * 135, KN = [['hi', 'hi'], ['mid', 'mid'], ['lo', 'low']];
   const knobH = (i, a, l) => { const v = dk(i) ? dk(i)[a].gain.value : 0; return '<div class="knob" role="slider" tabindex="0" aria-label="' + l + ', channel ' + (i + 1) + '" aria-valuemin="-24" aria-valuemax="6" aria-valuenow="' + v + '" data-d="' + i + '" data-k="' + a + '" style="--r:' + kAng(v) + 'deg"><i></i><b></b><small>' + l + '</small></div>'; };
   const tempoH = i => '<div class="vf" style="--h:76px"><input type="range" data-d="' + i + '" data-a="rate" min="-8" max="8" step=".1" value="' + (dk(i) ? ((dk(i).rate - 1) * 100).toFixed(1) : 0) + '" aria-label="tempo, deck ' + 'ab'[i] + '"></div>';
