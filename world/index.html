@@ -583,31 +583,6 @@ const tentacleGeo = (sc, curl, seed) => { const P = [[0, -.5, 0], [.02, .2, .06]
   g.position.set(POOL.x + Math.cos(a) * rad, -.05, POOL.z + Math.sin(a) * rad); g.rotation.y = -a + Math.PI / 2 + (hash('ty' + i) - .5) * .6; g.userData = {rz: (hash('tz' + i) - .5) * .3, k: i}; scene.add(g); tentacles.push(g); });
 const sleeper = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), liquidChrome); sleeper.scale.set(1.1, .32, .9); sleeper.position.set(POOL.x + .3, -.12, POOL.z - .2); scene.add(sleeper);
 const poolLight = new THREE.PointLight('#7fb4ff', 8, 10, 1.6); poolLight.position.set(POOL.x, 1.5, POOL.z); scene.add(poolLight);
-// her chrome swirl floats over the pool, after her own 3d render: iridescent ribbons around a mossy stone, small urchins, pebbles in the air
-const swirl = new THREE.Group();
-{ const ribbon = (pts, w, flat, seg, ph) => { const c = new THREE.CatmullRomCurve3(pts.map(([x, y, z]) => new THREE.Vector3(x, y, z))), R = 10, g = new THREE.TubeGeometry(c, seg, 1, R, false), p = g.attributes.position, v = new THREE.Vector3(), q = new THREE.Vector3(), cols = [], col = new THREE.Color();
-    for (let i = 0; i <= seg; i++){ const t = i / seg; c.getPointAt(t, q); const r = w * Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.15)), .75) + .004, N = g.normals[i], B = g.binormals[i];
-      for (let j = 0; j <= R; j++){ const k = i * (R + 1) + j; v.fromBufferAttribute(p, k).sub(q); const a = v.dot(N), b = v.dot(B); v.copy(q).addScaledVector(N, a * r).addScaledVector(B, b * r * flat); p.setXYZ(k, v.x, v.y, v.z);
-        col.setHSL((.72 + .32 * Math.sin(t * 7 + ph + j * .5)) % 1, .85, .55 + .15 * Math.sin(t * 11 + j)); cols.push(col.r, col.g, col.b); } }
-    g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); g.computeVertexNormals(); return g; };
-  const holo = new THREE.MeshPhysicalMaterial({vertexColors: true, metalness: .35, roughness: .12, clearcoat: 1, clearcoatRoughness: .05, iridescence: .9, iridescenceIOR: 1.9, iridescenceThicknessRange: [150, 750], envMapIntensity: 1.6});
-  holo.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vColor.rgb * .38;'); };   // the colours glow a little, like her render
-  [[[[-1.5, -1.15, .1], [-.6, -.75, .25], [.45, -.2, .2], [.92, .35, 0], [.75, .95, -.15], [.15, 1.22, -.2], [-.45, 1.05, -.05], [-.6, .7, .12]], .19, .38, 120, 0],
-   [[[-.75, -.85, -.15], [-.05, -.35, .05], [.4, .3, .1], [.3, .78, 0], [-.1, .82, .1], [-.25, .55, .2]], .14, .42, 90, 2],
-   [[[-.3, -.2, .35], [.25, -.55, .3], [.7, -.45, .15], [.95, -.62, -.1], [1.15, -.4, -.2]], .07, .5, 60, 4],
-   [[[.55, -.85, .1], [.9, -.95, .05], [1.25, -.75, .1], [1.2, -.5, .25]], .05, .5, 40, 1]].forEach(([pts, w, f, n, ph]) => swirl.add(new THREE.Mesh(ribbon(pts, w, f, n, ph), holo)));
-  // the stone the ribbon goes around: sand and moss
-  const rg = new THREE.IcosahedronGeometry(1, 3), rp = rg.attributes.position, rv = new THREE.Vector3(), rc = [], mc = new THREE.Color('#3d6a2c'), sc_ = new THREE.Color('#b9aa88');
-  for (let i = 0; i < rp.count; i++){ rv.fromBufferAttribute(rp, i); const n = .5 + .25 * Math.sin(rv.x * 3.1 + rv.y * 1.7) * Math.cos(rv.z * 2.3 - rv.x) + .25 * Math.sin(rv.y * 5.3 + rv.z * 4.1), m_ = Math.sin(rv.x * 4.4 - rv.z * 3.3 + rv.y * 2) > .35 ? .75 : 0; rv.multiplyScalar(.84 + n * .28); rp.setXYZ(i, rv.x, rv.y, rv.z); const c = sc_.clone().lerp(mc, m_).multiplyScalar(.7 + n * .45); rc.push(c.r, c.g, c.b); }
-  rg.setAttribute('color', new THREE.Float32BufferAttribute(rc, 3)); rg.computeVertexNormals();
-  const rock = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({vertexColors: true, roughness: .95, bumpMap: STONE, bumpScale: 2})); rock.scale.set(.5, .32, .36); rock.rotation.set(.3, .6, -.5); rock.position.set(-.45, -.15, -.1); swirl.add(rock);
-  // urchins: thin dark spikes with pale tips
-  const spikes = []; for (let i = 0; i < 16; i++){ const c = new THREE.ConeGeometry(.012, .22, 4); c.translate(0, .11, 0); const d = new THREE.Vector3(hash('ud' + i) - .5, hash('ue' + i) - .3, hash('uf' + i) - .5).normalize(); c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d)); spikes.push(c); }
-  const urchinGeo = mergeGeos(spikes), urchinMat = new THREE.MeshStandardMaterial({color: '#1b1e2a', roughness: .4, metalness: .3, emissive: '#9fb8ff', emissiveIntensity: .12});
-  [[-.15, -.05, .2, 1], [1.05, -.95, .15, .7], [.95, 1.05, .1, .5]].forEach(([x, y, z, k]) => { const u = new THREE.Mesh(urchinGeo, urchinMat); u.position.set(x, y, z); u.scale.setScalar(k); swirl.add(u); });
-  // two pebbles drifting beside it
-  [[1.2, .95, -.1, .14], [1.05, -1.1, .2, .1]].forEach(([x, y, z, k], i) => { const pb = new THREE.Mesh(rg, rock.material); pb.scale.set(k, k * .8, k * .9); pb.position.set(x, y, z); pb.rotation.set(i, i * 2, 0); swirl.add(pb); }); }
-swirl.scale.setScalar(1.05); swirl.position.set(POOL.x + .3, 2.5, POOL.z - .2); swirl.rotation.set(0, .4, .12); scene.add(swirl);
 add(new THREE.Object3D(), POOL.x, POOL.z, {name: 'the water', lh: 1.2, act: 'look into the water', open: openWater, r: 4.6});
 
 // 3 · the lavender field
@@ -1454,6 +1429,32 @@ for (let i = 0; i < 14; i++){ const a = i / 14 * Math.PI * 2 + hash('ga' + i) * 
 { const sgs = []; for (let i = 0; i < 9; i++){ const st = new THREE.Object3D(); const a = i / 9 * 6.28; st.position.set(Math.cos(a) * 2.5, .1, Math.sin(a) * 2.2); st.scale.y = .55; st.rotation.y = a; st.updateMatrix(); sgs.push(new THREE.DodecahedronGeometry(.25 + hash('gst' + i) * .35, 0).applyMatrix4(st.matrix)); } grove.add(new THREE.Mesh(mergeGeos(sgs), stoneMat)); }
 const groveLight = new THREE.PointLight('#9fe6c8', 3, 9, 1.6); groveLight.position.set(0, 2.2, 0); grove.add(groveLight);
 add(grove, GROVE.x, GROVE.z, {name: 'the grove', lh: 5.2, act: 'sit by the spring', open: openGrove, r: 4.2, front: 3.4});
+// her chrome swirl floats over the spring in the grove, among the palms, after her own 3d render (her wish: the pool had enough already): iridescent ribbons around a mossy stone, small urchins, pebbles in the air
+const swirl = new THREE.Group();
+{ const ribbon = (pts, w, flat, seg, ph) => { if (PHONE || LITE) seg = Math.round(seg * .55); const c = new THREE.CatmullRomCurve3(pts.map(([x, y, z]) => new THREE.Vector3(x, y, z))), R = PHONE || LITE ? 7 : 10, g = new THREE.TubeGeometry(c, seg, 1, R, false), p = g.attributes.position, v = new THREE.Vector3(), q = new THREE.Vector3(), cols = [], col = new THREE.Color();
+    for (let i = 0; i <= seg; i++){ const t = i / seg; c.getPointAt(t, q); const r = w * Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.15)), .75) + .004, N = g.normals[i], B = g.binormals[i];
+      for (let j = 0; j <= R; j++){ const k = i * (R + 1) + j; v.fromBufferAttribute(p, k).sub(q); const a = v.dot(N), b = v.dot(B); v.copy(q).addScaledVector(N, a * r).addScaledVector(B, b * r * flat); p.setXYZ(k, v.x, v.y, v.z);
+        col.setHSL((.72 + .32 * Math.sin(t * 7 + ph + j * .5)) % 1, .85, .55 + .15 * Math.sin(t * 11 + j)); cols.push(col.r, col.g, col.b); } }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); g.computeVertexNormals(); return g; };
+  const holo = PHONE || LITE ? new THREE.MeshStandardMaterial({vertexColors: true, metalness: .45, roughness: .14, envMapIntensity: 1.7})   // phones: the same colours without the costly clearcoat and thin-film layers
+    : new THREE.MeshPhysicalMaterial({vertexColors: true, metalness: .35, roughness: .12, clearcoat: 1, clearcoatRoughness: .05, iridescence: .9, iridescenceIOR: 1.9, iridescenceThicknessRange: [150, 750], envMapIntensity: 1.6});
+  holo.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vColor.rgb * .38;'); };   // the colours glow a little, like her render
+  [[[[-1.5, -1.15, .1], [-.6, -.75, .25], [.45, -.2, .2], [.92, .35, 0], [.75, .95, -.15], [.15, 1.22, -.2], [-.45, 1.05, -.05], [-.6, .7, .12]], .19, .38, 120, 0],
+   [[[-.75, -.85, -.15], [-.05, -.35, .05], [.4, .3, .1], [.3, .78, 0], [-.1, .82, .1], [-.25, .55, .2]], .14, .42, 90, 2],
+   [[[-.3, -.2, .35], [.25, -.55, .3], [.7, -.45, .15], [.95, -.62, -.1], [1.15, -.4, -.2]], .07, .5, 60, 4],
+   [[[.55, -.85, .1], [.9, -.95, .05], [1.25, -.75, .1], [1.2, -.5, .25]], .05, .5, 40, 1]].forEach(([pts, w, f, n, ph]) => swirl.add(new THREE.Mesh(ribbon(pts, w, f, n, ph), holo)));
+  // the stone the ribbon goes around: sand and moss
+  const rg = new THREE.IcosahedronGeometry(1, 3), rp = rg.attributes.position, rv = new THREE.Vector3(), rc = [], mc = new THREE.Color('#3d6a2c'), sc_ = new THREE.Color('#b9aa88');
+  for (let i = 0; i < rp.count; i++){ rv.fromBufferAttribute(rp, i); const n = .5 + .25 * Math.sin(rv.x * 3.1 + rv.y * 1.7) * Math.cos(rv.z * 2.3 - rv.x) + .25 * Math.sin(rv.y * 5.3 + rv.z * 4.1), m_ = Math.sin(rv.x * 4.4 - rv.z * 3.3 + rv.y * 2) > .35 ? .75 : 0; rv.multiplyScalar(.84 + n * .28); rp.setXYZ(i, rv.x, rv.y, rv.z); const c = sc_.clone().lerp(mc, m_).multiplyScalar(.7 + n * .45); rc.push(c.r, c.g, c.b); }
+  rg.setAttribute('color', new THREE.Float32BufferAttribute(rc, 3)); rg.computeVertexNormals();
+  const rock = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({vertexColors: true, roughness: .95, bumpMap: STONE, bumpScale: 2})); rock.scale.set(.5, .32, .36); rock.rotation.set(.3, .6, -.5); rock.position.set(-.45, -.15, -.1); swirl.add(rock);
+  // urchins: thin dark spikes with pale tips
+  const spikes = []; for (let i = 0; i < 16; i++){ const c = new THREE.ConeGeometry(.012, .22, 4); c.translate(0, .11, 0); const d = new THREE.Vector3(hash('ud' + i) - .5, hash('ue' + i) - .3, hash('uf' + i) - .5).normalize(); c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d)); spikes.push(c); }
+  const urchinGeo = mergeGeos(spikes), urchinMat = new THREE.MeshStandardMaterial({color: '#1b1e2a', roughness: .4, metalness: .3, emissive: '#9fb8ff', emissiveIntensity: .12});
+  [[-.15, -.05, .2, 1], [1.05, -.95, .15, .7], [.95, 1.05, .1, .5]].forEach(([x, y, z, k]) => { const u = new THREE.Mesh(urchinGeo, urchinMat); u.position.set(x, y, z); u.scale.setScalar(k); swirl.add(u); });
+  // two pebbles drifting beside it
+  [[1.2, .95, -.1, .14], [1.05, -1.1, .2, .1]].forEach(([x, y, z, k], i) => { const pb = new THREE.Mesh(rg, rock.material); pb.scale.set(k, k * .8, k * .9); pb.position.set(x, y, z); pb.rotation.set(i, i * 2, 0); swirl.add(pb); }); }
+swirl.scale.setScalar(1.05); swirl.position.set(.2, 2.1, -.3); swirl.rotation.set(0, .4, .12); grove.add(swirl);   // a child of the grove: when the fog hides the grove, the swirl rests too
 // a garden of cosmic palms between her studio and the bass room: tall bent trunks with an oil-slick sheen, glowing fronds, pods of light
 const COSMIC = canvasTx(128, 512, (g, w, h) => { g.clearRect(0, 0, w, h); const gr = g.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, '#1d6a70'); gr.addColorStop(.45, '#5a5cff'); gr.addColorStop(.8, '#b45cff'); gr.addColorStop(1, '#ff7fd8');
   for (let i = 0; i < 38; i++){ const y = h - 10 - i * (h - 20) / 38, L = (w / 2 - 6) * Math.sin(Math.PI * (.12 + .88 * i / 38)) * (.85 + hash('cf' + i) * .2), dy = 18 + hash('cd' + i) * 8;
@@ -1724,7 +1725,7 @@ let artI = 0;
 function openArt(){ const paint = () => { $('#artv').style.backgroundImage = 'url(' + ART[artI] + ')'; $('#artn').textContent = (artI + 1) + ' / ' + ART.length; };
   show('<h2 id="ptitle">books & journals</h2><span class="k">her sketchbooks, drawings, layers, notes · and her cv</span><div class="book"><div id="artv" role="img" aria-label="a page from her sketchbook"></div></div><div class="row" style="justify-content:space-between;align-items:center"><button class="btn ghost" id="artp">‹ page</button><span class="k" id="artn"></span><button class="btn ghost" id="artx">page ›</button></div><div class="row"><a class="btn" href="../about/">her cv · the journal of her path</a><a class="btn ghost" href="../about/#love">love is viral</a></div>');
   paint(); $('#artp').onclick = () => { artI = (artI + ART.length - 1) % ART.length; paint(); }; $('#artx').onclick = () => { artI = (artI + 1) % ART.length; paint(); }; }
-function openWater(){ show('<h2 id="ptitle">the water</h2><p>something sleeps in the pool: a chrome back just under the surface, tentacles rising and resting. above it turns her chrome swirl, after her own 3d render: iridescent ribbons around a mossy stone. ' + (radioState.wet ? 'the radio is down there too, still playing, muffled.' : 'you could drop the radio in here and hear the shows under water.') + '</p><span class="k">more is coming: a disc for every release.</span>'); }
+function openWater(){ show('<h2 id="ptitle">the water</h2><p>something sleeps in the pool: a chrome back just under the surface, tentacles rising and resting. ' + (radioState.wet ? 'the radio is down there too, still playing, muffled.' : 'you could drop the radio in here and hear the shows under water.') + '</p><span class="k">more is coming: a disc for every release.</span>'); }
 function openField(){ const m = (D.mixes || []).find(m => m.title === 'warming') || (D.mixes || [])[0];
   show('<h2 id="ptitle">lavender field</h2><p>stand in the lavender and listen. the pad you hear is the field breathing.</p>' + (m ? '<p class="k">to walk with: ' + esc(m.title) + (m.by ? ' · ' + esc(m.by) : '') + '</p><div class="row"><a class="btn" href="' + esc(m.link) + '" target="_blank" rel="noopener">play it ↗</a></div>' : '')); }
 const OWN = {el: null, playing: false};
@@ -2023,7 +2024,7 @@ function openReader(){ show('<h2 id="ptitle">her reading corner</h2><span class=
     const I = (window.HELLEROID_ABOUT && window.HELLEROID_ABOUT.inspiration) || [], ie = $('#insp'); if (ie) ie.innerHTML = I.length ? I.map(a => '<a class="btn ghost" style="display:block;margin:6px 0;text-align:left" href="' + (a.url || '#') + '" target="_blank" rel="noopener">' + a.title + ' <span class="k">· ' + [a.kind, a.by].filter(Boolean).join(' · ') + '</span></a>').join('') : 'books, studies, practices and services she finds inspiring will stand here.'; };
   if (window.HELLEROID_ABOUT) fill(); else { const sc = document.createElement('script'); sc.src = '../data/about.js'; sc.onload = fill; document.head.appendChild(sc); } }
 function openMirror(){ show('<h2 id="ptitle">the ghost stone</h2><span class="k">dark glassy stone · an eye open inside it, dripping light · small eyes float around it</span><div class="book"><div role="img" aria-label="an eye of light inside a dark glassy stone" style="background:url(../assets/about/ghost-stone.webp) center/cover;aspect-ratio:720/960;border-radius:42% 42% 36% 36%"></div></div><div class="row"><a class="btn" href="../about/">her story</a><a class="btn ghost" href="../work/">work with her</a></div>'); }
-function openGrove(){ show('<h2 id="ptitle">the grove</h2><span class="k">palms, big leaves, a spring</span><p>a green place beside the tea. sit by the water and listen.</p>'); }
+function openGrove(){ show('<h2 id="ptitle">the grove</h2><span class="k">palms, big leaves, a spring</span><p>a green place beside the tea. sit by the water and listen. above the spring turns her chrome swirl, after her own 3d render: iridescent ribbons around a mossy stone.</p>'); }
 function crystal(i, soft){ audio(); const C = S.ctx; if (!C) return; const B = BOWLS[i], t = C.currentTime, g = C.createGain(), att = soft ? 2.6 : .03, peak = soft ? .07 : .11;
   if (!S.bwl){ S.bwl = C.createGain(); const dl = C.createDelay(1), fb = C.createGain(), lp = C.createBiquadFilter(); dl.delayTime.value = .29; fb.gain.value = .38; lp.type = 'lowpass'; lp.frequency.value = 2600; S.bwl.connect(S.out); S.bwl.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(S.out); }
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + att); g.gain.exponentialRampToValueAtTime(.0005, t + att + 18); g.connect(S.bwl);
@@ -2161,7 +2162,7 @@ function frame(now){
   const mp_ = mg.attributes.position.array; for (let i = 0; i < MOTES; i++){ mp_[i * 3 + 1] += dt * (.12 + (i % 7) * .02); if (mp_[i * 3 + 1] > 14) mp_[i * 3 + 1] = 0; } mg.attributes.position.needsUpdate = true;
   if (pick.rel >= 0) record.rotation.y += dt * 3.5;
   if (!SLEEVES.on && Math.hypot(spirit.position.x - CRATE.x, spirit.position.z - CRATE.z) < 16) loadSleeves();
-  swirl.rotation.y += dt * .12; swirl.position.y = 2.5 + Math.sin(time * .5) * .12;   // her swirl turns slowly over the water
+  if (grove.visible){ swirl.rotation.y += dt * .12; swirl.position.y = 2.1 + Math.sin(time * .5) * .12; }   // her swirl turns slowly over the spring, only while you can see it
   tentacles.forEach(g => { const u = g.userData; g.rotation.z = u.rz + Math.sin(time * .45 + u.k * 1.7) * .09; g.rotation.x = Math.sin(time * .33 + u.k) * .06; g.position.y = -.08 + Math.sin(time * .5 + u.k * 2.1) * .07; }); sleeper.scale.y = .32 + Math.sin(time * .35) * .025;   // she breathes slowly in her sleep
   let lblBudget = PHONE || LITE ? 1 : 3;
   things.forEach(t => { if (t.portal){ t.portal.userData.disc.material.uniforms.uT.value = time; t.portal.rotation.y = Math.sin(time * .4 + t.x) * .4; } if (t.l){ t.l.position.y = (t.lh || 3.6) + (t.y0 || 0) + Math.sin(time + t.x) * .08; const L = t.l.userData;
