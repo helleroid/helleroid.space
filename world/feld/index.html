@@ -41,7 +41,8 @@ a{color:var(--ink)}
 #pedal.on{transform:scale(.94);box-shadow:0 0 0 10px rgba(231,245,132,.3)}
 #act{opacity:0;pointer-events:none;transition:opacity .4s;font:400 18px var(--bast);padding:10px 20px;min-height:48px;border-radius:999px;white-space:nowrap}
 #act.on{opacity:1;pointer-events:auto}#act b{color:var(--lime);font-weight:400;margin-right:6px}
-#bike{font:400 17px var(--bast);padding:10px 18px;min-height:48px;border-radius:999px}
+#bike{font:400 17px var(--bast);padding:10px 18px;min-height:48px;border-radius:999px;white-space:nowrap}
+#gear{font:400 19px var(--bast);min-width:58px;min-height:58px;border-radius:50%;padding:0}#gear b{color:var(--lime);font-weight:400}
 #player{position:fixed;left:50%;transform:translateX(-50%);top:calc(60px + env(safe-area-inset-top));z-index:8;width:min(420px,92vw);border-radius:14px;overflow:hidden;opacity:.92}
 #player .clip{height:120px;overflow:hidden;transition:height .35s ease}
 #player.open .clip{height:310px}
@@ -83,7 +84,7 @@ a{color:var(--ink)}
 <div id="player" class="glass hide-on-enter"><div class="clip"><iframe title="mirrorloop on bandcamp" src="about:blank" data-src="https://bandcamp.com/EmbeddedPlayer/album=33132963/size=large/bgcol=0b0a0d/linkcol=8fe3ff/artwork=small/tracklist=true/transparent=true/" seamless loading="lazy"></iframe></div><div class="row"><small>mirrorloop · five tracks · open the list to choose one</small><button id="tracks" type="button" aria-expanded="false" aria-controls="player">tracks</button></div></div>
 <div id="pocket" aria-live="polite"></div>
 <div id="hint"></div>
-<div id="ctl"><button id="bike" class="glass" type="button">get off the bike</button><button id="act" class="glass" type="button"></button><button id="pedal" type="button" aria-label="hold to pedal">pedal</button></div>
+<div id="ctl"><button id="bike" class="glass" type="button">get off the bike</button><button id="gear" class="glass" type="button" aria-label="gear: tap for a faster bike">×<b>1</b></button><button id="act" class="glass" type="button"></button><button id="pedal" type="button" aria-label="hold to pedal">pedal</button></div>
 <section id="panel" class="glass" role="dialog" aria-labelledby="ptitle"><button class="x" id="px" aria-label="close">× close</button><div id="pbody"></div></section>
 <div id="enter">
   <span class="k">prototype · a listening room for the ep mirrorloop</span>
@@ -233,8 +234,15 @@ const rig = new THREE.Group(); cam.add(rig);
   const stem = new THREE.Mesh(new THREE.BoxGeometry(.035, .035, .11), black); stem.position.set(0, -.01, -.13); rig.add(stem);
   const head = new THREE.Mesh(new THREE.CylinderGeometry(.022, .022, .2, 10), black); head.position.set(0, -.11, -.18); head.rotation.x = .3; rig.add(head);
   const fw = new THREE.Group(); const tyre = new THREE.Mesh(new THREE.TorusGeometry(.33, .014, 8, 48), tape); const disc = new THREE.Mesh(new THREE.SphereGeometry(.318, 40, 20), discM); disc.scale.z = .07; fw.add(tyre, disc);
-  fw.rotation.y = Math.PI / 2; fw.position.set(0, -.62, -.46); rig.add(fw); rig.userData.fw = fw; }
-const layoutRig = () => { const a = Math.min(1, cam.aspect), k = 1 - a; rig.position.set(0, -.235 - k * .16, -.52 - k * .46); };   // portrait phones see less to the sides: the bars sit a little further away
+  fw.rotation.y = Math.PI / 2; fw.position.set(0, -.62, -.46); rig.add(fw); rig.userData.fw = fw;
+  const fork = [-1, 1].map(s => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.011, .009, 1, 8), black); rig.add(m); return m; }); rig.userData.fork = fork;   // two thin blades from the head tube down to the wheel
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(.016, .016, .7, 8), black); top.position.set(0, -.09, .12); top.rotation.x = Math.PI / 2 - .12; rig.add(top); }   // a piece of the top tube running back toward you; no pedals, the spirit rides with hands only
+// the view sits a little behind and above the bars, so the front wheel shows on the road; RIDE_H and RIDE_P are the eye height and the downward look
+const RIDE_H = 1.66, RIDE_P = -.27;
+const RIDE_SIDE = .02, RIDE_YAW = .24;   // you ride a little to the right of the bike and see it from behind at a slant, so the disc wheel shows its face
+const layoutRig = () => { const a = Math.min(1, cam.aspect), k = 1 - a; rig.position.set(-RIDE_SIDE * (1 - k * .35), -.5 - k * .02, -1.25 - k * .35); rig.userData.x0 = rig.position.x; rig.rotation.y = RIDE_YAW;   // portrait phones see less to the sides: the bars sit a little further away
+  const fw = rig.userData.fw, wz = -.5, rz = rig.position.z + wz * Math.cos(RIDE_YAW), wy = ((.33 - RIDE_H) + Math.sin(RIDE_P) * rz) / Math.cos(RIDE_P) - rig.position.y; fw.position.set(0, wy, wz);   // the tyre touches the ground
+  rig.userData.fork.forEach((m, i) => { const a1 = new THREE.Vector3((i ? 1 : -1) * .026, -.2, -.21), b1 = new THREE.Vector3((i ? 1 : -1) * .03, wy, wz), d = b1.clone().sub(a1); m.position.copy(a1).addScaledVector(d, .5); m.scale.y = d.length(); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); }); };
 layoutRig();
 function bikeModel(){ const b = new THREE.Group(), wheel = () => { const w = new THREE.Group(); const d = new THREE.Mesh(new THREE.SphereGeometry(.322, 40, 20), discM); d.scale.z = .07; w.add(new THREE.Mesh(new THREE.TorusGeometry(.34, .016, 8, 48), tape), d); w.rotation.y = Math.PI / 2; return w; };
   const r = wheel(), f = wheel(); r.position.set(0, .34, -.5); f.position.set(0, .34, .5); b.add(r, f);
@@ -281,13 +289,18 @@ cv.addEventListener('pointerup', e => { S.steer = 0; if (drag && !drag.moved && 
     const hits = ray.intersectObjects(FINDS.filter(f => !f.got).map(f => f.g), true); if (hits[0]){ let o = hits[0].object; while (o.parent && !FINDS.some(f => f.g === o)) o = o.parent; const f = FINDS.find(f => f.g === o); if (f) goal = f.g.position.clone(); }
     else { const h = ray.intersectObject(ground)[0]; if (h) goal = h.point.clone().setY(0); } } drag = null; });
 const pd = $('#pedal'); const setPedal = v => { S.pedal = v; pd.classList.toggle('on', v); };
-pd.addEventListener('pointerdown', e => { e.preventDefault(); setPedal(true); startSound(); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => pd.addEventListener(t, () => setPedal(false)));
+pd.addEventListener('pointerdown', e => { e.preventDefault(); setPedal(true); startSound(); });
+// gears: the bike can fly, ×1 to ×4 (remembered on this device)
+let GEAR = (() => { try { return Math.min(4, Math.max(1, +localStorage.getItem('hs_gear') || 1)); } catch (e){ return 1; } })();
+const setGear = (g, say) => { GEAR = g; $('#gear b').textContent = g; $('#gear').setAttribute('aria-label', 'gear ' + g + ', tap for ' + (g < 4 ? 'faster' : 'gentle again')); try { localStorage.setItem('hs_gear', g); } catch (e){}
+  if (say) hint(['gear ×1 · an easy ride', 'gear ×2 · a good wind', 'gear ×3 · the field gets small', 'gear ×4 · the bike flies'][g - 1]); };
+setGear(GEAR); $('#gear').onclick = () => setGear(GEAR % 4 + 1, true); ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => pd.addEventListener(t, () => setPedal(false)));
 
 // getting off and back on
 $('#bike').onclick = () => { if (S.mode === 'ride'){ S.mode = 'walk'; S.auto = false; S.speed = 0; parked.position.copy(pos).add(new THREE.Vector3(Math.cos(S.yaw) * .9, 0, -Math.sin(S.yaw) * .9)); parked.rotation.y = S.yaw + Math.PI; parked.visible = true; rig.visible = false;
-    $('#bike').textContent = 'back to the bike'; pd.style.display = 'none'; hint('you are on foot. tap the grass to walk, drag to look. things she left are glowing.'); }
+    $('#bike').textContent = 'back to the bike'; pd.style.display = 'none'; $('#gear').style.display = 'none'; hint('you are on foot. tap the grass to walk, drag to look. things she left are glowing.'); }
   else { const d = Math.hypot(pos.x - parked.position.x, pos.z - parked.position.z); if (d > 3){ goal = parked.position.clone(); hint('walking back to the bike…'); S.toBike = true; return; } mount(); } };
-function mount(){ S.mode = 'ride'; S.toBike = false; pos.x = parked.position.x; pos.z = parked.position.z; parked.visible = false; rig.visible = true; $('#bike').textContent = 'get off the bike'; pd.style.display = ''; goal = null; }
+function mount(){ S.mode = 'ride'; S.toBike = false; pos.x = parked.position.x; pos.z = parked.position.z; parked.visible = false; rig.visible = true; $('#bike').textContent = 'get off the bike'; pd.style.display = ''; $('#gear').style.display = ''; goal = null; }
 function hint(t){ $('#hint').textContent = t; $('#hint').style.opacity = 1; clearTimeout(hint.t); hint.t = setTimeout(() => { $('#hint').style.opacity = 0; }, 6500); }
 
 // finding things
@@ -331,16 +344,16 @@ const clock = new THREE.Clock(); let time = 0, nextLark = 3, tickAcc = 0; const 
 const frame = () => { if (window.HS_REST && !HS_REST.frame(performance.now())){ requestAnimationFrame(frame); return; }   // hidden, resting or drowsy: skip this one
   const dt = Math.min(clock.getDelta(), .05); time += dt;
   if (S.mode === 'ride'){
-    if (S.auto){ S.u = (S.u + dt * S.speed / LOOPLEN) % 1; const p = LOOP.getPointAt(S.u), t = LOOP.getTangentAt(S.u); pos.set(p.x, 0, p.z); const want = Math.atan2(-t.x, -t.z); let dy = want - S.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); S.yaw += dy * Math.min(1, dt * 2); S.steer = THREE.MathUtils.clamp(dy * 3, -1, 1); }
-    else { const up = S.pedal || keys.arrowup || keys.w, st = (keys.arrowleft || keys.a ? -1 : 0) + (keys.arrowright || keys.d ? 1 : 0) + S.steer, rw = onRunway(pos), vmax = rw ? 8 : 3.8;
-      S.speed += (up ? 2.2 : -.6 - (rw ? 0 : 1.2)) * dt; S.speed = THREE.MathUtils.clamp(S.speed, 0, vmax); S.yaw -= st * dt * (.9 + S.speed * .06) * (S.speed > .2 ? 1 : .3);
+    if (S.auto){ S.u = (S.u + dt * S.speed * GEAR / LOOPLEN) % 1; const p = LOOP.getPointAt(S.u), t = LOOP.getTangentAt(S.u); pos.set(p.x, 0, p.z); const want = Math.atan2(-t.x, -t.z); let dy = want - S.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); S.yaw += dy * Math.min(1, dt * 2); S.steer = THREE.MathUtils.clamp(dy * 3, -1, 1); }
+    else { const up = S.pedal || keys.arrowup || keys.w, st = (keys.arrowleft || keys.a ? -1 : 0) + (keys.arrowright || keys.d ? 1 : 0) + S.steer, rw = onRunway(pos), vmax = (rw ? 8 : 3.8) * GEAR;
+      S.speed += (up ? 2.2 * GEAR : -.6 * GEAR - (rw ? 0 : 1.2)) * dt; S.speed = THREE.MathUtils.clamp(S.speed, 0, vmax); S.yaw -= st * dt * (.9 + Math.min(S.speed, 8) * .06) * (S.speed > .2 ? 1 : .3);
       fwd.set(-Math.sin(S.yaw), 0, -Math.cos(S.yaw)); pos.addScaledVector(fwd, S.speed * dt); const r = Math.hypot(pos.x, pos.z); if (r > 900) pos.multiplyScalar(900 / r); S.pedaling = up; }
-    const rw = onRunway(pos), bump = rw ? 0 : Math.sin(time * 23) * .006 * Math.min(1, S.speed / 3), cad = (S.pedaling || S.auto) ? Math.sin(time * 5.2) * .012 : 0;
-    cam.position.set(pos.x, 1.62 + bump + cad * .5, pos.z); rig.rotation.z = -(S.steer || 0) * .06; rig.position.x = cad * .3; rig.userData.fw.rotation.x += S.speed * dt / .33;
-    cam.rotation.set(0, 0, 0, 'YXZ'); cam.rotation.order = 'YXZ'; cam.rotation.y = S.yaw + (S.auto ? S.look : 0); cam.rotation.x = S.auto ? S.pitch - .06 : -.08; cam.rotation.z = (S.steer || 0) * .035;
+    const rw = onRunway(pos), bump = rw ? 0 : Math.sin(time * 23) * .006 * Math.min(1, S.speed / 3) / Math.sqrt(GEAR), cad = (S.pedaling || S.auto) ? Math.sin(time * 5.2) * .012 : 0;
+    cam.position.set(pos.x, RIDE_H + bump + cad * .5, pos.z); rig.rotation.z = -(S.steer || 0) * .06; rig.position.x = rig.userData.x0 + cad * .3; rig.userData.fw.rotation.x += S.speed * dt / .33;
+    cam.rotation.set(0, 0, 0, 'YXZ'); cam.rotation.order = 'YXZ'; cam.rotation.y = S.yaw + (S.auto ? S.look : 0); cam.rotation.x = RIDE_P + (S.auto ? S.pitch + .02 : 0); cam.rotation.z = (S.steer || 0) * .035;
     if (S.auto) S.look *= Math.pow(.6, dt);
     if (A.ctx){ A.roll.g.gain.setTargetAtTime(Math.min(.05, S.speed * (rw ? .004 : .009)), A.ctx.currentTime, .2); A.roll.fl.frequency.setTargetAtTime(rw ? 700 : 1500, A.ctx.currentTime, .3);
-      if (!(S.pedaling || S.auto) && S.speed > .5){ tickAcc += dt * S.speed * 6; while (tickAcc > 1){ tickAcc -= 1; click(); } } }
+      if (!(S.pedaling || S.auto) && S.speed > .5){ tickAcc += dt * Math.min(S.speed, 8) * 6; while (tickAcc > 1){ tickAcc -= 1; click(); } } }
     S.near = null; $('#act').classList.remove('on'); }
   else {   // on foot
     const mx = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0), mz = (keys.arrowup || keys.w ? 1 : 0) - (keys.arrowdown || keys.s ? 1 : 0);
@@ -355,7 +368,7 @@ const frame = () => { if (window.HS_REST && !HS_REST.frame(performance.now())){ 
   FINDS.forEach(f => { if (f.got){ f.g.scale.multiplyScalar(Math.pow(.02, dt)); if (f.g.scale.x < .02) f.g.visible = false; } else f.gl.material.opacity = .4 + Math.sin(time * 1.4 + f.k) * .18; });
   if (skin.userData.sh) skin.userData.sh.uniforms.uT.value = time;
   grassU.uT.value = time; grassU.uCam.value.copy(cam.position); sky.position.set(cam.position.x, 0, cam.position.z);
-  if (A.ctx){ A.wind.g.gain.setTargetAtTime(.04 + Math.sin(time * .13) * .02 + S.speed * .004, A.ctx.currentTime, .5); if (time > nextLark){ lark(); nextLark = time + 5 + Math.random() * 10; } }
+  if (A.ctx){ A.wind.g.gain.setTargetAtTime(.04 + Math.sin(time * .13) * .02 + Math.min(S.speed * (S.auto ? GEAR : 1), 24) * .004, A.ctx.currentTime, .5); if (time > nextLark){ lark(); nextLark = time + 5 + Math.random() * 10; } }
   if (perf.step < 2 && !(window.HS_REST && HS_REST.slow) && ++perf.n > 60){ perf.t += dt; if (perf.n === 180){ if (perf.t / 120 > 1 / 28){ if (perf.step === 0 && useFx){ useFx = false; } else { R.setPixelRatio(Math.max(.8, R.getPixelRatio() * .75)); } perf.step++; } else perf.step = 2; perf.n = 0; perf.t = 0; } }
   useFx ? fx.render() : R.render(scene, cam); requestAnimationFrame(frame); };
 let useFx = !LITE; const perf = {n: 0, t: 0, step: QL === 'full' ? 2 : 0};   // full: no stepping down
