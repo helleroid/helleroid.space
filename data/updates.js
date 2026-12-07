@@ -10,21 +10,30 @@
    log      what was added, newest first */
 window.HELLEROID_UPDATES = {
   status: "test version",
-  updated: "6 dec 2026 · 13:46 berlin",
+  updated: "7 dec 2026 · 13:22 berlin",
   next: "after the weekend",
-  message: "today: some design uploads. some spaces are still under construction. you are welcome to give your feedback.",
+  message: "some spaces are under construction. you can listen to the full album mirrorloop in tempelhofer feld. you are welcome to give your feedback.",
   done: [
-    "mirrorloop · tempelhofer feld: ride her bike through the fog, listen to the ep, and find what she left in the grass (prototype)",
-    "the darkness: six books sealed for now"
+    "the world rests: it pauses when nobody touches it, and after an hour a day",
+    "tempelhofer feld: choose any of the five tracks",
+    "the gallery is veiled until the opening",
+    "easier way out of instagram and other app browsers"
   ],
   coming: [
     "developing artifacts and educational material",
     "communication forms",
-    "filling the gallery"
+    "the gallery opening",
+    "a listening session: tell her if you would come",
+    "album rooms: mental filter, free transmission",
+    "the lab: computers, a collider and notes with nyra",
+    "the booth: a new look (resting until then)"
   ],
   notify: "if you would like to receive notifications, leave your email or your instagram, and i will let you know.",
   today: { date: "4 dec 2026", plan: [] },
   log: [
+    { date: "6 dec 2026", text: "the world rests to save batteries: it slows when nobody touches it, pauses after four quiet minutes, and rests after an hour a day (ten more minutes once)" },
+    { date: "6 dec 2026", text: "tempelhofer feld: the player shows all five tracks of mirrorloop. the gallery is veiled until the opening. calmer lines between the portals" },
+    { date: "6 dec 2026", text: "in instagram and other app browsers: the enter screen scrolls, and a sign points to the menu that opens the real browser" },
     { date: "6 dec 2026", text: "mirrorloop · tempelhofer feld, the first listening room for one of her releases. the way in is the chrome wheel beside her music table" },
     { date: "5 dec 2026", text: "audio notes, a room for sound under the enter door. the construction log is now the checkpoint station, with the feedback form first" },
     { date: "5 dec 2026", text: "easier to read: sentences in a clear serif. the booth: bigger knobs that turn smoothly. the tuning forks now stand beside the stones" },

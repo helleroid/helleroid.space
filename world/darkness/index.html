@@ -59,6 +59,8 @@ a{color:var(--ink)}
 #toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9;font:italic 500 19px var(--serif);color:var(--ink);text-shadow:0 0 12px #000;opacity:0;transition:opacity 1.5s;pointer-events:none;text-align:center;max-width:90vw}
 #toast.on{opacity:1}
 #enter{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 40%,rgba(60,20,40,.5),rgba(4,2,6,.96) 70%)}
+#enter{overflow-y:auto;overflow-x:hidden;justify-content:flex-start;-webkit-overflow-scrolling:touch}#enter::before,#enter::after{content:"";flex:1 1 0;min-height:0;margin:-9px 0}   /* short screens (in-app browsers): the enter screen scrolls instead of cutting the title off */
+@media(max-height:700px){#enter{gap:10px;padding:16px 20px}#enter h1{font-size:clamp(34px,10vw,52px)}}
 #enter h1{margin:0;font:400 clamp(50px,10vw,110px)/.9 var(--goth);color:#f3e6f0;text-shadow:0 0 30px rgba(255,90,120,.22)}
 #enter p{margin:0;max-width:36ch;font:italic 500 20px/1.4 var(--serif);color:var(--dim)}
 #enter .k{font:400 15px var(--bast);color:var(--lime)}
@@ -67,6 +69,7 @@ a{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){#grain{animation:none}#white{transition-duration:2s}}
 </style>
 <script src="../../inapp.js"></script>
+<script src="../../rest.js"></script>
 </head>
 <body>
 <canvas id="gl" aria-label="the darkness: a black stepped pyramid on dark water, a library of dark books behind it. drag to look around, tap the water to walk"></canvas>
@@ -100,7 +103,8 @@ import * as THREE from '../lib/three.lite.js';
 import { EffectComposer, RenderPass, UnrealBloomPass, OutputPass } from '../lib/three.lite.js';
 const $ = s => document.querySelector(s);
 const PHONE = matchMedia('(pointer:coarse)').matches || innerWidth < 760;
-const LITE = !!window.HS_INAPP || (navigator.deviceMemory || 8) <= 3 || /lite/.test(location.search);
+const QL = window.HS_QUALITY || 'auto';   // the picture chosen on the enter screen (rest.js)
+const LITE = QL === 'light' || (QL !== 'full' && (!!window.HS_INAPP || (navigator.deviceMemory || 8) <= 3 || /lite/.test(location.search)));
 if (!PHONE) document.querySelectorAll('.kbd').forEach(e => e.style.display = 'inline');
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 100000) / 100000; };
 const canvasTx = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.userData.c = c; return t; };
@@ -109,13 +113,13 @@ let NEW = false; try { NEW = localStorage.getItem('hs.newself') === '1'; } catch
 
 // renderer, a black-violet fog, bloom for the edges and lights
 const R = new THREE.WebGLRenderer({canvas: $('#gl'), antialias: !LITE, powerPreference: 'high-performance'});
-const PR = LITE ? 1 : Math.min(devicePixelRatio, PHONE ? 1.2 : 1.75); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight);
+const PR = LITE ? 1 : Math.min(devicePixelRatio, QL === 'full' ? 2 : PHONE ? 1.2 : 1.75); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight);
 R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1; R.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene(), FOG = new THREE.Color('#1d0f1d'); scene.background = FOG.clone(); scene.fog = new THREE.FogExp2(FOG, LITE ? .046 : .038);
 const cam = new THREE.PerspectiveCamera(PHONE ? 70 : 60, innerWidth / innerHeight, .1, 200); cam.position.set(0, 1.62, 9);
 const fx = new EffectComposer(R); fx.setPixelRatio(PR); fx.addPass(new RenderPass(scene, cam));
 fx.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .85, .6, .55)); fx.addPass(new OutputPass());
-let useFx = !LITE; const perf = {n: 0, t: 0, step: 0};
+let useFx = !LITE; const perf = {n: 0, t: 0, step: QL === 'full' ? 2 : 0};   // full: no stepping down
 scene.add(new THREE.HemisphereLight('#4a3566', '#040205', .75)); { const rim = new THREE.DirectionalLight('#6a4f8f', .35); rim.position.set(-14, 9, 6); scene.add(rim); }
 const glowTex = canvasTx(128, 128, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
 const glow = (color, size, opacity = 1) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending, fog: false})); s.scale.setScalar(size); return s; };
@@ -247,7 +251,7 @@ $('#px').onclick = closePanel;
 
 // sound: a low drone in a perfect fourth (54 + 72 hz), a dark breath of noise, tones for the layers
 const S = {on: true};
-function startSound(){ if (S.ctx) return; const C = S.ctx = new (window.AudioContext || window.webkitAudioContext)(PHONE || LITE ? {latencyHint: 'playback'} : undefined);
+function startSound(){ if (S.ctx) return; const C = S.ctx = new (window.AudioContext || window.webkitAudioContext)(PHONE || LITE ? {latencyHint: 'playback'} : undefined); if (window.HS_REST) HS_REST.audio(C);
   S.out = C.createGain(); S.out.gain.value = .9; S.out.connect(C.destination);
   const rv = C.createDelay(2); rv.delayTime.value = .61; const fb = C.createGain(); fb.gain.value = .5; const wet = C.createGain(); wet.gain.value = .35; const lpf = C.createBiquadFilter(); lpf.type = 'lowpass'; lpf.frequency.value = 1800;
   rv.connect(lpf); lpf.connect(fb); fb.connect(rv); lpf.connect(wet); wet.connect(S.out); S.rv = rv;
@@ -258,7 +262,7 @@ function startSound(){ if (S.ctx) return; const C = S.ctx = new (window.AudioCon
 function tone(hz, amp = .5, dur = 9){ const C = S.ctx; if (!C) return; const t = C.currentTime, g = C.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16 * amp, t + .02); g.gain.exponentialRampToValueAtTime(.0006, t + dur); g.connect(S.out); g.connect(S.rv);
   [[hz, 1], [hz * 1.003, .5], [hz * 2, .1], [hz * 3.01, .025]].forEach(([f, a]) => { const o = C.createOscillator(), og = C.createGain(); o.frequency.value = f; og.gain.value = a; o.connect(og); og.connect(g); o.start(t); o.stop(t + dur + .2); }); }
 $('#snd').onclick = () => { S.on = !S.on; $('#snd').textContent = S.on ? 'sound on' : 'sound off'; $('#snd').setAttribute('aria-pressed', S.on); if (S.ctx){ S.on ? S.ctx.resume() : S.ctx.suspend(); } };
-$('#go').onclick = () => { $('#enter').classList.add('gone'); startSound(); setTimeout(() => { $('#hint').style.opacity = 0; }, 10000); if (NEW) toast('you came back with a new self. her words hang above the library.'); };
+$('#go').onclick = () => { $('#enter').classList.add('gone'); if (window.HS_REST) HS_REST.enter(); startSound(); setTimeout(() => { $('#hint').style.opacity = 0; }, 10000); if (NEW) toast('you came back with a new self. her words hang above the library.'); };
 function toast(t){ $('#toast').textContent = t; $('#toast').classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => $('#toast').classList.remove('on'), 6500); }
 
 // the story: climb up the front (tones rise), the choice at the top, then dissolve, or come back down the far side (tones fall)
@@ -282,7 +286,8 @@ $('#act').onclick = () => { if (near && near.book) openBook(near.book); else if 
 let near = null;
 
 const clock = new THREE.Clock(); let time = 0; const fwd = new THREE.Vector3(), side = new THREE.Vector3(), tmp = new THREE.Vector3();
-const frame = () => { const dt = Math.min(clock.getDelta(), .05) * (window.__speed || 1); time += dt;
+const frame = () => { if (window.HS_REST && !HS_REST.frame(performance.now())){ requestAnimationFrame(frame); return; }   // hidden, resting or drowsy: skip this one
+  const dt = Math.min(clock.getDelta(), .05) * (window.__speed || 1); time += dt;
   if (mode === 'walk'){ const mx = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0), mz = (keys.arrowup || keys.w ? 1 : 0) - (keys.arrowdown || keys.s ? 1 : 0);
     fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw)); side.set(Math.cos(yaw), 0, -Math.sin(yaw));
     if (mx || mz){ goal = null; cam.position.addScaledVector(fwd, mz * dt * 2.4).addScaledVector(side, mx * dt * 2.4); clampPos(cam.position); }
@@ -315,11 +320,12 @@ const frame = () => { const dt = Math.min(clock.getDelta(), .05) * (window.__spe
   waterMat.uniforms.uT.value = time; waterMat.uniforms.uW.value = A.L.intensity / 6;
   { const p = ash.geometry.attributes.position; for (let i = 0; i < p.count; i++){ let y = p.getY(i) + dt * (.08 + (i % 5) * .025); if (y > 12) y = 0; p.setY(i, y); p.setX(i, p.getX(i) + Math.sin(time * .3 + i) * dt * .04); } p.needsUpdate = true; }
   if (S.ctx && S.drone && mode !== 'dissolve'){ const lib = Math.max(0, 1 - Math.hypot(cam.position.x - LIB.x, cam.position.z - LIB.z) / 9); S.drone.gain.setTargetAtTime(.06 + lib * .03, S.ctx.currentTime, .5); }
-  if (perf.step < 2 && ++perf.n > 60){ perf.t += dt; if (perf.n === 180){ if (perf.t / 120 > 1 / 28){ if (perf.step === 0 && useFx){ useFx = false; } else { R.setPixelRatio(Math.max(.8, R.getPixelRatio() * .75)); } perf.step++; } else perf.step = 2; perf.n = 0; perf.t = 0; } }
+  if (perf.step < 2 && !(window.HS_REST && HS_REST.slow) && ++perf.n > 60){ perf.t += dt; if (perf.n === 180){ if (perf.t / 120 > 1 / 28){ if (perf.step === 0 && useFx){ useFx = false; } else { R.setPixelRatio(Math.max(.8, R.getPixelRatio() * .75)); } perf.step++; } else perf.step = 2; perf.n = 0; perf.t = 0; } }
   useFx ? fx.render() : R.render(scene, cam); requestAnimationFrame(frame); };
 addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); R.setSize(innerWidth, innerHeight); fx.setSize(innerWidth, innerHeight); });
 window.__look = (x, z, y, p, h) => { cam.position.set(x, h || 1.62, z); yaw = y; pitch = p; goal = null; };
 window.__story = { climb, state: () => mode, master: () => $('#master').click(), choose: w => $(w === 'dissolve' ? '#dissolve' : '#comeback').click() };
+if (window.HS_REST) HS_REST.keep = () => (mode === 'up' || mode === 'down' || mode === 'dissolve') ? 2 : 0;   // the climb and the dissolving move on their own
 frame();
 </script>
 </body>

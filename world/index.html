@@ -148,6 +148,7 @@ a{color:var(--ink)}
 .mx{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;min-height:96px;padding:10px;border-radius:10px;text-align:left;text-decoration:none;color:var(--ink);border:1px solid var(--edge);background:linear-gradient(transparent 20%,rgba(10,5,16,.85)),var(--c,linear-gradient(135deg,#3a1d5a,#14091f)) center/cover}
 .mx.gt{min-height:0;margin:10px 0 4px;border-style:dashed}
 .mx b{font:400 19px/1.05 var(--bast)}.mx small{font:italic 500 14px/1.2 var(--serif);color:var(--dim)}
+#panel p.opens{margin:12px 0 0;font:400 24px/1.1 var(--bast);color:var(--lime,#e8f27c)}.mixes.veiled .mx{cursor:default}
 .mx[aria-pressed=true]{outline:2px solid var(--lime)}
 .cdj{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;margin-top:10px;padding:10px 8px;border-radius:14px;background:linear-gradient(180deg,#1f1c25,#0e0c12);border:1px solid #2f2a37;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 30px rgba(0,0,0,.45)}
 .deck{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -197,7 +198,9 @@ a{color:var(--ink)}
 #prompt.on{animation:call 2.4s ease-in-out infinite}
 @keyframes call{50%{box-shadow:0 0 0 1px rgba(231,245,132,.5),0 0 26px rgba(255,127,208,.55)}}
 #enter{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:#0a0510}
-#enter .bgp{position:absolute;inset:-10%;background:url(../assets/about/bg-pink.webp) center/cover;filter:blur(30px) brightness(.42) saturate(1.1);animation:breathe 14s ease-in-out infinite alternate}
+#enter{overflow-y:auto;overflow-x:hidden;justify-content:flex-start;-webkit-overflow-scrolling:touch}#enter::before,#enter::after{content:"";flex:1 1 0;min-height:0;margin:-9px 0}   /* short screens (in-app browsers): the enter screen scrolls instead of cutting the title off */
+@media(max-height:700px){#enter{gap:10px;padding:16px 20px}#enter h1{font-size:clamp(34px,10vw,52px)}}
+#enter .bgp{position:fixed;inset:-10%;background:url(../assets/about/bg-pink.webp) center/cover;filter:blur(30px) brightness(.42) saturate(1.1);animation:breathe 14s ease-in-out infinite alternate}
 @keyframes breathe{to{transform:scale(1.12) rotate(2deg)}}
 #enter > *:not(.bgp){position:relative}
 #enter h1{margin:0;font:400 clamp(52px,10vw,120px)/.9 var(--goth);background:linear-gradient(180deg,#fff 0%,#eee6ff 38%,#b8aed6 52%,#d9d0ee 56%,#fbf6ff 72%,#d8cff0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
@@ -208,12 +211,15 @@ a{color:var(--ink)}
 #where{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
 @media(max-width:700px){#top a,#top button{font-size:15px}#where{font-size:20px;max-width:30vw}#top a{max-width:24vw;overflow:hidden}}
 @media(prefers-reduced-motion:reduce){#grain,#enter .bgp{animation:none}}
+.inapp #enter .bgp{animation:none}   /* in-app browsers: the blurred backdrop holds still */
 #enter .upd{display:flex;flex-direction:column;gap:3px;align-items:center;margin:16px auto 10px;padding:10px 16px;max-width:420px;border-radius:14px;font:500 17px/1.35 var(--serif);color:var(--dim);text-align:center}#enter .upd b{font-weight:700;color:var(--ink,#f4f0ff);opacity:.9}#enter .upd small{font-size:16px;font-style:italic;line-height:1.35;opacity:.85;margin-top:4px}#enter .upd small:empty{display:none}
 </style>
 <script src="../lang.js"></script>
 <script src="../inapp.js"></script>
+<script src="../rest.js"></script>
 <script src="../data/about.js"></script>
 <script src="../data/updates.js"></script>
+<script src="../data/gallery.js"></script>
 <script src="../data/contact.js"></script>
 </head>
 <body>
@@ -240,7 +246,7 @@ a{color:var(--ink)}
   <h1>helleroid space</h1>
   <p>a world you walk through as a ghost. artifacts, water, a field, her studio, all from her mind.</p>
   <div class="row"><button class="btn" id="go">enter as a ghost</button><a class="btn ghost" href="../">back to the portals</a></div>
-  <div class="upd glass"><span><b>latest update</b> <span id="lastUp">6 dec 2026 · 13:46 berlin</span></span><span><b>next update</b> <span id="nextUp">after the weekend</span></span><small id="upMsg"></small></div>
+  <div class="upd glass"><span><b>latest update</b> <span id="lastUp">7 dec 2026 · 13:22 berlin</span></span><span><b>next update</b> <span id="nextUp">after the weekend</span></span><small id="upMsg"></small></div>
   <span class="fn" style="font:italic 500 17px/1.4 var(--serif);color:var(--dim)">a growing space · sound on · tap the ground to walk</span>
 </div>
 
@@ -260,11 +266,12 @@ const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul
 /* ---------- the world ---------- */
 const cv = $('#gl');
 const Q = new URLSearchParams(location.search);
-const SHINY = Q.has('shiny') || window.HS_SHINY === true;   // ?shiny: every light on, as in the version saved for the app
+const QL = window.HS_QUALITY || 'auto';   // the picture chosen on the enter screen: light, auto (balanced) or full (rest.js)
+const SHINY = Q.has('shiny') || window.HS_SHINY === true || QL === 'full';   // ?shiny: every light on, as in the version saved for the app
 const R = new THREE.WebGLRenderer({canvas: cv, antialias: false, powerPreference: 'high-performance'});
 // lite: inside instagram, telegram and other in-app browsers, or on phones with little memory, the world runs lighter
-const LITE = !SHINY && (!!window.HS_INAPP || (navigator.deviceMemory || 8) <= 3 || Q.has('lite'));
-const PR = Math.min(devicePixelRatio || 1, LITE ? 1 : PHONE ? 1.25 : 1.75);
+const LITE = !SHINY && (QL === 'light' || !!window.HS_INAPP || (navigator.deviceMemory || 8) <= 3 || Q.has('lite'));
+const PR = Math.min(devicePixelRatio || 1, LITE ? 1 : QL === 'full' ? 2 : PHONE ? 1.25 : 1.75);
 R.setPixelRatio(PR);
 R.setSize(innerWidth, innerHeight, false);
 R.toneMapping = THREE.AgXToneMapping; R.toneMappingExposure = 1;   // agx, the colour of blender
@@ -886,7 +893,8 @@ const cdjLit = canvasTx(248, 312, (g, w, h) => { g.fillStyle = '#000'; g.fillRec
   const dot = new THREE.Mesh(new THREE.BoxGeometry(.02, .006, .09), new THREE.MeshBasicMaterial({color: '#ff7fd0'})); dot.position.set(0, .015, -.1); jog.add(dot); });
 const mixer = topBox(.36, .08, .56, mixTop, '#1a181e', mixLit, 1.6); mixer.position.set(0, 1.14, 0); booth.add(mixer);
 blob(0, 0, 3.6, 1.8, .7, booth);
-booth.scale.setScalar(1.35); booth.rotation.y = .25; add(booth, -8.4, -11.2, {name: 'the booth', lh: 3.2, act: 'play the decks', open: openBooth, front: 2.6, r: 3});
+const BOOTH_REDESIGN = true;   // her wish (7 dec): the dj setup gets a new look (more 2d, 90s internet, transparent glass, retro-futuristic); until then the booth rests
+booth.scale.setScalar(1.35); booth.rotation.y = .25; add(booth, -8.4, -11.2, {name: 'the booth', lh: 3.2, act: BOOTH_REDESIGN ? 'the booth · being redesigned' : 'play the decks', open: openBooth, front: 2.6, r: 3});
 
 // 13 · the glasses: a simulation inside the simulation; they take you into the sound space lab
 const glassesG = new THREE.Group(), gfloat = new THREE.Group();
@@ -1247,6 +1255,7 @@ eyeG.rotation.y = .12; add(eyeG, 2.3, -25.2, {name: 'the ghost stone', lh: 3.1, 
 add(nook, 5.5, -24, {name: 'her reading corner', lh: 3.2, act: 'sit and read', open: openReader, r: 3.4, front: 2.8});
 { const rc = glassChair(41); rc.position.set(RADIO_HOME.x + 1.9, 0, RADIO_HOME.z + 1.4); rc.rotation.y = -.7; scene.add(rc); blob(RADIO_HOME.x + 1.9, RADIO_HOME.z + 1.4, 1.4, 1.2, .5); }
 // her gallery behind the reading corner: no walls; her works float in an arc in gothic frames of liquid chrome, like the creature in the pool
+const GV = !!(window.HS_GALLERY && HS_GALLERY.veil), GOPEN = GV ? (window.LANG === 'uk' && HS_GALLERY.opens.uk) || HS_GALLERY.opens.en : '', WDIR = GV ? '../assets/works/veil/' : '../assets/works/';   // veiled until the opening (data/gallery.js)
 const WORKS = [['crescents', 'crescents'], ['goggles', 'goggles'], ['paper-creature', 'paper creature'], ['priestess', 'priestess'], ['red-flow', 'red flow'], ['ribs', 'ribs'], ['two-dots', 'two dots']];
 const gallery = new THREE.Group(), galFloat = []; {
   // a lancet frame: the sides and the foot around the picture, a pointed arch rising over it, a small rose in the arch, drops of chrome hanging below
@@ -1262,7 +1271,7 @@ const gallery = new THREE.Group(), galFloat = []; {
     const tip = new THREE.Mesh(tentacleGeo(.16, 1, 'gt' + seed), liquidChrome); tip.position.set(0, T + rad * Math.sin(th) - .03, 0); tip.rotation.z = .3; g.add(tip);
     return g; };
   WORKS.forEach(([f], k) => { const n = WORKS.length, t = k / (n - 1) - .5, ang = t * 1.5, R0 = 7.2;
-    const fg = new THREE.Group(), tx = lazy('../assets/works/' + f + '.webp'); tx.colorSpace = THREE.SRGBColorSpace; const hgt = 2.1, wid = 1.36;
+    const fg = new THREE.Group(), tx = lazy(WDIR + f + '.webp'); tx.colorSpace = THREE.SRGBColorSpace; const hgt = 2.1, wid = 1.36;
     const art = new THREE.Mesh(new THREE.PlaneGeometry(wid, hgt), new THREE.MeshStandardMaterial({map: tx, roughness: .85, side: THREE.DoubleSide})); fg.add(art);
     const fr = lancet(wid, hgt, k); fr.position.z = .01; fg.add(fr);
     const y = 2.2 + Math.sin(k * 1.7) * .25; fg.position.set(Math.sin(ang) * R0, y, 1.4 - Math.cos(ang) * R0 * .55); fg.rotation.y = -ang * .7; fg.userData = {y, k};
@@ -1488,7 +1497,7 @@ function whisper(){ const C = S.ctx; if (!C || S.wh || !WHISPER) return; S.wh = 
     for (let i = 0; i < 1024; i++){ const x = i / 511.5 - 1; cv[i] = Math.tanh(x * 2.2) / Math.tanh(2.2); } sh.curve = cv;
     hp.type = 'highpass'; hp.frequency.value = 420; lp.type = 'lowpass'; lp.frequency.value = 3200; mid.type = 'peaking'; mid.frequency.value = 1700; mid.gain.value = 7; g.gain.value = .9;
     src.buffer = buf; src.connect(hp); hp.connect(mid); mid.connect(sh); sh.connect(lp); lp.connect(g); g.connect(S.out); src.start(C.currentTime + 1.6); }).catch(() => {}); }
-function audio(){ if (S.ctx) return; const C = S.ctx = new (window.AudioContext || window.webkitAudioContext)(PHONE || LITE ? {latencyHint: 'playback'} : undefined);   // phones get a bigger audio buffer: a hair later, no crackle
+function audio(){ if (S.ctx) return; const C = S.ctx = new (window.AudioContext || window.webkitAudioContext)(PHONE || LITE ? {latencyHint: 'playback'} : undefined); if (window.HS_REST) HS_REST.audio(C);   // phones get a bigger audio buffer: a hair later, no crackle
   S.out = C.createGain(); S.out.gain.value = S.on ? 1 : 0; S.out.connect(C.destination);
   // the pad: two slow, detuned voices through a soft filter
   S.pad = C.createGain(); S.pad.gain.value = 0; const lp = C.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; S.padF = lp; lp.connect(S.pad); S.pad.connect(S.out);
@@ -1673,7 +1682,8 @@ function djPlay(d, at){ const C = S.ctx; if (d.src) try { d.src.stop(); } catch 
 function djStop(d){ if (!d.playing) return; d.off = djPos(d); try { d.src.stop(); } catch (e){} d.playing = false; }
 function djRate(d, r){ if (d.playing){ d.off = djPos(d); d.t0 = S.ctx.currentTime; d.src.playbackRate.setTargetAtTime(r, S.ctx.currentTime, .02); } d.rate = r; }
 function djXf(x){ DJ.xf = x; if (DJ.decks.length){ DJ.decks[0].xg.gain.value = Math.cos(x * Math.PI / 2); DJ.decks[1].xg.gain.value = Math.sin(x * Math.PI / 2); } }
-async function openBooth(){ const M = (D.mixes || []).filter(m => m.title);
+async function openBooth(){ if (BOOTH_REDESIGN){ show('<h2 id="ptitle">the booth</h2><span class="k">being redesigned · back soon</span><p>meanwhile, her ep mirrorloop plays in tempelhofer feld.</p><a class="btn" href="feld/">ride into tempelhofer feld</a>'); return; }
+  const M = (D.mixes || []).filter(m => m.title);
   const dk = i => DJ.decks[i], kAng = v => (v >= 0 ? v / 6 : v / 24) * 135, KN = [['hi', 'hi'], ['mid', 'mid'], ['lo', 'low']];
   const knobH = (i, a, l) => { const v = dk(i) ? dk(i)[a].gain.value : 0; return '<div class="knob" role="slider" tabindex="0" aria-label="' + l + ', channel ' + (i + 1) + '" aria-valuemin="-24" aria-valuemax="6" aria-valuenow="' + v + '" data-d="' + i + '" data-k="' + a + '" style="--r:' + kAng(v) + 'deg"><i></i><b></b><small>' + l + '</small></div>'; };
   const tempoH = i => '<div class="vf" style="--h:76px"><input type="range" data-d="' + i + '" data-a="rate" min="-8" max="8" step=".1" value="' + (dk(i) ? ((dk(i).rate - 1) * 100).toFixed(1) : 0) + '" aria-label="tempo, deck ' + 'ab'[i] + '"></div>';
@@ -1782,7 +1792,7 @@ function stairsTick(dt){ stairFx.rings.forEach((r, i) => { r.rotation.z += dt * 
   const w = stairFx.water; if (w){ const q = Math.sin(time * 1.3) * .045; w.scale.set(1 + q, 1 - q, 1 + q * .5); w.position.y += Math.sin(time * .8) * .0015; }
   stairFx.lbl.forEach(l => { if (!l) return; const u = l.userData; u.lit = Math.max(0, (u.lit || 0) - dt * .25); l.material.opacity = .3 + u.lit * .7; }); }
 
-function openGallery(){ show('<h2 id="ptitle">her gallery</h2><span class="k">drawings and paintings · originals</span><div class="mixes">' + WORKS.map(([f, t]) => '<a class="mx" href="../assets/works/' + f + '.webp" target="_blank" rel="noopener" style="--c:url(../assets/works/' + f + '.webp)"><b>' + esc(t) + '</b><small>original</small></a>').join('') + '</div><p class="k">paintings for sale come here next, each with its price.</p><div class="row"><a class="btn" href="mailto:helleroid@gmail.com?subject=' + encodeURIComponent('a work from your gallery') + '">ask about a work</a><a class="btn ghost" href="../work/">work with me</a></div>'); }
+function openGallery(){ show('<h2 id="ptitle">her gallery</h2><span class="k">drawings and paintings · originals</span>' + (GV ? '<p class="opens">' + esc(GOPEN) + '</p>' : '') + '<div class="mixes' + (GV ? ' veiled' : '') + '">' + WORKS.map(([f, t]) => GV ? '<span class="mx" style="--c:url(' + WDIR + f + '.webp)"><b>' + esc(t) + '</b><small>' + esc(GOPEN.split('·').pop().trim()) + '</small></span>' : '<a class="mx" href="../assets/works/' + f + '.webp" target="_blank" rel="noopener" style="--c:url(../assets/works/' + f + '.webp)"><b>' + esc(t) + '</b><small>original</small></a>').join('') + '</div><p class="k">paintings for sale come here next, each with its price.</p><div class="row"><a class="btn" href="mailto:helleroid@gmail.com?subject=' + encodeURIComponent('a work from your gallery') + '">ask about a work</a><a class="btn ghost" href="../work/">work with me</a></div>'); }
 function openVoice(){ show('<h2 id="ptitle">her voice corner</h2><span class="k">a microphone · papers on the voice and tuning</span><p>the vocal tract, source and filter, breath, and her two forks: notes she keeps while working with voice and sound.</p><div class="row"><a class="btn" href="../work/#music">voice and music work</a></div>'); }
 const DESIGN = [{t: 'raum 33', k: 'business card concepts · ceramics, jewelry, textiles · november 2026', dir: '../assets/design/raum33/', n: 14}];
 const MUSIC_D = [['OBRIY · logo and promos', 'https://www.behance.net/gallery/150044845/new-logo-and-promos-for-OBRIY', 'https://mir-s3-cdn-cf.behance.net/projects/404/f1b296150044845.Y3JvcCwzMDAwLDIzNDYsMCwzODY.png'],
@@ -1912,9 +1922,11 @@ function openRec(){
 /* ---------- the loop ---------- */
 const camOff = new THREE.Vector3(0, PHONE ? 8.5 : 7.2, PHONE ? 11 : 10.5), camNear = new THREE.Vector3(0, PHONE ? 4.4 : 3.6, PHONE ? 7.4 : 6.4), look = new THREE.Vector3(), tmp = new THREE.Vector3(), lookAt_ = new THREE.Vector3();
 let focus = 0;
-let near = null, last = performance.now(), zone = '';
+let near = null, last = performance.now(), zone = '', preN = 0;
 function frame(now){
-  requestAnimationFrame(frame); if (document.hidden) return;
+  requestAnimationFrame(frame); if (window.HS_REST ? !HS_REST.frame(now) : document.hidden) return;
+  if (!entered && ++preN > 4){ last = now; return; }   // behind the enter screen nothing needs drawing: a few frames to warm the shaders, then wait
+  const slow = !!(window.HS_REST && HS_REST.slow);
   const dt = Math.min(.05, (now - last) / 1000); last = now; time = (now - T0) / 1000;
   // keys move the target
   const kx = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0), kz = (keys.arrowdown || keys.s ? 1 : 0) - (keys.arrowup || keys.w ? 1 : 0);
@@ -2017,8 +2029,8 @@ function frame(now){
   shadowMat.uniforms.uT.value = time;
   scene.fog.color.setRGB((.2 - blue * .09) * (1 - dark * .8), (.1 + blue * .07) * (1 - dark * .85), (.28 + blue * .1) * (1 - dark * .8), THREE.SRGBColorSpace); scene.background.setRGB((.085 - blue * .03) * (1 - dark * .8), (.045 + blue * .03) * (1 - dark * .85), (.13 + blue * .07) * (1 - dark * .8), THREE.SRGBColorSpace);
   // on a slow phone the glow steps back
-  if (entered && !Q.has('hq') && !SHINY && bloom.enabled && ++perf.n > 30 && perf.n <= 150){ perf.t += dt; if (perf.n === 150 && perf.t / 120 > 1 / 26) bloom.enabled = false; }
-  if (entered && !SHINY && !bloom.enabled && perf.m < 150){ perf.m++; perf.t2 += dt; if (perf.m === 150 && perf.t2 / 150 > 1 / 26){ const pr = Math.max(.85, PR * .7); R.setPixelRatio(pr); fx.setPixelRatio(pr); fx.setSize(innerWidth, innerHeight); } }   // still slow: a little less sharp
+  if (entered && !slow && !Q.has('hq') && !SHINY && bloom.enabled && ++perf.n > 30 && perf.n <= 150){ perf.t += dt; if (perf.n === 150 && perf.t / 120 > 1 / 26) bloom.enabled = false; }
+  if (entered && !slow && !SHINY && !bloom.enabled && perf.m < 150){ perf.m++; perf.t2 += dt; if (perf.m === 150 && perf.t2 / 150 > 1 / 26){ const pr = Math.max(.85, PR * .7); R.setPixelRatio(pr); fx.setPixelRatio(pr); fx.setSize(innerWidth, innerHeight); } }   // still slow: a little less sharp
   lightPool(dt); cullFar(); if (LZ.size && (perf.lz = (perf.lz || 0) + 1) % 15 === 0) lazyTick();
   grain.uniforms.uT.value = time;
   R.info.reset();
@@ -2056,7 +2068,8 @@ addEventListener('resize', () => { R.setSize(innerWidth, innerHeight, false); if
 if ('serviceWorker' in navigator && isSecureContext && !Q.has('nocache')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 if (UP.next && $('#nextUp')) $('#nextUp').textContent = UP.next; if (UP.updated && $('#lastUp')) $('#lastUp').textContent = UP.updated; if (UP.message && $('#upMsg')) $('#upMsg').textContent = UP.message;
 $('#coachOk').onclick = () => { $('#coach').hidden = true; try { localStorage.setItem('hs_world_coach', '1'); } catch (e){} };
-$('#go').onclick = () => { entered = true; setTimeout(() => { if (S.ctx){ S.forkT = time; strikeFork(0, .45); setTimeout(() => strikeFork(1, .45), 750); } }, 2600); let seen = false; try { seen = !!localStorage.getItem('hs_world_coach'); } catch (e){} if (!seen && !Q.has('hq')) setTimeout(() => { $('#coach').hidden = false; }, 1400); audio(); whisper(); $('#enter').classList.add('gone'); setTimeout(() => { $('#enter').style.display = 'none'; }, 1300); };
+$('#go').onclick = () => { entered = true; if (window.HS_REST) HS_REST.enter(); setTimeout(() => { if (S.ctx){ S.forkT = time; strikeFork(0, .45); setTimeout(() => strikeFork(1, .45), 750); } }, 2600); let seen = false; try { seen = !!localStorage.getItem('hs_world_coach'); } catch (e){} if (!seen && !Q.has('hq')) setTimeout(() => { $('#coach').hidden = false; }, 1400); audio(); whisper(); $('#enter').classList.add('gone'); setTimeout(() => { $('#enter').style.display = 'none'; }, 1300); };
+if (window.HS_REST) HS_REST.keep = () => CLIMB.on ? 2 : (RP.playing || OWN.playing || G.on || DJ.decks.some(d => d.playing)) ? 1 : 0;   // a climb keeps the picture moving, music keeps the world awake
 cam.position.set(0, 9, 16); look.copy(spirit.position);
 requestAnimationFrame(frame);
 </script>
