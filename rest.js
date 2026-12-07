@@ -11,8 +11,9 @@
      HS_REST.keep = fn      returns 2 while something moves on its own (a ride, a climb): no slowing, no pausing
                             returns 1 while music plays: slowing is fine, no pausing
      HS_REST.frame(now)     call at the top of each animation frame; false means skip drawing this frame
-   the picture: window.HS_QUALITY is 'light', 'auto' or 'full' (chosen on the enter screen, kept in localStorage 'hs_quality',
-   or ?q=light / ?q=full for one visit). light draws at most 30 frames a second without glow; full keeps every light and the sharpest picture.
+   the picture adjusts itself, like a video player on a weak connection: it starts full (sharp, with glow) and steps down
+   while the phone struggles (glow off, then a little less sharp), and back up when it runs easily again. a weak or data-saving
+   connection starts light. HS_REST.picture({...}) gives each page its governor. ?q=light or ?q=full fixes one for a visit.
    ?rest=off on any address switches the limit and the pausing off on this device (for building and filming),
    ?rest=on switches it back, ?rest=test runs everything in seconds. */
 (function () {
@@ -24,8 +25,11 @@
   if (/[?&]rest=off\b/.test(Q)) put('hs_rest_off', '1');
   if (/[?&]rest=on\b/.test(Q)) put('hs_rest_off', null);
   var OFF = !!get('hs_rest_off') && !M;
-  var QQ = (Q.match(/[?&]q=(light|auto|full)\b/) || [])[1], QL = QQ || get('hs_quality');
-  window.HS_QUALITY = QL === 'light' || QL === 'full' ? QL : 'auto';
+  put('hs_quality', null);   // the old hand choice is gone: the picture adjusts itself now
+  var QQ = (Q.match(/[?&]q=(light|auto|full)\b/) || [])[1], NC = navigator.connection || {};
+  var THIN = !!NC.saveData || /(^|-)2g$/.test(NC.effectiveType || '');
+  window.HS_QUALITY = QQ || (THIN ? 'light' : 'auto');
+  window.HS_THIN = THIN && !QQ;
   var uk = window.LANG === 'uk' || /[?&]lang=uk\b/.test(Q);
   var T = uk ? {
     rest: 'світ відпочиває', today: function (m) { return m + ' хвилин тут сьогодні.'; },
@@ -33,14 +37,14 @@
     more: function (m) { return 'ще ' + m + ' хвилин'; }, back: 'назад до порталів',
     paused: 'пауза', still: 'нічого не рухалось, тож світ зупинився, щоб берегти батарею.', wake: 'повернутись',
     note: function (a, b) { return a + ' хвилин тут сьогодні · світ відпочине на ' + b; }, ok: 'добре',
-    pic: 'картинка', q: {light: 'легка', auto: 'збалансована', full: 'повна'}
+    pic: 'картинка', st: {full: 'повна · сама полегшає, якщо телефон утомиться', light: 'легка · сама стане повною, коли буде сили', thin: 'легка · інтернет сьогодні тонкий'}, down: 'легша картинка · телефон трохи захекався', up: 'знову повна картинка'
   } : {
     rest: 'the world rests', today: function (m) { return m + (m === 1 ? ' minute' : ' minutes') + ' here today.'; },
     again: 'it opens again tomorrow. you can close this tab now.',
     more: function (m) { return m + ' more minutes'; }, back: 'back to the portals',
     paused: 'paused', still: 'nothing moved for a while, so the world paused to save your battery.', wake: 'come back',
     note: function (a, b) { return a + ' minutes here today · the world rests at ' + b; }, ok: 'ok',
-    pic: 'picture', q: {light: 'light', auto: 'balanced', full: 'full'}
+    pic: 'picture', st: {full: 'full · it lightens itself if your phone gets tired', light: 'light · it goes full when there is strength', thin: 'light · the connection is thin today'}, down: 'lighter picture · your phone was breathing hard', up: 'full picture again'
   };
   var R = window.HS_REST = { still: false, slow: false, entered: false, keep: null, off: OFF };
   var ctxs = [], slept = [], input = performance.now(), drawn = 0, mode = '';
@@ -66,9 +70,7 @@
     + '#hsRest .go{background:#e8f27c;color:#120a18;border-color:#e8f27c}'
     + '#hsNote{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99980;display:none;align-items:center;gap:12px;max-width:92vw;padding:10px 12px 10px 18px;border-radius:999px;background:rgba(18,10,26,.88);border:1px solid rgba(220,214,240,.32);color:#ece6f4;font:italic 500 17px/1.3 var(--serif,"Cormorant Garamond",Georgia,serif);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}'
     + '#hsNote.on{display:flex}#hsNote button{font:400 16px var(--bast,"Jacquarda Bastarda 9",serif);color:#120a18;background:#e8f27c;border:0;border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer}';
-  css.textContent += '.hs-q{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:2px auto;font:italic 500 16px var(--serif,"Cormorant Garamond",Georgia,serif);color:rgba(236,230,244,.7)}'
-    + '.hs-q span{margin-right:4px}.hs-q button{font:400 16px var(--bast,"Jacquarda Bastarda 9",serif);color:#ece6f4;background:rgba(14,8,20,.35);border:1px solid rgba(220,214,240,.34);border-radius:999px;padding:5px 13px;min-height:36px;cursor:pointer}'
-    + '.hs-q button[aria-pressed=true]{background:#e8f27c;color:#120a18;border-color:#e8f27c}';
+  css.textContent += '.hs-pic{margin:2px auto;font:italic 500 16px var(--serif,"Cormorant Garamond",Georgia,serif);color:rgba(236,230,244,.62);text-align:center}.hs-pic b{font:400 16px var(--bast,"Jacquarda Bastarda 9",serif);color:rgba(236,230,244,.85);margin-right:6px}';
   document.head.appendChild(css);
   var box, note;
   function home() { var p = location.pathname, i = p.indexOf('/world/'); return i >= 0 ? p.slice(0, i + 1) : '/'; }
@@ -129,15 +131,36 @@
     if (r.s >= NOTE * 60 && !r.n) { r.n = 1; noteShow(r); }
     save(r);
   }, STEP * 1000);
-  function chips() {   // the picture choice, under the way in
-    var en = document.getElementById('enter'); if (!en || en.querySelector('.hs-q')) return;
-    var row = en.querySelector('.row') || en.querySelector('#goRide') && en.querySelector('#goRide').parentNode, d = document.createElement('div');
-    d.className = 'hs-q'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', T.pic);
-    d.innerHTML = '<span>' + T.pic + '</span>' + ['light', 'auto', 'full'].map(function (k) { return '<button type="button" data-q="' + k + '" aria-pressed="' + (window.HS_QUALITY === k) + '">' + T.q[k] + '</button>'; }).join('');
-    d.onclick = function (e) { var b = e.target.closest('[data-q]'); if (!b) return; var k = b.dataset.q; put('hs_quality', k === 'auto' ? null : k);
-      if (k !== window.HS_QUALITY) location.replace(location.href.replace(/([?&])q=(light|auto|full)&?/, '$1').replace(/[?&]$/, '')); };   // the world is built once, so a new choice loads it again
-    if (row && row.parentNode === en) en.insertBefore(d, row.nextSibling); else en.appendChild(d);
+  var picLine = null;
+  function status(k) { if (picLine) picLine.innerHTML = '<b>' + T.pic + '</b>' + T.st[k]; }
+  function chips() {   // a quiet line under the way in: what the picture is doing
+    var en = document.getElementById('enter'); if (!en || en.querySelector('.hs-pic')) return;
+    var row = en.querySelector('.row'); picLine = document.createElement('div'); picLine.className = 'hs-pic'; picLine.setAttribute('role', 'status');
+    if (row && row.parentNode === en) en.insertBefore(picLine, row.nextSibling); else en.appendChild(picLine);
+    status(window.HS_THIN ? 'thin' : window.HS_QUALITY === 'light' ? 'light' : 'full');
   }
+  function toast(msg) {
+    if (!note) { note = document.createElement('div'); note.id = 'hsNote'; note.setAttribute('role', 'status'); document.body.appendChild(note); }
+    note.innerHTML = '<span>' + msg + '</span>'; note.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { note.classList.remove('on'); }, 4200);
+  }
+  /* the governor: o = {renderer, composer, base (pixel ratio), fx (glow on at start), setFx(bool), lock (no changes)} */
+  R.picture = function (o) {
+    var b = o.base, L = [{fx: o.fx, pr: b}, {fx: false, pr: b}, {fx: false, pr: Math.max(.8, b * .78)}, {fx: false, pr: Math.max(.75, b * .6)}];
+    if (!o.fx) L.shift();
+    var lv = 0, n = 0, t0 = 0, good = 0, ups = 0, warm = 0, told = false;
+    function apply() { var l = L[lv]; o.setFx(l.fx); o.renderer.setPixelRatio(l.pr); if (o.composer){ o.composer.setPixelRatio(l.pr); o.composer.setSize(innerWidth, innerHeight); } }
+    return { level: function () { return lv; }, sample: function () {   // measured in real time, so a very slow phone reacts as fast as a quick one
+      var now = performance.now();
+      if (o.lock || window.HS_QUALITY === 'light' || !R.entered || R.slow || R.still || document.hidden){ t0 = 0; return; }
+      if (!warm) warm = now + 1500; if (now < warm){ t0 = 0; return; }
+      if (!t0){ t0 = now; n = 0; return; }
+      n++; var el = now - t0; if (el < 2000 || n < 6) return;
+      var avg = el / n / 1000; t0 = 0;
+      if (avg > 1 / 38 && lv < L.length - 1){ lv++; good = 0; apply(); warm = now + 1000; if (!told){ toast(T.down); told = true; } status('light'); }
+      else if (avg < 1 / 56 && lv > 0 && ups < 2){ if (++good >= 3){ lv--; good = 0; ups++; apply(); warm = now + 1000; toast(T.up); if (lv === 0) status('full'); } }
+      else good = 0;
+    } };
+  };
   function atLoad() { chips(); var r = rec(); if (!OFF && r.s >= limit(r)) rest('limit'); }   // the day's time is already used: rest before anything starts
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', atLoad); else atLoad();
   window.__rest = { rec: rec, rest: rest, up: up, add: function (s) { var r = rec(); r.s += s; save(r); return r; }, clear: function () { put('hs_time', null); } };
