@@ -221,6 +221,7 @@ a{color:var(--ink)}
 <script src="../data/updates.js"></script>
 <script src="../data/gallery.js"></script>
 <script src="../data/contact.js"></script>
+<script src="../data/broadcast.js"></script>
 </head>
 <body>
 <canvas id="gl" aria-label="the world, walk with a tap or with the arrow keys"></canvas>
@@ -246,7 +247,7 @@ a{color:var(--ink)}
   <h1>helleroid space</h1>
   <p>a world you walk through as a ghost. artifacts, water, a field, her studio, all from her mind.</p>
   <div class="row"><button class="btn" id="go">enter as a ghost</button><a class="btn ghost" href="../">back to the portals</a></div>
-  <div class="upd glass"><span><b>latest update</b> <span id="lastUp">7 dec 2026 · 13:22 berlin</span></span><span><b>next update</b> <span id="nextUp">after the weekend</span></span><small id="upMsg"></small></div>
+  <div class="upd glass"><span><b>latest update</b> <span id="lastUp">7 dec 2026 · 13:31 berlin</span></span><span><b>next update</b> <span id="nextUp">after the weekend</span></span><small id="upMsg"></small></div>
   <span class="fn" style="font:italic 500 17px/1.4 var(--serif);color:var(--dim)">a growing space · sound on · tap the ground to walk</span>
 </div>
 
@@ -362,6 +363,7 @@ const NAMES = {
   'crystal bowls': ['кришталеві чаші', 'die kristallschalen', 'クリスタルボウル', '水晶颂钵', '크리스털 싱잉볼', 'los cuencos de cristal'],
   'the guitars': ['гітари', 'die gitarren', 'ギター', '吉他', '기타', 'les guitares'],
   'field recorder': ['польовий рекордер', 'feldrekorder', 'フィールドレコーダー', '现场录音机', '필드 레코더', 'grabadora de campo'],
+  'the broadcast': ['трансляція', 'die übertragung', '放送', '直播', '방송', 'la transmisión'],
   'the booth': ['пульт', 'das dj-pult', 'DJブース', 'DJ台', 'DJ 부스', 'la cabine'],
   'the glasses': ['окуляри', 'die brille', 'メガネ', '眼镜', '안경', 'gli occhiali'],
   'the tv': ['телевізор', 'der fernseher', 'テレビ', '电视', '텔레비전', 'la télé'],
@@ -895,6 +897,21 @@ const mixer = topBox(.36, .08, .56, mixTop, '#1a181e', mixLit, 1.6); mixer.posit
 blob(0, 0, 3.6, 1.8, .7, booth);
 const BOOTH_REDESIGN = true;   // her wish (7 dec): the dj setup gets a new look (more 2d, 90s internet, transparent glass, retro-futuristic); until then the booth rests
 booth.scale.setScalar(1.35); booth.rotation.y = .25; add(booth, -8.4, -11.2, {name: 'the booth', lh: 3.2, act: BOOTH_REDESIGN ? 'the booth · being redesigned' : 'play the decks', open: openBooth, front: 2.6, r: 3});
+// beside the booth, a screen of dark glass floats in the air: the broadcast, sets and tracks from people she respects
+const BC = window.HELLEROID_BROADCAST || [];
+const bcMat = new THREE.ShaderMaterial({transparent: true, depthWrite: false, uniforms: {uT: {value: 0}},
+  vertexShader: `varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader: `uniform float uT;varying vec2 vU;float h(float n){return fract(sin(n)*43758.5453);}
+  void main(){vec2 u=vU;float edge=smoothstep(0.,.03,u.x)*smoothstep(1.,.97,u.x)*smoothstep(0.,.05,u.y)*smoothstep(1.,.95,u.y);
+    float b=floor(u.x*48.);float hgt=.12+.5*h(b+floor(uT*6.))*(.5+.5*sin(uT*1.3+b*.4));float bar=step(abs(u.y-.42)*2.,hgt*.6)*step(.25,fract(u.x*48.));
+    float wave=smoothstep(.012,0.,abs(u.y-.72-.05*sin(u.x*14.+uT*1.7)*sin(uT*.6)));float scan=.85+.15*sin(u.y*300.+uT*4.);
+    vec3 c=vec3(.03,.02,.05)+vec3(1.,.36,.82)*bar*.45+vec3(.6,.75,1.)*wave*.7;gl_FragColor=vec4(c*scan,(.55+bar*.35+wave*.4)*edge);}`});
+const bcG = new THREE.Group(); { const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.07), bcMat); bcG.add(scr);
+  const rim = [[-.97, -.56], [.97, -.56], [.97, .56], [-.97, .56]].map(([x, y]) => new THREE.Vector3(x, y, 0));
+  bcG.add(new THREE.Mesh(lump(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rim, true, 'catmullrom', .06), 100, .018, 8, true), 610, .008), new THREE.MeshPhysicalMaterial({color: '#1c1a26', metalness: 1, roughness: .25, clearcoat: .6, iridescence: .3})));
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.7), new THREE.MeshBasicMaterial({map: glowTex, color: '#7a3a8f', transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false})); back.position.z = -.08; bcG.add(back); }
+bcG.rotation.y = .25; bcG.userData.y = 2.45; bcG.position.y = 2.45;
+if (BC.length) add(bcG, -5.0, -12.6, {name: 'the broadcast', lh: 3.4, act: 'watch the broadcast', open: openBroadcast, r: 2.1, front: 2});
 
 // 13 · the glasses: a simulation inside the simulation; they take you into the sound space lab
 const glassesG = new THREE.Group(), gfloat = new THREE.Group();
@@ -1682,6 +1699,11 @@ function djPlay(d, at){ const C = S.ctx; if (d.src) try { d.src.stop(); } catch 
 function djStop(d){ if (!d.playing) return; d.off = djPos(d); try { d.src.stop(); } catch (e){} d.playing = false; }
 function djRate(d, r){ if (d.playing){ d.off = djPos(d); d.t0 = S.ctx.currentTime; d.src.playbackRate.setTargetAtTime(r, S.ctx.currentTime, .02); } d.rate = r; }
 function djXf(x){ DJ.xf = x; if (DJ.decks.length){ DJ.decks[0].xg.gain.value = Math.cos(x * Math.PI / 2); DJ.decks[1].xg.gain.value = Math.sin(x * Math.PI / 2); } }
+function openBroadcast(i = 0){ const b = BC[i]; if (!b) return; if (typeof radioStop === 'function') radioStop();
+  show('<h2 id="ptitle">the broadcast</h2><span class="k">sets and tracks from people she respects</span><div style="margin-top:10px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000"><iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(b.id) + '?rel=0&autoplay=1&playsinline=1" title="' + esc(b.title) + '" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'
+    + '<p><b>' + esc(b.title) + '</b><br><span class="k">from </span><a href="' + esc(b.url) + '" target="_blank" rel="noopener">' + esc(b.channel) + ' ↗</a></p>'
+    + (BC.length > 1 ? '<div class="row">' + BC.map((x, k) => '<button class="btn ghost" data-bc="' + k + '">' + esc(x.title) + '</button>').join('') + '</div>' : ''));
+  document.querySelectorAll('[data-bc]').forEach(el => el.onclick = () => openBroadcast(+el.dataset.bc)); }
 async function openBooth(){ if (BOOTH_REDESIGN){ show('<h2 id="ptitle">the booth</h2><span class="k">being redesigned · back soon</span><p>meanwhile, her ep mirrorloop plays in tempelhofer feld.</p><a class="btn" href="feld/">ride into tempelhofer feld</a>'); return; }
   const M = (D.mixes || []).filter(m => m.title);
   const dk = i => DJ.decks[i], kAng = v => (v >= 0 ? v / 6 : v / 24) * 135, KN = [['hi', 'hi'], ['mid', 'mid'], ['lo', 'low']];
@@ -1991,6 +2013,7 @@ function frame(now){
   gardenPalms.forEach(p => { p.rotation.z = Math.sin(time * .3 + p.userData.k * 1.7) * .015; p.rotation.x = Math.sin(time * .23 + p.userData.k) * .012; });
   crtEyes.forEach(m => { const u = m.userData; m.position.y = u.y + Math.sin(time * .25 + u.k * 2) * .15; m.material.opacity = .42 + Math.sin(time * 1.7 + u.k) * .04 + (Math.sin(time * 23 + u.k * 5) > .97 ? .12 : 0); });
   mysticMat.uniforms.uT.value = time; mysticG.position.y = mysticG.userData.y + Math.sin(time * .5) * .08; mysticG.rotation.y = .12 + Math.sin(time * .2) * .08;
+  bcMat.uniforms.uT.value = time; bcG.position.y = bcG.userData.y + Math.sin(time * .45 + 2) * .05;
   flames.forEach((f, i) => { f.scale.y = 1.6 + Math.sin(time * 9 + i * 2) * .25; }); feldG.userData.wheel.rotation.z -= dt * .35; stairsTick(dt); logG.position.y = .35 + Math.sin(time * .7) * .09;  if (gongDisc && gongDisc.userData.ring > 0){ const u = gongDisc.userData; u.ring = Math.max(0, u.ring - dt / 12); gongDisc.rotation.x = Math.sin(time * 3.1) * .05 * u.ring; gongDisc.rotation.z = Math.sin(time * 2.3) * .02 * u.ring; } candleLight.intensity = 4.5 + Math.sin(time * 7) * .6;
   roomLight.intensity = 9 + Math.sin(time * .8) * 1.5 + (G.on || OWN.playing ? pulse * 7 : 0);
   // the radio sinks into the pool, or floats back home
@@ -2069,7 +2092,7 @@ if ('serviceWorker' in navigator && isSecureContext && !Q.has('nocache')) addEve
 if (UP.next && $('#nextUp')) $('#nextUp').textContent = UP.next; if (UP.updated && $('#lastUp')) $('#lastUp').textContent = UP.updated; if (UP.message && $('#upMsg')) $('#upMsg').textContent = UP.message;
 $('#coachOk').onclick = () => { $('#coach').hidden = true; try { localStorage.setItem('hs_world_coach', '1'); } catch (e){} };
 $('#go').onclick = () => { entered = true; if (window.HS_REST) HS_REST.enter(); setTimeout(() => { if (S.ctx){ S.forkT = time; strikeFork(0, .45); setTimeout(() => strikeFork(1, .45), 750); } }, 2600); let seen = false; try { seen = !!localStorage.getItem('hs_world_coach'); } catch (e){} if (!seen && !Q.has('hq')) setTimeout(() => { $('#coach').hidden = false; }, 1400); audio(); whisper(); $('#enter').classList.add('gone'); setTimeout(() => { $('#enter').style.display = 'none'; }, 1300); };
-if (window.HS_REST) HS_REST.keep = () => CLIMB.on ? 2 : (RP.playing || OWN.playing || G.on || DJ.decks.some(d => d.playing)) ? 1 : 0;   // a climb keeps the picture moving, music keeps the world awake
+if (window.HS_REST) HS_REST.keep = () => CLIMB.on ? 2 : (RP.playing || OWN.playing || G.on || DJ.decks.some(d => d.playing) || document.querySelector('#panel iframe[src*="youtube"]')) ? 1 : 0;   // a climb keeps the picture moving, music keeps the world awake
 cam.position.set(0, 9, 16); look.copy(spirit.position);
 requestAnimationFrame(frame);
 </script>
