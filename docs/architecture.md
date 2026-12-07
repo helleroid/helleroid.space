@@ -40,7 +40,7 @@
 - `lab/sounds/`: her samples for the lab and the decks: `tebe-nema/`, `bass-intro/`, `kicks/`.
 - `work/`: the work with me page, a warm dark diagram: her photo under the ivy tower (`work/her.webp`), seven modules (worlds, sound, music, vision, artifacts, ritual, education), each with an ask button to her email. the home menu's sun link and key 6 on the world's phone lead here.
 - `world/img/`: the phone picture (`lcd-bass.png`, her with the bass in manga pixels), her ceramic glazes, and `tx/`: small copies of her pictures sized for the 3d world (the panels still open the full pictures).
-- `world/audio/`: her three tracks for the bass room (aria overdrive drum mix, tebe nema, soft techno), mp3 at 128 kbps. they stream only when you walk near the bass room.
+- `world/audio/`: her tracks for the bass room, mp3. the bass room is quiet until a visitor picks a track in its panel; then it streams, fades with distance, and falls silent again once you leave its reach.
 - `world/lib/`: three.js (release r188dev) and its post-processing add-ons, copied into the site so it never depends on another server. the world loads one trimmed file, `three.lite.js`: only the parts it uses, bundled and minified with esbuild (about 160 kb over the network). to rebuild it after the world starts using a new three.js class, list every `THREE.Something` the world uses plus the five post-processing passes in an entry file that re-exports them from `three.module.js` and the add-ons, then run `esbuild entry.js --bundle --minify --format=esm --outfile=world/lib/three.lite.js`.
 - speed on phones: a small pool of real lights (3 on phones, 5 on computers) follows you and takes the place of the nearest lights of the world; things hidden in the fog are not drawn; a slow phone first loses the glow, then a little sharpness.
 - `?shiny` at the end of the world's address turns every light on, at full sharpness. the branch `world-shiny` keeps the version from 4 dec 2026 with all lights, for the offline app.
@@ -69,11 +69,12 @@ the dirtyline font stays off the site until it has a paid webfont licence.
 | artifact | place (x, z) | opens |
 |---|---|---|
 | the phone | the glass table, 1.4, −3.4 | the translucent violet handset: her portrait, how to walk, who she is, the catalog of everything, the lab, field recordings |
-| the booth | 6.4, −3.9 | the dj simulator (two decks, tempo, eq, volume, sync, crossfader) and her mixes |
+| the booth | −8.4, −11.2 | the decks: two players for her own pieces (waveform, cue, tempo, nudge, beat sync, eq, filter, faders, crossfader, a safety limiter) and her mixes |
+| in production | −12.4, −13.65, floating over her live table | the screen with what she is making now (made / edited in berlin days), the shelf of demos, a way onto the decks |
 | the glasses | −4.4, −2.2 | the dive into the sound space lab |
 | the radio | on a stone by the water | tune between her shows; throw it into the water |
 | the water | −3, −17 | the pool with discs under the surface |
-| the crate | −10, −7 | the vinyl player on a marble cube and her releases |
+| the crate | −13, 7.9 | tea and vinyl: a record player at real size on a marble cube beside the tea; her releases stand on the shelf under it as sleeves (tap one to open it in the crate) |
 | the tv | −4.6, −8.4 | her pictures on a curved screen; her visual portfolio on behance |
 | her sketchbooks | −17, −4 | a black sketchbook with her drawings; a page viewer |
 | her studio | −14.6, −12.6 | the desk with the drum machine, synth, sampler and monitors |
@@ -88,11 +89,13 @@ the dirtyline font stays off the site until it has a paid webfont licence.
 `add(group, x, z, {name: 'the thing', act: 'what the button says', open: openThing, front: 1.9})`
 and write `function openThing(){ show('<h2 id="ptitle">…</h2>…'); }`. the name appears as a label, in the phone's catalog, and in the top bar when you are near.
 
+**her studio.** `data/studio.js` is the one list of her own pieces: status `now` (in production; `pending` while the sound is not up yet), `loop`, `demo` or `track`, with takes (versions). the screen, the bass room and the decks all read it. a new recording from her phone: `python3 tools/studio_add.py IN.mp4 --id name [--bpm 140]` pulls the audio out, softens the edges, writes `world/audio/name.mp3` and prints the analysis (bpm, first beat, loudness, peak, a two-colour waveform) to paste as a take. the decks stream the files (no decoding into memory), meet every piece at about −14 lufs, and sync holds the beat by nudging the playback rate. `--loop 16` cuts a loop instead: whole bars at the smoothest seam, the seam crossfaded inside the file; the decks decode loops once and play them sample-exact round and round (a media element would leave a gap). publishing a piece needs her yes.
+
 **sound.** everything runs through one web audio graph: the radio's hiss from where it stands, the splash, the lavender pad, the bass room groove, the dj decks. "sound on / off" mutes all of it.
 
 **phones.** lower pixel ratio, a softer half-size bloom, and if a phone is slow in the first seconds the bloom switches itself off. no zoom on double tap.
 
-**test hooks.** `?hq` skips the how-to card and the slow-phone check; `window.__go(x, z)` places the orb; `window.__dj()` reports the decks' loops.
+**test hooks.** `?hq` skips the how-to card and the slow-phone check; `window.__go(x, z)` places the orb; `window.__decks()` reports the decks (piece, time, rate, sync, beat phase).
 
 ## loading on phones
 pictures in the world load when you walk within 24 m (phones) or 32 m (computers) of the place they hang; the first visit stays light on mobile data. `world/sw.js` keeps the world on the device after the first visit: the page always asks the network first, pictures, fonts and the 3d library come from the device and refresh quietly; tracks are never stored. `?nocache` skips it, `?shiny` loads every picture at once. fonts load without holding the page back. `tools/build_three.py` rebuilds the trimmed three.js file from the names the world uses.
