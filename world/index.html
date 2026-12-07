@@ -10,7 +10,7 @@
 <style>
 /* VOICE   lowercase, quiet, present. her words first.
    IDEA    mystical realism: a dark room that is also the end of space. you walk as a spirit and meet her artifacts:
-           a vinyl player on a marble cube, a radio you can drop in the water, a lavender field, the bass room, portals, a phone.
+           tea and vinyl: a record player on a marble cube with her records, a radio you can drop in the water, a lavender field, the bass room, portals, a phone.
    PICTURE purple and pink haze like her 3d renders, underwater light, little pink striped blocks like in her clip, grain over all.
    TYPE    jacquard 24 for names, jacquarda bastarda 9 for labels, cormorant garamond for her words, pirata one for what she believes. */
 :root{color-scheme:dark;--ink:#f3ecf4;--dim:#c3b6c9;--lime:#e7f584;--pink:#ff7fd0;--edge:rgba(255,255,255,.16);
@@ -439,19 +439,35 @@ const canvasTx = (w, h, draw) => { const c = document.createElement('canvas'); c
 const topBox = (sx, sy, sz, top, base, lit, li = 1.6) => { const m = new THREE.MeshStandardMaterial({color: base, roughness: .45, metalness: .45}), t = new THREE.MeshStandardMaterial({map: top, roughness: .4, metalness: .25, emissiveMap: lit || null, emissive: lit ? '#ffffff' : '#000000', emissiveIntensity: lit ? li : 0});
   return new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), [m, m, t, m, m, m]); };
 
-// 1 · the studio: a marble cube with a vinyl player on top, like her render
+// 1 · the crate: tea and vinyl. a record player at its real size on a marble cube like her render, beside the tea, her records on a shelf under it (her wishes, 7 dec)
 const marble = tl.load(TX('../assets/ceramic/marble.jpg')); marble.colorSpace = THREE.SRGBColorSpace;
-const studio = new THREE.Group();
-const cube = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.4, 2.4), new THREE.MeshStandardMaterial({map: marble, roughness: .35, metalness: .05, color: '#f2e8ff', bumpMap: STONE, bumpScale: .5})); cube.position.y = 1.2; studio.add(cube);
-const deck = new THREE.Mesh(new THREE.BoxGeometry(1.9, .16, 1.5), new THREE.MeshStandardMaterial({color: '#4b3a66', roughness: .4, metalness: .5})); deck.position.y = 2.48; studio.add(deck);
-const platter = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, .05, 48), new THREE.MeshStandardMaterial({color: '#9aa0c8', metalness: .8, roughness: .25})); platter.position.set(-.2, 2.58, 0); studio.add(platter);
+const studio = new THREE.Group(), CW = 1.2, CD = .78, CH = .78, NF = .24;   // cube width, depth, height and the shelf's floor, in meters before the group's scale
+const marbleMat = new THREE.MeshStandardMaterial({map: marble, roughness: .35, metalness: .05, color: '#f2e8ff', bumpMap: STONE, bumpScale: .5});
+[[CW, .1, CD, 0, CH - .05, 0], [CW, NF, CD, 0, NF / 2, 0], [.08, CH - .1 - NF, CD, -CW / 2 + .04, (CH - .1 + NF) / 2, 0], [.08, CH - .1 - NF, CD, CW / 2 - .04, (CH - .1 + NF) / 2, 0], [CW - .16, CH - .1 - NF, .04, 0, (CH - .1 + NF) / 2, -CD / 2 + .02]]
+  .forEach(([w, h, d, x, y, z]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), marbleMat); m.position.set(x, y, z); studio.add(m); });
+const deck = new THREE.Mesh(new THREE.BoxGeometry(.5, .1, .38), new THREE.MeshStandardMaterial({color: '#4b3a66', roughness: .4, metalness: .5})); deck.position.set(0, CH + .05, -.02); studio.add(deck);
+const platter = new THREE.Mesh(new THREE.CylinderGeometry(.155, .155, .03, 40), new THREE.MeshStandardMaterial({color: '#9aa0c8', metalness: .8, roughness: .25})); platter.position.set(-.06, CH + .115, -.02); studio.add(platter);
 const recordMat = new THREE.MeshStandardMaterial({color: '#151018', roughness: .35, metalness: .2});
-const record = new THREE.Mesh(new THREE.CylinderGeometry(.56, .56, .02, 48), [new THREE.MeshStandardMaterial({color: '#111'}), recordMat, recordMat]); record.position.set(-.2, 2.62, 0); studio.add(record);
-const arm = new THREE.Mesh(new THREE.BoxGeometry(.05, .05, 1), new THREE.MeshStandardMaterial({color: '#d8dcf0', metalness: .9, roughness: .2})); arm.position.set(.62, 2.7, .05); arm.rotation.y = .35; studio.add(arm);
-const lid = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.3, .04), new THREE.MeshPhysicalMaterial({color: '#ff8ad6', transmission: .6, transparent: true, opacity: .35, roughness: .1})); lid.position.set(0, 3.1, -.78); lid.rotation.x = -.35; studio.add(lid);
-const studioLight = new THREE.PointLight('#e9b8ff', 8, 12, 1.6); studioLight.position.set(-2, 4, 2); studio.add(studioLight);
-blob(0, 0, 4, 4, .8, studio);
-add(studio, -10, -7, {front: 2.5, name: 'the crate', lh: 4.4, act: 'open the crate', open: openCrate});
+const record = new THREE.Mesh(new THREE.CylinderGeometry(.15, .15, .008, 40), [new THREE.MeshStandardMaterial({color: '#111'}), recordMat, recordMat]); record.position.set(-.06, CH + .134, -.02); studio.add(record);
+const arm = new THREE.Mesh(new THREE.BoxGeometry(.014, .014, .25), new THREE.MeshStandardMaterial({color: '#d8dcf0', metalness: .9, roughness: .2})); arm.position.set(.17, CH + .15, .0); arm.rotation.y = .35; studio.add(arm);
+const lid = new THREE.Mesh(new THREE.BoxGeometry(.5, .36, .01), new THREE.MeshPhysicalMaterial({color: '#ff8ad6', transmission: .6, transparent: true, opacity: .35, roughness: .1})); lid.position.set(0, CH + .27, -.22); lid.rotation.x = -.22; studio.add(lid);
+// her records stand underneath, spread like a hand of cards: the newest in front, each one opens itself in the crate
+const REL = (D.releases || []).filter(r => r.title), SLEEVES = {on: false, m: []};
+const sleeveEdge = new THREE.MeshStandardMaterial({color: '#cfc6da', roughness: .8}), sleeveBack = new THREE.MeshStandardMaterial({color: '#1c1622', roughness: .7}), sleeveGeo = new THREE.BoxGeometry(.31, .31, .006);
+const sleeveFace = r => canvasTx(128, 128, (g, w, h) => { g.fillStyle = '#2a1f33'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(255,200,240,.5)'; g.lineWidth = 3; g.strokeRect(6, 6, w - 12, h - 12);
+  g.fillStyle = '#ffd1ef'; g.textAlign = 'center'; g.font = '22px "Jacquard 24", serif'; String(r.title).split(/\s+/).slice(0, 3).forEach((wd, i) => g.fillText(wd, w / 2, 44 + i * 24)); });
+{ const n = REL.length, inner = CW - .2, step = n > 1 ? (inner - .31) / (n - 1) : 0;
+  REL.forEach((r, k) => { const i = n - 1 - k, fm = sleeveFace(r), face = new THREE.MeshStandardMaterial({map: fm, emissiveMap: fm, emissive: '#ffffff', emissiveIntensity: .35, roughness: .55});   // a little glow, so the covers read in the dim niche   // newest (first in the list) stands in front, on the right
+    const sl = new THREE.Mesh(sleeveGeo, [sleeveEdge, sleeveEdge, sleeveEdge, sleeveEdge, face, sleeveBack]);
+    sl.position.set(-inner / 2 + .155 + i * step, NF + .16, -CD / 2 + .1 + i * (.42 / Math.max(1, n - 1))); sl.rotation.set(-.07, -.07, 0); sl.userData.sleeve = k; studio.add(sl); SLEEVES.m.push([sl, r, face]); }); }
+const loadSleeves = () => { SLEEVES.on = true; SLEEVES.m.forEach(([sl, r, face]) => { if (!r.cover) return;   // small covers, loaded only when you come close
+  tl.load(r.cover.replace(/_\d+\.jpg$/, '_9.jpg'), tx => { tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; face.map = face.emissiveMap = tx; face.needsUpdate = true; }); }); };
+if (document.fonts) document.fonts.ready.then(() => SLEEVES.m.forEach(([sl, r, face]) => { if (face.map && face.map.userData.c){ face.map.dispose(); face.map = face.emissiveMap = sleeveFace(r); face.needsUpdate = true; } }));
+const studioLight = new THREE.PointLight('#e9b8ff', 5, 8, 1.6); studioLight.position.set(-1.4, 2.2, 1.6); studio.add(studioLight);
+blob(0, 0, CW * 1.4, CD * 1.7, .8, studio);
+const CRATE = {x: -13, z: 7.9};   // west of the tea, turned toward the table and toward you
+studio.scale.setScalar(1.4); studio.rotation.y = .5;
+const crateT = add(studio, CRATE.x, CRATE.z, {front: 2.3, fx: 1.5, name: 'the crate', lh: 2.9, act: 'open the crate', open: openCrate});
 
 // 2 · the radio, which you can drop into the water
 const radio = new THREE.Group();
@@ -1535,6 +1551,7 @@ cv.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down
   const hit = ray.intersectObjects(things.map(t => t.o), true)[0];
   if (hit && hit.object.userData.shape !== undefined && near === shapesT){ ping(hit.object.userData.shape); hideHint(); return; }
   if (hit && hit.object.userData.gong && (near === bowlsT || near === gongT)){ strikeGong(); hideHint(); return; }
+  if (hit && hit.object.userData.sleeve !== undefined && near === crateT){ openCrate(hit.object.userData.sleeve); hideHint(); return; }
   if (hit && hit.object.userData.bowl !== undefined && (near === bowlsT || near === gongT)){ crystal(hit.object.userData.bowl); hideHint(); return; }
   if (hit){ let o = hit.object; const t = things.find(t => { let p = o; while (p){ if (p === t.o) return true; p = p.parent; } return false; }); if (t && t !== near && (t.r || 3.2) < 4.5){ goTo(t); hideHint(); return; } }
   const g = ray.intersectObject(floor)[0]; if (g){ target.set(g.point.x, 1.1, g.point.z); hideHint(); } });
@@ -1624,13 +1641,14 @@ function show(html, t, mode = ''){ const pb = $('#pbody'); pb.onpointerdown = pb
 function closePanel(){ $('#panel').classList.remove('on'); openT = null; ramp(S.st, 0); ramp(S.tone, 0); S.amb = -1; if (near){ $('#prompt').innerHTML = '<b>▸</b> ' + esc(near.act); $('#prompt').classList.add('on'); } }   // still close: offer it again
 $('#px').onclick = closePanel;
 const pick = { rel: -1 };
-function openCrate(){
-  const R_ = (D.releases || []).filter(r => r.title);
-  show('<h2 id="ptitle">the crate</h2><span class="k">vinyl player on a marble cube · pick a record</span><div class="crate">' + R_.map((r, i) => '<button data-r="' + i + '" aria-pressed="' + (pick.rel === i) + '" style="background-image:url(' + esc(r.cover || '') + ')" aria-label="' + esc(r.title) + '"><span>' + esc(r.title) + '</span></button>').join('') + '</div><p class="k" style="margin-top:14px">unreleased · what she is making now plays on the screen by her live table.</p><div id="now"></div>');
+function openCrate(sel){
+  const R_ = REL;
+  show('<h2 id="ptitle">the crate</h2><span class="k">tea and vinyl · a record player on marble, her records underneath · pick one</span><div class="crate">' + R_.map((r, i) => '<button data-r="' + i + '" aria-pressed="' + (pick.rel === i) + '" style="background-image:url(' + esc(r.cover || '') + ')" aria-label="' + esc(r.title) + '"><span>' + esc(r.title) + '</span></button>').join('') + '</div><p class="k" style="margin-top:14px">unreleased · what she is making now plays on the screen by her live table.</p><div id="now"></div>');
   $('#pbody').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; pick.rel = +b.dataset.r; const r = R_[pick.rel];
     $('#pbody').querySelectorAll('[data-r]').forEach(x => x.setAttribute('aria-pressed', x === b));
     if (r.cover){ const tx = tl.load(r.cover); tx.colorSpace = THREE.SRGBColorSpace; recordMat.map = tx; recordMat.color.set('#ffffff'); recordMat.needsUpdate = true; }
     $('#now').innerHTML = '<p><b style="font:400 26px var(--goth)">' + esc(r.title) + '</b><br><span class="k">' + esc([r.when, r.kind].filter(Boolean).join(' · ')) + '</span></p><div class="row"><a class="btn" href="' + esc(r.link) + '" target="_blank" rel="noopener">listen on bandcamp ↗</a></div>'; };
+  if (sel >= 0){ const b = $('#pbody [data-r="' + sel + '"]'); if (b) b.click(); }
 }
 const radioState = {wet: false, idx: -1};
 const RA = {on: false, t: 0, d: 1.1, h: 2.4, a: new THREE.Vector3(), b: new THREE.Vector3()};
@@ -1687,6 +1705,7 @@ function openField(){ const m = (D.mixes || []).find(m => m.title === 'warming')
 const OWN = {el: null, playing: false};
 // her track in the bass room: streamed from the site only when you come near, muffled with distance
 const TRK = {list: ['track', 'now', 'demo'].flatMap(st => PLAY.filter(p => p.status === st)).map(p => ({t: p.t, f: take(p).f, s: p.status})), i: 0, vol: (() => { try { const v = parseFloat(localStorage.getItem('hs_bass_vol')); return isNaN(v) ? .7 : v; } catch (e){ return .7; } })(), el: null, ok: null, on: false, hold: false, off: false, last: -9, avg: 0, data: new Uint8Array(32)};
+TRK.off = true;   // her wish (7 dec): the bass room is silent until you choose a track in it
 function trkUnlock(){ if (TRK.el || !S.ctx) return; const C = S.ctx, el = TRK.el = new Audio(); el.loop = false; el.preload = 'none'; el.setAttribute('playsinline', '');
   el.src = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=='; el.play().then(() => el.pause()).catch(() => {});   // a silent touch, so phones let it play later
   el.addEventListener('error', () => { if (el.src.includes('/audio/')) TRK.ok = false; }); el.addEventListener('playing', () => { if (el.src.includes('/audio/')) TRK.ok = true; });
@@ -1700,16 +1719,16 @@ function playOwn(file){ audio(); const C = S.ctx; if (!C) return;
 function stopOwn(){ if (OWN.el) OWN.el.pause(); OWN.playing = false; }
 function openRoom(){ const picks = ['live set', 'live / hybrid / mixes'], M = (D.mixes || []).filter(m => picks.includes(m.title));
   show('<h2 id="ptitle">the bass room</h2><p style="font:400 26px/1.2 var(--frak)">making something and loving your craft is a hot thing.</p><p>red light and a floating sound system of stone, graphite and metal. a room for the body, for bass, for tantra.</p>'
-    + '<div class="mixes">' + TRK.list.map((T, k) => '<button class="mx" data-t="' + k + '" aria-pressed="' + (k === TRK.i && !TRK.hold) + '"><b>' + esc(T.t) + '</b><small>' + (T.s === 'now' ? 'in production · from her table now' : T.s === 'demo' ? 'new demo · exclusive listening from the studio' : 'helleroid · her track') + '</small></button>').join('') + M.map((m, i) => '<button class="mx" data-b="' + i + '"' + (m.cover ? ' style="--c:url(' + esc(m.cover) + ')"' : '') + '><b>' + esc(m.title) + '</b><small>' + esc(m.by || '') + '</small></button>').join('') + '</div>'
+    + '<div class="mixes">' + TRK.list.map((T, k) => '<button class="mx" data-t="' + k + '" aria-pressed="' + (k === TRK.i && !TRK.hold && !TRK.off) + '"><b>' + esc(T.t) + '</b><small>' + (T.s === 'now' ? 'in production · from her table now' : T.s === 'demo' ? 'new demo · exclusive listening from the studio' : 'helleroid · her track') + '</small></button>').join('') + M.map((m, i) => '<button class="mx" data-b="' + i + '"' + (m.cover ? ' style="--c:url(' + esc(m.cover) + ')"' : '') + '><b>' + esc(m.title) + '</b><small>' + esc(m.by || '') + '</small></button>').join('') + '</div>'
     + '<label class="vol">volume of the sound system<input type="range" id="bvol" min="0" max="1" step=".01" value="' + TRK.vol + '"></label>'
-    + '<div class="row"><label class="btn" style="cursor:pointer">put your own track<input type="file" accept="audio/*" id="upT" hidden></label><button class="btn ghost" id="stopT">' + (TRK.off ? 'play again' : 'stop it') + '</button></div><p class="k" id="ownN">' + (OWN.playing ? 'playing: ' + esc(OWN.name) : 'your file plays only here, on your device, through the sound system. nothing is uploaded.') + '</p>'
-    + '<p class="k">her tracks and demos play here one after another, and you hear them far around the room, down to the dark portal.</p>');
+    + '<div class="row"><label class="btn" style="cursor:pointer">put your own track<input type="file" accept="audio/*" id="upT" hidden></label><button class="btn ghost" id="stopT">' + (TRK.off ? 'play' : 'stop it') + '</button></div><p class="k" id="ownN">' + (OWN.playing ? 'playing: ' + esc(OWN.name) : 'your file plays only here, on your device, through the sound system. nothing is uploaded.') + '</p>'
+    + '<p class="k">the room is quiet until you choose. tap a track: her tracks and demos play one after another, and you hear them far around the room, down to the dark portal.</p>');
   $('#bvol').oninput = e => { TRK.vol = +e.target.value; if (TRK.g && TRK.on) ramp(TRK.g, TRK.vol * (TRK.a || 1), .15); try { localStorage.setItem('hs_bass_vol', TRK.vol); } catch (er){} };
   $('#upT').onchange = e => { const f = e.target.files[0]; if (f) playOwn(f); };
   $('#stopT').onclick = () => { const b = $('#stopT');   // stop everything in the room; the same button starts her tracks again
-    if (TRK.off){ TRK.off = false; b.textContent = 'stop it'; $('#ownN').textContent = 'playing again.'; return; }
+    if (TRK.off){ TRK.off = false; TRK.hold = false; b.textContent = 'stop it'; $('#ownN').textContent = 'playing: ' + TRK.list[TRK.i].t; return; }
     stopOwn(); radioStop(); TRK.off = true; if (TRK.g) ramp(TRK.g, 0, .3); setTimeout(() => { if (TRK.off && TRK.el) TRK.el.pause(); }, 500); TRK.on = false;
-    b.textContent = 'play again'; $('#ownN').textContent = 'stopped. tap a track or play again.'; $('#pbody').querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', false)); };
+    b.textContent = 'play'; $('#ownN').textContent = 'stopped. tap a track or play.'; $('#pbody').querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', false)); };
   $('#pbody').onclick = e => { const tk = e.target.closest('[data-t]'); if (tk){ stopOwn(); radioStop(); TRK.hold = false; TRK.off = false; if ($('#stopT')) $('#stopT').textContent = 'stop it'; TRK.i = +tk.dataset.t; if (TRK.el){ TRK.el.src = TRK.list[TRK.i].f; TRK.el.play().catch(() => {}); } $('#pbody').querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x === tk)); return; }
     const b = e.target.closest('[data-b]'); if (!b) return; { stopOwn(); TRK.hold = true; radioPlay(M[+b.dataset.b]); } }; }
 function openPortal(p, mix){ if (p.studio){ show('<h2 id="ptitle">studio and objects</h2><p>her studio, her photos and her objects. later they will stand here in the world, to touch and to buy.</p><div class="row"><a class="btn" href="../about/#seen">see her observations</a></div>'); return; }
@@ -2116,6 +2135,7 @@ function frame(now){
   if (stalkMat.userData.sh) stalkMat.userData.sh.uniforms.uT.value = time;
   const mp_ = mg.attributes.position.array; for (let i = 0; i < MOTES; i++){ mp_[i * 3 + 1] += dt * (.12 + (i % 7) * .02); if (mp_[i * 3 + 1] > 14) mp_[i * 3 + 1] = 0; } mg.attributes.position.needsUpdate = true;
   if (pick.rel >= 0) record.rotation.y += dt * 3.5;
+  if (!SLEEVES.on && Math.hypot(spirit.position.x - CRATE.x, spirit.position.z - CRATE.z) < 16) loadSleeves();
   tentacles.forEach(g => { const u = g.userData; g.rotation.z = u.rz + Math.sin(time * .45 + u.k * 1.7) * .09; g.rotation.x = Math.sin(time * .33 + u.k) * .06; g.position.y = -.08 + Math.sin(time * .5 + u.k * 2.1) * .07; }); sleeper.scale.y = .32 + Math.sin(time * .35) * .025;   // she breathes slowly in her sleep
   let lblBudget = PHONE || LITE ? 1 : 3;
   things.forEach(t => { if (t.portal){ t.portal.userData.disc.material.uniforms.uT.value = time; t.portal.rotation.y = Math.sin(time * .4 + t.x) * .4; } if (t.l){ t.l.position.y = (t.lh || 3.6) + (t.y0 || 0) + Math.sin(time + t.x) * .08; const L = t.l.userData;
@@ -2176,12 +2196,12 @@ function frame(now){
   let best = null, bd = 1e9; things.forEach(t => { const d = Math.hypot(spirit.position.x - t.x, spirit.position.z - t.z); if (d < t.r && d < bd){ best = t; bd = d; } });
   if (best !== near && best === forksT && S.ctx && time - (S.forkT || -99) > 20){ S.forkT = time; strikeFork(0, .6); setTimeout(() => strikeFork(1, .6), 750); }   // coming close: 108 and 144 hz, a perfect fourth
   if (best !== near){ near = best; if (near && openT !== near && !CLIMB.on){ $('#prompt').innerHTML = '<b>▸</b> ' + esc(near.act); $('#prompt').classList.add('on'); } else $('#prompt').classList.remove('on'); }
-  const z = near === null ? '' : near.open === openRoom ? 'room' : near.open === openField ? 'field' : near.open === openTea || near.open === openInner || near.open === openBowls || near.open === openGrove ? 'tea' : near.open === openShadow ? 'shadow' : '';
+  const z = near === null ? '' : near.open === openRoom ? 'room' : near.open === openField ? 'field' : near.open === openTea || near.open === openInner || near.open === openBowls || near.open === openGrove || near.open === openCrate ? 'tea' : near.open === openShadow ? 'shadow' : '';
   if (z !== zone){ zone = z; if (zone !== 'shadow') deep = false; ramp(S.shd, zone === 'shadow' ? (deep ? .5 : .28) : 0, 2.5); ramp(S.tea, zone === 'tea' ? .38 : 0, 2.5); if (zone === 'tea') S.nextBowl = time + 3; if (zone !== 'room') TRK.hold = false; ramp(S.sub, zone === 'room' ? .18 : 0, 1.5); ramp(S.pad, zone === 'field' ? .45 : 0, 2); if (S.padF) S.padF.frequency.setTargetAtTime(zone === 'field' ? 1500 : zone === 'room' ? 260 : 700, S.ctx.currentTime, .6); }
   // the bass leaks out of the room, muffled with distance, and the dark portal answers with a hum
   if (S.ctx && G.lp && time - HUM.t > .2){ HUM.t = time; const sp = spirit.position, sst = (e0, e1, x) => { const k = THREE.MathUtils.clamp((x - e0) / (e1 - e0), 0, 1); return k * k * (3 - 2 * k); };
     const dRm = Math.hypot(sp.x - ROOM.x, sp.z - ROOM.z), dSh = Math.hypot(sp.x - shadowT.x, sp.z - shadowT.z), a = zone === 'tea' ? 0 : Math.max(sst(19, 5, dRm), sst(11, 3, dSh) * .8);
-    if (a <= .03) TRK.off = false;   // a stop lasts until you leave the room's reach
+    if (a <= .03 && !TRK.off){ TRK.off = true; if (TRK.g) ramp(TRK.g, 0, .3); }   // out of the room's reach it falls silent again; nothing plays until you choose
     const want = a > .03 && !OWN.playing && !RP.playing && !TRK.hold && !TRK.off && TRK.ok !== false; G.on = false; ramp(G.out, 0, 1);
     if (TRK.el){ if (want){ if (!TRK.el.src.includes(TRK.list[TRK.i].f)){ TRK.el.src = TRK.list[TRK.i].f; TRK.el.preload = 'auto'; } if (TRK.el.paused) TRK.el.play().catch(() => {}); }
       TRK.a = a; ramp(TRK.g, want ? TRK.vol * a : 0, want ? .6 : 1.4); TRK.lp.frequency.setTargetAtTime(170 + 17800 * Math.pow(sst(14, 5, dRm), 2), S.ctx.currentTime, .25);
@@ -2224,6 +2244,7 @@ window.__decks = () => DJ.decks.map(d => ({id: d.p && d.p.id, playing: d.playing
 window.__view = v => { window.__V = v; };
 window.__scene = () => ({scene, cam, things}); R.info.autoReset = false; window.__info = () => { const i = {calls: R.info.render.calls, tris: R.info.render.triangles, geos: R.info.memory.geometries, tex: R.info.memory.textures}; return i; };
 window.__trk = () => ({ok: TRK.ok, on: TRK.on, t: TRK.el ? +TRK.el.currentTime.toFixed(1) : -1, g: TRK.g ? +TRK.g.gain.value.toFixed(2) : -1, hum: +HUM.a.toFixed(2)});   // for tests   // for tests: hold the camera
+window.__sleeves = () => SLEEVES.m.map(([sl]) => { const v = sl.getWorldPosition(new THREE.Vector3()).project(cam); return [Math.round((v.x + 1) / 2 * innerWidth), Math.round((1 - v.y) / 2 * innerHeight)]; });   // for tests: where her records are on screen
 window.__go = (x, z) => { spirit.position.set(x, 1.1, z); target.set(x, 1.1, z); };   // for tests: place the spirit
 $('#prompt').onclick = () => { if (near){ near.open(); openT = near; } };
 $('#call').onclick = () => { openPhone('hello'); openT = phoneT; };   // she answers from anywhere
