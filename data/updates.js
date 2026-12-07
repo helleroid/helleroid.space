@@ -10,7 +10,7 @@
    log      what was added, newest first */
 window.HELLEROID_UPDATES = {
   status: "test version",
-  updated: "7 dec 2026 · 13:22 berlin",
+  updated: "7 dec 2026 · 13:31 berlin",
   next: "after the weekend",
   message: "some spaces are under construction. you can listen to the full album mirrorloop in tempelhofer feld. you are welcome to give your feedback.",
   done: [
@@ -31,6 +31,7 @@ window.HELLEROID_UPDATES = {
   notify: "if you would like to receive notifications, leave your email or your instagram, and i will let you know.",
   today: { date: "4 dec 2026", plan: [] },
   log: [
+    { date: "7 dec 2026", text: "the broadcast: a screen of dark glass beside the booth plays sets from people she respects (youtube, privacy-friendly player)" },
     { date: "6 dec 2026", text: "the world rests to save batteries: it slows when nobody touches it, pauses after four quiet minutes, and rests after an hour a day (ten more minutes once)" },
     { date: "6 dec 2026", text: "tempelhofer feld: the player shows all five tracks of mirrorloop. the gallery is veiled until the opening. calmer lines between the portals" },
     { date: "6 dec 2026", text: "in instagram and other app browsers: the enter screen scrolls, and a sign points to the menu that opens the real browser" },
