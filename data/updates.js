@@ -10,7 +10,7 @@
    log      what was added, newest first */
 window.HELLEROID_UPDATES = {
   status: "test version",
-  updated: "7 dec 2026 · 20:57 berlin",
+  updated: "7 dec 2026 · 23:31 berlin",
   next: "after the weekend",
   message: "some spaces are under construction. you can listen to the full album mirrorloop in tempelhofer feld. you are welcome to give your feedback.",
   done: [
@@ -32,6 +32,7 @@ window.HELLEROID_UPDATES = {
   today: { date: "4 dec 2026", plan: [] },
   log: [
     { date: "7 dec 2026", text: "the decks: sync listens to the trend of the beat, so the speed no longer flutters many times a second; it settles and holds" },
+    { date: "7 dec 2026", text: "names in other alphabets (ukrainian, japanese, chinese, korean) now show every letter: лавандове поле had lost its л" },
     { date: "7 dec 2026", text: "tea and vinyl: the record player moved beside the tea, at its real size on a marble cube. her records stand on the shelf under it; tap one and it opens in the crate with its bandcamp link. the bass room is quiet now until you choose a track" },
     { date: "7 dec 2026", text: "in production: a screen floats over her live table with what she is making now. the booth has new decks for her pieces and loops: waveforms, tempo, sync, eq, filter, with big knobs for every finger. first loop: after vinyl dream, 16 bars" },
     { date: "7 dec 2026", text: "the broadcast: a screen of dark glass beside the booth plays sets from people she respects (youtube, privacy-friendly player)" },

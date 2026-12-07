@@ -411,7 +411,8 @@ const NAMES = {
   'the shapes': ['форми', 'die formen', 'かたち', '形状', '형태', 'las formas'],
   'tuning forks': ['камертони', 'stimmgabeln', '音叉', '音叉', '소리굽쇠', 'diapasons']};
 const GLY = '▓▒░█<>/\\|#%&@01アカサ҉жψ⟁∷';
-const holoDraw = (L, text) => { const g = L.g; g.clearRect(0, 0, 512, 96); g.font = '400 46px "Jacquarda Bastarda 9", "Cormorant Garamond", "Hiragino Sans", "Noto Sans CJK JP", "Apple SD Gothic Neo", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+const holoDraw = (L, text) => { const g = L.g; g.clearRect(0, 0, 512, 96);   // the pixel gothic has latin letters only: cyrillic, japanese, chinese and korean names go straight to a font that has them, so no letter goes missing (лавандове поле lost its л)
+  g.font = /[^\u0000-\u024f\u1e00-\u1eff\u2000-\u206f]/.test(text) ? '400 44px "Cormorant Garamond", "Hiragino Sans", "Noto Sans CJK JP", "Apple SD Gothic Neo", sans-serif' : '400 46px "Jacquarda Bastarda 9", "Cormorant Garamond", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillStyle = 'rgba(255,90,190,.75)'; g.fillText(text, 253, 50); g.fillStyle = 'rgba(90,220,255,.75)'; g.fillText(text, 259, 50); g.fillStyle = '#f4f0ff'; g.fillText(text, 256, 50);
   g.globalCompositeOperation = 'destination-out'; for (let y = 0; y < 96; y += 4) g.fillRect(0, y, 512, 1); g.globalCompositeOperation = 'source-over'; L.tx.needsUpdate = true; };
 const holo = name => { const c = document.createElement('canvas'); c.width = 512; c.height = 96; const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
