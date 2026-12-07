@@ -10,7 +10,7 @@
    log      what was added, newest first */
 window.HELLEROID_UPDATES = {
   status: "test version",
-  updated: "7 dec 2026 · 20:01 berlin",
+  updated: "7 dec 2026 · 20:57 berlin",
   next: "after the weekend",
   message: "some spaces are under construction. you can listen to the full album mirrorloop in tempelhofer feld. you are welcome to give your feedback.",
   done: [
