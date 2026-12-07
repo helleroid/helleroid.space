@@ -31,6 +31,7 @@ window.HELLEROID_UPDATES = {
   notify: "if you would like to receive notifications, leave your email or your instagram, and i will let you know.",
   today: { date: "4 dec 2026", plan: [] },
   log: [
+    { date: "7 dec 2026", text: "work with me, simpler: multimedia worlds and games, media, creative direction and curation for brands, sound production and design, dj live sets, ceremonial listening sessions, lessons and workshops. in four languages" },
     { date: "7 dec 2026", text: "tea and vinyl: the record player moved beside the tea, at its real size on a marble cube. her records stand on the shelf under it; tap one and it opens in the crate with its bandcamp link. the bass room is quiet now until you choose a track" },
     { date: "7 dec 2026", text: "in production: a screen floats over her live table with what she is making now. the booth has new decks for her pieces and loops: waveforms, tempo, sync, eq, filter, with big knobs for every finger. first loop: after vinyl dream, 16 bars" },
     { date: "7 dec 2026", text: "the broadcast: a screen of dark glass beside the booth plays sets from people she respects (youtube, privacy-friendly player)" },
