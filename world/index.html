@@ -411,7 +411,8 @@ const NAMES = {
   'the shapes': ['форми', 'die formen', 'かたち', '形状', '형태', 'las formas'],
   'tuning forks': ['камертони', 'stimmgabeln', '音叉', '音叉', '소리굽쇠', 'diapasons']};
 const GLY = '▓▒░█<>/\\|#%&@01アカサ҉жψ⟁∷';
-const holoDraw = (L, text) => { const g = L.g; g.clearRect(0, 0, 512, 96); g.font = '400 46px "Jacquarda Bastarda 9", "Cormorant Garamond", "Hiragino Sans", "Noto Sans CJK JP", "Apple SD Gothic Neo", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+const holoDraw = (L, text) => { const g = L.g; g.clearRect(0, 0, 512, 96);   // the pixel gothic has latin letters only: cyrillic, japanese, chinese and korean names go straight to a font that has them, so no letter goes missing (лавандове поле lost its л)
+  g.font = /[^\u0000-\u024f\u1e00-\u1eff\u2000-\u206f]/.test(text) ? '400 44px "Cormorant Garamond", "Hiragino Sans", "Noto Sans CJK JP", "Apple SD Gothic Neo", sans-serif' : '400 46px "Jacquarda Bastarda 9", "Cormorant Garamond", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillStyle = 'rgba(255,90,190,.75)'; g.fillText(text, 253, 50); g.fillStyle = 'rgba(90,220,255,.75)'; g.fillText(text, 259, 50); g.fillStyle = '#f4f0ff'; g.fillText(text, 256, 50);
   g.globalCompositeOperation = 'destination-out'; for (let y = 0; y < 96; y += 4) g.fillRect(0, y, 512, 1); g.globalCompositeOperation = 'source-over'; L.tx.needsUpdate = true; };
 const holo = name => { const c = document.createElement('canvas'); c.width = 512; c.height = 96; const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
@@ -1841,13 +1842,16 @@ function djStop(d){ if (!d.playing) return; d.el.pause(); d.playing = false; }
 function djXf(x){ DJ.xf = x; if (DJ.decks.length){ DJ.decks[0].xg.gain.value = Math.cos(x * Math.PI / 2); DJ.decks[1].xg.gain.value = Math.sin(x * Math.PI / 2); } }
 const djPhase = d => { const spb = 60 / d.tk.bpm; return (((d.el.currentTime - (d.tk.beat || 0)) / spb) % 1 + 1) % 1; };
 const djBeat = d => Math.floor((d.el.currentTime - (d.tk.beat || 0)) / (60 / d.tk.bpm));
-function djTick(){ DJ.decks.forEach(d => { if (!d.tk) return; const o = DJ.decks[1 - d.i]; d.corr = 0;
+function djTick(){ const now = performance.now(); DJ.decks.forEach(d => { if (!d.tk) return; const o = DJ.decks[1 - d.i]; d.corr = 0;
     if (d.sync && o.tk){ const want = o.tk.bpm * o.rate / d.tk.bpm, lim = DJ.wide ? .16 : .08;
       if (Math.abs(want - 1) > lim + 1e-6){ d.sync = false; d.msg = d.tk.bpm + ' and ' + +(o.tk.bpm * o.rate).toFixed(1) + ' bpm are too far apart' + (DJ.wide ? '' : ' · try wide tempo'); djUI(); }
       else { d.rate = want;
         if (d.playing && o.playing && !d.el.seeking && !o.el.seeking){ let e = djPhase(o) - djPhase(d); e -= Math.round(e);   // how far the beats are apart, in beats
-          if (Math.abs(e) > .2) d.el.currentTime += e * 60 / d.tk.bpm; else if (Math.abs(e) > .006) d.corr = Math.max(-.03, Math.min(.03, e * .6)); } } }
-    const pr = d.rate * (1 + d.bend + d.corr); if (Math.abs(d.el.playbackRate - pr) > 1e-4) d.el.playbackRate = pr; }); }
+          d.eS = d.eS === undefined ? e : d.eS + (e - d.eS) * .35;   // a media clock reports time in steps: smooth it, so sync listens to the trend and not the jitter
+          if (Math.abs(d.eS) > .15){ d.farT = d.farT || now; if (now - d.farT > 450){ d.el.currentTime += d.eS * 60 / d.tk.bpm; d.eS = 0; d.farT = 0; } }   // jump only when the beats stay far apart for about half a second
+          else { d.farT = 0; if (Math.abs(d.eS) > .006) d.corr = Math.max(-.03, Math.min(.03, d.eS * .6)); } } else { d.eS = undefined; d.farT = 0; } } }
+    const pr = d.rate * (1 + d.bend + d.corr), dv = Math.abs(d.el.playbackRate - pr);
+    if (dv > .01 || (dv > .001 && now - (d.rT || 0) > 90)){ d.el.playbackRate = pr; d.rT = now; } }); }   // big moves (tempo, nudge) at once; small sync corrections about ten times a second at most, so the speed does not flutter
 function djListen(p){ audio(); djBuild(); if (!DJ.decks.length) return; let d = DJ.decks.find(x => x.p === p);
   if (d){ if (d.playing) djStop(d); else djPlay(d); djUI(); return; }
   d = !DJ.decks[0].playing ? DJ.decks[0] : !DJ.decks[1].playing ? DJ.decks[1] : DJ.decks[0]; const o = DJ.decks[1 - d.i];
