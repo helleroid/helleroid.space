@@ -31,7 +31,7 @@ window.HELLEROID_UPDATES = {
   notify: "if you would like to receive notifications, leave your email or your instagram, and i will let you know.",
   today: { date: "4 dec 2026", plan: [] },
   log: [
-    { date: "7 dec 2026", text: "work with me, simpler: now open for sound production and sound design commissions, dj live sets, ceremonial listening sessions, one-to-one private lessons and collective workshops" },
+    { date: "7 dec 2026", text: "work with me, simpler: multimedia worlds and games, media, creative direction and curation for brands, sound production and design, dj live sets, ceremonial listening sessions, lessons and workshops. in four languages" },
     { date: "7 dec 2026", text: "the broadcast: a screen of dark glass beside the booth plays sets from people she respects (youtube, privacy-friendly player)" },
     { date: "6 dec 2026", text: "the world rests to save batteries: it slows when nobody touches it, pauses after four quiet minutes, and rests after an hour a day (ten more minutes once)" },
     { date: "6 dec 2026", text: "tempelhofer feld: the player shows all five tracks of mirrorloop. the gallery is veiled until the opening. calmer lines between the portals" },
