@@ -10,7 +10,7 @@
    log      what was added, newest first */
 window.HELLEROID_UPDATES = {
   status: "test version",
-  updated: "7 dec 2026 · 13:31 berlin",
+  updated: "7 dec 2026 · 20:01 berlin",
   next: "after the weekend",
   message: "some spaces are under construction. you can listen to the full album mirrorloop in tempelhofer feld. you are welcome to give your feedback.",
   done: [
@@ -26,11 +26,12 @@ window.HELLEROID_UPDATES = {
     "a listening session: tell her if you would come",
     "album rooms: mental filter, free transmission",
     "the lab: computers, a collider and notes with nyra",
-    "the booth: a new look (resting until then)"
+    "the booth: a new look for the stone and glass around the decks"
   ],
   notify: "if you would like to receive notifications, leave your email or your instagram, and i will let you know.",
   today: { date: "4 dec 2026", plan: [] },
   log: [
+    { date: "7 dec 2026", text: "in production: a screen floats over her live table with what she is making now. the booth has new decks for her pieces and loops: waveforms, tempo, sync, eq, filter, with big knobs for every finger. first loop: after vinyl dream, 16 bars" },
     { date: "7 dec 2026", text: "the broadcast: a screen of dark glass beside the booth plays sets from people she respects (youtube, privacy-friendly player)" },
     { date: "6 dec 2026", text: "the world rests to save batteries: it slows when nobody touches it, pauses after four quiet minutes, and rests after an hour a day (ten more minutes once)" },
     { date: "6 dec 2026", text: "tempelhofer feld: the player shows all five tracks of mirrorloop. the gallery is veiled until the opening. calmer lines between the portals" },
