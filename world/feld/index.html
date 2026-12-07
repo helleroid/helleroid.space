@@ -112,7 +112,7 @@ let MI = Math.floor(Math.random() * MOODS.length);
 
 // renderer
 const R = new THREE.WebGLRenderer({canvas: $('#gl'), antialias: !LITE, powerPreference: 'high-performance'});
-const PR = LITE ? 1 : Math.min(devicePixelRatio, QL === 'full' ? 2 : PHONE ? 1.2 : 1.75); R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight);
+const PR = LITE ? 1 : Math.min(devicePixelRatio, PHONE ? 1.6 : 2);   // start sharp; the governor steps down on a struggling phone (rest.js) R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight);
 R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#ffffff', .006);
 const cam = new THREE.PerspectiveCamera(PHONE ? 72 : 62, innerWidth / innerHeight, .04, 3000); scene.add(cam);
@@ -356,9 +356,10 @@ const frame = () => { if (window.HS_REST && !HS_REST.frame(performance.now())){ 
   if (skin.userData.sh) skin.userData.sh.uniforms.uT.value = time;
   grassU.uT.value = time; grassU.uCam.value.copy(cam.position); sky.position.set(cam.position.x, 0, cam.position.z);
   if (A.ctx){ A.wind.g.gain.setTargetAtTime(.04 + Math.sin(time * .13) * .02 + S.speed * .004, A.ctx.currentTime, .5); if (time > nextLark){ lark(); nextLark = time + 5 + Math.random() * 10; } }
-  if (perf.step < 2 && !(window.HS_REST && HS_REST.slow) && ++perf.n > 60){ perf.t += dt; if (perf.n === 180){ if (perf.t / 120 > 1 / 28){ if (perf.step === 0 && useFx){ useFx = false; } else { R.setPixelRatio(Math.max(.8, R.getPixelRatio() * .75)); } perf.step++; } else perf.step = 2; perf.n = 0; perf.t = 0; } }
+  if (PIC) PIC.sample(dt);   // the picture adjusts itself (rest.js)
   useFx ? fx.render() : R.render(scene, cam); requestAnimationFrame(frame); };
-let useFx = !LITE; const perf = {n: 0, t: 0, step: QL === 'full' ? 2 : 0};   // full: no stepping down
+let useFx = !LITE;
+const PIC = window.HS_REST && HS_REST.picture ? HS_REST.picture({renderer: R, composer: LITE ? null : fx, base: PR, fx: !LITE, setFx: v => { useFx = v; }, lock: QL === 'full'}) : null;
 addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); layoutRig(); R.setSize(innerWidth, innerHeight); fx.setSize(innerWidth, innerHeight); });
 window.__feld = {S, pos, start, take, FINDS, mood: i => { MI = i; applyMood(); }, off: () => $('#bike').click()};
 if (window.HS_REST) HS_REST.keep = () => (S.auto || S.speed > .3) ? 2 : 1;   // riding keeps the picture moving; the ep may be playing, so the field never pauses itself

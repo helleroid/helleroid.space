@@ -267,12 +267,12 @@ const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul
 /* ---------- the world ---------- */
 const cv = $('#gl');
 const Q = new URLSearchParams(location.search);
-const QL = window.HS_QUALITY || 'auto';   // the picture chosen on the enter screen: light, auto (balanced) or full (rest.js)
-const SHINY = Q.has('shiny') || window.HS_SHINY === true || QL === 'full';   // ?shiny: every light on, as in the version saved for the app
+const QL = window.HS_QUALITY || 'auto';   // the picture: auto (starts full, adjusts itself), light (weak connection) or full (?q=full, no stepping down); see rest.js
+const SHINY = Q.has('shiny') || window.HS_SHINY === true;   // ?shiny: every light on, as in the version saved for the app
 const R = new THREE.WebGLRenderer({canvas: cv, antialias: false, powerPreference: 'high-performance'});
 // lite: inside instagram, telegram and other in-app browsers, or on phones with little memory, the world runs lighter
 const LITE = !SHINY && (QL === 'light' || !!window.HS_INAPP || (navigator.deviceMemory || 8) <= 3 || Q.has('lite'));
-const PR = Math.min(devicePixelRatio || 1, LITE ? 1 : QL === 'full' ? 2 : PHONE ? 1.25 : 1.75);
+const PR = Math.min(devicePixelRatio || 1, LITE ? 1 : PHONE ? 1.6 : 2);   // start sharp; the governor steps down on a struggling phone
 R.setPixelRatio(PR);
 R.setSize(innerWidth, innerHeight, false);
 R.toneMapping = THREE.AgXToneMapping; R.toneMappingExposure = 1;   // agx, the colour of blender
@@ -298,6 +298,7 @@ const grain = new ShaderPass({uniforms: {tDiffuse: {value: null}, uT: {value: 0}
   fragmentShader: 'uniform sampler2D tDiffuse;uniform float uT;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec4 c=texture2D(tDiffuse,vUv);c.rgb+=(h(gl_FragCoord.xy+fract(uT*7.)*97.)-.5)*.055;vec2 q=vUv-.5;c.rgb*=1.-dot(q,q)*.5;gl_FragColor=c;}'});
 fx.addPass(grain); if (!LITE) fx.setSize(innerWidth, innerHeight);
 let useFx = !LITE;   // lite skips the glow pass: less memory, steadier frames
+const PIC = window.HS_REST && HS_REST.picture ? HS_REST.picture({renderer: R, composer: LITE ? null : fx, base: PR, fx: !LITE, setFx: v => { bloom.enabled = v; }, lock: QL === 'full' || SHINY || Q.has('hq')}) : null;
 const tl = new THREE.TextureLoader();
 const TX = src => /^\.\.\/assets\//.test(src) ? 'img/tx/' + src.slice(10).replace(/\//g, '-').replace(/\.(jpe?g|png)$/, '.webp') : src;   // world-sized copies, light on phone data
 const T0 = performance.now(); let time = 0;
@@ -2051,9 +2052,7 @@ function frame(now){
   dark += ((zone === 'shadow' ? (deep ? 1 : .6) : 0) - dark) * (1 - Math.pow(.35, dt)); R.toneMappingExposure = 1 - dark * .55; halo.material.opacity *= 1 - dark * .6;
   shadowMat.uniforms.uT.value = time;
   scene.fog.color.setRGB((.2 - blue * .09) * (1 - dark * .8), (.1 + blue * .07) * (1 - dark * .85), (.28 + blue * .1) * (1 - dark * .8), THREE.SRGBColorSpace); scene.background.setRGB((.085 - blue * .03) * (1 - dark * .8), (.045 + blue * .03) * (1 - dark * .85), (.13 + blue * .07) * (1 - dark * .8), THREE.SRGBColorSpace);
-  // on a slow phone the glow steps back
-  if (entered && !slow && !Q.has('hq') && !SHINY && bloom.enabled && ++perf.n > 30 && perf.n <= 150){ perf.t += dt; if (perf.n === 150 && perf.t / 120 > 1 / 26) bloom.enabled = false; }
-  if (entered && !slow && !SHINY && !bloom.enabled && perf.m < 150){ perf.m++; perf.t2 += dt; if (perf.m === 150 && perf.t2 / 150 > 1 / 26){ const pr = Math.max(.85, PR * .7); R.setPixelRatio(pr); fx.setPixelRatio(pr); fx.setSize(innerWidth, innerHeight); } }   // still slow: a little less sharp
+  if (PIC) PIC.sample(dt);   // the picture adjusts itself (rest.js)
   lightPool(dt); cullFar(); if (LZ.size && (perf.lz = (perf.lz || 0) + 1) % 15 === 0) lazyTick();
   grain.uniforms.uT.value = time;
   R.info.reset();
@@ -2076,7 +2075,7 @@ const lightPool = dt => { if (!LP.pool.length) return; const sp = spirit.positio
 const CULL = LITE ? 23 : PHONE ? 27 : 58; let cullT = -1; if (!SHINY) scene.fog.density = LITE ? .05 : PHONE ? .046 : .034;   // phones: nearer culling, a little more mist to hide it
 const cullFar = () => { if (SHINY || time - cullT < .3) return; cullT = time;
   things.forEach(t => { if (t.portal) return; const v = Math.hypot(t.x - cam.position.x, t.z - cam.position.z) < CULL; if (t.o.visible !== v){ t.o.visible = v; if (t.l) t.l.visible = v; } }); };
-let entered = false; const perf = {n: 0, t: 0, m: 0, t2: 0};
+let entered = false; const perf = {};
 window.__dj = () => LOOPS.map(L => { if (!L.buf) return null; let m = 0; const c = L.buf.getChannelData(0); for (let i = 0; i < c.length; i += 7) m = Math.max(m, Math.abs(c[i])); return [+L.buf.duration.toFixed(2), +m.toFixed(3)]; });   // for tests
 window.__view = v => { window.__V = v; };
 window.__scene = () => ({scene, cam, things}); R.info.autoReset = false; window.__info = () => { const i = {calls: R.info.render.calls, tris: R.info.render.triangles, geos: R.info.memory.geometries, tex: R.info.memory.textures}; return i; };
