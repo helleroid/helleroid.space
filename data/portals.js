@@ -188,7 +188,7 @@ window.HELLEROID = {
       title: "world", by: "helleroid",
       line: "test version · walk through it as a spirit",
       text: [
-        "a world you walk through as a spirit: a studio with a vinyl player on a marble cube, a radio you can drop in the water, a lavender field, the bass room, portals into ambient mixes, and a phone with instructions."
+        "a world you walk through as a spirit: a record player on a marble console with her records, a radio you can drop in the water, a lavender field, the bass room, portals into ambient mixes, and a phone with instructions."
       ],
       uk: { title: "світ", line: "тестова версія · ходи крізь нього як дух",
         text: ["світ, крізь який ходиш як дух: студія з програвачем на мармуровому кубі, радіо, яке можна кинути у воду, лавандове поле, кімната басу, портали в ембієнт-мікси і телефон з інструкцією."] },

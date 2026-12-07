@@ -74,7 +74,7 @@ the dirtyline font stays off the site until it has a paid webfont licence.
 | the glasses | −4.4, −2.2 | the dive into the sound space lab |
 | the radio | on a stone by the water | tune between her shows; throw it into the water |
 | the water | −3, −17 | the pool with discs under the surface |
-| the crate | −10, −7 | the vinyl player on a marble cube and her releases |
+| the crate | −10, −7 | a record player at real size on a low marble console; her releases stand underneath as sleeves (tap one to open it in the crate) |
 | the tv | −4.6, −8.4 | her pictures on a curved screen; her visual portfolio on behance |
 | her sketchbooks | −17, −4 | a black sketchbook with her drawings; a page viewer |
 | her studio | −14.6, −12.6 | the desk with the drum machine, synth, sampler and monitors |
