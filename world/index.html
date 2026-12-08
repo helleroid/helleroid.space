@@ -325,12 +325,15 @@ const TX = src => /^\.\.\/assets\//.test(src) ? 'img/tx/' + src.slice(10).replac
 const T0 = performance.now(); let time = 0;
 
 // soft hills rise far out, where nothing stands; the middle stays flat
-const HILL = (x, z) => { const m = THREE.MathUtils.smoothstep(Math.hypot(x, z), 25, 38); if (m <= 0) return 0; return Math.max(0, (Math.sin(x * .11 + 1.3) * Math.cos(z * .09 - .7) * 1.6 + Math.sin(x * .23 + z * .17) * .7 + Math.sin(z * .31 - x * .05) * .4 + 1.3) * .8 * m); };
+const HILL0 = (x, z) => { const m = THREE.MathUtils.smoothstep(Math.hypot(x, z), 25, 38); if (m <= 0) return 0; return Math.max(0, (Math.sin(x * .11 + 1.3) * Math.cos(z * .09 - .7) * 1.6 + Math.sin(x * .23 + z * .17) * .7 + Math.sin(z * .31 - x * .05) * .4 + 1.3) * .8 * m); };
+// flat terraces in the hills: the grove's spring sits on one, its own valley past the tea
+const TERR = [[-22, 24]];
+const HILL = (x, z) => { let h = HILL0(x, z); for (const [a, b] of TERR){ const d = Math.hypot(x - a, z - b); if (d < 9){ const k = THREE.MathUtils.smoothstep(d, 5, 9); h = HILL0(a, b) * (1 - k) + h * k; } } return h; };
 // the floor: dark water light, caustics in violet and pink, a faint grid of blocks fading into the end of space
 const floorMat = new THREE.ShaderMaterial({
-  uniforms: {uT: {value: 0}, uP: {value: new THREE.Vector2()}, fogColor: {value: scene.fog.color}},
+  uniforms: {uT: {value: 0}, uP: {value: new THREE.Vector2()}, fogColor: {value: scene.fog.color}, uF: {value: new THREE.Vector3(0, .034, 0)}},
   vertexShader: `varying vec2 vW;varying float vD;varying vec3 vN;void main(){vN=normal;vec4 w=modelMatrix*vec4(position,1.);vW=w.xz;vec4 mv=viewMatrix*w;vD=-mv.z;gl_Position=projectionMatrix*mv;}`,
-  fragmentShader: `uniform float uT;uniform vec2 uP;uniform vec3 fogColor;varying vec2 vW;varying float vD;varying vec3 vN;
+  fragmentShader: `uniform float uT;uniform vec2 uP;uniform vec3 fogColor;uniform vec3 uF;varying vec2 vW;varying float vD;varying vec3 vN;
   float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
   float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=p*2.03+7.1;a*=.5;}return v;}
@@ -346,7 +349,7 @@ const floorMat = new THREE.ShaderMaterial({
     vec2 g=abs(fract(vW/3.)-.5);float grid=smoothstep(.485,.5,max(g.x,g.y));col+=grid*vec3(.6,.3,.9)*.1;   /* blocks of the matrix, in violet */
     float d=length(vW-uP);col+=vec3(1.,.5,.85)*exp(-d*d*.35)*.25;                                    /* the spirit lights the ground */
     col=pow(max(col,0.),vec3(2.2));
-    float f=1.-exp(-pow(vD*.034,2.));gl_FragColor=vec4(mix(col,fogColor,f),1.);}`
+    float f=uF.x>.5?clamp((vD-uF.y)/(uF.z-uF.y),0.,1.):1.-exp(-pow(vD*uF.y,2.));gl_FragColor=vec4(mix(col,fogColor,f),1.);}`
 });
 const floorGeo = new THREE.PlaneGeometry(260, 260, 180, 180); floorGeo.rotateX(-Math.PI / 2);
 { const fp = floorGeo.attributes.position; for (let i = 0; i < fp.count; i++) fp.setY(i, HILL(fp.getX(i), fp.getZ(i))); floorGeo.computeVertexNormals(); }
@@ -451,7 +454,7 @@ const platter = new THREE.Mesh(new THREE.CylinderGeometry(.155, .155, .03, 40), 
 const recordMat = new THREE.MeshStandardMaterial({color: '#151018', roughness: .35, metalness: .2});
 const record = new THREE.Mesh(new THREE.CylinderGeometry(.15, .15, .008, 40), [new THREE.MeshStandardMaterial({color: '#111'}), recordMat, recordMat]); record.position.set(-.06, CH + .134, -.02); studio.add(record);
 const arm = new THREE.Mesh(new THREE.BoxGeometry(.014, .014, .25), new THREE.MeshStandardMaterial({color: '#d8dcf0', metalness: .9, roughness: .2})); arm.position.set(.17, CH + .15, .0); arm.rotation.y = .35; studio.add(arm);
-const lid = new THREE.Mesh(new THREE.BoxGeometry(.5, .36, .01), new THREE.MeshPhysicalMaterial({color: '#ff8ad6', transmission: .6, transparent: true, opacity: .35, roughness: .1})); lid.position.set(0, CH + .27, -.22); lid.rotation.x = -.22; studio.add(lid);
+const lid = new THREE.Mesh(new THREE.BoxGeometry(.5, .36, .01), new THREE.MeshStandardMaterial({color: '#ff8ad6', transparent: true, opacity: .38, roughness: .1, metalness: .2})); lid.position.set(0, CH + .27, -.22); lid.rotation.x = -.22; studio.add(lid);
 // her records stand underneath, spread like a hand of cards: the newest in front, each one opens itself in the crate
 const REL = (D.releases || []).filter(r => r.title), SLEEVES = {on: false, m: []};
 const sleeveEdge = new THREE.MeshStandardMaterial({color: '#cfc6da', roughness: .8}), sleeveBack = new THREE.MeshStandardMaterial({color: '#1c1622', roughness: .7}), sleeveGeo = new THREE.BoxGeometry(.31, .31, .006);
@@ -1425,13 +1428,13 @@ const bigLeaf = (k, seed, mat) => { const sg = [], lg = [], p = new THREE.Group(
     const st = new THREE.Object3D(); st.position.copy(top).multiplyScalar(.5); st.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), top.clone().normalize()); st.updateMatrix(); sg.push(new THREE.CylinderGeometry(.012 * k, .02 * k, L, 6).applyMatrix4(st.matrix));
     const lf = new THREE.Object3D(); lf.position.copy(top); lf.rotation.order = 'YXZ'; lf.rotation.set(-.9 - hash(seed + 'x' + i) * .5, a, 0); lf.translateY(.3 * k); lf.updateMatrix(); lg.push(new THREE.PlaneGeometry(.7 * k, .7 * k).applyMatrix4(lf.matrix)); }
   p.add(new THREE.Mesh(mergeGeos(sg), stemM), new THREE.Mesh(mergeGeos(lg), lm)); return p; };   // eight stems and eight leaves in two draw calls
-const GROVE = new THREE.Vector3(-15.5, 0, 15), grove = new THREE.Group();
+const GROVE = new THREE.Vector3(-22, 0, 24), grove = new THREE.Group();   // moved up into the hills (her wish, 8 dec): its palms, light and swirl rest while you are by the tea
 const spring = new THREE.Mesh(new THREE.CircleGeometry(2.3, 72), water.material.clone()); spring.rotation.x = -Math.PI / 2; spring.position.y = .04; grove.add(spring);
 for (let i = 0; i < 14; i++){ const a = i / 14 * Math.PI * 2 + hash('ga' + i) * .4, d = 3 + hash('gd' + i) * 2.8, x = Math.cos(a) * d, z = Math.sin(a) * d * .85;
   const pl = i % 3 === 0 ? bigLeaf(1 + hash('gk' + i) * .6, 'g' + i) : palmTree(2.2 + hash('gh' + i) * 2.6, .9 + hash('gk' + i) * .4); pl.position.set(x, 0, z); pl.rotation.y = hash('gr' + i) * 6; grove.add(pl); }
 { const sgs = []; for (let i = 0; i < 9; i++){ const st = new THREE.Object3D(); const a = i / 9 * 6.28; st.position.set(Math.cos(a) * 2.5, .1, Math.sin(a) * 2.2); st.scale.y = .55; st.rotation.y = a; st.updateMatrix(); sgs.push(new THREE.DodecahedronGeometry(.25 + hash('gst' + i) * .35, 0).applyMatrix4(st.matrix)); } grove.add(new THREE.Mesh(mergeGeos(sgs), stoneMat)); }
 const groveLight = new THREE.PointLight('#9fe6c8', 3, 9, 1.6); groveLight.position.set(0, 2.2, 0); grove.add(groveLight);
-add(grove, GROVE.x, GROVE.z, {name: 'the grove', lh: 5.2, act: 'sit by the spring', open: openGrove, r: 4.2, front: 3.4});
+grove.position.y = HILL(GROVE.x, GROVE.z); add(grove, GROVE.x, GROVE.z, {name: 'the grove', lh: 5.2, act: 'sit by the spring', open: openGrove, r: 4.2, front: 3.4});
 // her chrome swirl floats over the spring in the grove, among the palms, after her own 3d render (her wish: the pool had enough already): iridescent ribbons around a mossy stone, small urchins, pebbles in the air
 const swirl = new THREE.Group();
 { const ribbon = (pts, w, flat, seg, ph) => { if (PHONE || LITE) seg = Math.round(seg * .55); const c = new THREE.CatmullRomCurve3(pts.map(([x, y, z]) => new THREE.Vector3(x, y, z))), R = PHONE || LITE ? 7 : 10, g = new THREE.TubeGeometry(c, seg, 1, R, false), p = g.attributes.position, v = new THREE.Vector3(), q = new THREE.Vector3(), cols = [], col = new THREE.Color();
@@ -1608,8 +1611,8 @@ function whisper(){ const C = S.ctx; if (!C || S.wh || !WHISPER) return; S.wh = 
     for (let i = 0; i < 1024; i++){ const x = i / 511.5 - 1; cv[i] = Math.tanh(x * 2.2) / Math.tanh(2.2); } sh.curve = cv;
     hp.type = 'highpass'; hp.frequency.value = 420; lp.type = 'lowpass'; lp.frequency.value = 3200; mid.type = 'peaking'; mid.frequency.value = 1700; mid.gain.value = 7; g.gain.value = .9;
     src.buffer = buf; src.connect(hp); hp.connect(mid); mid.connect(sh); sh.connect(lp); lp.connect(g); g.connect(S.out); src.start(C.currentTime + 1.6); }).catch(() => {}); }
-function audio(){ if (S.ctx) return; const C = S.ctx = new (window.AudioContext || window.webkitAudioContext)(PHONE || LITE ? {latencyHint: 'playback'} : undefined); if (window.HS_REST) HS_REST.audio(C);   // phones get a bigger audio buffer: a hair later, no crackle
-  S.out = C.createGain(); S.out.gain.value = S.on ? 1 : 0; S.out.connect(C.destination);
+function audio(){ if (S.ctx) return; const C = S.ctx = (() => { const A = window.AudioContext || window.webkitAudioContext; if (!(PHONE || LITE)) return new A(); try { return new A({latencyHint: 'playback', sampleRate: 32000}); } catch (e){ return new A({latencyHint: 'playback'}); } })(); if (window.HS_REST) HS_REST.audio(C);   // phones get a bigger audio buffer: a hair later, no crackle
+  S.out = C.createGain(); S.out.gain.value = S.on ? 1 : 0; S.out.connect(C.destination); if (window.HS_REST) HS_REST.audio(C, S.out);
   // the pad: two slow, detuned voices through a soft filter
   S.pad = C.createGain(); S.pad.gain.value = 0; const lp = C.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; S.padF = lp; lp.connect(S.pad); S.pad.connect(S.out);
   [110, 164.8, 220.5, 277].forEach((f, i) => { const o = C.createOscillator(); o.type = i % 2 ? 'triangle' : 'sine'; o.frequency.value = f; o.detune.value = (i - 1.5) * 6; const g = C.createGain(); g.gain.value = .05; o.connect(g); g.connect(lp); o.start(); });
@@ -1635,7 +1638,10 @@ function audio(){ if (S.ctx) return; const C = S.ctx = new (window.AudioContext 
   S.hum = C.createGain(); S.hum.gain.value = 0; S.hum.connect(S.out);
   { const hf = C.createBiquadFilter(), lf = C.createOscillator(), lg = C.createGain(); hf.type = 'lowpass'; hf.frequency.value = 230; hf.Q.value = 7; lf.frequency.value = .07; lg.gain.value = 80; lf.connect(lg); lg.connect(hf.frequency); hf.connect(S.hum); lf.start();
     [[55, 'sawtooth', .5], [55.3, 'sawtooth', .3], [110, 'sine', .4], [82.4, 'triangle', .12]].forEach(([f, ty, a]) => { const o = C.createOscillator(), og = C.createGain(); o.type = ty; o.frequency.value = f; og.gain.value = a; o.connect(og); og.connect(hf); o.start(); }); }
-  S.sub = C.createGain(); S.sub.gain.value = 0; S.sub.connect(S.out); }   // no standing sub pulse in the bass room: only her tracks play there
+  S.sub = C.createGain(); S.sub.gain.value = 0; S.sub.connect(S.out);
+  // silent beds sleep: a bed that has been at zero for a while is unplugged, so nothing behind it is computed; any ramp above zero plugs it back at once
+  S.sleepers = [S.pad, S.st, S.shd, S.tea, S.hum]; S.sleepers.forEach(g => { g._to = S.out; g._v = 0; g._t = 0; });
+  setInterval(() => { const n = C.currentTime; S.sleepers.forEach(g => { if (!g._off && g._v <= 1e-4 && n > g._t){ g.disconnect(); g._off = true; } }); }, 1000); }   // no standing sub pulse in the bass room: only her tracks play there
 const G = {on: false, next: 0, step: 0, kicks: []}, BL = [55, 55, 49, 65.41];
 function grooveInit(){ const C = S.ctx; G.out = C.createGain(); G.out.gain.value = 0; const comp = C.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4; G.lp = C.createBiquadFilter(); G.lp.type = 'lowpass'; G.lp.frequency.value = 18000; G.out.connect(comp); comp.connect(G.lp); G.lp.connect(S.out);
   G.sat = C.createWaveShaper(); const cu = new Float32Array(1024); for (let i = 0; i < 1024; i++) cu[i] = Math.tanh((i / 512 - 1) * 2.8); G.sat.curve = cu;
@@ -1661,7 +1667,7 @@ function groove(){ if (!S.ctx) return; const C = S.ctx, spb = 60 / 124 / 4;
 function bowl(){ if (!S.ctx) return; const C = S.ctx, t = C.currentTime, g = C.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.06, t + .02); g.gain.exponentialRampToValueAtTime(.0005, t + 9); g.connect(S.tea);
   [[293.7, 1], [293.7 * 2.71, .3], [293.7 * 5.17, .1]].forEach(([f, a]) => { const o = C.createOscillator(), og = C.createGain(), tr = C.createOscillator(), tg = C.createGain(); o.frequency.value = f; og.gain.value = a; tr.frequency.value = 3.1; tg.gain.value = 1.1;
     tr.connect(tg); tg.connect(o.frequency); o.connect(og); og.connect(g); o.start(t); tr.start(t); o.stop(t + 9.3); tr.stop(t + 9.3); }); }
-const ramp = (g, v, t = .8) => { if (S.ctx && g) g.gain.setTargetAtTime(v, S.ctx.currentTime, t / 3); };
+const ramp = (g, v, t = .8) => { if (!(S.ctx && g)) return; if (g._to){ if (v > 1e-4){ if (g._off){ g.connect(g._to); g._off = false; } } else if (!(g._v <= 1e-4)) g._t = S.ctx.currentTime + t * 2 + .5; g._v = v; } g.gain.setTargetAtTime(v, S.ctx.currentTime, t / 3); };
 $('#snd').onclick = () => { S.on = !S.on; $('#snd').textContent = S.on ? 'sound on' : 'sound off'; $('#snd').setAttribute('aria-pressed', S.on); if (S.out) ramp(S.out, S.on ? 1 : 0, .3); };
 
 /* ---------- panels ---------- */
@@ -1951,7 +1957,7 @@ addEventListener('pageshow', () => $('#dive').classList.remove('on'));
 function openTea(){ const pickT = ['entering the inner', 'warming', 'rhythms & rituals'], M = (D.mixes || []).filter(m => pickT.includes(m.title));
   show('<h2 id="ptitle">the tea ritual</h2><span class="k">a black gaiwan · old handmade cups · layered linen · a shell of leaves · a small iron kettle · incense</span><p>sit down. the water is warm. this corner holds her meditation and ambient selections.</p><div class="mixes">'
     + M.map((m, i) => '<button class="mx" data-m="' + i + '" aria-pressed="' + (RP.url === m.link) + '"' + (m.cover ? ' style="--c:url(' + esc(m.cover) + ')"' : '') + '><b>' + esc(m.title) + '</b><small>' + esc(m.by || '') + '</small></button>').join('')
-    + '<button class="mx" data-m="quiet"><b>just sit</b><small>silence, brown noise, the bowl now and then</small></button></div><p class="k" style="margin-top:12px">her own playlist will rest here soon.</p><h3 class="sub3">her teas</h3><p>pu’er · oolong, dong ding · sencha · green teas</p><h3 class="sub3">order and imperfection</h3><p class="her">respecting both order and imperfection: pouring and moving methodically through the ceremony, and drinking from old cups, mostly handmade ceramics with soul.</p>'
+    + '<button class="mx" data-m="quiet"><b>just sit</b><small>silence, brown noise, the bowl now and then</small></button></div><p class="k" style="margin-top:12px">her own playlist will rest here soon.</p><h3 class="sub3">her teas</h3><p>pu’er · heicha · red tea, golden spirals · oolong: dong ding, imperial oolongs, gaba · sencha · green teas</p><h3 class="sub3">order and imperfection</h3><p class="her">respecting both order and imperfection: pouring and moving methodically through the ceremony, and drinking from old cups, mostly handmade ceramics with soul.</p>'
     + '<p><b>wa · kei · sei · jaku</b>, harmony, respect, purity, tranquility: the four principles sen no rikyū set for the way of tea.</p>'
     + '<p><b>wabi-sabi</b>: simplicity, and an eye for what is imperfect and marked by time.</p>'
     + '<p><b>ido chawan</b>: some of the most treasured tea bowls began as everyday korean rice bowls, loved for their uneven shapes and plain glazes.</p>'
@@ -2030,7 +2036,7 @@ function openReader(){ show('<h2 id="ptitle">her reading corner</h2><span class=
     const I = (window.HELLEROID_ABOUT && window.HELLEROID_ABOUT.inspiration) || [], ie = $('#insp'); if (ie) ie.innerHTML = I.length ? I.map(a => '<a class="btn ghost" style="display:block;margin:6px 0;text-align:left" href="' + (a.url || '#') + '" target="_blank" rel="noopener">' + a.title + ' <span class="k">· ' + [a.kind, a.by].filter(Boolean).join(' · ') + '</span></a>').join('') : 'books, studies, practices and services she finds inspiring will stand here.'; };
   if (window.HELLEROID_ABOUT) fill(); else { const sc = document.createElement('script'); sc.src = '../data/about.js'; sc.onload = fill; document.head.appendChild(sc); } }
 function openMirror(){ show('<h2 id="ptitle">the ghost stone</h2><span class="k">dark glassy stone · an eye open inside it, dripping light · small eyes float around it</span><div class="book"><div role="img" aria-label="an eye of light inside a dark glassy stone" style="background:url(../assets/about/ghost-stone.webp) center/cover;aspect-ratio:720/960;border-radius:42% 42% 36% 36%"></div></div><div class="row"><a class="btn" href="../about/">her story</a><a class="btn ghost" href="../work/">work with her</a></div>'); }
-function openGrove(){ show('<h2 id="ptitle">the grove</h2><span class="k">palms, big leaves, a spring</span><p>a green place beside the tea. sit by the water and listen. above the spring turns her chrome swirl, after her own 3d render: iridescent ribbons around a mossy stone.</p>'); }
+function openGrove(){ show('<h2 id="ptitle">the grove</h2><span class="k">palms, big leaves, a spring</span><p>a green place up in the hills, past the tea. sit by the water and listen. above the spring turns her chrome swirl, after her own 3d render: iridescent ribbons around a mossy stone.</p>'); }
 function crystal(i, soft){ audio(); const C = S.ctx; if (!C) return; const B = BOWLS[i], t = C.currentTime, g = C.createGain(), att = soft ? 2.6 : .03, peak = soft ? .07 : .11;
   if (!S.bwl){ S.bwl = C.createGain(); const dl = C.createDelay(1), fb = C.createGain(), lp = C.createBiquadFilter(); dl.delayTime.value = .29; fb.gain.value = .38; lp.type = 'lowpass'; lp.frequency.value = 2600; S.bwl.connect(S.out); S.bwl.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(S.out); }
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + att); g.gain.exponentialRampToValueAtTime(.0005, t + att + 18); g.connect(S.bwl);
@@ -2141,6 +2147,7 @@ let focus = 0;
 let near = null, last = performance.now(), zone = '', preN = 0, panelT = 0;
 function frame(now){
   requestAnimationFrame(frame); if (window.HS_REST ? !HS_REST.frame(now) : document.hidden) return;
+  if (!entered && WARM.length){ const o = WARM.shift(), v = o.visible; o.visible = true; try { R.compile(o, cam, scene); } catch (e){} o.visible = v; }
   if (!entered && ++preN > 4){ last = now; return; }
   if (PHONE && !SHINY && entered && $('#panel').classList.contains('on')){ if (now - panelT < 88) return; panelT = now; }   // a panel covers the world on a phone: it can breathe slowly behind it   // behind the enter screen nothing needs drawing: a few frames to warm the shaders, then wait
   const slow = !!(window.HS_REST && HS_REST.slow);
@@ -2169,6 +2176,7 @@ function frame(now){
   const mp_ = mg.attributes.position.array; for (let i = 0; i < MOTES; i++){ mp_[i * 3 + 1] += dt * (.12 + (i % 7) * .02); if (mp_[i * 3 + 1] > 14) mp_[i * 3 + 1] = 0; } mg.attributes.position.needsUpdate = true;
   if (pick.rel >= 0) record.rotation.y += dt * 3.5;
   if (!SLEEVES.on && Math.hypot(spirit.position.x - CRATE.x, spirit.position.z - CRATE.z) < 16) loadSleeves();
+  BEACON.material.opacity = .78 + Math.sin(time * 1.7) * .14;
   if (grove.visible){ swirl.rotation.y += dt * .12; swirl.position.y = 2.1 + Math.sin(time * .5) * .12; }   // her swirl turns slowly over the spring, only while you can see it
   tentacles.forEach(g => { const u = g.userData; g.rotation.z = u.rz + Math.sin(time * .45 + u.k * 1.7) * .09; g.rotation.x = Math.sin(time * .33 + u.k) * .06; g.position.y = -.08 + Math.sin(time * .5 + u.k * 2.1) * .07; }); sleeper.scale.y = .32 + Math.sin(time * .35) * .025;   // she breathes slowly in her sleep
   let lblBudget = PHONE || LITE ? 1 : 3;
@@ -2247,7 +2255,7 @@ function frame(now){
   blue += ((($('#panel').classList.contains('on')) ? 1 : 0) - blue) * (1 - Math.pow(.3, dt));
   dark += ((zone === 'shadow' ? (deep ? 1 : .6) : 0) - dark) * (1 - Math.pow(.35, dt)); R.toneMappingExposure = 1 - dark * .55; halo.material.opacity *= 1 - dark * .6;
   shadowMat.uniforms.uT.value = time;
-  scene.fog.color.setRGB((.2 - blue * .09) * (1 - dark * .8), (.1 + blue * .07) * (1 - dark * .85), (.28 + blue * .1) * (1 - dark * .8), THREE.SRGBColorSpace); scene.background.setRGB((.085 - blue * .03) * (1 - dark * .8), (.045 + blue * .03) * (1 - dark * .85), (.13 + blue * .07) * (1 - dark * .8), THREE.SRGBColorSpace);
+  scene.fog.color.setRGB((.2 - blue * .09) * (1 - dark * .8), (.1 + blue * .07) * (1 - dark * .85), (.28 + blue * .1) * (1 - dark * .8), THREE.SRGBColorSpace); scene.background.setRGB((.085 - blue * .03) * (1 - dark * .8), (.045 + blue * .03) * (1 - dark * .85), (.13 + blue * .07) * (1 - dark * .8), THREE.SRGBColorSpace); if (HAZE) scene.background.copy(scene.fog.color);
   // on a slow phone the glow steps back
   if (entered && !slow && !Q.has('hq') && !SHINY && bloom.enabled && ++perf.n > 30 && perf.n <= 150){ perf.t += dt; if (perf.n === 150 && perf.t / 120 > 1 / 26) bloom.enabled = false; }
   if (entered && !slow && !SHINY && !bloom.enabled && perf.m < 150){ perf.m++; perf.t2 += dt; if (perf.m === 150 && perf.t2 / 150 > 1 / 26){ const pr = Math.max(.85, PR * .7); R.setPixelRatio(pr); fx.setPixelRatio(pr); fx.setSize(innerWidth, innerHeight); } }   // still slow: a little less sharp
@@ -2260,20 +2268,24 @@ function frame(now){
 const LP = {v: [], pool: [], t: -1};
 { scene.updateMatrixWorld(true); const wp = new THREE.Vector3(); scene.traverse(o => { if (!o.isMesh) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m && ['map', 'emissiveMap', 'bumpMap'].forEach(k => { const L = m[k] && LZ.get(m[k]); if (L){ o.getWorldPosition(wp); L.at.push([wp.x, wp.z]); } })); });
   LZ.forEach((L, t) => { if (!L.at.length || SHINY) lzLoad(t, L); }); }   // ?shiny loads everything at once
-const LZR = PHONE ? 24 : 32, lazyTick = () => { const x = spirit.position.x, z = spirit.position.z; LZ.forEach((L, t) => { if (L.at.some(([a, b]) => Math.hypot(x - a, z - b) < LZR)) lzLoad(t, L); }); };
+const LZR = LITE ? 15 : PHONE ? 18 : 32, lazyTick = () => { const x = spirit.position.x, z = spirit.position.z; LZ.forEach((L, t) => { if (L.at.some(([a, b]) => Math.hypot(x - a, z - b) < LZR)) lzLoad(t, L); }); };
 if (!SHINY){ scene.updateMatrixWorld(true); const all = []; scene.traverse(o => { if (o.isPointLight && o !== spiritLight) all.push(o); });
   all.forEach(L => { const p = new THREE.Vector3(); L.getWorldPosition(p); LP.v.push({L, p}); L.parent.remove(L); });
-  for (let i = 0; i < (LITE ? 2 : PHONE ? 3 : 5); i++){ const l = new THREE.PointLight('#ffffff', 0, 10, 1.6); scene.add(l); LP.pool.push({l, v: null, k: 0}); } }
+  for (let i = 0; i < (LITE || PHONE ? 2 : 5); i++){ const l = new THREE.PointLight('#ffffff', 0, 10, 1.6); scene.add(l); LP.pool.push({l, v: null, k: 0}); } }
 const lightPool = dt => { if (!LP.pool.length) return; const sp = spirit.position;
   if (time - LP.t > .25){ LP.t = time; const best = LP.v.map(v => [v, v.p.distanceToSquared(sp) / Math.max(.5, v.L.intensity)]).sort((a, b) => a[1] - b[1]).slice(0, LP.pool.length).map(x => x[0]);
     LP.pool.forEach(s_ => { if (s_.v && !best.includes(s_.v)) s_.v = null; });
     best.forEach(v => { if (LP.pool.some(s_ => s_.v === v)) return; const s_ = LP.pool.find(q => !q.v); if (!s_) return; s_.v = v; s_.k = 0; s_.l.position.copy(v.p); s_.l.distance = v.L.distance; s_.l.decay = v.L.decay; }); }
   LP.pool.forEach(s_ => { if (s_.v){ s_.k = Math.min(1, s_.k + dt * 2.5); s_.l.intensity = s_.v.L.intensity * s_.k; s_.l.color.copy(s_.v.L.color); } else s_.l.intensity = 0; }); };
 // far things rest: what the fog hides is not drawn
-const CULL = LITE ? 19 : PHONE ? 22 : 58; let cullT = -1; if (!SHINY) scene.fog.density = LITE ? .056 : PHONE ? .052 : .034;   // phones: nearer culling, a little more mist to hide it
+const CULL = PHONE ? 15 : LITE ? 16 : 54; let cullT = -1;   // metres from the soul
+const HAZE = PHONE && !SHINY;   // phones: the mist starts just past the soul and is whole where things rest, and the sky shares its colour, so things dissolve into a soft shining haze
+if (HAZE){ scene.fog = {isFog: true, name: '', color: scene.fog.color, near: 14, far: 24}; floorMat.uniforms.uF.value.set(1, 14, 24); }
+else if (!SHINY && LITE){ scene.fog.density = .056; floorMat.uniforms.uF.value.set(0, .05, 0); }   // phones: nearer culling, a little more mist to hide it
 const cullFar = () => { if (SHINY || time - cullT < .3) return; cullT = time;
-  things.forEach(t => { if (t.portal) return; const v = Math.hypot(t.x - cam.position.x, t.z - cam.position.z) < CULL; if (t.o.visible !== v){ t.o.visible = v; if (t.l) t.l.visible = v; } })
-  LOOSE.forEach(e => { if (e.dead) return; const v = Math.hypot(e.cx + e.o.position.x - e.ox - cam.position.x, e.cz + e.o.position.z - e.oz - cam.position.z) - e.r < CULL;
+  const sx = spirit.position.x, sz = spirit.position.z;
+  things.forEach(t => { if (t.portal) return; const v = Math.hypot(t.x - sx, t.z - sz) - (t.rr || 0) < CULL; if (t.o.visible !== v){ t.o.visible = v; if (t.l) t.l.visible = v; } })
+  LOOSE.forEach(e => { if (e.dead) return; const v = Math.hypot(e.cx + e.o.position.x - e.ox - sx, e.cz + e.o.position.z - e.oz - sz) - e.r < CULL;
     if (!v && !e.out){ if (e.o.parent !== e.p){ e.dead = true; return; } e.p.remove(e.o); e.out = true; }
     else if (v && e.out){ e.out = false; if (e.o.parent){ e.dead = true; return; } e.p.add(e.o); } }); };
 // loose pieces set straight into the world (lamps, stones, paths, small objects) rest too: far away they step out of the scene and come back as you near them.
@@ -2291,11 +2303,12 @@ if (!SHINY){ const own = new Set(); things.forEach(t => t.o.traverse(o => own.ad
     const sph = reach(o); if (!sph) return;
     if (sph.r < 9 && !keep(o)){ LOOSE.push({o, p: o.parent, cx: sph.cx, cz: sph.cz, ox: o.position.x, oz: o.position.z, r: sph.r, out: false, dead: false}); return; }
     if (depth < 3) [...o.children].forEach(c => look_(c, depth + 1)); };
-  scene.updateMatrixWorld(true); [...scene.children].forEach(o => look_(o, 0)); }
+  scene.updateMatrixWorld(true); [...scene.children].forEach(o => look_(o, 0));
+  things.forEach(t => { const q = reach(t.o); t.rr = q ? Math.min(q.r, 8) : 0; }); }   // a thing rests only when all of it is in the mist
 let entered = false; const perf = {n: 0, t: 0, m: 0, t2: 0};
 window.__decks = () => DJ.decks.map(d => ({id: d.p && d.p.id, playing: d.playing, t: +d.el.currentTime.toFixed(3), rate: +d.el.playbackRate.toFixed(4), sync: d.sync, ph: d.tk ? +djPhase(d).toFixed(3) : null}));
 window.__view = v => { window.__V = v; };
-window.__loose = d => d ? LOOSE.map(e => [e.o.type, e.o.name, +e.cx.toFixed(1), +e.cz.toFixed(1), +e.r.toFixed(1), e.out, e.dead]) : [LOOSE.length, LOOSE.filter(e => e.out).length]; window.__scene = () => ({scene, cam, things}); R.info.autoReset = false; window.__info = () => { const i = {calls: R.info.render.calls, tris: R.info.render.triangles, geos: R.info.memory.geometries, tex: R.info.memory.textures}; return i; };
+window.__climb = () => ({on: CLIMB.on, p: +CLIMB.p.toFixed(2), dir: CLIMB.dir, y: +CLIMB.y.toFixed(2), hold: +CLIMB.hold.toFixed(2)}); window.__startClimb = () => startClimb(); window.__snd = () => S.ctx ? {rate: S.ctx.sampleRate, beds: (S.sleepers || []).map(g => [g._off ? 1 : 0, +g.gain.value.toFixed(3)]), warm: WARM.length} : {warm: WARM.length}; window.__loose = d => d ? LOOSE.map(e => [e.o.type, e.o.name, +e.cx.toFixed(1), +e.cz.toFixed(1), +e.r.toFixed(1), e.out, e.dead]) : [LOOSE.length, LOOSE.filter(e => e.out).length]; window.__scene = () => ({scene, cam, things}); R.info.autoReset = false; window.__info = () => { const i = {calls: R.info.render.calls, tris: R.info.render.triangles, geos: R.info.memory.geometries, tex: R.info.memory.textures}; return i; };
 window.__trk = () => ({ok: TRK.ok, on: TRK.on, t: TRK.el ? +TRK.el.currentTime.toFixed(1) : -1, g: TRK.g ? +TRK.g.gain.value.toFixed(2) : -1, hum: +HUM.a.toFixed(2)});   // for tests   // for tests: hold the camera
 window.__sleeves = () => SLEEVES.m.map(([sl]) => { const v = sl.getWorldPosition(new THREE.Vector3()).project(cam); return [Math.round((v.x + 1) / 2 * innerWidth), Math.round((1 - v.y) / 2 * innerHeight)]; });   // for tests: where her records are on screen
 window.__go = (x, z) => { spirit.position.set(x, 1.1, z); target.set(x, 1.1, z); };   // for tests: place the spirit
@@ -2311,6 +2324,13 @@ $('#coachOk').onclick = () => { $('#coach').hidden = true; try { localStorage.se
 $('#go').onclick = () => { entered = true; if (window.HS_REST) HS_REST.enter(); setTimeout(() => { if (S.ctx){ S.forkT = time; strikeFork(0, .45); setTimeout(() => strikeFork(1, .45), 750); } }, 2600); let seen = false; try { seen = !!localStorage.getItem('hs_world_coach'); } catch (e){} if (!seen && !Q.has('hq')) setTimeout(() => { $('#coach').hidden = false; }, 1400); audio(); whisper(); $('#enter').classList.add('gone'); setTimeout(() => { $('#enter').style.display = 'none'; }, 1300); };
 if (window.HS_REST) HS_REST.keep = () => CLIMB.on ? 2 : (RP.playing || OWN.playing || G.on || DJ.decks.some(d => d.playing) || document.querySelector('#panel iframe[src*="youtube"]')) ? 1 : 0;   // a climb keeps the picture moving, music keeps the world awake
 cam.position.set(0, 9, 16); look.copy(spirit.position);
+const BEACON = (() => { const pos = [], c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,240,255,.85)'); gr.addColorStop(1, 'rgba(255,240,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  things.forEach(t => pos.push(t.x, (t.o.position.y || 0) + (t.lh || 3) + .7, t.z));
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  const m = new THREE.PointsMaterial({size: PHONE ? .62 : .5, map: new THREE.CanvasTexture(c), color: '#f1e2ff', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, sizeAttenuation: true});
+  const p = new THREE.Points(geo, m); p.renderOrder = 2; p.frustumCulled = false; scene.add(p); return p; })();   // one small light above every place, always seen through the mist, so you know where to go (one draw call for all)
+const WARM = SHINY ? [] : things.map(t => t.o).concat(LOOSE.map(e => e.o));   // every object once, before you enter
 requestAnimationFrame(frame);
 </script>
 </body>

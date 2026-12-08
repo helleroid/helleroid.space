@@ -10,7 +10,7 @@
    log      what was added, newest first */
 window.HELLEROID_UPDATES = {
   status: "test version",
-  updated: "8 dec 2026 · 18:25 berlin",
+  updated: "8 dec 2026 · 23:53 berlin",
   next: "after the weekend",
   message: "some spaces are under construction. you can listen to the full album mirrorloop in tempelhofer feld. you are welcome to give your feedback.",
   done: [
@@ -31,6 +31,9 @@ window.HELLEROID_UPDATES = {
   notify: "if you would like to receive notifications, leave your email or your instagram, and i will let you know.",
   today: { date: "4 dec 2026", plan: [] },
   log: [
+    { date: "8 dec 2026", text: "lighter again on phones: the mist shines softly a few steps past the soul and things dissolve into it, small lights above every place show where to go, the grove moved up into the hills past the tea, and the sound is lighter and fades softly when you leave" },
+    { date: "8 dec 2026", text: "tempelhofer feld: 30 db quieter, with a small sound slider on the right" },
+    { date: "8 dec 2026", text: "her teas: heicha, red tea and golden spirals, imperial oolongs and gaba join the list" },
     { date: "8 dec 2026", text: "the world is lighter on phones: far things and loose pieces rest in the mist and come back as you near them, about 30 frames a second, and the world breathes slowly behind an open panel" },
     { date: "8 dec 2026", text: "tempelhofer feld: the view from the bike is back as it was, the bars from your own eyes and the front wheel just below. the gears stay" },
     { date: "7 dec 2026", text: "tempelhofer feld: gears for the bike, ×1 to ×4. a second chrome wheel by the door to the harbour rides you there too" },

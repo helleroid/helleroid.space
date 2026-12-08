@@ -37,6 +37,11 @@ a{color:var(--ink)}
 .glass{background:rgba(18,12,22,.55);border:1px solid var(--edge);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 #ctl{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9;display:flex;justify-content:center;align-items:flex-end;gap:10px;padding:0 12px;pointer-events:none}
 #ctl>*{pointer-events:auto}
+#volw{display:none;position:fixed;right:calc(6px + env(safe-area-inset-right));top:50%;z-index:9;width:34px;height:170px;margin-top:-85px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 0;font:400 15px var(--bast)}
+#volw input{-webkit-appearance:none;appearance:none;width:120px;height:22px;background:transparent;transform:rotate(-90deg);margin:0}
+#volw input::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:rgba(255,255,255,.28)}#volw input::-moz-range-track{height:3px;background:rgba(255,255,255,.28)}
+#volw input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--lime);margin-top:-6.5px}#volw input::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--lime)}
+#volw span{opacity:.75;line-height:1}
 #pedal{width:86px;height:86px;border-radius:50%;font:400 17px var(--bast);color:#120c16;background:var(--lime);box-shadow:0 0 0 6px rgba(231,245,132,.18);touch-action:none;-webkit-user-select:none;user-select:none}
 #pedal.on{transform:scale(.94);box-shadow:0 0 0 10px rgba(231,245,132,.3)}
 #act{opacity:0;pointer-events:none;transition:opacity .4s;font:400 18px var(--bast);padding:10px 20px;min-height:48px;border-radius:999px;white-space:nowrap}
@@ -82,6 +87,7 @@ a{color:var(--ink)}
   <button id="light" aria-label="another light">↻ light</button>
 </nav>
 <div id="player" class="glass hide-on-enter"><div class="clip"><iframe title="mirrorloop on bandcamp" src="about:blank" data-src="https://bandcamp.com/EmbeddedPlayer/album=33132963/size=large/bgcol=0b0a0d/linkcol=8fe3ff/artwork=small/tracklist=true/transparent=true/" seamless loading="lazy"></iframe></div><div class="row"><small>mirrorloop · five tracks · open the list to choose one</small><button id="tracks" type="button" aria-expanded="false" aria-controls="player">tracks</button></div></div>
+<label id="volw" class="glass hide-on-enter" aria-label="sound volume"><span>♪</span><input id="vol" type="range" min="0" max="100" step="1"><span>·</span></label>
 <div id="pocket" aria-live="polite"></div>
 <div id="hint"></div>
 <div id="ctl"><button id="bike" class="glass" type="button">get off the bike</button><button id="gear" class="glass" type="button" aria-label="gear: tap for a faster bike">×<b>1</b></button><button id="act" class="glass" type="button"></button><button id="pedal" type="button" aria-label="hold to pedal">pedal</button></div>
@@ -308,8 +314,12 @@ $('#act').onclick = () => { if (S.near) take(S.near); };
 
 // sound: wind, larks, the far city, the freewheel and the tyres
 const A = {};
-function startSound(){ if (A.ctx){ if (A.ctx.state === 'suspended') A.ctx.resume(); return; } const C = A.ctx = new (window.AudioContext || window.webkitAudioContext)(PHONE || LITE ? {latencyHint: 'playback'} : undefined); if (window.HS_REST) HS_REST.audio(C);
-  A.out = C.createGain(); A.out.gain.value = .8; A.out.connect(C.destination);
+// the sound of the field: 30 db quieter than before by default (her wish, 8 dec); the slider on the right goes from silent up to the old level, remembered on this device
+let VOL = (() => { try { const v = localStorage.getItem('hs_feld_vol'); return v === null ? 25 : Math.max(0, Math.min(100, +v)); } catch (e){ return 25; } })();
+const volGain = () => VOL <= 0 ? 0 : .8 * Math.pow(10, (VOL * .4 - 40) / 20);   // 100 = the old level, 25 = -30 db, 0 = silent
+$('#vol').value = VOL; $('#vol').oninput = e => { VOL = +e.target.value; try { localStorage.setItem('hs_feld_vol', VOL); } catch (_){} if (A.ctx) A.out.gain.setTargetAtTime(volGain(), A.ctx.currentTime, .08); };
+function startSound(){ if (A.ctx){ if (A.ctx.state === 'suspended') A.ctx.resume(); return; } const C = A.ctx = (() => { const AC = window.AudioContext || window.webkitAudioContext; if (!(PHONE || LITE)) return new AC(); try { return new AC({latencyHint: 'playback', sampleRate: 32000}); } catch (e){ return new AC({latencyHint: 'playback'}); } })(); if (window.HS_REST) HS_REST.audio(C);
+  A.out = C.createGain(); A.out.gain.value = volGain(); A.out.connect(C.destination); if (window.HS_REST) HS_REST.audio(C, A.out);
   const nb = C.createBuffer(1, C.sampleRate * 3, C.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const noise = (type, f, q, gain) => { const s = C.createBufferSource(); s.buffer = nb; s.loop = true; const fl = C.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = C.createGain(); g.gain.value = gain; s.connect(fl); fl.connect(g); g.connect(A.out); s.start(); return {g, fl}; };
   A.wind = noise('lowpass', 420, .4, .05); A.city = noise('lowpass', 140, .7, .03); A.roll = noise('bandpass', 900, .8, 0);
@@ -317,8 +327,8 @@ function startSound(){ if (A.ctx){ if (A.ctx.state === 'suspended') A.ctx.resume
   // the larks sit far out over the field: softer, darker, wide, with a little air (a short generated reverb)
   A.far = C.createGain(); A.far.gain.value = .45; const lp = C.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3600; A.far.connect(lp);
   const ir = C.createBuffer(2, Math.floor(C.sampleRate * 2.4), C.sampleRate); for (let ch = 0; ch < 2; ch++){ const x = ir.getChannelData(ch); for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / x.length, 3.2); }
-  const rv = C.createConvolver(); rv.buffer = ir; const wet = C.createGain(), dry = C.createGain(); wet.gain.value = .55; dry.gain.value = .35;
-  lp.connect(rv); rv.connect(wet); wet.connect(A.out); lp.connect(dry); dry.connect(A.out); }
+  const dry = C.createGain(); dry.gain.value = PHONE || LITE ? .6 : .35; lp.connect(dry); dry.connect(A.out);
+  if (!(PHONE || LITE)){ const rv = C.createConvolver(); rv.buffer = ir; const wet = C.createGain(); wet.gain.value = .55; lp.connect(rv); rv.connect(wet); wet.connect(A.out); } }   // phones: no reverb, lighter for the phone
 function lark(){ const C = A.ctx; if (!C) return; const t = C.currentTime, pan = C.createStereoPanner ? C.createStereoPanner() : null, bus = pan || A.far; if (pan){ pan.pan.value = (Math.random() * 2 - 1) * .9; pan.connect(A.far); } const n = 6 + Math.floor(Math.random() * 10);
   for (let i = 0; i < n; i++){ const o = C.createOscillator(), og = C.createGain(), t0 = t + i * (.07 + Math.random() * .05), f = 2600 + Math.random() * 2400; o.frequency.setValueAtTime(f, t0); o.frequency.exponentialRampToValueAtTime(f * (.8 + Math.random() * .5), t0 + .05);
     og.gain.setValueAtTime(0, t0); og.gain.linearRampToValueAtTime(.012, t0 + .01); og.gain.exponentialRampToValueAtTime(.0005, t0 + .06); o.connect(og); og.connect(bus); o.start(t0); o.stop(t0 + .08); } }
@@ -327,7 +337,7 @@ function chime(k){ const C = A.ctx; if (!C) return; const t = C.currentTime; [[5
 
 // starting
 $('#tracks').onclick = () => { const o = $('#player').classList.toggle('open'); $('#tracks').setAttribute('aria-expanded', o); };   // the list of the five tracks opens under the player
-const start = auto => { $('#enter').classList.add('gone'); if (window.HS_REST) HS_REST.enter(); startSound(); S.auto = auto; S.speed = auto ? 4.6 : 0; const ifr = $('#player iframe'); ifr.src = ifr.dataset.src;
+const start = auto => { $('#enter').classList.add('gone'); $('#volw').style.display = 'flex'; if (window.HS_REST) HS_REST.enter(); startSound(); S.auto = auto; S.speed = auto ? 4.6 : 0; const ifr = $('#player iframe'); ifr.src = ifr.dataset.src;
   if (auto){ S.u = .02; pd.style.display = 'none'; $('#bike').style.display = 'none'; hint('the bike rides itself. drag to look around. press play on the player above.'); }
   else hint(PHONE ? 'hold “pedal” to ride, drag left or right to steer.' : 'hold “pedal” or the up key to ride, drag or use left and right to steer.'); };
 $('#goRide').onclick = () => start(false); $('#goListen').onclick = () => start(true);

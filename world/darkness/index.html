@@ -251,8 +251,8 @@ $('#px').onclick = closePanel;
 
 // sound: a low drone in a perfect fourth (54 + 72 hz), a dark breath of noise, tones for the layers
 const S = {on: true};
-function startSound(){ if (S.ctx) return; const C = S.ctx = new (window.AudioContext || window.webkitAudioContext)(PHONE || LITE ? {latencyHint: 'playback'} : undefined); if (window.HS_REST) HS_REST.audio(C);
-  S.out = C.createGain(); S.out.gain.value = .9; S.out.connect(C.destination);
+function startSound(){ if (S.ctx) return; const C = S.ctx = (() => { const A = window.AudioContext || window.webkitAudioContext; if (!(PHONE || LITE)) return new A(); try { return new A({latencyHint: 'playback', sampleRate: 32000}); } catch (e){ return new A({latencyHint: 'playback'}); } })(); if (window.HS_REST) HS_REST.audio(C);
+  S.out = C.createGain(); S.out.gain.value = .9; S.out.connect(C.destination); if (window.HS_REST) HS_REST.audio(C, S.out);
   const rv = C.createDelay(2); rv.delayTime.value = .61; const fb = C.createGain(); fb.gain.value = .5; const wet = C.createGain(); wet.gain.value = .35; const lpf = C.createBiquadFilter(); lpf.type = 'lowpass'; lpf.frequency.value = 1800;
   rv.connect(lpf); lpf.connect(fb); fb.connect(rv); lpf.connect(wet); wet.connect(S.out); S.rv = rv;
   const dr = S.drone = C.createGain(); dr.gain.value = 0; dr.gain.linearRampToValueAtTime(.07, C.currentTime + 5); dr.connect(S.out);
