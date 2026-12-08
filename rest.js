@@ -43,6 +43,7 @@
     pic: 'picture', q: {light: 'light', auto: 'balanced', full: 'full'}
   };
   var R = window.HS_REST = { still: false, slow: false, entered: false, keep: null, off: OFF };
+  var PH = innerWidth < 700 || !!(window.matchMedia && matchMedia('(pointer:coarse)').matches);   // a phone or a tablet
   var ctxs = [], slept = [], input = performance.now(), drawn = 0, mode = '';
 
   /* time, per berlin day */
@@ -116,7 +117,7 @@
     if (!OFF && k < 1 && quiet > IDLE * 1000) { rest('idle'); return false; }
     R.slow = !R.entered || (k < 2 && quiet > DROWSY * 1000);
     if (R.slow) { if (now - drawn < 96) return false; }
-    else if (window.HS_QUALITY === 'light' && now - drawn < 28) return false;   // light: about 30 frames a second
+    else if ((window.HS_QUALITY === 'light' || (PH && window.HS_QUALITY !== 'full' && k < 2)) && now - drawn < 28) return false;   // light, and phones unless the picture is full: about 30 frames a second, cooler and longer battery
     drawn = now; return true;
   };
 

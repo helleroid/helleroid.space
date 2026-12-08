@@ -2138,10 +2138,11 @@ function openRec(){
 /* ---------- the loop ---------- */
 const camOff = new THREE.Vector3(0, PHONE ? 8.5 : 7.2, PHONE ? 11 : 10.5), camNear = new THREE.Vector3(0, PHONE ? 4.4 : 3.6, PHONE ? 7.4 : 6.4), look = new THREE.Vector3(), tmp = new THREE.Vector3(), lookAt_ = new THREE.Vector3();
 let focus = 0;
-let near = null, last = performance.now(), zone = '', preN = 0;
+let near = null, last = performance.now(), zone = '', preN = 0, panelT = 0;
 function frame(now){
   requestAnimationFrame(frame); if (window.HS_REST ? !HS_REST.frame(now) : document.hidden) return;
-  if (!entered && ++preN > 4){ last = now; return; }   // behind the enter screen nothing needs drawing: a few frames to warm the shaders, then wait
+  if (!entered && ++preN > 4){ last = now; return; }
+  if (PHONE && !SHINY && entered && $('#panel').classList.contains('on')){ if (now - panelT < 88) return; panelT = now; }   // a panel covers the world on a phone: it can breathe slowly behind it   // behind the enter screen nothing needs drawing: a few frames to warm the shaders, then wait
   const slow = !!(window.HS_REST && HS_REST.slow);
   const dt = Math.min(.05, (now - last) / 1000); last = now; time = (now - T0) / 1000;
   // keys move the target
@@ -2269,13 +2270,32 @@ const lightPool = dt => { if (!LP.pool.length) return; const sp = spirit.positio
     best.forEach(v => { if (LP.pool.some(s_ => s_.v === v)) return; const s_ = LP.pool.find(q => !q.v); if (!s_) return; s_.v = v; s_.k = 0; s_.l.position.copy(v.p); s_.l.distance = v.L.distance; s_.l.decay = v.L.decay; }); }
   LP.pool.forEach(s_ => { if (s_.v){ s_.k = Math.min(1, s_.k + dt * 2.5); s_.l.intensity = s_.v.L.intensity * s_.k; s_.l.color.copy(s_.v.L.color); } else s_.l.intensity = 0; }); };
 // far things rest: what the fog hides is not drawn
-const CULL = LITE ? 23 : PHONE ? 27 : 58; let cullT = -1; if (!SHINY) scene.fog.density = LITE ? .05 : PHONE ? .046 : .034;   // phones: nearer culling, a little more mist to hide it
+const CULL = LITE ? 19 : PHONE ? 22 : 58; let cullT = -1; if (!SHINY) scene.fog.density = LITE ? .056 : PHONE ? .052 : .034;   // phones: nearer culling, a little more mist to hide it
 const cullFar = () => { if (SHINY || time - cullT < .3) return; cullT = time;
-  things.forEach(t => { if (t.portal) return; const v = Math.hypot(t.x - cam.position.x, t.z - cam.position.z) < CULL; if (t.o.visible !== v){ t.o.visible = v; if (t.l) t.l.visible = v; } }); };
+  things.forEach(t => { if (t.portal) return; const v = Math.hypot(t.x - cam.position.x, t.z - cam.position.z) < CULL; if (t.o.visible !== v){ t.o.visible = v; if (t.l) t.l.visible = v; } })
+  LOOSE.forEach(e => { if (e.dead) return; const v = Math.hypot(e.cx + e.o.position.x - e.ox - cam.position.x, e.cz + e.o.position.z - e.oz - cam.position.z) - e.r < CULL;
+    if (!v && !e.out){ if (e.o.parent !== e.p){ e.dead = true; return; } e.p.remove(e.o); e.out = true; }
+    else if (v && e.out){ e.out = false; if (e.o.parent){ e.dead = true; return; } e.p.add(e.o); } }); };
+// loose pieces set straight into the world (lamps, stones, paths, small objects) rest too: far away they step out of the scene and come back as you near them.
+// big things (the floor, the mist frames at the end of space, anything over 9 m) and anything that shines through the mist always stay
+const LOOSE = [];
+if (!SHINY){ const own = new Set(); things.forEach(t => t.o.traverse(o => own.add(o))); const v3 = new THREE.Vector3();
+  // a rough bounding circle on the ground: min and max of every drawn piece's own sphere (the light build of three has no Box3)
+  const reach = o => { let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; o.traverse(c => { const g = c.geometry; if (!g || !(c.isMesh || c.isPoints || c.isLine)) return; if (!g.boundingSphere) g.computeBoundingSphere(); const bs = g.boundingSphere; if (!bs || !isFinite(bs.radius)) return;
+      v3.copy(bs.center).applyMatrix4(c.matrixWorld); const r = bs.radius * c.matrixWorld.getMaxScaleOnAxis();
+      x0 = Math.min(x0, v3.x - r); x1 = Math.max(x1, v3.x + r); z0 = Math.min(z0, v3.z - r); z1 = Math.max(z1, v3.z + r); });
+    return isFinite(x0) ? {cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, r: Math.hypot(x1 - x0, z1 - z0) / 2} : null; };
+  const keep = o => { let k = false; o.traverse(c => { if (own.has(c) || c.isLight || c.isCamera) k = true; if (c.material) (Array.isArray(c.material) ? c.material : [c.material]).forEach(m => { if (m && m.fog === false) k = true; }); }); return k; };
+  const drawn_ = o => { let d = false; o.traverse(c => { if (c.isMesh || c.isPoints || c.isLine || c.isSprite) d = true; }); return d; };
+  const look_ = (o, depth) => { if (own.has(o) || o === floor || o === motes || o === spirit || o.isLight || o.isCamera || !drawn_(o)) return;
+    const sph = reach(o); if (!sph) return;
+    if (sph.r < 9 && !keep(o)){ LOOSE.push({o, p: o.parent, cx: sph.cx, cz: sph.cz, ox: o.position.x, oz: o.position.z, r: sph.r, out: false, dead: false}); return; }
+    if (depth < 3) [...o.children].forEach(c => look_(c, depth + 1)); };
+  scene.updateMatrixWorld(true); [...scene.children].forEach(o => look_(o, 0)); }
 let entered = false; const perf = {n: 0, t: 0, m: 0, t2: 0};
 window.__decks = () => DJ.decks.map(d => ({id: d.p && d.p.id, playing: d.playing, t: +d.el.currentTime.toFixed(3), rate: +d.el.playbackRate.toFixed(4), sync: d.sync, ph: d.tk ? +djPhase(d).toFixed(3) : null}));
 window.__view = v => { window.__V = v; };
-window.__scene = () => ({scene, cam, things}); R.info.autoReset = false; window.__info = () => { const i = {calls: R.info.render.calls, tris: R.info.render.triangles, geos: R.info.memory.geometries, tex: R.info.memory.textures}; return i; };
+window.__loose = d => d ? LOOSE.map(e => [e.o.type, e.o.name, +e.cx.toFixed(1), +e.cz.toFixed(1), +e.r.toFixed(1), e.out, e.dead]) : [LOOSE.length, LOOSE.filter(e => e.out).length]; window.__scene = () => ({scene, cam, things}); R.info.autoReset = false; window.__info = () => { const i = {calls: R.info.render.calls, tris: R.info.render.triangles, geos: R.info.memory.geometries, tex: R.info.memory.textures}; return i; };
 window.__trk = () => ({ok: TRK.ok, on: TRK.on, t: TRK.el ? +TRK.el.currentTime.toFixed(1) : -1, g: TRK.g ? +TRK.g.gain.value.toFixed(2) : -1, hum: +HUM.a.toFixed(2)});   // for tests   // for tests: hold the camera
 window.__sleeves = () => SLEEVES.m.map(([sl]) => { const v = sl.getWorldPosition(new THREE.Vector3()).project(cam); return [Math.round((v.x + 1) / 2 * innerWidth), Math.round((1 - v.y) / 2 * innerHeight)]; });   // for tests: where her records are on screen
 window.__go = (x, z) => { spirit.position.set(x, 1.1, z); target.set(x, 1.1, z); };   // for tests: place the spirit
