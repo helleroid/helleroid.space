@@ -53,9 +53,17 @@
   function limit(r) { return (LIMIT + (r.x ? EXTRA : 0)) * 60; }
 
   /* sound */
-  function sleep() { ctxs.forEach(function (c) { if (c.state === 'running' && slept.indexOf(c) < 0) { slept.push(c); try { c.suspend(); } catch (e) {} } }); }
-  function wake() { if (R.still || document.hidden) return; slept.splice(0).forEach(function (c) { try { c.resume(); } catch (e) {} }); }
-  R.audio = function (c) { if (c && ctxs.indexOf(c) < 0) ctxs.push(c); };
+  // the sound fades before it sleeps or before a link takes you away (no sharp click), and fades back in when you return
+  var masters = [], sleepT = 0;
+  function hush(tc) { masters.forEach(function (m) { try { var n = m.c.currentTime; if (m.v === null) m.v = m.g.gain.value; m.g.gain.cancelScheduledValues(n); m.g.gain.setValueAtTime(m.g.gain.value, n); m.g.gain.setTargetAtTime(0, n, tc || .05); } catch (e) {} }); }
+  function unhush() { masters.forEach(function (m) { if (m.v === null) return; try { var n = m.c.currentTime; m.g.gain.cancelScheduledValues(n); m.g.gain.setValueAtTime(m.g.gain.value, n); m.g.gain.setTargetAtTime(m.v, n, .3); } catch (e) {} m.v = null; }); }
+  function sleep() { hush(.05); clearTimeout(sleepT); sleepT = setTimeout(function () { ctxs.forEach(function (c) { if (c.state === 'running' && slept.indexOf(c) < 0) { slept.push(c); try { c.suspend(); } catch (e) {} } }); }, 280); }
+  function wake() { if (R.still || document.hidden) return; clearTimeout(sleepT); slept.splice(0).forEach(function (c) { try { c.resume(); } catch (e) {} }); unhush(); }
+  R.audio = function (c, g) { if (c && ctxs.indexOf(c) < 0) ctxs.push(c); if (c && g) masters.push({c: c, g: g, v: null}); };
+  R.hush = hush; R.unhush = unhush;
+  document.addEventListener('click', function (e) { var a = e.target && e.target.closest && e.target.closest('a[href]'); if (!a) return; var h = a.getAttribute('href') || '';
+    if (/^(mailto:|tel:)/i.test(h) || a.target === '_blank' || (a.origin && a.origin !== location.origin)) { hush(.04); setTimeout(function () { if (!document.hidden && document.hasFocus()) unhush(); }, 1500); } }, true);
+  addEventListener('focus', function () { if (!document.hidden && !slept.length) unhush(); });
 
   /* the cover */
   var css = document.createElement('style');
