@@ -10,7 +10,7 @@
    log      what was added, newest first */
 window.HELLEROID_UPDATES = {
   status: "test version",
-  updated: "7 dec 2026 · 23:34 berlin",
+  updated: "8 dec 2026 · 17:20 berlin",
   next: "after the weekend",
   message: "some spaces are under construction. you can listen to the full album mirrorloop in tempelhofer feld. you are welcome to give your feedback.",
   done: [
@@ -31,6 +31,7 @@ window.HELLEROID_UPDATES = {
   notify: "if you would like to receive notifications, leave your email or your instagram, and i will let you know.",
   today: { date: "4 dec 2026", plan: [] },
   log: [
+    { date: "8 dec 2026", text: "tempelhofer feld: the view from the bike is back as it was, the bars from your own eyes and the front wheel just below. the gears stay" },
     { date: "7 dec 2026", text: "tempelhofer feld: gears for the bike, ×1 to ×4. a second chrome wheel by the door to the harbour rides you there too" },
     { date: "7 dec 2026", text: "her chrome swirl: after her own 3d render, iridescent ribbons around a mossy stone now turn slowly over the spring in the grove, among the palms" },
     { date: "7 dec 2026", text: "the decks: sync listens to the trend of the beat, so the speed no longer flutters many times a second; it settles and holds" },
