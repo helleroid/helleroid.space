@@ -160,3 +160,10 @@ sound on phones: the three world pages run their audio at 32 khz with a bigger b
 ## visits
 
 every page loads goatcounter (`https://helleroid.goatcounter.com`, script from `gc.zgo.at`): no cookies, no unique identifiers, nothing personal, only how many come, when, from where and on which page. moments are counted as events with `gcount(path, title)`, never who did them: `enter-world`, `open/<panel title>` (from `show`, once a minute per panel), `play/<track>`, `note-sent`, `news-signup`, `feld-ride` / `feld-listen`, `darkness-enter`. her own visits stop counting on a browser after she opens `helleroid.space/#toggle-goatcounter` once. the future CSP must allow `gc.zgo.at` and `helleroid.goatcounter.com`, and the privacy page names the counter.
+
+## green spaces (since 9 dec 2026)
+`world/green-spaces/` is a promo space for the green spaces evening at genezarethkirche, neukölln (thu 10.12.26). it is the same page as her recording artifact, with the site's `rest.js`, the visits counter and a "← world" link added.
+- three.js 0.170 and its post-processing come from cdn.jsdelivr.net through an import map (the lite build has no composer). when the csp goes live, allow `https://cdn.jsdelivr.net` for scripts.
+- the opening card shows the date, place and lineup. "fly" runs the 27.5 s flight; "data" switches the specimen labels and sound bars.
+- sound: the page plays `loop.mp3` from its own folder when the file is there. the loop is a slowed, dub-mixed piece of a track by Javier Marimon, so it only goes into the repo once he has said yes. without the file the sound button stays hidden.
+- the door in the world stands at (7.4, -37.4), across from the harbour door. the portal entry sits behind the "enter" door.
