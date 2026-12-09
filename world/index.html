@@ -54,7 +54,7 @@ a{color:var(--ink)}
 .phone{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .phone .msg{align-self:flex-start;max-width:88%;padding:10px 14px;border-radius:18px 18px 18px 4px;background:rgba(255,127,208,.16);border:1px solid rgba(255,127,208,.3);opacity:0;transform:translateY(6px);transition:.5s}
 .phone .msg.on{opacity:1;transform:none}
-/* the phone: translucent violet plastic, a yellow-green pixel screen, the keypad is the menu */
+/* the phone: the keypad is the menu. since dec 2026 it is matte (see the block after .pad): speckled grey, pale cyan lcd, chrome handle, green label */
 #panel.dev,#panel.crt{-webkit-backdrop-filter:none;backdrop-filter:none}
 #panel.dev{background:none;border:0;padding:0;width:auto;max-height:none;overflow:visible;bottom:calc(10px + env(safe-area-inset-bottom))}
 #panel.dev .x,#panel.crt .x{right:-6px;top:-8px;z-index:3;border-radius:50%;background:rgba(10,6,16,.72);border:1px solid var(--edge);min-height:36px;min-width:36px;font-size:15px}
@@ -114,6 +114,33 @@ a{color:var(--ink)}
 .pad button:not([aria-hidden=true]):hover{filter:brightness(1.08)}
 .pad button{box-shadow:0 .22em 0 #6f6888,0 .34em .5em rgba(10,0,40,.55),inset 0 1px 0 rgba(255,255,255,.8),inset 0 -.15em .2em rgba(60,40,110,.25) !important}
 .pad button:active{transform:translateY(.18em);box-shadow:0 .04em 0 #6f6888,0 .1em .2em rgba(10,0,40,.5) !important}
+/* the phone, matte (dec 2026): speckled grey like powder-coated metal, a pale cyan lcd with dark dots, a chrome handle, a green label, a strip of solar cells */
+#panel .cell{border-radius:1.4em !important;padding-top:1.6em;margin-top:1.8em;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .24 0 0 0 0 .21 0 0 0 9 -5.3'/%3E%3C/filter%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 .97 0 0 0 9 -5.5'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23a)'/%3E%3Crect width='150' height='150' filter='url(%23b)'/%3E%3C/svg%3E"),
+    radial-gradient(60% 40% at 78% 30%,rgba(90,96,88,.14),transparent 70%),radial-gradient(50% 35% at 20% 80%,rgba(90,96,88,.12),transparent 70%),linear-gradient(170deg,#d3d6d0,#bfc3bd 55%,#adb1ab) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -.25em .5em rgba(40,44,38,.25),.16em .2em 0 #8d918b,.3em .36em 0 #7c807a,.44em .52em 0 #6b6f69,1em 1.4em 2.2em rgba(0,0,0,.6) !important}
+#panel .cell::before{content:'';position:absolute;inset:auto 22% calc(100% - .4em) 22%;height:2.3em;opacity:1;border:.42em solid #e3e7ea;border-bottom:0;border-radius:1.1em 1.1em 0 0;background:none;
+  box-shadow:inset 0 .12em 0 rgba(120,128,134,.6),0 -.05em 0 #fff,0 .15em .3em rgba(0,0,0,.35);z-index:-1}
+#panel .cell .seam{border-color:rgba(60,64,58,.25);border-radius:1.1em;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+#panel .cell::after{background:radial-gradient(circle at 6% 4%,rgba(50,54,48,.7) 0 .16em,transparent .2em),radial-gradient(circle at 94% 4%,rgba(50,54,48,.7) 0 .16em,transparent .2em),radial-gradient(circle at 6% 97%,rgba(50,54,48,.7) 0 .16em,transparent .2em),radial-gradient(circle at 94% 97%,rgba(50,54,48,.7) 0 .16em,transparent .2em)}
+#panel .ear{width:auto;height:.5em;margin:0 1.4em .5em;border-radius:.1em;background:repeating-linear-gradient(90deg,#1a2650 0 1.1em,#7d93d8 1.1em calc(1.1em + 1px)),#1a2650;box-shadow:inset 0 0 0 1px rgba(160,190,255,.4)}
+#panel .brand{color:#3a3f39;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+#panel .bezel{border-radius:.7em;background:linear-gradient(180deg,#767b75,#8f948e);box-shadow:inset 0 .15em .35em rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.6);padding:.55em .55em .6em}
+#panel .lcd{background:radial-gradient(120% 90% at 30% 20%,#c6eef2,#a3d5dc 60%,#8fc6cf);color:#0e2a30;box-shadow:inset 0 0 .8em rgba(14,42,48,.35)}
+#panel .lcd .px{background:repeating-linear-gradient(0deg,rgba(14,42,48,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(14,42,48,.04) 0 1px,transparent 1px 3px)}
+#panel .lcd .sig,#panel .lcd .bat{background:repeating-linear-gradient(0deg,#0e2a30 0 .22em,transparent .22em .42em)}
+#panel .lcd .win,#panel .lcd .new{background:#0e2a30;color:#bfe8ec}
+#panel .lcd .tick,#panel .lcd .who{border-color:#0e2a30}#panel .lcd ol.menu{border-top-color:#0e2a30}
+#panel .lcd ol button,#panel .lcd .lk{background:#b6e3e8;box-shadow:inset 2px 2px 0 #def6f8,inset -2px -2px 0 #6fa3ab,0 0 0 1px #0e2a30}
+#panel .lcd ol button:hover,#panel .lcd ol button:focus-visible,#panel .lcd .lk:hover{background:#0e2a30;color:#bfe8ec}
+#panel .nav{margin-top:.6em}
+#panel .nav button{background:linear-gradient(#cfd2cc,#a9ada7);color:#1f7a3a;box-shadow:0 .1em 0 #7c807a,0 .15em .3em rgba(0,0,0,.35)}
+#panel .nav span{width:5.2em;height:2.4em;border-radius:.5em;background:#86e39a;box-shadow:inset 0 0 0 .12em #1f3a22,0 .08em .2em rgba(0,0,0,.3)}
+#panel .nav span::after{content:'LISTEN';left:.5em;right:auto;top:.35em;height:auto;background:none;color:#10200f;font:500 .82em/1 Helvetica,Arial,sans-serif;letter-spacing:.02em;border-bottom:.12em solid #10200f}
+#panel .pad .fl{opacity:.45}
+#panel .pad button{border-radius:50%;background:radial-gradient(circle at 35% 30%,#dfe2dc,#aeb2ac 70%) !important;box-shadow:0 .16em 0 #7f837d,0 .28em .45em rgba(20,24,18,.45),inset 0 1px 0 rgba(255,255,255,.85) !important}
+#panel .pad button b{color:#2b302a}#panel .pad button small{color:#1f7a3a}
+#panel .pad button:active{box-shadow:0 .03em 0 #7f837d,0 .08em .2em rgba(20,24,18,.4) !important}
 /* the recorder folder: blue phosphor on a crt */
 #panel.crt{background:#03060c;border:1px solid rgba(150,200,255,.55);border-radius:6px;box-shadow:0 0 0 4px rgba(10,20,40,.85),0 0 40px rgba(80,150,255,.25),inset 0 0 60px rgba(60,130,255,.12);
   color:#cfe8ff;font:400 20px/1.15 'VT323',monospace;text-transform:uppercase;text-shadow:0 0 6px rgba(90,170,255,.9)}
@@ -671,15 +698,31 @@ portalDefs.forEach((p, i) => { const g = new THREE.Group(); const disc = new THR
 const phoneG = new THREE.Group();
 const cellShape = (w, h, r) => { const sh = new THREE.Shape(), x = -w / 2, y = -h / 2; sh.moveTo(x + r, y); sh.lineTo(x + w - r, y); sh.quadraticCurveTo(x + w, y, x + w, y + r); sh.lineTo(x + w, y + h - r); sh.quadraticCurveTo(x + w, y + h, x + w - r, y + h); sh.lineTo(x + r, y + h); sh.quadraticCurveTo(x, y + h, x, y + h - r); sh.lineTo(x, y + r); sh.quadraticCurveTo(x, y, x + r, y); return sh; };
 const cellG = new THREE.Group(); cellG.position.set(0, 1.42, -.03); cellG.rotation.x = -.3; cellG.scale.setScalar(.66);
-const ph = new THREE.Mesh(new THREE.ExtrudeGeometry(cellShape(.5, 1.15, .2), {depth: .06, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 4, curveSegments: 12}), new THREE.MeshPhysicalMaterial({color: '#9a82ff', transparent: true, opacity: .8, roughness: .14, clearcoat: 1, clearcoatRoughness: .05, emissive: '#3a2a88', emissiveIntensity: .35}));
-ph.position.z = -.06; cellG.add(ph);
-const plate = new THREE.Mesh(new THREE.ShapeGeometry(cellShape(.42, .52, .13)), new THREE.MeshStandardMaterial({color: '#cdc8da', metalness: .55, roughness: .3})); plate.position.set(0, .2, .035); cellG.add(plate);
-const scr = new THREE.Mesh(new THREE.PlaneGeometry(.32, .25), new THREE.MeshBasicMaterial({color: new THREE.Color('#c3d168').multiplyScalar(1.3)})); scr.position.set(0, .24, .037); cellG.add(scr);
+// matte, speckled like powder-coated metal, a pale lcd with her pixel drawing, a green label, a knob, a chrome handle, a strip of solar cells
+{ const speckTx = canvasTx(256, 256, (g, w, h) => { g.fillStyle = '#c9ccc6'; g.fillRect(0, 0, w, h); for (let i = 0; i < 26; i++){ const x = Math.random() * w, y = Math.random() * h, r = 10 + Math.random() * 40, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(90,96,88,.12)'); gr.addColorStop(1, 'rgba(90,96,88,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+  for (let i = 0; i < 2600; i++){ g.fillStyle = Math.random() < .55 ? 'rgba(60,64,58,.55)' : 'rgba(255,255,250,.6)'; g.fillRect(Math.random() * w, Math.random() * h, 1 + (Math.random() < .2), 1); } });
+speckTx.wrapS = speckTx.wrapT = THREE.RepeatWrapping; speckTx.repeat.set(3, 3);
+const matte = new THREE.MeshStandardMaterial({map: speckTx, bumpMap: speckTx, bumpScale: .5, roughness: .9, metalness: .05});
+const ph = new THREE.Mesh(new THREE.ExtrudeGeometry(cellShape(.66, 1.08, .09), {depth: .09, bevelEnabled: true, bevelThickness: .02, bevelSize: .02, bevelSegments: 3, curveSegments: 8}), matte); ph.position.z = -.09; cellG.add(ph);
+const bez = new THREE.Mesh(new THREE.ShapeGeometry(cellShape(.54, .44, .04)), new THREE.MeshStandardMaterial({color: '#6f746f', roughness: .7})); bez.position.set(0, .2, .0205); cellG.add(bez);
+const scr = new THREE.Mesh(new THREE.ShapeGeometry(cellShape(.5, .4, .025)), new THREE.MeshBasicMaterial({color: new THREE.Color('#a8d9df').multiplyScalar(1.15)})); scr.position.set(0, .2, .022); cellG.add(scr);
 const herTx = tl.load('img/lcd-bass.png'); herTx.magFilter = THREE.NearestFilter; herTx.colorSpace = THREE.SRGBColorSpace;
-const herPx = new THREE.Mesh(new THREE.PlaneGeometry(.18, .24), new THREE.MeshBasicMaterial({map: herTx, transparent: true})); herPx.position.set(0, .24, .038); cellG.add(herPx);
-const padTx = canvasTx(128, 160, (g, w, h) => { g.clearRect(0, 0, w, h); for (let i = 0; i < 12; i++){ const cx = 22 + (i % 3) * 42, cy = 18 + (i / 3 | 0) * 40; g.fillStyle = '#cfcadb'; g.beginPath(); g.ellipse(cx, cy, 17, 11, 0, 0, 7); g.fill(); g.fillStyle = '#7fc84f'; g.font = '700 15px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('123456789*0#'[i], cx, cy + 1); } });
-const pad = new THREE.Mesh(new THREE.PlaneGeometry(.38, .46), new THREE.MeshStandardMaterial({map: padTx, transparent: true, roughness: .4})); pad.position.set(0, -.3, .037); cellG.add(pad);
-const dock = new THREE.Mesh(new THREE.BoxGeometry(.56, .1, .32), new THREE.MeshStandardMaterial({map: marble, color: '#f2e8ff', roughness: .3})); dock.position.y = 1.03; phoneG.add(dock, cellG); const phoneLight = new THREE.PointLight('#ff8fd3', 4, 5, 1.8); phoneLight.position.set(0, 1.8, .8); phoneG.add(phoneLight);
+const herPx = new THREE.Mesh(new THREE.PlaneGeometry(.2, .27), new THREE.MeshBasicMaterial({map: herTx, transparent: true, color: '#0e2a30'})); herPx.position.set(.1, .2, .023); cellG.add(herPx);
+const dotTx = canvasTx(256, 192, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#0e2a30'; g.font = '700 30px monospace'; g.textBaseline = 'top'; g.fillText('22:13', 10, 8); g.fillText('40%', 10, 44); g.fillText('12°c', 10, 150);
+  const id = g.getImageData(0, 0, w, h), d = id.data; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){ const k = (y * w + x) * 4; d[k + 3] = (x % 3 === 0 && y % 3 === 0 && d[k + 3] > 90) ? 255 : 0; } g.putImageData(id, 0, 0); });
+const dots = new THREE.Mesh(new THREE.PlaneGeometry(.26, .195), new THREE.MeshBasicMaterial({map: dotTx, transparent: true})); dots.position.set(-.11, .2, .023); cellG.add(dots);
+const labTx = canvasTx(256, 128, (g, w, h) => { g.fillStyle = '#86e39a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#1f3a22'; g.lineWidth = 3; g.strokeRect(5, 5, w - 10, h - 10); g.fillStyle = '#10200f'; g.font = '500 44px Helvetica, Arial, sans-serif'; g.textBaseline = 'top'; g.fillText('LISTEN', 18, 14);
+  g.fillRect(18, 62, 186, 3); g.font = '400 19px Helvetica, Arial, sans-serif'; g.fillText('pick up the phone', 18, 76); g.fillText('to hear how to walk', 18, 98); g.beginPath(); g.moveTo(222, 112); g.lineTo(242, 112); g.lineTo(232, 94); g.closePath(); g.fill(); });
+const lab = new THREE.Mesh(new THREE.PlaneGeometry(.2, .1), new THREE.MeshStandardMaterial({map: labTx, roughness: .5})); lab.position.set(-.17, -.24, .022); cellG.add(lab);
+const knobTx = canvasTx(128, 128, (g, w) => { g.fillStyle = '#b4b8b2'; g.fillRect(0, 0, w, w); for (let i = 0; i < 900; i++){ g.fillStyle = Math.random() < .5 ? 'rgba(60,64,58,.5)' : 'rgba(255,255,250,.5)'; g.fillRect(Math.random() * w, Math.random() * w, 1, 1); } g.fillStyle = '#3e423d'; [[64, 18], [110, 64], [64, 110], [18, 64]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); }); });
+const knob = new THREE.Mesh(new THREE.CylinderGeometry(.075, .078, .035, 40), [new THREE.MeshStandardMaterial({color: '#9fa49e', roughness: .6}), new THREE.MeshStandardMaterial({map: knobTx, roughness: .65}), matte]); knob.rotation.x = Math.PI / 2; knob.position.set(.06, -.24, .038); cellG.add(knob);
+const holeM = new THREE.MeshBasicMaterial({color: '#262925'}); [[0, 0], [.03, 0], [-.03, 0], [.015, .026], [-.015, .026], [.015, -.026], [-.015, -.026]].forEach(([x, y]) => { const h = new THREE.Mesh(new THREE.CircleGeometry(.009, 12), holeM); h.position.set(.22 + x, -.24 + y, .021); cellG.add(h); });
+const solTx = canvasTx(256, 32, (g, w, h) => { g.fillStyle = '#16244e'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(160,190,255,.55)'; g.lineWidth = 1; for (let x = 0; x <= w; x += 16){ g.beginPath(); g.moveTo(x + .5, 0); g.lineTo(x + .5, h); g.stroke(); } g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke(); });
+const sol = new THREE.Mesh(new THREE.PlaneGeometry(.46, .055), new THREE.MeshStandardMaterial({map: solTx, roughness: .25, metalness: .4})); sol.position.set(0, .465, .021); cellG.add(sol);
+const coral = new THREE.Mesh(new THREE.PlaneGeometry(.012, .2), new THREE.MeshBasicMaterial({color: '#ff7a66'})); coral.position.set(.29, -.34, .021); cellG.add(coral);
+{ const pts = [[-.2, .5], [-.2, .62], [-.17, .66], [.17, .66], [.2, .62], [.2, .5]].map(([x, y]) => new THREE.Vector3(x, y, -.04));
+  cellG.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', .1), 48, .016, 10, false), new THREE.MeshStandardMaterial({color: '#e4e8ea', metalness: 1, roughness: .18}))); } }
+const dock = new THREE.Mesh(new THREE.BoxGeometry(.56, .1, .32), new THREE.MeshStandardMaterial({map: marble, color: '#f2e8ff', roughness: .3})); dock.position.y = 1.03; phoneG.add(dock, cellG); const phoneLight = new THREE.PointLight('#fff1dc', 3.2, 5, 1.8); phoneLight.position.set(0, 1.8, .8); phoneG.add(phoneLight);
 const phoneT = add(phoneG, TABLE.x, TABLE.z, {name: 'the phone', lh: 2.55, act: 'pick up the phone', open: openPhone, r: 2.2, front: 1.6});
 // the checkpoint station, a glass plate beside the phone: a place to leave her a note, then what she built today and what is coming
 const UP = window.HELLEROID_UPDATES || {today: {plan: []}, coming: [], log: []};
@@ -763,6 +806,17 @@ const outDoor = new THREE.Group(); { const fr = new THREE.MeshPhysicalMaterial({
     const cl = new THREE.Mesh(new THREE.PlaneGeometry(.55, .55), new THREE.MeshBasicMaterial({map: ct, transparent: true, color: new THREE.Color('#bfe0ff').multiplyScalar(2), blending: THREE.AdditiveBlending, depthWrite: false})); cl.position.set(0, 3.55, .02); outDoor.add(cl); }
   outDoor.add(pool('#d8b27a', 3)); }
 outDoor.rotation.y = .3; add(outDoor, -8.6, -36.2, {y0: HILL(-8.6, -36.2), name: 'outside · beta', lh: 4.3, front: 2.4, act: 'step outside: the harbour (beta)', open: () => { location.href = 'outside/'; }, r: 3});
+// the green spaces door: a chrome arch full of green mist and hanging leaves, into the church night of 10 december
+const greenDoor = new THREE.Group(); { const fr = new THREE.MeshPhysicalMaterial({color: '#cfd8de', metalness: 1, roughness: .12, clearcoat: .8, iridescence: .6});
+  const pts = []; for (let i = 0; i <= 24; i++){ const a = Math.PI * i / 24; pts.push(new THREE.Vector3(-Math.cos(a) * .9, 2.4 + Math.sin(a) * .9, 0)); } pts.unshift(new THREE.Vector3(-.9, 0, 0)); pts.push(new THREE.Vector3(.9, 0, 0));
+  greenDoor.add(new THREE.Mesh(lump(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, .06, 8, false), 600, .02), fr));
+  const sh = new THREE.Shape(); sh.moveTo(-.88, 0); sh.lineTo(-.88, 2.4); sh.absarc(0, 2.4, .88, Math.PI, 0, true); sh.lineTo(.88, 0); sh.lineTo(-.88, 0);
+  const tx = canvasTx(64, 128, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h * .6, 2, w / 2, h * .6, h * .62); gr.addColorStop(0, 'rgba(120,255,170,.95)'); gr.addColorStop(.45, 'rgba(150,80,255,.5)'); gr.addColorStop(.8, 'rgba(255,130,50,.18)'); gr.addColorStop(1, 'rgba(20,40,30,.04)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(30,90,45,.9)'; g.lineWidth = 1.4; for (let i = 0; i < 7; i++){ const x = 6 + i * 8.5; g.beginPath(); g.moveTo(x, 0); for (let y = 0; y < 26 + (i * 13) % 40; y += 4){ g.lineTo(x + Math.sin(y * .4 + i) * 2, y); g.ellipse(x + 2, y, 2.4, 1.2, .5, 0, 6.3); } g.stroke(); } });
+  const mg = new THREE.ShapeGeometry(sh, 24); { const p = mg.attributes.position, uv = mg.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + .88) / 1.76, p.getY(i) / 3.3); }
+  const mist = new THREE.Mesh(mg, new THREE.MeshBasicMaterial({map: tx, transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide})); mist.position.z = -.02; greenDoor.add(mist);
+  greenDoor.add(pool('#7dffb0', 3)); }
+greenDoor.rotation.y = -.35; add(greenDoor, 7.4, -37.4, {y0: HILL(7.4, -37.4), name: 'green spaces · thu 10.12', lh: 4.3, front: 2.4, act: 'step into the church: green spaces', open: () => { location.href = 'green-spaces/'; }, r: 3});
 // behind the far portal: transparent screens of digital eyes, dot by dot like an old monitor, drifting in the dark
 const crtEyes = []; { const dots = (W, H, cell, draw) => canvasTx(W, H, (g, w, h) => { const sw = Math.floor(w / cell), sh = Math.floor(h / cell), sc = document.createElement('canvas'); sc.width = sw; sc.height = sh; const sg = sc.getContext('2d'); draw(sg, sw, sh);
     const px = sg.getImageData(0, 0, sw, sh).data; g.clearRect(0, 0, w, h);
