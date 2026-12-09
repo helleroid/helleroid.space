@@ -31,6 +31,7 @@ window.HELLEROID_UPDATES = {
   notify: "if you would like to receive notifications, leave your email or your instagram, and i will let you know.",
   today: { date: "4 dec 2026", plan: [] },
   log: [
+    { date: "9 dec 2026", text: "the way in appears whole, so enter as a ghost never jumps under your finger" },
     { date: "9 dec 2026", text: "her portfolio: minimalni privatni (pitch patrol) taken out" },
     { date: "9 dec 2026", text: "a quiet visit counter: how many come and when, with no cookies and nothing personal" },
     { date: "8 dec 2026", text: "lighter again on phones: the mist shines softly a few steps past the soul and things dissolve into it, small lights above every place show where to go, the grove moved up into the hills past the tea, and the sound is lighter and fades softly when you leave" },
