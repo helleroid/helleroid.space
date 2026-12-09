@@ -704,7 +704,7 @@ const spine = (title, hue) => { const c = document.createElement('canvas'); c.wi
   g.save(); g.translate(40, 128); g.rotate(-Math.PI / 2); g.fillStyle = '#e8cfa0'; g.font = '400 30px "Jacquard 24", serif'; g.textAlign = 'center'; g.fillText(title, 0, 0); g.restore();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
 const ALTAR = new THREE.Vector3(-13.4, 0, 2.2), altar = new THREE.Group();   // near the tea, with the rituals
-const ART = ['../assets/about/figure.webp', '../assets/about/totem.webp', '../assets/about/strokes.webp', '../assets/about/love/flowers.webp', '../assets/about/love/ribbons.webp', '../assets/about/love/blobs.webp', '../assets/about/love/strokes.webp', '../assets/about/love/love-is-viral.webp'];
+const ART = ['../assets/about/figure.webp', '../assets/about/totem.webp', '../assets/about/strokes.webp', '../assets/about/love/flowers.webp', '../assets/about/love/ribbons.webp', '../assets/about/love/blobs.webp', '../assets/about/love/strokes.webp', '../assets/about/love/love-is-viral.webp', '../assets/about/sketch/teeth-choir.webp', '../assets/about/sketch/red-ram.webp', '../assets/about/sketch/glasses-flow.webp', '../assets/about/sketch/magician-eyes.webp', '../assets/about/sketch/two-frames.webp', '../assets/about/sketch/serpent-moon.webp'];   // her new drawings (9 dec) are the last six pages
 // pictures load when you walk toward the place they hang in: the first visit on mobile data stays light
 const LZ = new Map();
 const lazy = src => { const t = new THREE.Texture(); LZ.set(t, {src, at: []}); return t; };
@@ -724,7 +724,8 @@ const standB = new THREE.Mesh(new THREE.BoxGeometry(1.2, .06, .7), new THREE.Mes
 [0, 1].forEach(i => { const bk = new THREE.Mesh(new THREE.BoxGeometry(.62, .07, .82), new THREE.MeshStandardMaterial({color: i ? '#17121a' : '#0d0a0f', roughness: .55})); bk.position.set(1.05, .98 + i * .075, -.1); bk.rotation.y = .2 - i * .25; altar.add(bk); });
 // her drawing layers float above the corner, one behind the other
 const layers = [];
-ART.slice(3).forEach((src, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.9), new THREE.MeshBasicMaterial({map: artTx(src), transparent: true, depthWrite: false, opacity: .5, blending: THREE.AdditiveBlending}));
+ART.slice(3, 8).forEach((src, i) => {   // the five floating layers over the altar stay as they were
+ const m = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.9), new THREE.MeshBasicMaterial({map: artTx(src), transparent: true, depthWrite: false, opacity: .5, blending: THREE.AdditiveBlending}));
   m.position.set((i - 2) * .35, 2.6 + (i % 2) * .35, -.6 - i * .45); m.userData.y = m.position.y; m.material.opacity = .4; altar.add(m); layers.push(m); });
 const flames = [];
 [-1.45, .55, 1.45].forEach((x, i) => { const hgt = .3 + i * .08, cd = new THREE.Mesh(new THREE.CylinderGeometry(.06, .07, hgt, 12), new THREE.MeshStandardMaterial({color: '#f1e6d6', roughness: .7})); cd.position.set(x, .94 + hgt / 2, .45); altar.add(cd);
@@ -1346,6 +1347,8 @@ add(nook, 5.5, -24, {name: 'her reading corner', lh: 3.2, act: 'sit and read', o
 // her gallery behind the reading corner: no walls; her works float in an arc in gothic frames of liquid chrome, like the creature in the pool
 const GV = !!(window.HS_GALLERY && HS_GALLERY.veil), GOPEN = GV ? (window.LANG === 'uk' && HS_GALLERY.opens.uk) || HS_GALLERY.opens.en : '', WDIR = GV ? '../assets/works/veil/' : '../assets/works/';   // veiled until the opening (data/gallery.js)
 const WORKS = [['crescents', 'crescents'], ['goggles', 'goggles'], ['paper-creature', 'paper creature'], ['priestess', 'priestess'], ['red-flow', 'red flow'], ['ribs', 'ribs'], ['two-dots', 'two dots']];
+// her new drawings (9 dec), wide sheets: a second ring, further back and higher, so the first row stays clear
+const WORKS2 = [['teeth-choir', 'teeth choir', 1.62], ['red-ram', 'red ram', 1.534], ['glasses-flow', 'glasses flow', 1.41], ['magician-eyes', 'magician eyes', 1.415], ['two-frames', 'two frames', 1.771], ['serpent-moon', 'serpent moon', 1.508]];
 const gallery = new THREE.Group(), galFloat = []; {
   // a lancet frame: the sides and the foot around the picture, a pointed arch rising over it, a small rose in the arch, drops of chrome hanging below
   const lancet = (w, h, seed) => { const g = new THREE.Group(), m = .07, R = .036, V = (x, y) => new THREE.Vector3(x, y, 0);
@@ -1365,6 +1368,12 @@ const gallery = new THREE.Group(), galFloat = []; {
     const fr = lancet(wid, hgt, k); fr.position.z = .01; fg.add(fr);
     const y = 2.2 + Math.sin(k * 1.7) * .25; fg.position.set(Math.sin(ang) * R0, y, 1.4 - Math.cos(ang) * R0 * .55); fg.rotation.y = -ang * .7; fg.userData = {y, k};
     gallery.add(fg); galFloat.push(fg); blob(fg.position.x, fg.position.z, 1.6, .7, .35, gallery); });
+  WORKS2.forEach(([f, , asp], k) => { const n = WORKS2.length, t = k / (n - 1) - .5, ang = t * 1.9, R0 = 9.6;
+    const fg = new THREE.Group(), tx = lazy(WDIR + f + '.webp'); tx.colorSpace = THREE.SRGBColorSpace; const hgt = 1.45, wid = hgt * asp;
+    const art = new THREE.Mesh(new THREE.PlaneGeometry(wid, hgt), new THREE.MeshStandardMaterial({map: tx, roughness: .85, side: THREE.DoubleSide})); fg.add(art);
+    const fr = lancet(wid, hgt, 20 + k); fr.position.z = .01; fg.add(fr);
+    const y = 4.1 + Math.sin(k * 1.3) * .22; fg.position.set(Math.sin(ang) * R0, y, .6 - Math.cos(ang) * R0 * .55); fg.rotation.y = -ang * .7; fg.userData = {y, k: 7 + k};
+    gallery.add(fg); galFloat.push(fg); });
   const galLight = new THREE.PointLight('#fff1e2', 5, 10, 1.6); galLight.position.set(0, 4, 2); gallery.add(galLight); }
 [[-3.2, 1.6, 'amethyst', 1.3], [3.4, 1.4, 'clear', 1.1], [0, 2.4, 'amethyst', .9]].forEach(([x, z, kind, sc], i) => { const c = crystalCluster(50 + i, kind, sc); c.position.set(x, 0, z); gallery.add(c); });
 gallery.position.y = HILL(10, -30); add(gallery, 10, -30, {name: 'her gallery', lh: 4.6, act: 'look at her art', open: openGallery, r: 6.5, front: 5.4});
@@ -2019,7 +2028,7 @@ function stairsTick(dt){ stairFx.rings.forEach((r, i) => { r.rotation.z += dt * 
   const w = stairFx.water; if (w){ const q = Math.sin(time * 1.3) * .045; w.scale.set(1 + q, 1 - q, 1 + q * .5); w.position.y += Math.sin(time * .8) * .0015; }
   stairFx.lbl.forEach(l => { if (!l) return; const u = l.userData; u.lit = Math.max(0, (u.lit || 0) - dt * .25); l.material.opacity = .3 + u.lit * .7; }); }
 
-function openGallery(){ show('<h2 id="ptitle">her gallery</h2><span class="k">drawings and paintings · originals</span>' + (GV ? '<p class="opens">' + esc(GOPEN) + '</p>' : '') + '<div class="mixes' + (GV ? ' veiled' : '') + '">' + WORKS.map(([f, t]) => GV ? '<span class="mx" style="--c:url(' + WDIR + f + '.webp)"><b>' + esc(t) + '</b><small>' + esc(GOPEN.split('·').pop().trim()) + '</small></span>' : '<a class="mx" href="../assets/works/' + f + '.webp" target="_blank" rel="noopener" style="--c:url(../assets/works/' + f + '.webp)"><b>' + esc(t) + '</b><small>original</small></a>').join('') + '</div><p class="k">paintings for sale come here next, each with its price.</p><div class="row"><a class="btn" href="mailto:helleroid@gmail.com?subject=' + encodeURIComponent('a work from your gallery') + '">ask about a work</a><a class="btn ghost" href="../work/">work with me</a></div>'); }
+function openGallery(){ show('<h2 id="ptitle">her gallery</h2><span class="k">drawings and paintings · originals</span>' + (GV ? '<p class="opens">' + esc(GOPEN) + '</p>' : '') + '<div class="mixes' + (GV ? ' veiled' : '') + '">' + WORKS.concat(WORKS2).map(([f, t]) => GV ? '<span class="mx" style="--c:url(' + WDIR + f + '.webp)"><b>' + esc(t) + '</b><small>' + esc(GOPEN.split('·').pop().trim()) + '</small></span>' : '<a class="mx" href="../assets/works/' + f + '.webp" target="_blank" rel="noopener" style="--c:url(../assets/works/' + f + '.webp)"><b>' + esc(t) + '</b><small>original</small></a>').join('') + '</div><p class="k">paintings for sale come here next, each with its price.</p><div class="row"><a class="btn" href="mailto:helleroid@gmail.com?subject=' + encodeURIComponent('a work from your gallery') + '">ask about a work</a><a class="btn ghost" href="../work/">work with me</a></div>'); }
 function openVoice(){ show('<h2 id="ptitle">her voice corner</h2><span class="k">a microphone · papers on the voice and tuning</span><p>the vocal tract, source and filter, breath, and her two forks: notes she keeps while working with voice and sound.</p><div class="row"><a class="btn" href="../work/#music">voice and music work</a></div>'); }
 const DESIGN = [{t: 'raum 33', k: 'business card concepts · ceramics, jewelry, textiles · november 2026', dir: '../assets/design/raum33/', n: 14}];
 const MUSIC_D = [['OBRIY · logo and promos', 'https://www.behance.net/gallery/150044845/new-logo-and-promos-for-OBRIY', 'https://mir-s3-cdn-cf.behance.net/projects/404/f1b296150044845.Y3JvcCwzMDAwLDIzNDYsMCwzODY.png'],

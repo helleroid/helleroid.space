@@ -159,7 +159,7 @@ window.HELLEROID = {
         "drawings from the sketchbook, liquid animation and video. the gallery grows here, piece by piece."
       ],
       uk: { title: "візуальні роботи", line: "малюнки, рідкий рух, портали", text: ["малюнки зі скетчбука, рідка анімація й відео. галерея росте тут, робота за роботою."] },
-      gallery: ["red-flow", "paper-creature", "crescents", "priestess", "ribs", "two-dots", "goggles"]
+      gallery: ["red-flow", "paper-creature", "crescents", "priestess", "ribs", "two-dots", "goggles", "teeth-choir", "red-ram", "glasses-flow", "magician-eyes", "two-frames", "serpent-moon"]
     },
     {
       id: "design", kind: "direction", in: "see", shape: "", draw: "frame",
