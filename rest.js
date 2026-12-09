@@ -78,7 +78,17 @@
   css.textContent += '.hs-q{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:2px auto;font:italic 500 16px var(--serif,"Cormorant Garamond",Georgia,serif);color:rgba(236,230,244,.7)}'
     + '.hs-q span{margin-right:4px}.hs-q button{font:400 16px var(--bast,"Jacquarda Bastarda 9",serif);color:#ece6f4;background:rgba(14,8,20,.35);border:1px solid rgba(220,214,240,.34);border-radius:999px;padding:5px 13px;min-height:36px;cursor:pointer}'
     + '.hs-q button[aria-pressed=true]{background:#e8f27c;color:#120a18;border-color:#e8f27c}';
+  // the way in appears whole: it stays hidden until its fonts are in and the picture choice is in place, so no button moves under a finger
+  css.textContent += 'html.hs-wait #enter>*:not(.bgp){opacity:0;pointer-events:none}#enter>*:not(.bgp){transition:opacity .35s ease}';
   document.head.appendChild(css);
+  var shownIn = false, waitT0 = Date.now();
+  function showIn() { if (shownIn) return; shownIn = true; document.documentElement.classList.remove('hs-wait'); }
+  document.documentElement.classList.add('hs-wait'); setTimeout(showIn, 1800);   // never longer than this, whatever happens
+  function fontsIn() {   // her fonts are declared (the google sheet has arrived) and each of the gothic and serif families has a face loaded, or failed
+    if (!document.fonts || !document.querySelector('link[rel=stylesheet][href*="fonts.googleapis"]')) return true;
+    var want = {}, got = {}; document.fonts.forEach(function (f) { var n = f.family.replace(/["']/g, ''); if (/^(Jacquard 24|Cormorant Garamond|Jacquarda Bastarda 9)$/.test(n)) { want[n] = 1; if (f.status === 'loaded' || f.status === 'error') got[n] = 1; } });
+    var names = Object.keys(want); return names.length > 0 && names.every(function (n) { return got[n]; }); }
+  function waitIn() { if (shownIn) return; if (fontsIn()) requestAnimationFrame(function () { requestAnimationFrame(showIn); }); else setTimeout(waitIn, 90); }
   var box, note;
   function home() { var p = location.pathname, i = p.indexOf('/world/'); return i >= 0 ? p.slice(0, i + 1) : '/'; }
   function cover(html) {
@@ -147,7 +157,7 @@
       if (k !== window.HS_QUALITY) location.replace(location.href.replace(/([?&])q=(light|auto|full)&?/, '$1').replace(/[?&]$/, '')); };   // the world is built once, so a new choice loads it again
     if (row && row.parentNode === en) en.insertBefore(d, row.nextSibling); else en.appendChild(d);
   }
-  function atLoad() { chips(); var r = rec(); if (!OFF && r.s >= limit(r)) rest('limit'); }   // the day's time is already used: rest before anything starts
+  function atLoad() { chips(); waitIn(); var r = rec(); if (!OFF && r.s >= limit(r)) rest('limit'); }   // the day's time is already used: rest before anything starts
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', atLoad); else atLoad();
   window.__rest = { rec: rec, rest: rest, up: up, add: function (s) { var r = rec(); r.s += s; save(r); return r; }, clear: function () { put('hs_time', null); } };
 })();
