@@ -99,7 +99,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 const $ = s => document.querySelector(s), stage = $('#stage'), V = (x, y, z) => new THREE.Vector3(x, y, z);
 const R = new THREE.WebGLRenderer({antialias: false, powerPreference: 'high-performance'});
 R.setPixelRatio(Math.min(devicePixelRatio, 1.75)); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = .95; stage.appendChild(R.domElement);
-const scene = new THREE.Scene(); scene.background = new THREE.Color(); scene.fog = new THREE.FogExp2('#000', .034);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(); scene.fog = new THREE.FogExp2('#000', .027);
 const cam = new THREE.PerspectiveCamera(60, 1, .05, 160);
 const S = 8, LOW = -3.6, RING = 5;   // the crossing is 16 m square; the altar level lies 3.6 m under the gallery floor; the round opening has a 5 m radius
 const add = (m, x = 0, y = 0, z = 0) => { m.position.set(x, y, z); scene.add(m); return m; };
@@ -301,6 +301,15 @@ const leafGeo = heart => { const sh = new THREE.Shape(); if (heart){ sh.moveTo(0
   const lan = new THREE.LatheGeometry([[0, 0], [.09, .02], [.13, .12], [.12, .26], [.05, .32], [.02, .36]].map(v => new THREE.Vector2(...v)), 12), lanM = new THREE.MeshBasicMaterial({color: '#ffb066'});
   [[-2.4, 4.5, S + 4.6], [2.8, 4.9, S + 3], [S + 4.4, 4.1, .2], [-S - 4.2, 4.5, 1], [0, 8.2, S - 1]].forEach(([x, y, z]) => { add(new THREE.Mesh(lan, lanM), x, y, z); glow(x, y + .18, z, 2.4, 'warm'); glow(x, y + .18, z, .6, 'candle');
     const ch = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, 1.6, 4), beam); add(ch, x, y + 1.15, z); }); }
+// down where the music is played: a round rug and velvet pillows around the table, for lying and listening
+{ const rugTx = canvasTex(512, 512, g => { const c = 256; for (let r = 250; r > 0; r -= 9){ const k = (r / 9) | 0; g.fillStyle = ['#0f4a2e', '#5a1e8a', '#ff7a2a', '#123d2a', '#8a3dff', '#1d6a40', '#2a0f3a'][k % 7]; g.beginPath(); for (let i = 0; i <= 64; i++){ const a = i / 64 * 6.2832, rr = r * (1 + .06 * Math.sin(a * 8 + k)); g.lineTo(c + Math.cos(a) * rr, c + Math.sin(a) * rr); } g.fill(); }
+    g.globalAlpha = .5; g.strokeStyle = '#c8ff5a'; g.lineWidth = 2; for (let i = 0; i < 16; i++){ g.beginPath(); g.moveTo(c, c); g.lineTo(c + Math.cos(i / 16 * 6.2832) * 250, c + Math.sin(i / 16 * 6.2832) * 250); g.stroke(); } });
+  rugTx.colorSpace = THREE.SRGBColorSpace; const rug = new THREE.Mesh(new THREE.CircleGeometry(3.4, 64), std('#fff', {map: rugTx, roughness: .95})); rug.rotation.x = -Math.PI / 2; add(rug, 0, LOW + .012, -1.2);
+  const vel = (c, sh) => new THREE.MeshPhysicalMaterial({color: c, roughness: .85, sheen: 1, sheenRoughness: .35, sheenColor: new THREE.Color(sh)});
+  const PM = [vel('#1f7a46', '#9affc0'), vel('#ff7a2a', '#ffd0a0'), vel('#7a3dd8', '#d8b0ff'), vel('#b9a4e6', '#ffffff'), vel('#0f4a2e', '#6dffb0')], pg = new THREE.SphereGeometry(1, 24, 14);
+  [[-1.5, -.4, .3], [0, .5, 0], [1.6, -.3, -.3], [-2.7, -1.6, .9], [2.8, -1.5, -.9], [-.9, 1.7, .2], [1, 1.8, -.2], [-2.3, .9, .6], [2.4, .8, -.6], [-3.1, .1, 1.4], [3.2, .2, -1.4], [0, -.9, 1.57]].forEach(([x, z, ry], i) => {
+    const p = new THREE.Mesh(pg, PM[i % 5]); p.scale.set(.62, .17, .42); p.rotation.y = ry + Math.PI / 2 * (i % 2); add(p, x, LOW + .16, z - 1.2);
+    if (i % 3 === 0){ const q = new THREE.Mesh(pg, PM[(i + 2) % 5]); q.scale.set(.32, .13, .28); q.rotation.set(.3, ry, .1); add(q, x + .25, LOW + .36, z - 1.2 + .1); } }); }
 // liquid forms: slow chrome and pearl blobs floating in the mist, dripping at the bottom
 const blobU = {value: 0};
 const blobMat = (o, seed) => { const m = new THREE.MeshPhysicalMaterial(o); m.onBeforeCompile = sh => { sh.uniforms.uT = blobU; sh.vertexShader = 'uniform float uT;\nvec3 blob(vec3 p){float t=uT+' + seed + '.;float d=.26*sin(p.x*2.3+t*.6)*sin(p.y*2.9-t*.5)+.2*sin(p.z*3.1+t*.4+p.y*1.7)+.1*sin((p.x+p.z)*5.+t*.9);vec3 q=p*(1.+d);q.y-=pow(max(0.,-p.y-.45),2.)*(1.6+.5*sin(t*.7));return q;}\n' +
@@ -316,7 +325,7 @@ const drips = Array.from({length: 90}, () => ({a: null, y: 0, v: 0, wait: Math.r
 // projections on the four walls of the crossing: slow neon clouds over the stone
 const proj = new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: {uT: {value: 0}, c1: veil.uniforms.c1, c2: veil.uniforms.c2, c3: veil.uniforms.c3},
   vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: 'uniform float uT;uniform vec3 c1,c2,c3;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p*=2.03;a*=.5;}return v;}void main(){vec2 q=vUv*.16;float t=uT*.035;float a=fb(q+vec2(t,-t*.6)+fb(q*1.6-t));float b=fb(q*1.3+vec2(-t*.7,t)+a);vec3 c=mix(c1,c2,smoothstep(.35,.8,a));c=mix(c,c3,smoothstep(.6,.9,b)*.7);float l=smoothstep(.3,.9,a*.65+b*.55);float up=smoothstep(-2.,6.,vUv.y)*smoothstep(22.,14.,vUv.y);gl_FragColor=vec4(c*l*.55*up,1.);}'});
+  fragmentShader: 'uniform float uT;uniform vec3 c1,c2,c3;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p*=2.03;a*=.5;}return v;}void main(){vec2 p=vUv-vec2(0.,10.);float r=length(p),an=atan(p.y,p.x),sg=.7854;an=mod(an+uT*.02,sg);an=abs(an-sg*.5);vec2 q=vec2(cos(an),sin(an))*r*.17;float t=uT*.035;float a=fb(q+vec2(t,-t*.6)+fb(q*1.6-t));float b=fb(q*1.3+vec2(-t*.7,t)+a);vec3 c=mix(c1,c2,smoothstep(.35,.8,a));c=mix(c,c3,smoothstep(.6,.9,b)*.7);float ring=.5+.5*sin(r*.9-uT*.35+a*4.);c=mix(c,c.gbr*.6+c3*.4,ring*.45);float l=smoothstep(.28,.85,a*.65+b*.55)*(.75+.35*ring);float up=smoothstep(-2.,6.,vUv.y)*smoothstep(22.,14.,vUv.y);gl_FragColor=vec4(c*l*.62*up,1.);}'});
 [[0, -S - 1, 0, LOW], [0, S + 1, Math.PI, 0], [-S - 1, 0, Math.PI / 2, 0], [S + 1, 0, -Math.PI / 2, 0]].forEach(([x, z, ry, base]) => { const o = 6, sh = new THREE.Shape();
   sh.moveTo(-S, base); sh.lineTo(-o, base); sh.lineTo(-o, 7); sh.quadraticCurveTo(-o, 14.3, 0, 16.5); sh.quadraticCurveTo(o, 14.3, o, 7); sh.lineTo(o, base); sh.lineTo(S, base); sh.lineTo(S, 21); sh.lineTo(-S, 21); sh.lineTo(-S, base);
   const m = new THREE.Mesh(new THREE.ShapeGeometry(sh, 24), proj); m.rotation.y = ry; add(m, x + Math.sin(ry) * 1.04, 0, z + Math.cos(ry) * 1.04); });
@@ -339,10 +348,10 @@ $('#pal').onclick = () => setPal(PALS[(PALS.indexOf(pal) + 1) % 3]);
 
 // glow and grain
 const fx = new EffectComposer(R); fx.addPass(new RenderPass(scene, cam));
-const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .75, .65, .55); fx.addPass(bloom); fx.addPass(new OutputPass());
+const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .95, .7, .5); fx.addPass(bloom); fx.addPass(new OutputPass());
 const grain = new ShaderPass({uniforms: {tDiffuse: {value: null}, uT: {value: 0}},
   vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: 'uniform sampler2D tDiffuse;uniform float uT;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec2 uv=vUv+vec2(sin(vUv.y*9.+uT*.9)*.0022,cos(vUv.x*7.+uT*.7)*.0018);vec2 d=uv-.5;float r=dot(d,d);vec3 c;c.r=texture2D(tDiffuse,uv+d*.006).r;c.g=texture2D(tDiffuse,uv).g;c.b=texture2D(tDiffuse,uv-d*.006).b;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,.86);c=c*.95+vec3(0.,.03,.027)*(1.-l);c+=(h(vUv*vec2(1311.,977.)+fract(uT))-.5)*.11;c*=1.-r*1.05;gl_FragColor=vec4(c,1.);}'});
+  fragmentShader: 'uniform sampler2D tDiffuse;uniform float uT;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec2 uv=vUv+vec2(sin(vUv.y*9.+uT*.9)*.0022,cos(vUv.x*7.+uT*.7)*.0018);vec2 d=uv-.5;float r=dot(d,d);vec3 c;c.r=texture2D(tDiffuse,uv+d*.006).r;c.g=texture2D(tDiffuse,uv).g;c.b=texture2D(tDiffuse,uv-d*.006).b;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.2);c=c*.97+vec3(0.,.014,.012)*(1.-l);c+=(h(vUv*vec2(1311.,977.)+fract(uT))-.5)*.11;c*=1.-r*1.05;gl_FragColor=vec4(c,1.);}'});
 fx.addPass(grain);
 
 // the flight: over the pillows and the wine, to the ring, down past the altar to the organ, up into the round ceiling, back for the words
