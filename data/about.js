@@ -139,7 +139,6 @@ window.HELLEROID_ABOUT = {
     { "title": "24.2.24", "kind": "v/a fundraiser compilation", "when": "2024", "link": "https://fanlink.to/24_2_24", "cover": "" },
     { "title": "mental_filter", "kind": "ep · inner_inter", "when": "2023", "link": "https://innerinter.bandcamp.com/album/mental-filter", "cover": "https://f4.bcbits.com/img/a0530506501_5.jpg" },
     { "title": "breakwater", "kind": "single", "when": "2023", "link": "https://helleroid.bandcamp.com/track/breakwater", "cover": "https://f4.bcbits.com/img/a3722815478_5.jpg" },
-    { "title": "minimalni privatni", "kind": "pitch patrol · obriy", "when": "", "link": "https://obriy.bandcamp.com/album/minimalni-privatni", "cover": "https://f4.bcbits.com/img/a3550164405_5.jpg" },
     { "title": "integrated rhythm", "kind": "pitch patrol · obriy", "when": "", "link": "https://obriy.bandcamp.com/album/integrated-rhythm", "cover": "https://f4.bcbits.com/img/a0360955814_5.jpg" }
   ],
   "mixes": [
