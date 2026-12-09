@@ -244,6 +244,8 @@ a{color:var(--ink)}
 <script src="../data/contact.js"></script>
 <script src="../data/broadcast.js"></script>
 <script src="../data/studio.js"></script>
+<!-- visits: a privacy-friendly counter (goatcounter): no cookies, nothing personal, only how many come and when -->
+<script data-goatcounter="https://helleroid.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <canvas id="gl" aria-label="the world, walk with a tap or with the arrow keys"></canvas>
@@ -1672,7 +1674,10 @@ $('#snd').onclick = () => { S.on = !S.on; $('#snd').textContent = S.on ? 'sound 
 
 /* ---------- panels ---------- */
 let openT = null;
-function show(html, t, mode = ''){ const pb = $('#pbody'); pb.onpointerdown = pb.onpointermove = pb.onpointerup = pb.onpointercancel = pb.ondblclick = pb.onkeydown = null; pb.innerHTML = html; $('#panel').classList.toggle('dev', mode === 'dev'); $('#panel').classList.toggle('crt', mode === 'crt'); $('#panel').classList.toggle('wide', mode === 'wide'); $('#panel').classList.add('on'); $('#prompt').classList.remove('on'); openT = t || null; if (near) near.grow = 1; }
+const gcount = (p, t) => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: p, title: t || p, event: true}); } catch (e){} };   // count a moment, never who
+const gslug = x => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+let gLast = '', gT = 0;
+function show(html, t, mode = ''){ { const m = /id="ptitle">([^<]+)</.exec(html), n = m ? m[1].trim() : ''; if (n && (n !== gLast || performance.now() - gT > 60000)){ gLast = n; gT = performance.now(); gcount('open/' + gslug(n), 'opened ' + n); } } const pb = $('#pbody'); pb.onpointerdown = pb.onpointermove = pb.onpointerup = pb.onpointercancel = pb.ondblclick = pb.onkeydown = null; pb.innerHTML = html; $('#panel').classList.toggle('dev', mode === 'dev'); $('#panel').classList.toggle('crt', mode === 'crt'); $('#panel').classList.toggle('wide', mode === 'wide'); $('#panel').classList.add('on'); $('#prompt').classList.remove('on'); openT = t || null; if (near) near.grow = 1; }
 function closePanel(){ $('#panel').classList.remove('on'); openT = null; ramp(S.st, 0); ramp(S.tone, 0); S.amb = -1; if (near){ $('#prompt').innerHTML = '<b>▸</b> ' + esc(near.act); $('#prompt').classList.add('on'); } }   // still close: offer it again
 $('#px').onclick = closePanel;
 const pick = { rel: -1 };
@@ -1701,7 +1706,7 @@ function splash(at){ for (let i = 0; i < DROPS; i++){ const a = Math.random() * 
 const isSC = u => /soundcloud\.com/.test(u || '');
 const RP = {w: null, url: '', vol: -1, ready: false, t: 0, held: false};
 const loadSC = () => new Promise(res => { if (window.SC) return res(); const sc = document.createElement('script'); sc.src = 'https://w.soundcloud.com/player/api.js'; sc.onload = res; sc.onerror = res; document.head.appendChild(sc); });
-async function radioPlay(m){ if (!m || !isSC(m.link)) return; $('#np').hidden = false; $('#np').classList.remove('fold'); $('#npC').textContent = '▴';
+async function radioPlay(m){ if (!m || !isSC(m.link)) return; gcount('play/' + gslug(m.title), 'played ' + m.title); $('#np').hidden = false; $('#np').classList.remove('fold'); $('#npC').textContent = '▴';
   if (RP.url === m.link && RP.w){ try { RP.w.play(); } catch (e){} return; }
   await loadSC(); $('#npT').textContent = m.title; $('#npS').textContent = 'tuning…';
   let f = $('#npF iframe'); if (!f){ f = document.createElement('iframe'); f.allow = 'autoplay; encrypted-media'; f.title = 'soundcloud player'; $('#npF').appendChild(f); }
@@ -2088,7 +2093,7 @@ const bindNote = () => { const f = $('#sig'); if (!f) return; f.onsubmit = async
   const subject = 'helleroid.space · ' + d.kind, body = d.message + (d.value ? '\n\nworth: ' + d.value : '') + (d.name ? '\n\nfrom: ' + d.name : '');
   if (!C.web3forms_key){ location.href = 'mailto:' + C.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body); st.textContent = 'your email app opens with the note in it.'; return; }
   st.textContent = 'sending…'; try { const r = await fetch('https://api.web3forms.com/submit', {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'}, body: JSON.stringify({access_key: C.web3forms_key, subject, from_name: d.name || 'a visitor of helleroid.space', email: d.email || undefined, kind: d.kind, message: d.message, worth: d.value, page: location.href})});
-    const j = await r.json(); st.textContent = j.success ? 'thank you. it reached her.' : 'it did not go through. try again in a moment.'; if (j.success) f.reset(); } catch (err){ st.textContent = 'no connection. try again in a moment.'; } }; };
+    const j = await r.json(); st.textContent = j.success ? 'thank you. it reached her.' : 'it did not go through. try again in a moment.'; if (j.success){ f.reset(); gcount('note-sent', 'sent a note'); } } catch (err){ st.textContent = 'no connection. try again in a moment.'; } }; };
 function openSignal(){ show('<h2 id="ptitle">leave her a note</h2><span class="k">a wish, an idea, an offer, a person to meet</span>' + noteForm()); bindNote(); }
 window.__note = () => openSignal();
 function openMystic(){ show('<h2 id="ptitle">the mystic</h2><span class="k">hel 03 · receiving · processing · channeling</span><div class="book"><div role="img" aria-label="her face on a green screen, a hand at her cheek" style="background:url(img/mystic.webp) center/cover;aspect-ratio:600/801"></div></div>'
@@ -2103,7 +2108,7 @@ function openUpdates(){ const li = a => a.map(t => '<li>' + esc(t) + '</li>').jo
 const bindNotify = () => { const f = $('#ntf'); if (!f) return; f.onsubmit = async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(f)); if (d.botcheck || !d.contact.trim()) return; const C = window.HELLEROID_CONTACT || {email: 'helleroid@gmail.com'}, st = $('#ntfS'), who = d.contact.trim().slice(0, 120);
   if (!C.web3forms_key){ location.href = 'mailto:' + C.email + '?subject=' + encodeURIComponent('helleroid.space · let me know of new versions') + '&body=' + encodeURIComponent('please let me know of new versions: ' + who); st.textContent = 'your email app opens with it.'; return; }
   st.textContent = 'sending…'; try { const r = await fetch('https://api.web3forms.com/submit', {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'}, body: JSON.stringify({access_key: C.web3forms_key, subject: 'helleroid.space · notify me', from_name: 'a visitor of helleroid.space', contact: who, page: location.href})});
-    const j = await r.json(); st.textContent = j.success ? 'thank you. she will let you know.' : 'it did not go through. try again in a moment.'; if (j.success) f.reset(); } catch (err){ st.textContent = 'no connection. try again in a moment.'; } }; };
+    const j = await r.json(); st.textContent = j.success ? 'thank you. she will let you know.' : 'it did not go through. try again in a moment.'; if (j.success){ f.reset(); gcount('news-signup', 'asked for news'); } } catch (err){ st.textContent = 'no connection. try again in a moment.'; } }; };
 function openPhone(topic = 'hello'){ rang = true;
   const lines = PH[topic] || PH.hello;
   const scr = '<div class="win"><span>helleroid.html</span><i>_ [] x</i></div>' + (topic === 'hello' ? '<img src="img/lcd-bass.png" alt="helleroid with her bass on the phone screen, in manga pixels">' : '')
@@ -2321,7 +2326,7 @@ addEventListener('resize', () => { R.setSize(innerWidth, innerHeight, false); if
 if ('serviceWorker' in navigator && isSecureContext && !Q.has('nocache')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 if (UP.next && $('#nextUp')) $('#nextUp').textContent = UP.next; if (UP.updated && $('#lastUp')) $('#lastUp').textContent = UP.updated; if (UP.message && $('#upMsg')) $('#upMsg').textContent = UP.message;
 $('#coachOk').onclick = () => { $('#coach').hidden = true; try { localStorage.setItem('hs_world_coach', '1'); } catch (e){} };
-$('#go').onclick = () => { entered = true; if (window.HS_REST) HS_REST.enter(); setTimeout(() => { if (S.ctx){ S.forkT = time; strikeFork(0, .45); setTimeout(() => strikeFork(1, .45), 750); } }, 2600); let seen = false; try { seen = !!localStorage.getItem('hs_world_coach'); } catch (e){} if (!seen && !Q.has('hq')) setTimeout(() => { $('#coach').hidden = false; }, 1400); audio(); whisper(); $('#enter').classList.add('gone'); setTimeout(() => { $('#enter').style.display = 'none'; }, 1300); };
+$('#go').onclick = () => { entered = true; gcount('enter-world', 'entered the world'); if (window.HS_REST) HS_REST.enter(); setTimeout(() => { if (S.ctx){ S.forkT = time; strikeFork(0, .45); setTimeout(() => strikeFork(1, .45), 750); } }, 2600); let seen = false; try { seen = !!localStorage.getItem('hs_world_coach'); } catch (e){} if (!seen && !Q.has('hq')) setTimeout(() => { $('#coach').hidden = false; }, 1400); audio(); whisper(); $('#enter').classList.add('gone'); setTimeout(() => { $('#enter').style.display = 'none'; }, 1300); };
 if (window.HS_REST) HS_REST.keep = () => CLIMB.on ? 2 : (RP.playing || OWN.playing || G.on || DJ.decks.some(d => d.playing) || document.querySelector('#panel iframe[src*="youtube"]')) ? 1 : 0;   // a climb keeps the picture moving, music keeps the world awake
 cam.position.set(0, 9, 16); look.copy(spirit.position);
 const BEACON = (() => { const pos = [], c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);

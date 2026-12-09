@@ -77,6 +77,8 @@ a{color:var(--ink)}
 </style>
 <script src="../../inapp.js"></script>
 <script src="../../rest.js"></script>
+<!-- visits: a privacy-friendly counter (goatcounter): no cookies, nothing personal, only how many come and when -->
+<script data-goatcounter="https://helleroid.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <canvas id="gl" aria-label="tempelhofer feld in the fog, seen from a road bike: hands on the handlebars, the old runways ahead"></canvas>
@@ -337,7 +339,8 @@ function chime(k){ const C = A.ctx; if (!C) return; const t = C.currentTime; [[5
 
 // starting
 $('#tracks').onclick = () => { const o = $('#player').classList.toggle('open'); $('#tracks').setAttribute('aria-expanded', o); };   // the list of the five tracks opens under the player
-const start = auto => { $('#enter').classList.add('gone'); $('#volw').style.display = 'flex'; if (window.HS_REST) HS_REST.enter(); startSound(); S.auto = auto; S.speed = auto ? 4.6 : 0; const ifr = $('#player iframe'); ifr.src = ifr.dataset.src;
+const gcount = (p, t) => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: p, title: t || p, event: true}); } catch (e){} };   // count a moment, never who
+const start = auto => { gcount(auto ? 'feld-ride' : 'feld-listen', auto ? 'rode in the feld' : 'listened in the feld'); $('#enter').classList.add('gone'); $('#volw').style.display = 'flex'; if (window.HS_REST) HS_REST.enter(); startSound(); S.auto = auto; S.speed = auto ? 4.6 : 0; const ifr = $('#player iframe'); ifr.src = ifr.dataset.src;
   if (auto){ S.u = .02; pd.style.display = 'none'; $('#bike').style.display = 'none'; hint('the bike rides itself. drag to look around. press play on the player above.'); }
   else hint(PHONE ? 'hold “pedal” to ride, drag left or right to steer.' : 'hold “pedal” or the up key to ride, drag or use left and right to steer.'); };
 $('#goRide').onclick = () => start(false); $('#goListen').onclick = () => start(true);
