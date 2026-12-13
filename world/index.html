@@ -820,6 +820,24 @@ const greenDoor = new THREE.Group(); { const fr = new THREE.MeshPhysicalMaterial
   const mist = new THREE.Mesh(mg, new THREE.MeshBasicMaterial({map: tx, transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide})); mist.position.z = -.02; greenDoor.add(mist);
   greenDoor.add(pool('#7dffb0', 3)); }
 greenDoor.rotation.y = -.35; add(greenDoor, 7.4, -37.4, {y0: HILL(7.4, -37.4), name: 'green spaces · thu 10.12', lh: 4.3, front: 2.4, act: 'step into the church: green spaces', open: () => { location.href = 'green-spaces/'; }, r: 3});
+// чернігів: an old soviet balcony window standing in the snow, fogged, a candle behind it, snow falling around it (13 dec 2026)
+const chWin = new THREE.Group(); let chSnow = null; { const wd = new THREE.MeshStandardMaterial({color: '#3a2216', roughness: .7}), sn = new THREE.MeshStandardMaterial({color: '#e8edf5', roughness: 1});
+  const bx = (w, h, x, y, d = .1) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wd); m.position.set(x, y, 0); chWin.add(m); };
+  bx(1.7, .1, 0, .05); bx(1.7, .1, 0, 2.35); bx(.1, 2.4, -.8, 1.2); bx(.1, 2.4, .8, 1.2); bx(.07, 2.3, -.27, 1.2); bx(.07, 2.3, .27, 1.2); bx(1.6, .06, 0, 1.82);
+  const c = document.createElement('canvas'); c.width = 256; c.height = 360; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 360); gr.addColorStop(0, '#2c3446'); gr.addColorStop(.55, '#5d6678'); gr.addColorStop(1, '#8b8f99'); g.fillStyle = gr; g.fillRect(0, 0, 256, 360);
+  g.fillStyle = 'rgba(14,16,22,.85)'; g.fillRect(20, 120, 216, 70); for (let k = 0; k < 6; k++) if (k !== 2){ g.fillStyle = k === 4 ? 'rgba(255,160,70,.9)' : 'rgba(10,12,16,.9)'; g.fillRect(30 + k * 35, 140, 14, 12); }
+  const rg = g.createRadialGradient(190, 330, 0, 190, 330, 120); rg.addColorStop(0, 'rgba(255,170,90,.75)'); rg.addColorStop(1, 'rgba(255,140,60,0)'); g.fillStyle = rg; g.fillRect(0, 0, 256, 360);
+  const gt = new THREE.CanvasTexture(c); gt.colorSpace = THREE.SRGBColorSpace;
+  const gl = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 2.2), new THREE.MeshBasicMaterial({map: gt, transparent: true, opacity: .92, side: THREE.DoubleSide})); gl.position.set(0, 1.2, -.01); chWin.add(gl);
+  const mound = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 10), sn); mound.scale.set(1.3, .22, .6); mound.position.y = .02; chWin.add(mound);
+  const sill = new THREE.Mesh(new THREE.BoxGeometry(1.7, .06, .12), sn); sill.position.set(0, 2.43, 0); chWin.add(sill);
+  const N = 220, sp = new Float32Array(N * 3); for (let k = 0; k < N; k++){ sp[k * 3] = (Math.random() - .5) * 4.4; sp[k * 3 + 1] = Math.random() * 4.2; sp[k * 3 + 2] = (Math.random() - .5) * 3; }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+  chSnow = new THREE.Points(sg, new THREE.ShaderMaterial({transparent: true, depthWrite: false, uniforms: {uT: {value: 0}},
+    vertexShader: 'uniform float uT; void main(){ vec3 p = position; p.y = mod(p.y - uT * (.35 + fract(p.x * 7.3) * .3), 4.2); p.x += sin(uT * .7 + p.z * 3.) * .12; vec4 mv = modelViewMatrix * vec4(p, 1.); gl_PointSize = 34. / -mv.z; gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'void main(){ float d = length(gl_PointCoord - .5); gl_FragColor = vec4(vec3(.93,.95,1.), (1. - smoothstep(.1, .5, d)) * .85); }'}));
+  chWin.add(chSnow); chWin.add(pool('#ffb46b', 2.4)); }
+chWin.rotation.y = .3; chWin.position.y = HILL(-13.4, -35.8) - .05; add(chWin, -13.4, -35.8, {y0: HILL(-13.4, -35.8), name: 'чернігів · winter', lh: 3.3, front: 2.2, act: 'look out of the window in чернігів', open: () => { location.href = 'chernihiv/'; }, r: 2.6});
 // behind the far portal: transparent screens of digital eyes, dot by dot like an old monitor, drifting in the dark
 const crtEyes = []; { const dots = (W, H, cell, draw) => canvasTx(W, H, (g, w, h) => { const sw = Math.floor(w / cell), sh = Math.floor(h / cell), sc = document.createElement('canvas'); sc.width = sw; sc.height = sh; const sg = sc.getContext('2d'); draw(sg, sw, sh);
     const px = sg.getImageData(0, 0, sw, sh).data; g.clearRect(0, 0, w, h);
@@ -2230,6 +2248,7 @@ function frame(now){
   const slow = !!(window.HS_REST && HS_REST.slow);
   const dt = Math.min(.05, (now - last) / 1000); last = now; time = (now - T0) / 1000;
   if (!(++mapN % 8)) drawMap();
+  if (chSnow) chSnow.material.uniforms.uT.value = time;
   // keys move the target
   const kx = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0), kz = (keys.arrowdown || keys.s ? 1 : 0) - (keys.arrowup || keys.w ? 1 : 0);
   if (kx || kz){ target.set(spirit.position.x + kx * 2, 1.1, spirit.position.z + kz * 2); hideHint(); }

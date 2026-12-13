@@ -168,3 +168,10 @@ every page loads goatcounter (`https://helleroid.goatcounter.com`, script from `
 - sound: `loop.mp3` in the same folder is her own loop "after vinyl dream" (`world/audio/after-vinyl-dream-loop.mp3`), slowed to 0.8, blurred in the spectrum until only its colour stays and set very quiet (-36 dB rms), by `tools/green-spaces-sound.py`. her recording page (the private artifact) uses the same file. if the file is missing, the sound button hides itself.
 - later: the space could hold a podcast with the artists of the evening (her idea, 9 dec).
 - the door in the world stands at (7.4, -37.4), across from the harbour door. the portal entry sits behind the "enter" door.
+
+## чернігів · winter (since 13 dec 2026)
+`world/chernihiv/` is a room: the night view from her mom's glazed balcony in chernihiv during a blackout. one page, three.js from the cdn, `rest.js` and the visits counter like the other rooms; the window in the world stands at (-13.4, -35.8).
+- two scenes: the night outside (snow, bare trees drawn on canvases, khrushchevka facades drawn on canvases with a few candle and power-bank windows, a garland, someone walking with a torch, a searchlight now and then) is drawn into a texture; the balcony inside (dark wooden double frames, the sill, a candle, a cup of tea, tulle) is drawn over it. the glass samples that texture and blurs it by its mip levels where it is fogged.
+- the fog is a canvas mask: her mom's words are written into it with a finger (caveat font), letter by letter, with drips; visitors can draw too; the fog comes back slowly and the words are written again every 80 seconds.
+- sound: wind made in the browser; her own music for home goes in as `home.mp3` in the same folder (the page plays it when the file is there).
+- test hooks: `?still&t=40` renders one frame at that second (`window.__render(t)`), `?raw` shows only the outside.

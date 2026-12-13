@@ -38,7 +38,7 @@ window.HELLEROID = {
       links: [{ label: "write to her", url: "mailto:helleroid@gmail.com" }],
       uk: { title: "працювати зі мною", line: "замовлення · сесії · співпраця" } },
     { id: "enter", kind: "door", shape: "oval", draw: "liquid", flip: true, title: "enter", line: "walk her world · play the sound lab",
-      rooms: ["world", "green-spaces", "sound-space-lab", "audio-notes"],
+      rooms: ["world", "green-spaces", "chernihiv", "sound-space-lab", "audio-notes"],
       uk: { title: "увійти", line: "пройтися її світом · грати в звуковій лабораторії" } },
     { id: "see", kind: "door", shape: "quad", draw: "frame", title: "see", line: "visual works · design",
       rooms: ["works", "design"],
@@ -178,6 +178,21 @@ window.HELLEROID = {
       ],
       uk: { title: "аудіонотатки", line: "тестова версія · принеси звук або запиши нотатку, зміни його, збережи легшим",
         text: ["маленька кімната для звуку: відкрий файл або запиши голосову нотатку, обріж, сповільни, додай простору чи занур під воду, і збережи як wav або менший файл. усе відбувається на твоєму пристрої; нічого не завантажується."] },
+      tags: {},
+      soundcloud: "", audio: "", bpm: 0,
+      bandcamp: null,
+      with: []
+    },
+    {
+      id: "chernihiv", kind: "direction", in: "enter", shape: "", href: "world/chernihiv/",
+      title: "чернігів · winter", by: "from my mom's balcony",
+      when: "",
+      line: "a blackout night behind old wooden windows",
+      text: [
+        "the view from my mom's balcony in чернігів: snow, bare trees, five-storey blocks with almost every window dark, a candle on the sill.",
+        "her words on the fogged glass. you can draw on it too; the fog comes back."
+      ],
+      uk: { title: "чернігів · зима", line: "ніч блекауту за старими дерев'яними вікнами" },
       tags: {},
       soundcloud: "", audio: "", bpm: 0,
       bandcamp: null,
