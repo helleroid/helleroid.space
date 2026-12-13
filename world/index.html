@@ -30,9 +30,11 @@ a{color:var(--ink)}
 #top a,#top button{font:400 18px var(--bast);color:var(--dim);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 #top a:hover,#top button:hover{color:var(--lime)}
 #where{font:400 26px var(--goth);color:var(--ink);text-shadow:0 0 12px rgba(0,0,0,.7)}
-#prompt{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;display:none;align-items:center;gap:10px;padding:10px 22px;min-height:52px;border-radius:999px;font:400 19px var(--bast);white-space:nowrap}
+#prompt{position:fixed;left:50%;top:58%;transform:translate(-50%,-50%);z-index:8;display:none;align-items:center;gap:10px;padding:12px 26px;min-height:58px;border-radius:999px;font:400 21px var(--bast);white-space:nowrap;background:linear-gradient(#f3c4ff,#b56bd9);color:#1b0f26;border:2px solid #fbe3ff;box-shadow:0 0 22px rgba(255,127,208,.6),0 8px 24px rgba(0,0,0,.45)}
 #prompt.on{display:flex}
-#prompt b{font-weight:400;color:var(--lime)}
+#prompt b{font-weight:700;color:#1b0f26}
+#map{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:7;width:150px;height:150px;border:2px solid #ff7fd0;border-radius:10px;background:rgba(14,8,20,.72);box-shadow:0 0 16px rgba(255,127,208,.35);cursor:pointer;touch-action:none}
+.touch #map{width:110px;height:110px}
 #hint{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;font:italic 500 17px var(--serif);color:var(--dim);text-shadow:0 0 10px #000;pointer-events:none;transition:opacity 1s;text-align:center;width:min(90vw,520px)}
 #panel{position:fixed;z-index:9;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(94vw,560px);max-height:72vh;overflow:auto;padding:18px 20px 20px;display:none}
 #panel.on{display:block}
@@ -291,6 +293,7 @@ a{color:var(--ink)}
   <li>near a thing, tap the <b>glowing button</b> at the bottom to open it</li>
   <li><b>☎ call her</b>, top right: she shows you everything</li></ul><button class="btn" id="coachOk">got it</button></div>
 <div id="hint">tap the ground to walk. come close to things.</div>
+<canvas id="map" width="300" height="300" role="img" aria-label="map of the world: tap to walk there" title="tap to walk there"></canvas>
 <button id="prompt" class="glass"></button>
 <section id="panel" class="glass" role="dialog" aria-modal="false" aria-labelledby="ptitle"><button class="x" id="px" aria-label="close">× close</button><div id="pbody"></div></section>
 <div id="enter">
@@ -2204,6 +2207,21 @@ function openRec(){
 const camOff = new THREE.Vector3(0, PHONE ? 8.5 : 7.2, PHONE ? 11 : 10.5), camNear = new THREE.Vector3(0, PHONE ? 4.4 : 3.6, PHONE ? 7.4 : 6.4), look = new THREE.Vector3(), tmp = new THREE.Vector3(), lookAt_ = new THREE.Vector3();
 let focus = 0;
 let near = null, last = performance.now(), zone = '', preN = 0, panelT = 0;
+let mapN = 0;
+const MAPC = $('#map'), mctx = MAPC ? MAPC.getContext('2d') : null;
+const mapXY = (x, z) => [(x + 40) / 80 * MAPC.width, (z + 40) / 80 * MAPC.height];
+function drawMap(){ if (!mctx) return; const W = MAPC.width, H = MAPC.height; mctx.clearRect(0, 0, W, H);
+  mctx.strokeStyle = 'rgba(255,127,208,.18)'; mctx.lineWidth = 1;
+  for (let i = -40; i <= 40; i += 10){ const [a] = mapXY(i, 0), [, b] = mapXY(0, i);
+    mctx.beginPath(); mctx.moveTo(a, 0); mctx.lineTo(a, H); mctx.stroke(); mctx.beginPath(); mctx.moveTo(0, b); mctx.lineTo(W, b); mctx.stroke(); }
+  mctx.fillStyle = '#d9a8ff';
+  for (const t of things){ if (!t.name) continue; const [x, y] = mapXY(t.x, t.z); mctx.beginPath(); mctx.arc(x, y, 3.5, 0, 6.283); mctx.fill(); }
+  const [sx, sy] = mapXY(spirit.position.x, spirit.position.z);
+  mctx.fillStyle = '#c9f25a'; mctx.strokeStyle = '#c9f25a'; mctx.lineWidth = 2;
+  mctx.beginPath(); mctx.arc(sx, sy, 6, 0, 6.283); mctx.fill(); mctx.beginPath(); mctx.arc(sx, sy, 11, 0, 6.283); mctx.stroke(); }
+if (MAPC) MAPC.addEventListener('click', e => { const r = MAPC.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width * 80 - 40, z = (e.clientY - r.top) / r.height * 80 - 40;
+  target.set(THREE.MathUtils.clamp(x, -40, 40), 1.1, THREE.MathUtils.clamp(z, -40, 40)); hideHint(); });
 function frame(now){
   requestAnimationFrame(frame); if (window.HS_REST ? !HS_REST.frame(now) : document.hidden) return;
   if (!entered && WARM.length){ const o = WARM.shift(), v = o.visible; o.visible = true; try { R.compile(o, cam, scene); } catch (e){} o.visible = v; }
@@ -2211,6 +2229,7 @@ function frame(now){
   if (PHONE && !SHINY && entered && $('#panel').classList.contains('on')){ if (now - panelT < 88) return; panelT = now; }   // a panel covers the world on a phone: it can breathe slowly behind it   // behind the enter screen nothing needs drawing: a few frames to warm the shaders, then wait
   const slow = !!(window.HS_REST && HS_REST.slow);
   const dt = Math.min(.05, (now - last) / 1000); last = now; time = (now - T0) / 1000;
+  if (!(++mapN % 8)) drawMap();
   // keys move the target
   const kx = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0), kz = (keys.arrowdown || keys.s ? 1 : 0) - (keys.arrowup || keys.w ? 1 : 0);
   if (kx || kz){ target.set(spirit.position.x + kx * 2, 1.1, spirit.position.z + kz * 2); hideHint(); }
