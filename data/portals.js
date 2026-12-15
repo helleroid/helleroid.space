@@ -38,7 +38,7 @@ window.HELLEROID = {
       links: [{ label: "write to her", url: "mailto:helleroid@gmail.com" }],
       uk: { title: "працювати зі мною", line: "замовлення · сесії · співпраця" } },
     { id: "enter", kind: "door", shape: "oval", draw: "liquid", flip: true, title: "enter", line: "walk her world · play the sound lab",
-      rooms: ["world", "sound-space-lab", "audio-notes"],
+      rooms: ["world", "green-spaces", "sound-space-lab", "audio-notes"],
       uk: { title: "увійти", line: "пройтися її світом · грати в звуковій лабораторії" } },
     { id: "see", kind: "door", shape: "quad", draw: "frame", title: "see", line: "visual works · design",
       rooms: ["works", "design"],
@@ -178,6 +178,21 @@ window.HELLEROID = {
       ],
       uk: { title: "аудіонотатки", line: "тестова версія · принеси звук або запиши нотатку, зміни його, збережи легшим",
         text: ["маленька кімната для звуку: відкрий файл або запиши голосову нотатку, обріж, сповільни, додай простору чи занур під воду, і збережи як wav або менший файл. усе відбувається на твоєму пристрої; нічого не завантажується."] },
+      tags: {},
+      soundcloud: "", audio: "", bpm: 0,
+      bandcamp: null,
+      with: []
+    },
+    {
+      id: "green-spaces", kind: "direction", in: "enter", shape: "", href: "world/green-spaces/",
+      title: "green spaces", by: "genezarethkirche · neukölln",
+      when: "thu 10.12.26 · 18:00",
+      line: "a night greenhouse inside the church",
+      text: [
+        "a portal for the evening at genezarethkirche: mist, hanging plants, liquid chrome, green against orange and violet.",
+        "18:00 Niklas · 19:00 Javier Marimon & Romi · 21:00 Margaux Gazur · 22:00 inbuilt obsolescence & Corey Schneider. scenography Corey Schneider & Niklas."
+      ],
+      uk: { title: "green spaces", line: "нічна оранжерея всередині церкви" },
       tags: {},
       soundcloud: "", audio: "", bpm: 0,
       bandcamp: null,
