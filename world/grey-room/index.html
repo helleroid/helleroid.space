@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>helleroid · the grey room · сущности · сучности</title>
+<meta name="description" content="the grey room: a shadow work practice by helleroid. let a feeling take its full shape, meet the creature that lives in it, let it meet someone you feel corded to, and cut the cord.">
+<meta name="claude:search" content="An interactive guided shadow-work meditation in an empty grey room. You choose a feeling and hold the screen to let it grow into a dark shape, meet a creature that lives in it, let it face a faceless figure tied to you by a cord, then cut the cord. Grey, foggy, quiet, one accent colour; a demo of a practice.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400..600;1,400..600&family=Jacquard+24&display=swap">
+<style>
+/* the grey room · сущности · сучности. a shadow work practice by helleroid.
+   IDEA    an empty grey room. a feeling is allowed to take its full shape; the creature living in it shows its face;
+           it meets someone you feel corded to and does what it wants while you watch, awake; then the cord is cut.
+   PICTURE grey walls, grey floor, fog, ash in the air. one colour, the colour of the feeling. the creatures are dark and kind of beautiful.
+   VOICE   hers: plain, close, allowed to be not good.
+   PRIVACY what a visitor writes stays in this tab. nothing is saved or sent. */
+:root{color-scheme:dark;--ink:#f2efea;--dim:rgba(242,239,234,.72);--line:rgba(242,239,234,.22);--glass:rgba(22,22,24,.58);--acc:#d8d4cc;
+  --goth:"Jacquard 24","Cormorant Garamond",serif;--serif:"Cormorant Garamond",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#6d6c6a;color:var(--ink);font:500 19px/1.45 var(--serif);-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#grain{position:fixed;inset:-50%;pointer-events:none;opacity:.1;mix-blend-mode:overlay;animation:gr .9s steps(4) infinite;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='170' height='170'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+@keyframes gr{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+a{color:var(--ink)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+[hidden]{display:none!important}
+</style>
+<canvas id="c" aria-label="an empty grey room in fog"></canvas>
+<div id="grain" aria-hidden="true"></div>
+
+<style>
+#top{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#top a,#top button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:italic 500 18px var(--serif);text-decoration:none;display:inline-flex;align-items:center}
+#top .where{font:400 22px var(--goth);color:rgba(242,239,234,.85);text-shadow:0 1px 8px rgba(0,0,0,.4)}
+#top button[aria-pressed=false]{opacity:.7}
+</style>
+<nav id="top" aria-label="the grey room"><a href="../">← world</a><span class="where">the grey room</span><button id="snd" type="button" aria-pressed="true">sound on</button></nav>
+
+<style>
+#enter{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:28px 22px calc(28px + env(safe-area-inset-bottom));background:rgba(58,57,55,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);overflow:auto}
+#enter .k{font:italic 500 16px var(--serif);color:var(--dim)}
+#enter h1{margin:0;font:400 clamp(56px,15vw,104px)/.95 var(--goth);color:#f4f1ec;text-shadow:0 2px 24px rgba(0,0,0,.35)}
+#enter .ru{font:italic 500 clamp(24px,6vw,32px) var(--serif);color:#f4f1ec;margin:0}
+#enter p{margin:0;max-width:30em}
+#enter .small{font:italic 500 16px/1.4 var(--serif);color:var(--dim);max-width:28em}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.btn{min-height:46px;padding:0 22px;border-radius:999px;background:#f2efea;color:#1c1c1e;font:italic 600 19px var(--serif);display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+</style>
+<div id="enter">
+  <span class="k">a shadow work practice by helleroid · demo</span>
+  <h1>the grey room</h1>
+  <p class="ru" lang="ru">сущности · сучности</p>
+  <p>a room for your shadow and your creatures. here nothing has to be good.</p>
+  <p class="small"><span lang="ru">сущность</span>: a being, an essence. <span lang="ru">сучность</span>: from <span lang="ru">сучка</span>, the bitch in you. both may come in.</p>
+  <p class="small">about ten minutes. headphones help. you can leave at any moment. what you write here stays on your screen; nothing is saved or sent.</p>
+  <div class="row"><button class="btn" id="go" type="button">enter</button><a class="btn ghost" href="../">back to the world</a></div>
+</div>
+
+<style>
+#panel{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;width:min(560px,calc(100vw - 24px));padding:16px 18px 18px;border-radius:22px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);text-align:center;transition:opacity .8s}
+#panel.quiet{opacity:0;pointer-events:none}
+#line{margin:0;font:italic 500 clamp(20px,5vw,24px)/1.35 var(--serif);min-height:1.35em;transition:opacity .7s}
+#line.fade{opacity:0}
+#sub{margin:6px 0 0;font:italic 500 16px/1.35 var(--serif);color:var(--dim)}
+#sub:empty{display:none}
+#ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+#ctl:empty{display:none}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);font:italic 500 18px var(--serif)}
+.chip:hover{background:rgba(255,255,255,.14)}
+.chip.on{background:#f2efea;color:#1c1c1e}
+.emo{font-size:24px;font-style:normal;padding:0 12px}
+input.word{min-height:46px;width:min(100%,320px);padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font:italic 500 19px var(--serif);-webkit-user-select:text;user-select:text}
+input.word::placeholder{color:rgba(242,239,234,.5)}
+#hold{position:relative;width:92px;height:92px;border-radius:50%;margin:12px auto 0;display:flex;align-items:center;justify-content:center;font:italic 600 17px/1.1 var(--serif);color:#1c1c1e;background:conic-gradient(var(--acc) calc(var(--p,0)*1turn),rgba(242,239,234,.28) 0);touch-action:none;-webkit-touch-callout:none}
+#hold::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#f2efea;transition:transform .3s}
+#hold.down::before{transform:scale(.92)}
+#hold span{position:relative;max-width:70px;text-align:center}
+</style>
+<section id="panel" class="quiet" aria-live="polite">
+  <p id="line"></p><p id="sub"></p>
+  <div id="ctl"></div>
+  <button id="hold" type="button" hidden><span>hold</span></button>
+</section>
+
+<style>
+#endc{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:28px 22px calc(28px + env(safe-area-inset-bottom));background:rgba(40,39,38,.8);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);overflow:auto}
+#endc h2{margin:0;font:400 clamp(40px,11vw,72px)/1 var(--goth)}
+#endc p{margin:0;max-width:30em}
+#endc .small{font:italic 500 16px/1.4 var(--serif);color:var(--dim)}
+</style>
+<div id="endc" hidden role="dialog" aria-labelledby="endh">
+  <h2 id="endh">the grey room</h2>
+  <p>this was a demo of a practice by helleroid: shadow work, totem creatures, rewilding. the full practice happens together, in circles, and on your own with her guidance.</p>
+  <p class="small">write to her: helleroid@gmail.com</p>
+  <div class="row"><a class="btn" href="mailto:helleroid@gmail.com?subject=the%20grey%20room">practice with me</a><button class="btn ghost" id="again" type="button">enter again</button><a class="btn ghost" href="../">back to the world</a></div>
+  <p class="small">this is a practice, not therapy. if it brings up more than you can hold, stop, put your feet on the floor, and talk to someone you trust.</p>
+</div>
+
+<script src="../../rest.js"></script>
+<script data-goatcounter="https://helleroid.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const Q = location.search, STILL = /[?&]still\b/.test(Q);
+const PHONE = matchMedia('(pointer:coarse)').matches || innerWidth < 700;
+const gcount = (p, t) => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: p, title: t || p, event: true}); } catch (e){} };
+const lerp = (a, b, k) => a + (b - a) * k, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = k => k * k * (3 - 2 * k);
+let seed = 11; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const hashStr = s => { let h = 2166136261; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
+
+// ---------------- canvas
+const C = $('#c'), g = C.getContext('2d');
+let W = 0, H = 0, DPR = 1, room = null, fogs = [];
+const off = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+
+// the grey room, drawn once per size: back wall, side walls, ceiling, floor, a soft light from above
+let BW = {};
+function buildRoom(){
+  const c = off(W * DPR, H * DPR), r = c.getContext('2d'); r.scale(DPR, DPR);
+  const x0 = W * (PHONE ? .14 : .22), x1 = W - x0, y0 = H * .13, y1 = H * (PHONE ? .6 : .62); BW = {x0, x1, y0, y1};
+  const poly = (pts, fill) => { r.beginPath(); r.moveTo(...pts[0]); pts.slice(1).forEach(p => r.lineTo(...p)); r.closePath(); r.fillStyle = fill; r.fill(); };
+  let gr = r.createLinearGradient(0, 0, 0, y0); gr.addColorStop(0, '#5a5957'); gr.addColorStop(1, '#73726f'); poly([[0, 0], [W, 0], [x1, y0], [x0, y0]], gr);
+  gr = r.createLinearGradient(0, 0, x0, 0); gr.addColorStop(0, '#5e5d5b'); gr.addColorStop(1, '#7f7e7b'); poly([[0, 0], [x0, y0], [x0, y1], [0, H]], gr);
+  gr = r.createLinearGradient(W, 0, x1, 0); gr.addColorStop(0, '#5c5b59'); gr.addColorStop(1, '#7d7c79'); poly([[W, 0], [x1, y0], [x1, y1], [W, H]], gr);
+  gr = r.createRadialGradient(W / 2, y0 + (y1 - y0) * .35, 10, W / 2, (y0 + y1) / 2, (x1 - x0) * .75); gr.addColorStop(0, '#a6a5a1'); gr.addColorStop(1, '#868582'); poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], gr);
+  gr = r.createLinearGradient(0, y1, 0, H); gr.addColorStop(0, '#6e6d6a'); gr.addColorStop(1, '#4f4e4c'); poly([[x0, y1], [x1, y1], [W, H], [0, H]], gr);
+  gr = r.createRadialGradient(W / 2, lerp(y1, H, .45), 5, W / 2, lerp(y1, H, .45), W * .55); gr.addColorStop(0, 'rgba(200,198,194,.22)'); gr.addColorStop(1, 'rgba(200,198,194,0)'); r.fillStyle = gr; r.fillRect(0, y1, W, H - y1);
+  r.strokeStyle = 'rgba(40,40,40,.18)'; r.lineWidth = 1; [[0, 0, x0, y0], [W, 0, x1, y0], [0, H, x0, y1], [W, H, x1, y1]].forEach(([a, b, c2, d]) => { r.beginPath(); r.moveTo(a, b); r.lineTo(c2, d); r.stroke(); }); r.strokeRect(x0, y0, x1 - x0, y1 - y0);
+  r.strokeStyle = 'rgba(30,30,30,.06)'; const vx = W / 2, vy = (y0 + y1) / 2;
+  for (let i = -8; i <= 8; i++){ const fx = W / 2 + i * W * .16, k = (y1 - vy) / (H - vy); r.beginPath(); r.moveTo(lerp(vx, fx, k), y1); r.lineTo(fx, H); r.stroke(); }
+  seed = 3; for (let i = 0; i < W * H / 60; i++){ r.fillStyle = `rgba(${rnd() < .5 ? '0,0,0' : '255,255,255'},${rnd() * .045})`; r.fillRect(rnd() * W, rnd() * H, 1 + rnd() * 2, 1 + rnd() * 2); }
+  for (let i = 0; i < 14; i++){ const x = x0 + rnd() * (x1 - x0), y = y0 + rnd() * (y1 - y0) * .9; gr = r.createLinearGradient(x, y, x, y + (y1 - y) * rnd()); gr.addColorStop(0, 'rgba(60,58,55,.05)'); gr.addColorStop(1, 'rgba(60,58,55,0)'); r.fillStyle = gr; r.fillRect(x, y, 1 + rnd() * 3, y1 - y); }   // stains running down the wall
+  gr = r.createRadialGradient(W / 2, H * .48, Math.min(W, H) * .25, W / 2, H * .5, Math.max(W, H) * .78); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.42)'); r.fillStyle = gr; r.fillRect(0, 0, W, H);
+  room = c;
+  fogs = [0, 1, 2].map(k => { const f = off(W * 1.6, H), fg = f.getContext('2d'); seed = 20 + k; for (let i = 0; i < 26; i++){ const x = rnd() * W * 1.6, y = H * (.25 + rnd() * .7), rr = Math.min(W, H) * (.15 + rnd() * .3);
+    const q = fg.createRadialGradient(x, y, 0, x, y, rr); q.addColorStop(0, 'rgba(225,224,220,.5)'); q.addColorStop(1, 'rgba(225,224,220,0)'); fg.fillStyle = q; fg.fillRect(x - rr, y - rr, rr * 2, rr * 2); } return f; });
+}
+function resize(){ W = innerWidth; H = innerHeight; DPR = Math.min(devicePixelRatio || 1, PHONE ? 1.6 : 1.5); C.width = Math.round(W * DPR); C.height = Math.round(H * DPR); buildRoom(); }
+addEventListener('resize', resize); resize();
+
+// soft glows, one canvas per colour
+const glowC = {}; const glow = col => { if (glowC[col]) return glowC[col]; const c = off(128, 128), q = c.getContext('2d'), gr = q.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, rgba(col, 1)); gr.addColorStop(.35, rgba(col, .45)); gr.addColorStop(1, rgba(col, 0)); q.fillStyle = gr; q.fillRect(0, 0, 128, 128); return glowC[col] = c; };
+const dglow = (col, x, y, r, a) => { if (a <= 0 || r <= 0) return; g.globalAlpha = a; g.drawImage(glow(col), x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; };
+
+// ---------------- the feelings and their creatures (her imagination, offered to whoever needs it)
+const FEEL = {
+  anger:    {acc: '#ff4b3e', spike: .3, kS: 9, sp: 2.2, jit: 1.2, droop: 0, sx: 1.1, sy: 1.25, eyes: [2, .1], horns: 1, teeth: 1, tail: 1, words: 'hot, fast, sharp'},
+  grief:    {acc: '#7fa0f2', spike: .03, kS: 5, sp: .4, jit: 0, droop: .5, sx: .8, sy: 1.55, eyes: [5, .045], arms: 1, words: 'heavy, slow, falling'},
+  shame:    {acc: '#e59ab0', spike: .05, kS: 6, sp: .6, jit: 0, droop: .1, sx: 1.15, sy: .95, eyes: [2, .045, 'low'], hood: 1, tail: 1, words: 'curling in, hiding its face'},
+  fear:     {acc: '#efe39a', spike: .12, kS: 14, sp: 3.4, jit: 2.2, droop: 0, sx: .9, sy: 1.1, eyes: [8, .045], legs: 1, words: 'trembling, many-eyed'},
+  desire:   {acc: '#b65cff', spike: .06, kS: 7, sp: 1.1, jit: 0, pulse: .1, droop: 0, sx: 1, sy: 1.45, eyes: [2, .095], antlers: 1, tail: 1, words: 'pulsing, reaching'},
+  envy:     {acc: '#5fe08c', spike: .08, kS: 8, sp: .9, jit: 0, droop: 0, sx: 1.2, sy: 1, eyes: [2, .09, 'slit'], coils: 1, tail: 1, words: 'coiling, watching'},
+  numbness: {acc: '#bcc6d0', spike: .02, kS: 4, sp: .25, jit: 0, droop: .05, sx: 1, sy: 1.3, eyes: [2, .04], faint: 1, words: 'pale, far away'}
+};
+const ANIMALS = [['wolf', '🐺'], ['tiger', '🐅'], ['dragon', '🐉'], ['serpent', '🐍'], ['bear', '🐻'], ['owl', '🦉'], ['eagle', '🦅'], ['black cat', '🐈‍⬛'], ['spider', '🕷️'], ['horse', '🐎'], ['boar', '🐗'], ['bat', '🦇']];
+const S = {stage: 'enter', feel: null, fk: null, custom: '', prog: 0, kind: null, animal: null, animalC: null, own: '', name: '', who: '', morph: 0,
+  act: null, acts: 0, push: 0, warm: 0, shake: 0, cut: 0, cordDim: 0, rest: 0, t: 0, holdT: 0, endT: 0};
+const H8 = []; seed = 77; for (let i = 0; i < 8; i++) H8.push([rnd() * 6.283, .4 + rnd() * 1.4]);
+
+function feelFor(word){ const w = word.trim().toLowerCase(); if (FEEL[w]) return FEEL[w];
+  const h = hashStr(w), keys = Object.keys(FEEL), base = FEEL[keys[h % keys.length]], hue = h % 360;
+  const cc = document.createElement('canvas').getContext('2d'); cc.fillStyle = `hsl(${hue},80%,62%)`; return Object.assign({}, base, {acc: cc.fillStyle, words: 'its own shape'}); }
+
+// the shape of a feeling: a blob that breathes, sharpens, droops, trembles
+function blob(cx, cy, R, f, t, sx = 1, sy = 1){
+  const N = 140; g.beginPath();
+  for (let i = 0; i <= N; i++){ const a = i / N * 6.283; let r = 1;
+    for (let j = 0; j < 6; j++){ const [ph, w] = H8[j]; r += Math.sin(a * (j + 2) + ph + t * w * f.sp) * .045 / (1 + j * .3); }
+    r += f.spike * Math.pow(Math.abs(Math.sin(a * f.kS * .5 + t * f.sp * .7)), 6);
+    if (f.pulse) r *= 1 + Math.sin(t * 2.4) * f.pulse;
+    let x = Math.cos(a) * r * sx, y = Math.sin(a) * r * sy; if (y > 0) y *= 1 + f.droop * y;
+    if (f.jit) { x += (Math.sin(t * 37 + i) * .012) * f.jit; y += Math.cos(t * 41 + i * 1.7) * .012 * f.jit; }
+    const px = cx + x * R, py = cy + y * R; i ? g.lineTo(px, py) : g.moveTo(px, py); }
+  g.closePath();
+}
+function darkFill(cx, cy, R, f, a = 1){ const gr = g.createRadialGradient(cx, cy - R * .2, R * .1, cx, cy, R * 1.5); gr.addColorStop(0, `rgba(14,14,16,${.97 * a})`); gr.addColorStop(.6, `rgba(24,23,26,${.92 * a})`); gr.addColorStop(1, rgba(f.acc, .35 * a)); g.fillStyle = gr; g.fill(); g.strokeStyle = rgba(f.acc, .4 * a); g.lineWidth = 1.4; g.stroke(); }
+const taper = (pts, w0, w1, col) => { const ev = u => { const v = 1 - u; if (pts.length === 3) return [v * v * pts[0][0] + 2 * v * u * pts[1][0] + u * u * pts[2][0], v * v * pts[0][1] + 2 * v * u * pts[1][1] + u * u * pts[2][1]];
+  return [v * v * v * pts[0][0] + 3 * v * v * u * pts[1][0] + 3 * v * u * u * pts[2][0] + u * u * u * pts[3][0], v * v * v * pts[0][1] + 3 * v * v * u * pts[1][1] + 3 * v * u * u * pts[2][1] + u * u * u * pts[3][1]]; };
+  g.strokeStyle = col; let p0 = ev(0); for (let i = 1; i <= 18; i++){ const u = i / 18, p1 = ev(u); g.lineWidth = lerp(w0, w1, u); g.beginPath(); g.moveTo(...p0); g.lineTo(...p1); g.stroke(); p0 = p1; } };
+
+// a creature from the feeling. o: {x, y (floor), s (scale), a (alpha), t, mouth, eyes (0..1), lie (0..1)}
+function creature(f, o){
+  const R = Math.min(W, H) * .16 * o.s, a = o.a, t = o.t, x = o.x, y = o.y, lie = o.lie || 0;
+  const sy = lerp(f.sy, f.sy * .55, lie), sx = lerp(f.sx, f.sx * 1.35, lie), cy = y - R * sy * .95, top = cy - R * sy;
+  if (a <= 0) return;
+  dglow(f.acc, x, cy, R * 2.6, .2 * a * (f.faint ? .5 : 1));
+  g.save(); g.globalAlpha = a; g.lineCap = 'round';
+  const ink = 'rgba(16,16,18,.92)';
+  // shadow on the floor
+  g.fillStyle = 'rgba(20,20,20,.28)'; g.beginPath(); g.ellipse(x, y + R * .04, R * sx * 1.2, R * .16, 0, 0, 6.283); g.fill();
+  if (f.arms){ for (const sd of [-1, 1]){ const sw = Math.sin(t * .8 + sd) * R * .12; taper([[x + sd * R * .55 * sx, cy - R * .5], [x + sd * R * 1.3, cy + R * .2 + sw], [x + sd * R * 1.15 + sw, y - R * .05]], R * .16, R * .05, ink); } }
+  if (f.legs){ for (const sd of [-1, 1]) for (let i = 0; i < 4; i++){ const kx = x + sd * R * (1.05 + i * .3), ky = cy - R * (.95 - i * .2) + Math.sin(t * 9 + i * 1.7) * R * .03; taper([[x + sd * R * .35, cy + R * (.05 + .1 * i)], [kx, ky - R * .25], [x + sd * R * (1.3 + i * .34), y]], R * .075, R * .015, ink); } }
+  if (f.tail){ const sw = Math.sin(t * 1.1) * R * .4; taper([[x + R * .6 * sx, y - R * .3], [x + R * 1.7, y - R * .1], [x + R * 2.1 + sw, y - R * .9], [x + R * 1.6 + sw, y - R * 1.3]], R * .2, R * .03, ink); }
+  if (f.coils){ for (let k = 0; k < 3; k++){ g.lineWidth = R * .16; g.strokeStyle = ink; g.beginPath(); g.ellipse(x, y - R * (.15 + k * .22), R * (1.25 - k * .18) * sx, R * (.22 - k * .03), Math.sin(t * .5 + k) * .05, 0, 6.283); g.stroke(); g.lineWidth = 1.2; g.strokeStyle = rgba(f.acc, .45); g.stroke(); } }
+  blob(x, cy, R, f, t, sx, sy); darkFill(x, cy, R, f, f.faint ? .45 : 1);
+  if (f.hood){ g.fillStyle = 'rgba(10,10,12,.96)'; g.beginPath(); g.ellipse(x, cy - R * .02, R * .98 * sx, R * .95 * sy, 0, Math.PI * 1.02, Math.PI * 1.98); g.quadraticCurveTo(x, cy - R * .25, x - R * .98 * sx, cy - R * .05); g.fill(); g.strokeStyle = rgba(f.acc, .35); g.lineWidth = 1.2; g.stroke(); }
+  if (f.horns){ for (const sd of [-1, 1]) taper([[x + sd * R * .32, top + R * .25], [x + sd * R * .95, top - R * .15], [x + sd * R * .75, top - R * .85]], R * .17, R * .02, ink); }
+  if (f.antlers){ g.strokeStyle = ink; for (const sd of [-1, 1]){ const br = (bx, by, ang, len, w, d) => { if (d > 4) return; const ex = bx + Math.cos(ang) * len, ey = by - Math.sin(ang) * len; g.lineWidth = w; g.beginPath(); g.moveTo(bx, by); g.lineTo(ex, ey); g.stroke(); br(ex, ey, ang + .45 * sd, len * .7, w * .7, d + 1); br(ex, ey, ang - .35 * sd, len * .62, w * .65, d + 1); }; br(x + sd * R * .28, top + R * .3, Math.PI / 2 + sd * -.5, R * .55, R * .08, 0); } }
+  // eyes
+  const [ne, es, kind] = f.eyes, ey = kind === 'low' ? cy + R * .05 : cy - R * sy * .38, open = clamp(o.eyes == null ? 1 : o.eyes) * (Math.sin(t * .7 + 2) > .985 ? .1 : 1);
+  for (let i = 0; i < ne; i++){ let ex, eyy; if (ne === 2){ ex = x + (i ? 1 : -1) * R * .3; eyy = ey; } else { const u = ne === 1 ? 0 : i / (ne - 1) - .5; ex = x + u * R * 1.1; eyy = ey - Math.cos(u * 2.2) * R * .22 + (i % 2) * R * .14; }
+    const er = R * es; dglow(f.acc, ex, eyy, er * 5, .55 * open); g.fillStyle = rgba(f.acc, 1); g.beginPath(); g.ellipse(ex, eyy, er, er * open, 0, 0, 6.283); g.fill();
+    g.fillStyle = kind === 'slit' ? '#0b0b0c' : 'rgba(255,255,250,.95)'; g.beginPath(); kind === 'slit' ? g.ellipse(ex, eyy, er * .22, er * .85 * open, 0, 0, 6.283) : g.arc(ex - er * .25, eyy - er * .25 * open, er * .3, 0, 6.283); g.fill(); }
+  if (f.teeth || o.mouth > .05){ const mw = R * .55, my = cy - R * sy * .05, mo = (o.mouth || 0) * R * .35; if (mo > 1){ g.fillStyle = rgba(f.acc, .9); g.beginPath(); g.ellipse(x, my + mo * .4, mw * .55, mo * .6, 0, 0, 6.283); g.fill(); dglow(f.acc, x, my, mw * 1.4, .4 * (o.mouth || 0)); }
+    g.strokeStyle = 'rgba(240,236,228,.85)'; g.lineWidth = 1.5; g.beginPath(); for (let i = 0; i <= 10; i++){ const px = x - mw / 2 + i / 10 * mw, py = my + (i % 2 ? R * .07 : 0) + (i % 2 ? 0 : -mo * .1); i ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke(); }
+  g.restore();
+}
+// an animal: its silhouette, dark, with the colour of the feeling around its edge
+function animalCanvas(emoji, col){ const n = 360, c = off(n, n), q = c.getContext('2d'); q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = `${n * .78}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; q.fillText(emoji, n / 2, n * .54);
+  q.globalCompositeOperation = 'source-in'; q.fillStyle = '#141416'; q.fillRect(0, 0, n, n);
+  const e = off(n, n), eq = e.getContext('2d'); eq.drawImage(c, -4, 0); eq.drawImage(c, 4, 0); eq.drawImage(c, 0, -4); eq.drawImage(c, 0, 4); eq.globalCompositeOperation = 'source-in'; eq.fillStyle = col; eq.fillRect(0, 0, n, n); eq.globalCompositeOperation = 'source-over'; eq.drawImage(c, 0, 0);
+  return e; }
+function drawAnimal(f, o){ const R = Math.min(W, H) * .16 * o.s, sz = R * 3.2 * (1 - (o.lie || 0) * .2), br = 1 + Math.sin(o.t * 1.3) * .015; if (o.a <= 0) return;
+  dglow(f.acc, o.x, o.y - sz * .45, sz * .9, .22 * o.a); g.save(); g.globalAlpha = o.a; g.fillStyle = 'rgba(20,20,20,.25)'; g.beginPath(); g.ellipse(o.x, o.y, sz * .4, sz * .06, 0, 0, 6.283); g.fill();
+  g.translate(o.x, o.y); g.scale(1, br); g.drawImage(S.animalC, -sz / 2, -sz * .96, sz, sz); g.restore();
+  if (o.mouth > .05) dglow(f.acc, o.x, o.y - sz * .55, sz * .5 * o.mouth, .35 * o.mouth); }
+function drawOwn(f, o){ const R = Math.min(W, H) * .16 * o.s, cy = o.y - R * 1.2; if (o.a <= 0) return;
+  g.save(); g.globalAlpha = o.a * .4; blob(o.x, cy, R * 1.2, f, o.t, 1, 1.3); const gr = g.createRadialGradient(o.x, cy, 0, o.x, cy, R * 1.6); gr.addColorStop(0, 'rgba(20,20,22,.8)'); gr.addColorStop(1, 'rgba(20,20,22,0)'); g.fillStyle = gr; g.fill(); g.restore();
+  const open = clamp(o.eyes == null ? 1 : o.eyes) * (Math.sin(o.t * .6 + 1) > .985 ? .1 : 1);
+  for (const sd of [-1, 1]){ const ex = o.x + sd * R * .32, ey = cy - R * .35; dglow(f.acc, ex, ey, R * .45, .6 * o.a * open); g.globalAlpha = o.a; g.fillStyle = rgba(f.acc, 1); g.beginPath(); g.ellipse(ex, ey, R * .08, R * .08 * open, 0, 0, 6.283); g.fill(); g.globalAlpha = 1; }
+  if (S.own){ g.save(); g.globalAlpha = o.a * (.5 + .2 * Math.sin(o.t)); g.fillStyle = '#f2efea'; g.font = `italic 500 ${Math.round(R * .32)}px "Cormorant Garamond",serif`; g.textAlign = 'center'; g.fillText(S.own, o.x, cy - R * 1.65); g.restore(); }
+  if (o.mouth > .05) dglow(f.acc, o.x, cy, R * 1.4 * o.mouth, .35 * o.mouth); }
+const being = (f, o) => S.kind === 'animal' ? drawAnimal(f, o) : S.kind === 'own' ? drawOwn(f, o) : creature(f, o);
+
+// the one you are corded to: a faceless figure at the back of the room
+function figure(o){ const h = o.h, x = o.x + Math.sin(S.t * 31) * S.shake * h * .03, y = o.y, a = o.a; if (a <= 0) return;
+  g.save(); g.globalAlpha = a;
+  g.fillStyle = 'rgba(25,25,25,.25)'; g.beginPath(); g.ellipse(x, y, h * .2, h * .035, 0, 0, 6.283); g.fill();
+  const warmC = `rgb(${Math.round(lerp(196, 236, o.warm))},${Math.round(lerp(195, 205, o.warm))},${Math.round(lerp(192, 170, o.warm))})`;
+  if (o.warm > .02) dglow('#ffd49a', x, y - h * .55, h * .9, .35 * o.warm);
+  g.fillStyle = warmC; g.beginPath(); g.arc(x, y - h * .9, h * .085, 0, 6.283); g.fill();
+  g.beginPath(); g.moveTo(x - h * .05, y - h * .8); g.quadraticCurveTo(x - h * .2, y - h * .78, x - h * .2, y - h * .62); g.lineTo(x - h * .17, y - h * .3); g.lineTo(x - h * .14, y); g.lineTo(x + h * .14, y); g.lineTo(x + h * .17, y - h * .3); g.lineTo(x + h * .2, y - h * .62); g.quadraticCurveTo(x + h * .2, y - h * .78, x + h * .05, y - h * .8); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(60,60,60,.25)'; g.lineWidth = 1; g.stroke();
+  if (S.who){ g.fillStyle = 'rgba(40,40,42,.8)'; g.font = `italic 600 ${Math.max(12, Math.round(h * .07))}px "Cormorant Garamond",serif`; g.textAlign = 'center'; g.fillText(S.who.slice(0, 24), x, y - h * .55); }
+  g.restore(); return {cx: x, cy: y - h * .6}; }
+// the cord: from you (below the screen) to their chest; it frays when it is cut
+function cord(from, to, a){ if (a <= 0) return; const mx = (from[0] + to[0]) / 2 + Math.sin(S.t * .7) * W * .02, my = Math.max(from[1], to[1]) - (from[1] - to[1]) * .25 + Math.sin(S.t * .9) * 6;
+  const pts = []; for (let i = 0; i <= 60; i++){ const u = i / 60, x = (1 - u) * (1 - u) * from[0] + 2 * (1 - u) * u * mx + u * u * to[0], y = (1 - u) * (1 - u) * from[1] + 2 * (1 - u) * u * my + u * u * to[1]; pts.push([x, y, u]); }
+  for (const [w, al, col] of [[7, .12, '#fff6e6'], [1.6, .75, '#f6f1e8']]){ g.lineWidth = w; g.strokeStyle = rgba(col, al * a); g.beginPath(); let on = false;
+    for (const [x, y, u] of pts){ const keep = Math.sin(u * 47 + 3) * .5 + .5 > S.cut * 1.2 - .1 && !(S.cut > .3 && Math.abs(u - .55) < S.cut * .18); if (keep){ on ? g.lineTo(x, y) : g.moveTo(x, y); on = true; } else on = false; } g.stroke(); }
+  if (S.cut > .02 && S.cut < 1 && Math.random() < .5){ const p = pts[Math.floor(20 + Math.random() * 30)]; ash.push({x: p[0], y: p[1], vx: (Math.random() - .5) * 20, vy: -10 - Math.random() * 20, life: 2, col: '#fff6e6', r: 1.5}); } }
+
+// ash in the air, and smoke leaving the creature
+const ash = []; seed = 5; for (let i = 0; i < (PHONE ? 70 : 120); i++) ash.push({x: rnd() * 2000, y: rnd() * 1400, vx: (rnd() - .5) * 6, vy: -3 - rnd() * 6, life: 1e9, col: '#e8e6e1', r: .6 + rnd() * 1.4, base: 1});
+function drawAsh(dt){ for (const p of ash){ p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.base){ if (p.y < -10){ p.y = H + 10; p.x = Math.random() * W; } if (p.x < -10) p.x = W + 10; if (p.x > W + 10) p.x = -10; }
+  g.fillStyle = rgba(p.col, p.base ? .35 : clamp(p.life, 0, 1) * .6); g.fillRect(p.x % (W + 20), p.y, p.r, p.r); }
+  for (let i = ash.length - 1; i >= 0; i--) if (!ash[i].base && ash[i].life <= 0) ash.splice(i, 1); }
+
+// ---------------- sound: a low drone that grows with the feeling, a growl, a warm chord, a cut
+const A = {on: true, ctx: null};
+function audioStart(){ if (A.ctx) { A.ctx.resume(); return; } try { const c = A.ctx = new (window.AudioContext || window.webkitAudioContext)(); A.m = c.createGain(); A.m.gain.value = A.on ? 1 : 0; A.m.connect(c.destination); if (window.HS_REST) HS_REST.audio(c, A.m);
+  A.lp = c.createBiquadFilter(); A.lp.type = 'lowpass'; A.lp.frequency.value = 180; A.lp.Q.value = 4; A.dg = c.createGain(); A.dg.gain.value = .0; A.lp.connect(A.dg); A.dg.connect(A.m);
+  [55, 55.4, 82.4].forEach((fq, i) => { const o = c.createOscillator(); o.type = i === 2 ? 'triangle' : 'sawtooth'; o.frequency.value = fq; const og = c.createGain(); og.gain.value = i === 2 ? .25 : .18; o.connect(og); og.connect(A.lp); o.start(); });
+  const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = .06; lg.gain.value = 60; lfo.connect(lg); lg.connect(A.lp.frequency); lfo.start();
+  const len = c.sampleRate * 3, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0); let v = 0; for (let i = 0; i < len; i++){ v = .97 * v + .03 * (Math.random() * 2 - 1); d[i] = v * 4; } A.noise = b;
+  const n = c.createBufferSource(); n.buffer = b; n.loop = true; const nf = c.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = 400; nf.Q.value = .5; const ng = c.createGain(); ng.gain.value = .05; n.connect(nf); nf.connect(ng); ng.connect(A.m); n.start();
+  } catch (e){ A.ctx = null; } }
+const T = () => A.ctx ? A.ctx.currentTime : 0;
+function growl(){ if (!A.ctx) return; const c = A.ctx, t0 = T(); const n = c.createBufferSource(); n.buffer = A.noise; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 140; bp.Q.value = 1.4; const am = c.createGain(); am.gain.value = 0;
+  const mod = c.createOscillator(), mg = c.createGain(); mod.frequency.value = 26; mg.gain.value = .5; mod.connect(mg); mg.connect(am.gain); const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(70, t0); o.frequency.linearRampToValueAtTime(48, t0 + 2.6); const og = c.createGain(); og.gain.value = .25;
+  const env = c.createGain(); env.gain.setValueAtTime(0, t0); env.gain.linearRampToValueAtTime(.9, t0 + .35); env.gain.setTargetAtTime(0, t0 + 1.9, .5);
+  n.connect(bp); bp.connect(am); am.connect(env); o.connect(og); og.connect(env); const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600; env.connect(lp); lp.connect(A.m); n.start(t0); o.start(t0); mod.start(t0); [n, o, mod].forEach(s => s.stop(t0 + 4.5)); }
+function chord(fqs, dur, vol){ if (!A.ctx) return; const c = A.ctx, t0 = T(); fqs.forEach((fq, i) => { const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = fq; const e = c.createGain(); e.gain.setValueAtTime(0, t0); e.gain.linearRampToValueAtTime(vol, t0 + dur * .35 + i * .2); e.gain.linearRampToValueAtTime(0, t0 + dur); o.connect(e); e.connect(A.m); o.start(t0); o.stop(t0 + dur + .1); }); }
+const warmChord = () => chord([196, 246.9, 293.7, 392], 7, .05), cutSound = () => chord([880, 1318.5], 3.5, .04), restChord = () => chord([110, 164.8, 220, 277.2], 9, .045);
+$('#snd').addEventListener('click', () => { A.on = !A.on; $('#snd').setAttribute('aria-pressed', A.on); $('#snd').textContent = A.on ? 'sound on' : 'sound off'; if (A.ctx) A.m.gain.setTargetAtTime(A.on ? 1 : 0, T(), .2); });
+
+// ---------------- the panel: lines, choices, the hold button
+const line = $('#line'), sub = $('#sub'), ctl = $('#ctl'), holdB = $('#hold'), panel = $('#panel');
+function say(txt, small = ''){ line.classList.add('fade'); setTimeout(() => { line.textContent = txt; sub.textContent = small; line.classList.remove('fade'); }, STILL ? 0 : 450); }
+const chip = (label, fn, cls = '') => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip ' + cls; b.textContent = label; b.addEventListener('click', fn); ctl.appendChild(b); return b; };
+const field = (ph, fn) => { const f = document.createElement('form'); f.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%'; const i = document.createElement('input'); i.className = 'word'; i.placeholder = ph; i.maxLength = 40; i.autocomplete = 'off'; i.setAttribute('aria-label', ph);
+  const b = document.createElement('button'); b.type = 'submit'; b.className = 'chip on'; b.textContent = 'ok'; f.append(i, b); f.addEventListener('submit', e => { e.preventDefault(); fn(i.value.trim()); }); ctl.appendChild(f); return i; };
+const clear = () => { ctl.innerHTML = ''; };
+let holding = false, holdFor = null;
+const setHold = (label, what) => { holdB.hidden = !what; holdFor = what; holdB.querySelector('span').textContent = label; holdB.style.setProperty('--p', 0); };
+const down = e => { if (!holdFor) return; holding = true; holdB.classList.add('down'); if (e && e.pointerId != null && e.currentTarget.setPointerCapture) try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x){} };
+const up = () => { holding = false; holdB.classList.remove('down'); };
+for (const el of [holdB, C]){ el.addEventListener('pointerdown', down); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up); }
+holdB.addEventListener('contextmenu', e => e.preventDefault());
+holdB.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat){ e.preventDefault(); down(); } }); holdB.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') up(); });
+
+// ---------------- the practice, step by step
+const LINES_FEEL = ['breathe in. let it be here.', "don't push it away.", 'let it be bigger.', "you don't have to fix it.", 'let it take its full shape.', 'it is allowed to be here.', 'breathe out. stay with it.', 'bigger. let it.'];
+function stageFeel(){ S.stage = 'feel'; panel.classList.remove('quiet'); say('stand in the grey. what is here right now?', 'pick what is closest, or name it yourself.'); clear();
+  ['anger', 'grief', 'shame', 'fear', 'desire', 'envy', 'numbness'].forEach(k => chip(k, () => pickFeel(k)));
+  chip('something else', () => { clear(); field('name your feeling', w => { if (w) pickFeel(w); }).focus(); }, ''); }
+function pickFeel(w){ S.fk = w; S.feel = feelFor(w); document.documentElement.style.setProperty('--acc', S.feel.acc); gcount('grey-feel-' + (FEEL[w.toLowerCase()] ? w.toLowerCase() : 'other'), 'grey room: a feeling');
+  clear(); say('hold. let it grow.', "don't push it away, don't fix it. let it take its full shape."); setHold('hold', 'feel'); }
+function feelDone(){ setHold('', null); say('this is its full shape. look at it.', 'it has been with you for a long time.'); clear(); chip('it has a face', stageCreature, 'on'); }
+function stageCreature(){ setHold('', null); S.stage = 'creature'; say('who lives in this feeling?', 'let it show itself. i can show you one of mine, or you see your own.'); clear();
+  chip('show me', () => showBeing('show')); chip('an animal', () => { clear(); say('which animal comes?', ''); ANIMALS.forEach(([n, e]) => chip(e + ' ' + n, () => { S.animal = n; S.animalC = animalCanvas(e, S.feel.acc); showBeing('animal'); })); });
+  chip('i see my own', () => { clear(); say('what do you see?', 'a word is enough. the room will hold its eyes.'); field('a word for it', w => { S.own = w; showBeing('own'); }).focus(); }); }
+function showBeing(kind){ S.kind = kind; S.morph = 0; gcount('grey-creature-' + kind, 'grey room: a creature'); clear();
+  say(kind === 'show' ? `it is ${S.feel.words}.` : kind === 'animal' ? `the ${S.animal} was always here.` : 'it was always here.', 'it is not bad. it is yours. it has been waiting to be seen.');
+  setTimeout(() => { if (S.stage !== 'creature') return; clear(); field('give it a name, or don\'t', w => { S.name = w; stageCord(); }); chip('take it with you', stageCord, 'on'); }, STILL ? 0 : 4200); }
+function stageCord(){ S.stage = 'cord'; clear(); say('now think of someone or something you feel corded to.', 'someone who brings this feeling. a name, a word, or nothing. it stays on your screen.');
+  field('who, or what', w => { S.who = w; letIn(); }); chip('let them in', () => letIn(), 'on'); }
+function letIn(){ S.stage = 'meet'; S.figA = 0; clear(); say('they are in the room. the cord is there.', (S.name || 'your creature') + ' is with you. what does it want to do?'); actions(); gcount('grey-meet', 'grey room: someone in the room'); }
+const ACT = {
+  roar: ['let it roar. as big as it wants.', 'watch it. you don\'t have to stop it. you are the one who sees.', 9],
+  hold: ['let it hold them.', 'maybe they forgive you, maybe you forgive them. or nothing. watch.', 9],
+  guard: ['let it stand between you.', 'it knows how to protect you. it always did.', 8],
+  free: ['let it decide.', 'anything can happen. you only watch, awake.', 13]
+};
+function actions(){ clear(); chip('let it roar', () => act('roar')); chip('let it hold', () => act('hold')); chip('let it guard you', () => act('guard')); chip('let it decide', () => act('free'));
+  if (S.acts) chip('cut the cord', stageCut, 'on'); }
+function act(k){ if (S.act) return; const [a, b, dur] = ACT[k]; S.act = {k, t0: S.t, dur, seq: k === 'free' ? [['roar', 'hold', 'guard'][Math.floor(Math.random() * 3)], ['hold', 'guard', 'roar'][Math.floor(Math.random() * 3)]] : null, fired: {}}; say(a, b); clear(); gcount('grey-act-' + k, 'grey room: ' + k); }
+function stageCut(){ S.stage = 'cut'; clear(); say('when you are ready, cut the cord.', 'you saw what lives in you. you can let them go now.'); setHold('hold to cut', 'cut'); }
+function cutDone(){ setHold('', null); S.stage = 'rest'; S.restT = S.t; cutSound(); setTimeout(restChord, 1500); gcount('grey-cut', 'grey room: the cord is cut');
+  const seq = [['the cord is cut. they can go.', ''], ['your creature stays with you.', 'it was never too much. it was waiting to be seen.'], ['thank it.', S.name ? `${S.name} lies down by your feet.` : 'it lies down by your feet.'], ['come back slowly.', 'feel your feet. look around the room you are in. name three things you see.']];
+  seq.forEach(([a, b], i) => setTimeout(() => { if (S.stage === 'rest') say(a, b); }, STILL ? 0 : i * 6500)); setTimeout(() => { if (S.stage === 'rest'){ S.stage = 'end'; panel.classList.add('quiet'); $('#endc').hidden = false; gcount('grey-end', 'grey room: the end'); } }, STILL ? 0 : seq.length * 6500 + 2500); }
+
+$('#go').addEventListener('click', () => { $('#enter').hidden = true; audioStart(); if (window.HS_REST) HS_REST.enter(); gcount('grey-enter', 'entered the grey room'); setTimeout(stageFeel, STILL ? 0 : 1400); });
+$('#again').addEventListener('click', () => { $('#endc').hidden = true; Object.assign(S, {feel: null, fk: null, prog: 0, kind: null, animal: null, animalC: null, own: '', name: '', who: '', morph: 0, act: null, acts: 0, push: 0, warm: 0, shake: 0, cut: 0, cordDim: 0, figA: 0}); document.documentElement.style.setProperty('--acc', '#d8d4cc'); stageFeel(); });
+if (window.HS_REST) HS_REST.keep = () => (S.stage !== 'enter' && S.stage !== 'end') ? 2 : 0;
+
+// ---------------- each frame
+const posC = () => ({x: W * (PHONE ? .27 : .3), y: H * (PHONE ? .66 : .72), s: PHONE ? .62 : .72});
+let cpos = null, fpos = null;
+function step(dt){
+  S.t += dt; const t = S.t, f = S.feel;
+  if (holding && holdFor === 'feel'){ S.prog = Math.min(1, S.prog + dt / 20); holdB.style.setProperty('--p', S.prog); S.holdT += dt; if (S.holdT > 4.2){ S.holdT = 0; say(LINES_FEEL[Math.floor(t / 4.2) % LINES_FEEL.length], ''); } if (S.prog >= 1){ up(); feelDone(); } }
+  if (holding && holdFor === 'cut'){ S.cut = Math.min(1, S.cut + dt / 3.2); holdB.style.setProperty('--p', S.cut); if (S.cut >= 1){ up(); cutDone(); } }
+  if (A.ctx){ const k = S.stage === 'feel' ? S.prog : S.stage === 'enter' ? 0 : S.stage === 'end' ? .2 : .55; A.dg.gain.setTargetAtTime(k * .9 * (holding ? 1.15 : 1), T(), .4); A.lp.frequency.setTargetAtTime(160 + k * 380, T(), .5); }
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.drawImage(room, 0, 0, W, H);
+  const dark = S.stage === 'feel' ? S.prog : S.stage === 'enter' ? 0 : S.stage === 'rest' || S.stage === 'end' ? .25 : .55;
+  if (dark > 0){ g.fillStyle = `rgba(14,13,16,${dark * .32})`; g.fillRect(0, 0, W, H); if (f){ g.fillStyle = rgba(f.acc, dark * .05); g.fillRect(0, 0, W, H); } }
+  fogs.forEach((fc, k) => { const off2 = (t * (6 + k * 4) * (k % 2 ? -1 : 1)) % (W * .6); g.globalAlpha = .1 + k * .04 + dark * .06; g.drawImage(fc, off2 - W * .3, 0, W * 1.6, H); g.globalAlpha = 1; });
+  // the feeling, growing
+  const fx = W / 2, fy = H * (PHONE ? .38 : .41);
+  if (f && (S.stage === 'feel' || (S.stage === 'creature' && S.morph < 1))){
+    const p = S.stage === 'feel' ? S.prog : 1, R = lerp(14, Math.min(W, H) * (PHONE ? .3 : .26), ease(p)), m = S.stage === 'creature' ? S.morph : 0;
+    const ff = Object.assign({}, f, {spike: f.spike * (.3 + .9 * p), jit: (f.jit || 0) * (.4 + p)});
+    g.save(); g.globalAlpha = 1 - m; dglow(f.acc, fx, fy, R * 2.8, .28 + .2 * p); blob(fx, fy, R, ff, t); darkFill(fx, fy, R, ff, .55 + .45 * p); g.restore();
+    if (holding && Math.random() < .5){ const a = Math.random() * 6.283; ash.push({x: fx + Math.cos(a) * R, y: fy + Math.sin(a) * R, vx: Math.cos(a) * 14, vy: -12 - Math.random() * 14, life: 2.5, col: f.acc, r: 1.6}); }
+  }
+  // the creature
+  if (f && S.kind){
+    if (S.stage === 'creature') S.morph = Math.min(1, S.morph + dt / 2.6);
+    const m = S.stage === 'creature' ? ease(S.morph) : 1;
+    const home = posC(), centre = {x: W / 2, y: H * (PHONE ? .6 : .64), s: PHONE ? .85 : .9};
+    let base = S.stage === 'creature' ? centre : home;
+    if (!cpos) cpos = Object.assign({}, centre);
+    let target = Object.assign({mouth: 0, eyes: 1, lie: 0}, base);
+    const fig = {x: W * (PHONE ? .66 : .62), y: BW.y1 + (H - BW.y1) * .08, h: H * (PHONE ? .24 : .28)};
+    fig.h *= 1 - S.push * .45; fig.y -= S.push * (H - BW.y1) * .06;
+    if (S.act){ const A2 = S.act, u = (t - A2.t0) / A2.dur; let k = A2.k;
+      if (A2.seq){ k = u < .5 ? A2.seq[0] : A2.seq[1]; }
+      const uu = A2.seq ? (u < .5 ? u * 2 : u * 2 - 1) : u, key = (A2.seq ? (u < .5 ? 'a' : 'b') : '') + k;
+      if (k === 'roar'){ const near = {x: Math.max(W * .22, fig.x - fig.h * 1.05), y: fig.y + (home.y - fig.y) * .3, s: home.s * 1.12};
+        if (uu < .25) target = Object.assign(target, near); else if (uu < .72){ target = Object.assign(target, near, {mouth: 1}); if (!A2.fired[key]){ A2.fired[key] = 1; growl(); } S.shake = 1; S.push = Math.min(1, S.push + dt * .12); if (Math.random() < .08) rings.push({x: near.x, y: near.y - Math.min(W, H) * .2, r: 10, a: .6}); } else S.shake = Math.max(0, S.shake - dt * 2); }
+      if (k === 'hold'){ const near = {x: fig.x - fig.h * .15, y: fig.y + 4, s: home.s * .7}; if (uu < .3) target = Object.assign(target, near); else if (uu < .8){ target = Object.assign(target, near, {eyes: .5}); S.warm = Math.min(1, S.warm + dt * .14); if (!A2.fired[key]){ A2.fired[key] = 1; warmChord(); } } }
+      if (k === 'guard'){ if (uu > .1 && uu < .9){ const ang = (uu - .1) / .8 * 6.283; target = Object.assign(target, {x: W / 2 + Math.cos(ang) * W * .24, y: home.y + Math.sin(ang) * H * .025, s: home.s}); S.cordDim = Math.min(.6, S.cordDim + dt * .3); } else S.cordDim = Math.max(0, S.cordDim - dt * .3); }
+      if (u >= 1){ S.act = null; S.acts++; S.shake = 0; say('it did what it needed.', 'you watched. something moved. again, or another way, or cut the cord.'); actions(); }
+    }
+    if (S.stage === 'rest' || S.stage === 'end'){ target = Object.assign(target, {x: W / 2, y: home.y, s: home.s * .95, lie: 1, eyes: .45}); }
+    const kk = 1 - Math.pow(.08, dt); for (const q of ['x', 'y', 's', 'mouth', 'eyes', 'lie']) cpos[q] = lerp(cpos[q] == null ? target[q] : cpos[q], target[q], q === 'mouth' ? 1 - Math.pow(.002, dt) : kk);
+    // the room behind: figure and cord
+    let chest = null;
+    if (S.stage === 'meet' || S.stage === 'cut' || S.stage === 'rest' || S.stage === 'end'){ S.figA = Math.min(1, (S.figA || 0) + dt / 2.5); const fa = S.stage === 'rest' || S.stage === 'end' ? Math.max(0, 1 - (t - (S.restT || t)) / 4) * S.figA : S.figA;
+      if (S.stage !== 'rest' && S.stage !== 'end') fpos = fig; const fg = fpos || fig;
+      cord([W / 2, H + 20], [fg.x, fg.y - fg.h * .58], fa * (1 - S.cordDim) * (S.cut >= 1 ? 0 : 1)); chest = figure({x: fg.x, y: fg.y, h: fg.h, a: fa, warm: S.warm}); }
+    rings.forEach(r => { r.r += dt * Math.min(W, H) * .6; r.a -= dt * .5; if (r.a > 0){ g.strokeStyle = rgba(f.acc, r.a); g.lineWidth = 2; g.beginPath(); g.arc(r.x, r.y, r.r, 0, 6.283); g.stroke(); } }); for (let i = rings.length - 1; i >= 0; i--) if (rings[i].a <= 0) rings.splice(i, 1);
+    being(f, {x: cpos.x, y: cpos.y, s: cpos.s * (S.stage === 'creature' ? lerp(.4, 1, m) : 1), a: S.stage === 'creature' ? m : 1, t, mouth: cpos.mouth, eyes: cpos.eyes, lie: cpos.lie});
+    if (Math.random() < .25){ const R = Math.min(W, H) * .16 * cpos.s; ash.push({x: cpos.x + (Math.random() - .5) * R * 2, y: cpos.y - R * (1 + Math.random()), vx: (Math.random() - .5) * 8, vy: -14 - Math.random() * 10, life: 2.2, col: f.acc, r: 1.3}); }
+  }
+  drawAsh(dt);
+}
+const rings = [];
+let last = performance.now();
+function loop(now){ requestAnimationFrame(loop); if (window.HS_REST && !HS_REST.frame(now)) { last = now; return; } const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); }
+if (STILL){ window.__tick = (dt, n) => { for (let i = 0; i < n; i++) step(dt); return S.stage; }; window.__S = S; window.__api = {pickFeel, feelDone, stageCreature, showBeing, stageCord, letIn, act, stageCut, cutDone, setHold: v => { holding = v; }}; step(.016); }
+else requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

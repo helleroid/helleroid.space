@@ -38,7 +38,7 @@ window.HELLEROID = {
       links: [{ label: "write to her", url: "mailto:helleroid@gmail.com" }],
       uk: { title: "працювати зі мною", line: "замовлення · сесії · співпраця" } },
     { id: "enter", kind: "door", shape: "oval", draw: "liquid", flip: true, title: "enter", line: "walk her world · play the sound lab",
-      rooms: ["world", "sound-space-lab", "audio-notes"],
+      rooms: ["world", "grey-room", "sound-space-lab", "audio-notes"],
       uk: { title: "увійти", line: "пройтися її світом · грати в звуковій лабораторії" } },
     { id: "see", kind: "door", shape: "quad", draw: "frame", title: "see", line: "visual works · design",
       rooms: ["works", "design"],
@@ -111,6 +111,21 @@ window.HELLEROID = {
       soundcloud: "", audio: "", bpm: 0,
       bandcamp: { album: 2290233678, url: "" },
       uk: { when: "травень 2024", line: "фрагментація звуку й психодинаміка", text: ["мультижанрове дослідження фрагментації звуку та психодинаміки."] },
+      with: []
+    },
+    {
+      id: "grey-room", kind: "direction", in: "enter", shape: "", href: "world/grey-room/",
+      title: "the grey room", by: "сущности · сучности",
+      when: "",
+      line: "a shadow work practice: your feeling, your creature, the cord",
+      text: [
+        "an empty grey room. a feeling takes its full shape, the creature living in it shows its face, it meets someone you feel corded to and does what it wants while you watch, awake. then you cut the cord.",
+        "a demo of her practice of shadow work, totem creatures and rewilding. what you write stays on your screen."
+      ],
+      uk: { title: "сіра кімната", line: "практика роботи з тінню: твоє почуття, твоя істота, зв'язок" },
+      tags: {},
+      soundcloud: "", audio: "", bpm: 0,
+      bandcamp: null,
       with: []
     },
     {
