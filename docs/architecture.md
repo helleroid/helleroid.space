@@ -160,3 +160,10 @@ sound on phones: the three world pages run their audio at 32 khz with a bigger b
 ## visits
 
 every page loads goatcounter (`https://helleroid.goatcounter.com`, script from `gc.zgo.at`): no cookies, no unique identifiers, nothing personal, only how many come, when, from where and on which page. moments are counted as events with `gcount(path, title)`, never who did them: `enter-world`, `open/<panel title>` (from `show`, once a minute per panel), `play/<track>`, `note-sent`, `news-signup`, `feld-ride` / `feld-listen`, `darkness-enter`. her own visits stop counting on a browser after she opens `helleroid.space/#toggle-goatcounter` once. the future CSP must allow `gc.zgo.at` and `helleroid.goatcounter.com`, and the privacy page names the counter.
+
+## the grey room (since 19 dec 2026)
+`world/grey-room/` is a demo of her shadow work practice (сущности · сучности: beings, and the bitch in you). one page, plain canvas 2d (no three.js), `rest.js` and the visits counter. the way in is a button on the darkness enter screen.
+- steps: a feeling (seven words or the visitor's own) grows into its full shape while the visitor holds the button or the screen (20 s); the creature that lives in it shows itself (her creatures drawn in code per feeling, an animal silhouette from the device's emoji, or "my own": only eyes in the fog and the visitor's word); someone the visitor feels corded to stands at the back wall with a cord to the bottom of the screen; the creature can roar, hold, guard or decide; hold to cut the cord; the creature lies down; a grounding line; an end card with "practice with me" (mail).
+- privacy: names and words typed in stay in the tab. nothing is saved or sent; the counter only counts steps and which of the seven feelings (others as "other").
+- sound: made in the browser (a drone that grows with the feeling, a growl, a warm chord, a glass ping at the cut).
+- test hooks: `?still` stops the loop; `window.__api` runs the steps and `window.__tick(dt, n)` moves time.
