@@ -160,3 +160,10 @@ sound on phones: the three world pages run their audio at 32 khz with a bigger b
 ## visits
 
 every page loads goatcounter (`https://helleroid.goatcounter.com`, script from `gc.zgo.at`): no cookies, no unique identifiers, nothing personal, only how many come, when, from where and on which page. moments are counted as events with `gcount(path, title)`, never who did them: `enter-world`, `open/<panel title>` (from `show`, once a minute per panel), `play/<track>`, `note-sent`, `news-signup`, `feld-ride` / `feld-listen`, `darkness-enter`. her own visits stop counting on a browser after she opens `helleroid.space/#toggle-goatcounter` once. the future CSP must allow `gc.zgo.at` and `helleroid.goatcounter.com`, and the privacy page names the counter.
+
+## the room of choice (since 22 dec 2026)
+`world/choice/` is a short room (about two minutes). you are inside a bubble in a stone prison hall; everything outside the bubble is blurred (the hall is drawn into a texture and the bubble shader blurs it by its mip levels toward the edge, with a thin colour film). someone who turned to the dark kneels in front of you, in a cloak, smoke coming off them. two choices: "end it" (red, the figure dissolves into dark smoke, the hall stays) or "take them home" (the bubble opens around both, the smoke turns to light, you rise together up the shaft of light). waiting 40 seconds says "not choosing is also a choice."
+- mood reference: the moment in jedi academy where the player decides about a companion who turned (rosh). nothing is taken from the game: no names, no designs, no weapons.
+- three.js from `world/lib/three.lite.js`; `rest.js` and the visits counter, which counts only the enter, the two choices and the wait.
+- sound is made in the browser: the hum of the cells, a low blow, a rising chord.
+- test hooks: `?still` stops the loop; `window.__go(phase, seconds)` jumps to a moment (approach, choice, end, home).
