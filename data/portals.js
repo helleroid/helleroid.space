@@ -38,7 +38,7 @@ window.HELLEROID = {
       links: [{ label: "write to her", url: "mailto:helleroid@gmail.com" }],
       uk: { title: "працювати зі мною", line: "замовлення · сесії · співпраця" } },
     { id: "enter", kind: "door", shape: "oval", draw: "liquid", flip: true, title: "enter", line: "walk her world · play the sound lab",
-      rooms: ["world", "sound-space-lab", "audio-notes"],
+      rooms: ["world", "choice", "sound-space-lab", "audio-notes"],
       uk: { title: "увійти", line: "пройтися її світом · грати в звуковій лабораторії" } },
     { id: "see", kind: "door", shape: "quad", draw: "frame", title: "see", line: "visual works · design",
       rooms: ["works", "design"],
@@ -111,6 +111,21 @@ window.HELLEROID = {
       soundcloud: "", audio: "", bpm: 0,
       bandcamp: { album: 2290233678, url: "" },
       uk: { when: "травень 2024", line: "фрагментація звуку й психодинаміка", text: ["мультижанрове дослідження фрагментації звуку та психодинаміки."] },
+      with: []
+    },
+    {
+      id: "choice", kind: "direction", in: "enter", shape: "", href: "world/choice/",
+      title: "the room of choice", by: "a short room",
+      when: "",
+      line: "someone who turned to the dark kneels in front of you",
+      text: [
+        "you are inside a bubble in a stone prison. someone who walked with you turned to the dark and now kneels in front of you: end it, or take them home.",
+        "two ways out. both cost something. be conscious of what you choose."
+      ],
+      uk: { title: "кімната вибору", line: "той, хто звернув у темряву, стоїть перед тобою на колінах" },
+      tags: {},
+      soundcloud: "", audio: "", bpm: 0,
+      bandcamp: null,
       with: []
     },
     {

@@ -31,6 +31,7 @@ window.HELLEROID_UPDATES = {
   notify: "if you would like to receive notifications, leave your email or your instagram, and i will let you know.",
   today: { date: "4 dec 2026", plan: [] },
   log: [
+    { date: "22 dec 2026", text: "the room of choice: a bubble in a stone prison, someone who turned kneels in front of you. end it, or take them home" },
     { date: "9 dec 2026", text: "the way in appears whole, so enter as a ghost never jumps under your finger" },
     { date: "9 dec 2026", text: "her portfolio: minimalni privatni (pitch patrol) taken out" },
     { date: "9 dec 2026", text: "a quiet visit counter: how many come and when, with no cookies and nothing personal" },
