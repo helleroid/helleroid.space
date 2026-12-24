@@ -38,7 +38,7 @@ window.HELLEROID = {
       links: [{ label: "write to her", url: "mailto:helleroid@gmail.com" }],
       uk: { title: "працювати зі мною", line: "замовлення · сесії · співпраця" } },
     { id: "enter", kind: "door", shape: "oval", draw: "liquid", flip: true, title: "enter", line: "walk her world · play the sound lab",
-      rooms: ["world", "sound-space-lab", "audio-notes"],
+      rooms: ["world", "sound-space-lab", "hvl-studio", "audio-notes"],
       uk: { title: "увійти", line: "пройтися її світом · грати в звуковій лабораторії" } },
     { id: "see", kind: "door", shape: "quad", draw: "frame", title: "see", line: "visual works · design",
       rooms: ["works", "design"],
@@ -111,6 +111,20 @@ window.HELLEROID = {
       soundcloud: "", audio: "", bpm: 0,
       bandcamp: { album: 2290233678, url: "" },
       uk: { when: "травень 2024", line: "фрагментація звуку й психодинаміка", text: ["мультижанрове дослідження фрагментації звуку та психодинаміки."] },
+      with: []
+    },
+    {
+      id: "hvl-studio", kind: "direction", in: "enter", shape: "", draw: "friend", flip: false, href: "studio/",
+      title: "hvl studio", by: "helleroid",
+      line: "test version · her twin plays along with what she plays",
+      text: [
+        "her twin at the desk in her studio. when she plays in ableton or on her machines, the twin plays along: keys light up, pads flash, she nods to the tempo and sings when she sings. when she is away, a demo plays."
+      ],
+      uk: { line: "тестова версія · її двійник грає разом із нею",
+        text: ["її двійник за столом у студії. коли вона грає в ableton чи на своїх машинах, двійник грає разом із нею: світяться клавіші, спалахують пади, голова киває в темп, а коли вона співає, співає і двійник. коли її немає, звучить демо."] },
+      tags: {},
+      soundcloud: "", audio: "", bpm: 0,
+      bandcamp: null,
       with: []
     },
     {
