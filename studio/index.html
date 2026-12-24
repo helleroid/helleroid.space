@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08060d">
+<title>hvl studio · helleroid</title>
+<meta name="description" content="helleroid's studio twin: a small 3d hvl at her desk who plays along with what she plays in ableton and on her machines.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%2308060d%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2710%27 fill=%27none%27 stroke=%27%23ff7ad9%27 stroke-width=%272%27/%3E%3Ccircle cx=%2712%27 cy=%2715%27 r=%272.4%27 fill=%27%23b48cff%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jacquard+24&family=Anonymous+Pro:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* VOICE   her studio at night, seen from a corner. lowercase, warm, a little playful.
+   IDEA    a twin of helleroid sits at her desk. what she plays in ableton and on her machines, the twin plays too.
+           when she is away, the twin plays a demo. nothing is filmed: only notes, tempo and loudness reach the page.
+   PICTURE a sims-like low-poly room: desk, keys, drum machine, laptop, monitors, tea, a window on berlin in snow.
+   COLOUR  helleroid's night: plum walls, pink neon, violet screen light, warm lamp. */
+:root{color-scheme:dark;--ink:#f1e6f0;--dim:#b8a2bd;--pink:#ff7ad9;--violet:#b48cff;--night:#08060d;--mono:"Anonymous Pro","Courier New",monospace}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--night);color:var(--ink);font:15px/1.45 var(--mono);overflow:hidden;-webkit-tap-highlight-color:transparent}
+#stage canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.bar{position:fixed;left:0;right:0;z-index:3;display:flex;gap:8px;align-items:center;padding:10px 14px;pointer-events:none}
+.bar>*{pointer-events:auto}
+#top{top:0;padding-top:calc(10px + env(safe-area-inset-top));background:linear-gradient(rgba(8,6,13,.85),transparent)}
+#bottom{bottom:0;flex-wrap:wrap;justify-content:center;padding-bottom:calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(8,6,13,.9) 40%)}
+#home{color:var(--ink);text-decoration:none;font-size:22px;min-width:44px;min-height:44px;display:grid;place-items:center;border:1px solid rgba(241,230,240,.3);border-radius:999px;flex:none}
+#name{font:400 30px/1 "Jacquard 24",serif;white-space:nowrap}
+#state{margin-left:auto;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid rgba(180,140,255,.5);color:var(--violet);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
+#state.live{border-color:var(--pink);color:var(--night);background:var(--pink)}
+#state.rec{border-color:#ff4f6d;color:#fff;background:#ff4f6d}
+button,select{font:14px var(--mono);color:var(--ink);background:rgba(14,9,20,.66);border:1px solid rgba(241,230,240,.3);border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer;white-space:nowrap;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+button:hover{border-color:var(--pink)}
+button:focus-visible,select:focus-visible{outline:1px dashed var(--pink);outline-offset:3px}
+button[aria-pressed=true]{background:var(--pink);color:var(--night);border-color:var(--pink)}
+#recb[aria-pressed=true]{background:#ff4f6d;border-color:#ff4f6d;color:#fff}
+#hud{position:fixed;z-index:3;left:14px;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));font-size:12px;color:var(--dim);text-align:center;pointer-events:none;text-shadow:0 1px 6px #000}
+#hud b{color:var(--ink);font-weight:400}
+#meter{display:inline-block;width:70px;height:6px;border-radius:3px;background:rgba(241,230,240,.15);vertical-align:1px;margin-left:6px;overflow:hidden}
+#meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--pink))}
+.panel{position:fixed;z-index:5;inset:0;display:flex;padding:calc(16px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));background:rgba(8,6,13,.88);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.panel[hidden]{display:none}
+.card{margin:auto;max-width:600px;width:100%}
+.card h2{font:400 40px/1 "Jacquard 24",serif;margin:0 0 10px}
+.card p,.card li{color:var(--dim);margin:8px 0}
+.card b{color:var(--ink);font-weight:400}
+.card ol{padding-left:22px}
+.card a{color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.row label{font-size:13px;color:var(--dim);min-width:52px}
+.row select{flex:1;min-width:0;border-radius:10px}
+.btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+#toast{position:fixed;z-index:6;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);max-width:min(560px,92vw);padding:10px 14px;border-radius:12px;background:rgba(20,12,28,.94);border:1px solid rgba(255,122,217,.5);font-size:13px;text-align:center}
+#toast[hidden]{display:none}
+@media(max-width:640px){#name{font-size:22px}button{padding:8px 11px;font-size:13px}#hud{bottom:calc(128px + env(safe-area-inset-bottom))}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="bar" id="top">
+  <a id="home" href="../" title="back to helleroid.space" aria-label="back to helleroid.space">←</a>
+  <span id="name">hvl studio</span>
+  <span id="state" aria-live="polite">demo · she is away</span>
+</div>
+<div id="hud" aria-live="polite"></div>
+<div class="bar" id="bottom">
+  <button id="playb" aria-pressed="false" title="hear the demo">▶ hear it</button>
+  <button id="midib" title="read midi from ableton and your machines (chrome on the mac)">connect ableton</button>
+  <button id="soundb" title="let the twin hear your mix and your voice">connect sound</button>
+  <button id="recb" aria-pressed="false" title="record a video of the twin with the sound">◉ rec</button>
+  <button id="howb">how it works</button>
+</div>
+<div id="toast" hidden></div>
+
+<div class="panel" id="soundp" hidden><div class="card">
+  <h2>sound</h2>
+  <p>the <b>mix</b> moves the room: the monitors breathe and the twin sways. the <b>voice</b> opens the twin's mouth, so when you sing, she sings.</p>
+  <div class="row"><label for="mixs">mix</label><select id="mixs"></select></div>
+  <div class="row"><label for="voices">voice</label><select id="voices"></select></div>
+  <p class="small">for the mix, pick blackhole (see "how it works"). for the voice, pick the input your microphone is on, or none.</p>
+  <div class="btns"><button id="soundok">done</button></div>
+</div></div>
+
+<div class="panel" id="howp" hidden><div class="card">
+  <h2>how it works</h2>
+  <p>this is a twin of helleroid at her desk. when she plays in ableton or on her machines, the twin plays along: the keys light up under her hand, the drum pads flash, she nods to the tempo and sings when she sings. nothing is filmed. only notes, tempo and loudness reach this page. when she is away, the twin plays a demo.</p>
+  <p><b>for helleroid, on the mac, in chrome</b> (safari can't read midi):</p>
+  <ol>
+    <li><b>midi from ableton.</b> open audio midi setup, window, show midi studio. double-click iac driver and tick "device is online". in ableton, preferences, link tempo midi: switch on track and sync for the iac driver output. on a midi track you want the twin to play, add a second midi track: midi from your track, monitor in, midi to iac driver.</li>
+    <li><b>your machines.</b> anything plugged in by usb (the minilogue, the tr-8) reaches the twin by itself when you play it by hand. drums are anything on channel 10 or from the tr-8.</li>
+    <li><b>connect ableton</b> here, and allow midi.</li>
+    <li><b>sound.</b> install blackhole (free). in audio midi setup, make a multi-output device with your interface and blackhole, and set it as ableton's output. then <b>connect sound</b> here: blackhole is the mix, your mic is the voice.</li>
+    <li><b>◉ rec</b> saves a video of the twin with the sound to your downloads. that is your archive.</li>
+    <li><b>going live:</b> in obs (free), capture this chrome window and blackhole, and stream to youtube. youtube keeps the recording. next step: this page shows the stream to visitors while you are on.</li>
+  </ol>
+  <div class="btns"><button id="howok">close</button></div>
+</div></div>
+
+<!-- visits: a privacy-friendly counter (goatcounter): no cookies, nothing personal, only how many come and when -->
+<script data-goatcounter="https://helleroid.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script type="module">
+import * as THREE from '../world/lib/three.lite.js';
+const V3 = THREE.Vector3;
+const $ = s => document.querySelector(s);
+const Q = new URLSearchParams(location.search);
+const STILL = Q.has('still');
+const gcount = p => { try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({path: 'studio/' + p, event: true}); } catch (e) {} };
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+let seed = 9000; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+/* ---------- renderer ---------- */
+const R = new THREE.WebGLRenderer({antialias: true});
+R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+R.setSize(innerWidth, innerHeight);
+R.outputColorSpace = THREE.SRGBColorSpace;
+R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = .95;
+$('#stage').appendChild(R.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x08060d);
+scene.fog = new THREE.FogExp2(0x08060d, .07);
+const cam = new THREE.PerspectiveCamera(36, innerWidth / innerHeight, .05, 40);
+const comp = new THREE.EffectComposer(R);
+comp.addPass(new THREE.RenderPass(scene, cam));
+const bloom = new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .5, .5, .92);
+comp.addPass(bloom); comp.addPass(new THREE.OutputPass());
+
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial(Object.assign({color, roughness: .75, metalness: 0}, o));
+const add = (geo, m, x, y, z, parent = scene) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); parent.add(o); return o; };
+const box = (w, h, d, m, x, y, z, parent) => add(new THREE.BoxGeometry(w, h, d), m, x, y, z, parent);
+function ctex(w, h, draw){
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData.redraw = () => { g.clearRect(0, 0, w, h); draw(g, w, h); t.needsUpdate = true; }; return t;
+}
+
+/* ---------- light ---------- */
+scene.add(new THREE.HemisphereLight(0x8d70b8, 0x150c18, .7));
+const key = new THREE.DirectionalLight(0xffe4f2, .95); key.position.set(-2.2, 3.2, 2.6); scene.add(key);
+const rim = new THREE.DirectionalLight(0x9b7cff, .9); rim.position.set(2.2, 2.2, -2.4); scene.add(rim);
+const neonL = new THREE.PointLight(0xff5fc8, 6, 4.5, 2); neonL.position.set(-.9, 1.9, -1.55); scene.add(neonL);
+const screenL = new THREE.PointLight(0xcab8ff, .3, 1.6, 2); screenL.position.set(0, 1.0, .02); scene.add(screenL);
+const lampL = new THREE.PointLight(0xffb48c, 1.7, 2.6, 2); lampL.position.set(.8, 1.22, .08); scene.add(lampL);
+
+/* ---------- room ---------- */
+const floor = add(new THREE.PlaneGeometry(9, 9), mat(0x18101d, {roughness: .95}), 0, 0, 0); floor.rotation.x = -Math.PI / 2;
+const rugT = ctex(512, 512, (g, w) => { g.fillStyle = '#2a1534'; g.fillRect(0, 0, w, w); for (let i = 0; i < 7; i++){ g.strokeStyle = i % 2 ? 'rgba(255,122,217,.22)' : 'rgba(180,140,255,.18)'; g.lineWidth = 6; g.beginPath(); g.arc(256, 256, 60 + i * 30, 0, 7); g.stroke(); } });
+const rug = add(new THREE.CircleGeometry(1.25, 48), mat(0xffffff, {map: rugT, roughness: 1}), 0, .003, -.5); rug.rotation.x = -Math.PI / 2;
+const wallM = mat(0x1e1527, {roughness: .92});
+add(new THREE.PlaneGeometry(9, 4), wallM, 0, 2, -1.9);
+const side = add(new THREE.PlaneGeometry(9, 4), wallM, -2.3, 2, 0); side.rotation.y = Math.PI / 2;
+// skirting
+box(9, .08, .02, mat(0x2b1d33), 0, .04, -1.89);
+
+// window: berlin at night, snow falling
+const winT = ctex(640, 420, (g, w, h) => {
+  const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#0d0820'); sky.addColorStop(1, '#3a1a46'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  seed = 77;
+  // tv tower far away
+  g.fillStyle = '#120b1c'; g.fillRect(452, 80, 6, 260); g.beginPath(); g.arc(455, 150, 16, 0, 7); g.fill(); g.fillRect(454, 40, 2, 60);
+  g.fillStyle = '#ff4f6d'; g.beginPath(); g.arc(455, 40, 2.5, 0, 7); g.fill();
+  for (let i = 0; i < 9; i++){
+    const bx = i * 76 - 20 + rnd() * 20, bw = 70 + rnd() * 30, bh = 120 + rnd() * 140;
+    g.fillStyle = i % 2 ? '#0a0712' : '#0f0a18'; g.fillRect(bx, h - bh, bw, bh);
+    for (let y = h - bh + 12; y < h - 8; y += 18) for (let x = bx + 8; x < bx + bw - 10; x += 14) if (rnd() < .28){ g.fillStyle = rnd() < .75 ? '#ffcf8a' : '#c8a2ff'; g.globalAlpha = .55 + rnd() * .45; g.fillRect(x, y, 7, 9); g.globalAlpha = 1; }
+  }
+  g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(0, h - 8, w, 8);
+});
+const WIN = {x: .95, y: 1.5, w: 1.15, h: .78};
+add(new THREE.PlaneGeometry(WIN.w, WIN.h), new THREE.MeshBasicMaterial({map: winT, color: 0x9a8aa8}), WIN.x, WIN.y, -1.895);
+const frameM = mat(0x2a1d2e, {roughness: .6});
+box(WIN.w + .08, .05, .06, frameM, WIN.x, WIN.y + WIN.h / 2, -1.87); box(WIN.w + .08, .07, .1, frameM, WIN.x, WIN.y - WIN.h / 2, -1.85);
+box(.05, WIN.h, .06, frameM, WIN.x - WIN.w / 2, WIN.y, -1.87); box(.05, WIN.h, .06, frameM, WIN.x + WIN.w / 2, WIN.y, -1.87); box(.03, WIN.h, .04, frameM, WIN.x, WIN.y, -1.87);
+const dotT = ctex(64, 64, (g, w) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.45, 'rgba(255,255,255,.6)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
+const SNOW = 160, snowG = new THREE.BufferGeometry(), snowP = new Float32Array(SNOW * 3);
+for (let i = 0; i < SNOW; i++){ snowP[i * 3] = WIN.x + (rnd() - .5) * WIN.w * .96; snowP[i * 3 + 1] = WIN.y + (rnd() - .5) * WIN.h; snowP[i * 3 + 2] = -1.89; }
+snowG.setAttribute('position', new THREE.BufferAttribute(snowP, 3));
+scene.add(new THREE.Points(snowG, new THREE.PointsMaterial({color: 0xffffff, map: dotT, size: .022, transparent: true, opacity: .85, depthWrite: false})));
+
+// neon sign
+const neonT = ctex(640, 200, (g, w, h) => {
+  g.clearRect(0, 0, w, h); g.font = '400 150px "Jacquard 24", serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = '#ff5fc8'; g.shadowBlur = 24; g.fillStyle = '#ffd1f1'; g.fillText('hvl9000', w / 2, h / 2 + 6); g.shadowBlur = 0; g.fillText('hvl9000', w / 2, h / 2 + 6);
+});
+const neonM = new THREE.MeshBasicMaterial({map: neonT, transparent: true, depthWrite: false}); neonM.color.setRGB(2.2, 2.2, 2.2);
+add(new THREE.PlaneGeometry(1.05, .33), neonM, -.75, 1.72, -1.885);
+document.fonts && document.fonts.ready.then(() => neonT.userData.redraw());
+
+// vinyl shelf
+const shelfM = mat(0x2d1f26, {roughness: .7});
+box(.9, .04, .32, shelfM, -1.55, .42, -1.68); box(.9, .04, .32, shelfM, -1.55, .02, -1.68); box(.04, .42, .32, shelfM, -2.0, .22, -1.68); box(.04, .42, .32, shelfM, -1.1, .22, -1.68);
+const sleeveCols = [0x6b2d5c, 0x2f2a52, 0xc9a58a, 0x1d1d22, 0x7d3b3b, 0x3d5a63, 0xa67fbf, 0x111111, 0xd06a9a, 0x504060];
+for (let i = 0; i < 26; i++) { const s = box(.012, .3, .3, mat(sleeveCols[i % sleeveCols.length], {roughness: .6}), -1.95 + i * .031, .19, -1.68); s.rotation.z = (rnd() - .5) * .08; }
+// plant
+add(new THREE.CylinderGeometry(.14, .11, .3, 20), mat(0x6a3d4f, {roughness: .8}), 1.75, .15, -1.45);
+const leafM = mat(0x2f5b4c, {roughness: .7});
+for (let i = 0; i < 9; i++){ const l = add(new THREE.SphereGeometry(.09, 10, 8), leafM, 1.75, .45, -1.45); l.scale.set(.35, 1.8, .9); l.rotation.set((rnd() - .5) * 1.4, rnd() * 6, (rnd() - .5) * 1.4); l.position.y += .1 + rnd() * .12; }
+
+/* ---------- desk and gear ---------- */
+const TOP = .755;
+const wood = mat(0x2c1d19, {roughness: .55});
+box(1.75, .05, .74, wood, 0, TOP - .025, 0);
+for (const [x, z] of [[-.83, -.33], [.83, -.33], [-.83, .33], [.83, .33]]) box(.05, TOP - .05, .05, wood, x, (TOP - .05) / 2, z);
+
+// keyboard (her right hand side, -x): 37 keys
+const KB = {x: -.34, w: .46};
+const kbBody = box(.52, .045, .28, mat(0x7c7e88, {metalness: .6, roughness: .35}), KB.x, TOP + .0225, -.02);
+box(.52, .05, .04, mat(0x3a2418, {roughness: .5}), KB.x, TOP + .05, .11);
+const KEYS = [], WHITE = 22, ww = KB.w / WHITE; let wi = 0;
+for (let i = 0; i < 37; i++){
+  const black = [1, 3, 6, 8, 10].includes(i % 12);
+  let k;
+  if (!black){ k = box(ww * .9, .012, .1, mat(0xf3efe8, {roughness: .4, emissive: 0xff7ad9, emissiveIntensity: 0}), KB.x - KB.w / 2 + ww * (wi + .5), TOP + .051, -.105); wi++; }
+  else k = box(ww * .56, .016, .058, mat(0x121014, {roughness: .4, emissive: 0xb48cff, emissiveIntensity: 0}), KB.x - KB.w / 2 + ww * wi, TOP + .059, -.083);
+  k.userData = {lit: 0, black, y0: k.position.y}; KEYS.push(k);
+}
+const KNOBS = [];
+for (let i = 0; i < 8; i++){ const kn = add(new THREE.CylinderGeometry(.011, .012, .014, 14), mat(0x1b1b1f, {roughness: .5}), KB.x - .19 + i * .054, TOP + .052, .045); KNOBS.push(kn); }
+
+// drum machine (her left hand side, +x): 16 pads
+const DM = {x: .4};
+box(.38, .042, .26, mat(0x19171c, {roughness: .5}), DM.x, TOP + .021, -.02);
+const PADS = [], padCols = [0xff5fc8, 0xff8fd8, 0xc49bff, 0xf1e6f0];
+for (let i = 0; i < 16; i++){
+  const c = padCols[i >> 2];
+  const p = box(.016, .008, .02, mat(c, {roughness: .5, emissive: c, emissiveIntensity: .05}), DM.x - .165 + i * .022, TOP + .046, -.115);
+  p.userData = {lit: 0}; PADS.push(p);
+}
+for (let i = 0; i < 11; i++) box(.006, .006, .05, mat(0x3a3540), DM.x - .15 + i * .03, TOP + .045, -.04);
+for (let i = 0; i < 11; i++) add(new THREE.CylinderGeometry(.008, .008, .01, 10), mat(0x6e6874, {metalness: .5, roughness: .4}), DM.x - .15 + i * .03, TOP + .047, .05);
+
+// laptop, lid facing her, sigil on the back
+const lap = new THREE.Group(); lap.position.set(0, TOP, .2); scene.add(lap);
+box(.34, .014, .23, mat(0x2a2a31, {metalness: .7, roughness: .35}), 0, .007, 0, lap);
+const sigT = ctex(256, 180, (g, w, h) => {
+  g.fillStyle = '#26252c'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#ff9be4'; g.lineWidth = 4; g.beginPath(); g.arc(w / 2, h / 2, 34, 0, 7); g.stroke();
+  g.beginPath(); g.moveTo(w / 2, h / 2 - 54); g.lineTo(w / 2, h / 2 + 54); g.stroke();
+  for (let i = -2; i <= 2; i++){ g.beginPath(); g.moveTo(w / 2, h / 2 + i * 18); g.lineTo(w / 2 + (i % 2 ? 9 : -9), h / 2 + i * 18 - 7); g.stroke(); }
+});
+const screenM = new THREE.MeshBasicMaterial({color: 0xbfaeff});
+const lidMats = [mat(0x2a2a31), mat(0x2a2a31), mat(0x2a2a31), mat(0x2a2a31), mat(0xffffff, {map: sigT, emissive: 0xffffff, emissiveMap: sigT, emissiveIntensity: .55, metalness: .6, roughness: .35}), screenM];
+const lid = new THREE.Group(); lid.position.set(0, .014, .112); lid.rotation.x = .28; lap.add(lid);
+add(new THREE.BoxGeometry(.34, .225, .008), lidMats, 0, .112, 0, lid);
+
+// monitors that breathe with the low end
+const MON = [];
+for (const s of [-1, 1]){
+  const g = new THREE.Group(); g.position.set(s * .8, TOP + .14, .1); g.rotation.y = Math.atan2(-s * .8, -.88); scene.add(g);
+  box(.19, .28, .21, mat(0x16131a, {roughness: .45}), 0, 0, 0, g);
+  const w = add(new THREE.CylinderGeometry(.062, .062, .012, 28), mat(0x2b2733, {roughness: .3, metalness: .3}), 0, -.04, .106, g); w.rotation.x = Math.PI / 2;
+  const tw = add(new THREE.CylinderGeometry(.018, .018, .01, 16), mat(0xd9d2e0, {metalness: .8, roughness: .2}), 0, .08, .106, g); tw.rotation.x = Math.PI / 2;
+  MON.push({g, w});
+}
+// lamp
+const lampM = mat(0x2b2230, {metalness: .5, roughness: .4});
+add(new THREE.CylinderGeometry(.06, .07, .02, 20), lampM, .78, TOP + .01, -.22);
+const arm1 = box(.012, .42, .012, lampM, .78, TOP + .22, -.18); arm1.rotation.x = .2;
+const shade = add(new THREE.ConeGeometry(.07, .1, 20, 1, true), mat(0xffc9a8, {emissive: 0xffb48c, emissiveIntensity: .9, side: THREE.DoubleSide}), .78, TOP + .44, -.1); shade.rotation.x = -.6;
+// tea (pu'er in a little cup) with steam
+add(new THREE.CylinderGeometry(.032, .026, .045, 18), mat(0xe9e1d6, {roughness: .3}), .66, TOP + .023, -.25);
+add(new THREE.CircleGeometry(.028, 18), mat(0x5a2614, {roughness: .2}), .66, TOP + .044, -.25).rotation.x = -Math.PI / 2;
+const STEAM = 24, stG = new THREE.BufferGeometry(), stP = new Float32Array(STEAM * 3), stA = new Float32Array(STEAM);
+for (let i = 0; i < STEAM; i++) stA[i] = rnd();
+stG.setAttribute('position', new THREE.BufferAttribute(stP, 3));
+scene.add(new THREE.Points(stG, new THREE.PointsMaterial({color: 0xffffff, map: dotT, size: .06, transparent: true, opacity: .16, depthWrite: false})));
+// chair
+const chairM = mat(0x221a28, {roughness: .6});
+box(.46, .06, .44, chairM, 0, .44, -.66); const cb = box(.44, .5, .05, chairM, 0, .74, -.89); cb.rotation.x = -.08;
+add(new THREE.CylinderGeometry(.03, .03, .4, 12), mat(0x3a3340, {metalness: .6}), 0, .21, -.66);
+add(new THREE.CylinderGeometry(.24, .24, .025, 5), mat(0x3a3340, {metalness: .6}), 0, .03, -.66);
+
+/* ---------- the twin ---------- */
+const skin = mat(0xf0d2c6, {roughness: .55});
+const cloth = mat(0x130e18, {roughness: .8});
+const trim = mat(0xb48cff, {roughness: .5, emissive: 0x6b4cc0, emissiveIntensity: .25});
+const metal = mat(0x4a5470, {metalness: .55, roughness: .36});
+const plateT = ctex(512, 256, (g, w, h) => { g.fillStyle = '#56607e'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(15,18,30,.8)'; g.lineWidth = 3; for (let x = 0; x < w; x += 46){ g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 30; y < h; y += 52){ g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } });
+const plateE = ctex(512, 256, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.strokeStyle = '#b48cff'; g.lineWidth = 2.5; seed = 31; for (let i = 0; i < 16; i++){ let x = rnd() * w, y = rnd() * h; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 4; k++){ if (k % 2) y += (rnd() - .5) * 70; else x += (rnd() - .5) * 90; g.lineTo(x, y); } g.stroke(); g.fillStyle = '#e2d2ff'; g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fill(); } });
+const plate = new THREE.MeshStandardMaterial({color: 0xffffff, map: plateT, metalness: .6, roughness: .34, emissive: 0xffffff, emissiveMap: plateE, emissiveIntensity: .9});
+const tatT = ctex(256, 256, (g, w, h) => {
+  g.fillStyle = '#f0d2c6'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(40,24,40,.75)'; g.lineWidth = 3;
+  for (let k = 0; k < 3; k++){ g.beginPath(); for (let y = 0; y <= h; y += 6) g.lineTo(40 + k * 80 + Math.sin(y * .05 + k) * 14, y); g.stroke();
+    for (let y = 20; y < h; y += 34){ const x = 40 + k * 80 + Math.sin(y * .05 + k) * 14; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 12, y - 10); g.stroke(); } }
+});
+const forearmM = mat(0xffffff, {map: tatT, roughness: .55});
+
+const hip = new THREE.Group(); hip.position.set(0, .5, -.64); scene.add(hip);
+const upper = new THREE.Group(); hip.add(upper);
+const torso = add(new THREE.CapsuleGeometry(.14, .24, 6, 16), cloth, 0, .29, 0, upper); torso.scale.set(1, 1, .72); torso.rotation.x = .1;
+add(new THREE.SphereGeometry(.07, 14, 10), skin, 0, .47, .085, upper).scale.set(1.1, .9, .3);           // open neckline
+const xlrT = ctex(128, 128, (g, w) => { g.clearRect(0, 0, w, w); g.strokeStyle = '#2a1830'; g.lineWidth = 7; g.beginPath(); g.arc(64, 64, 44, 0, 7); g.stroke(); g.fillStyle = '#2a1830'; for (const [x, y] of [[44, 54], [84, 54], [64, 86]]){ g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); } });
+add(new THREE.PlaneGeometry(.05, .05), new THREE.MeshStandardMaterial({map: xlrT, transparent: true, roughness: .6}), 0, .465, .108, upper);  // xlr tattoo on the sternum
+add(new THREE.CylinderGeometry(.042, .046, .09, 14), skin, 0, .56, .03, upper);
+const collar = add(new THREE.CylinderGeometry(.075, .085, .07, 20, 1, true), cloth, 0, .535, .02, upper); collar.material = cloth.clone(); collar.material.side = THREE.DoubleSide;
+add(new THREE.TorusGeometry(.083, .006, 8, 28), trim, 0, .5, .02, upper).rotation.x = Math.PI / 2;
+add(new THREE.CapsuleGeometry(.12, .1, 4, 12), cloth, 0, .02, .03, hip).rotation.z = Math.PI / 2;                  // pelvis
+for (const s of [-1, 1]) add(new THREE.SphereGeometry(.056, 14, 10), cloth, s * .165, .5, .02, upper);   // shoulders
+const head = new THREE.Group(); head.position.set(0, .7, .045); upper.add(head);
+const skull = add(new THREE.SphereGeometry(.125, 32, 24), skin, 0, 0, 0, head); skull.scale.set(1, 1.07, 1);
+// half machine: the right side of her face (towards the camera)
+const shell = add(new THREE.SphereGeometry(.1275, 32, 20, Math.PI * 1.5, Math.PI, .3, 1.95), plate, 0, 0, 0, head); shell.scale.set(1, 1.07, 1); shell.rotation.y = -.2;   // the seam runs just right of her nose
+const eyeM = mat(0x1a1020, {roughness: .2});
+const glowEye = new THREE.MeshStandardMaterial({color: 0xd9c2ff, emissive: 0xb48cff, emissiveIntensity: 2.4});
+const eyes = [];
+for (const s of [-1, 1]){
+  const e = add(new THREE.SphereGeometry(.017, 14, 10), s < 0 ? glowEye : eyeM, s * .045, .012, .112, head); e.scale.z = .6; eyes.push(e);
+  if (s > 0) add(new THREE.SphereGeometry(.0045, 8, 6), new THREE.MeshBasicMaterial({color: 0xffffff}), s * .045 + .006, .018, .122, head);
+  const brow = box(.032, .006, .008, mat(0xe6dfd8), s * .046, .042, .114, head); brow.rotation.z = s * -.12;
+  const ear = add(new THREE.ConeGeometry(.024, .1, 10), s < 0 ? metal : skin, s * .124, .01, -.01, head); ear.rotation.z = s * -1.05; ear.rotation.x = -.25;
+}
+add(new THREE.SphereGeometry(.012, 10, 8), skin, 0, -.012, .124, head);
+const mouth = add(new THREE.SphereGeometry(.02, 14, 10), mat(0x2a0d17, {roughness: .5}), 0, -.056, .112, head); mouth.scale.set(1, .18, .35);
+// white curly wolf cut
+const HAIR = [];
+seed = 4242;
+for (let i = 0; i < 520 && HAIR.length < 250; i++){
+  const th = Math.acos(1 - 1.35 * rnd()), ph = rnd() * Math.PI * 2;
+  const d = new V3(Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph));
+  if (d.z > .25 && d.y < .52) continue;                // keep the face free
+  if (d.y > .84) continue;                             // the beret sits there
+  const r = .12 + rnd() * .018; HAIR.push([d.clone().multiplyScalar(r), .022 + rnd() * .02]);
+  if ((d.z < -.1 || Math.abs(d.x) > .7) && d.y < .3 && d.y > -.45 && rnd() < .85) HAIR.push([d.clone().multiplyScalar(r + .003).add(new V3(0, -.04 - rnd() * .08, -.005)), .019 + rnd() * .015]);
+}
+for (let i = 0; i < 16; i++){ const x = (rnd() - .5) * .18; HAIR.push([new V3(x, .072 + rnd() * .03, .104 - Math.abs(x) * .35), .018 + rnd() * .012]); }   // curls over the forehead
+const hairM = mat(0xe4ded8, {roughness: .9});
+const hairMesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), hairM, HAIR.length);
+{ const m = new THREE.Matrix4(), q = new THREE.Quaternion(), ax = new V3();
+  HAIR.forEach(([p, s], i) => { ax.set(rnd() - .5, rnd() - .5, rnd() - .5).normalize(); q.setFromAxisAngle(ax, rnd() * 3); m.compose(new V3(p.x, p.y * 1.07, p.z), q, new V3(s, s * (.8 + rnd() * .4), s)); hairMesh.setMatrixAt(i, m); }); }
+head.add(hairMesh);
+const beret = add(new THREE.SphereGeometry(.158, 28, 14), mat(0x17121c, {roughness: .95}), -.025, .128, -.012, head); beret.scale.set(1, .28, 1); beret.rotation.set(-.14, 0, .32);
+add(new THREE.CylinderGeometry(.006, .008, .022, 8), mat(0x17121c), -.06, .182, -.012, head).rotation.z = .32;
+// legs
+const legs = [];
+for (const s of [-1, 1]){
+  const th = add(new THREE.CapsuleGeometry(.07, .28, 4, 12), cloth, s * .09, 0, .19, hip); th.rotation.x = Math.PI / 2;
+  add(new THREE.CapsuleGeometry(.055, .34, 4, 12), cloth, s * .09, -.24, .37, hip);
+  const foot = new THREE.Group(); foot.position.set(s * .09, -.46, .37); hip.add(foot);
+  box(.085, .05, .17, mat(0x0d0b10, {roughness: .4}), 0, -.012, .05, foot); legs.push(foot);
+}
+// arms (solved every frame so the hands can reach the keys)
+const UP = new V3(0, 1, 0), L1 = .28, L2 = .28;
+function makeArm(side){
+  const up = add(new THREE.CapsuleGeometry(.045, L1 - .06, 4, 12), cloth, 0, 0, 0);
+  const cuff = add(new THREE.TorusGeometry(.044, .006, 6, 16), trim, 0, 0, 0);
+  const low = add(new THREE.CapsuleGeometry(.036, L2 - .06, 4, 12), forearmM, 0, 0, 0);
+  const hand = add(new THREE.SphereGeometry(.034, 14, 10), skin, 0, 0, 0); hand.scale.set(1, .6, 1.25);
+  return {side, up, low, hand, cuff, sh: new V3(side * .175, .5, .02), pos: new V3(), tgt: new V3(), rest: new V3(), strike: 0, busy: 0};
+}
+const RH = makeArm(-1), LH = makeArm(1);
+RH.rest.set(KB.x + .02, TOP + .085, -.16); LH.rest.set(DM.x - .04, TOP + .08, -.15);
+RH.pos.copy(RH.rest); LH.pos.copy(LH.rest); RH.tgt.copy(RH.rest); LH.tgt.copy(LH.rest);
+const _S = new V3(), _d = new V3(), _p = new V3(), _E = new V3(), _T = new V3(), _pole = new V3();
+function place(mesh, A, B){ mesh.position.addVectors(A, B).multiplyScalar(.5); _d.subVectors(B, A).normalize(); mesh.quaternion.setFromUnitVectors(UP, _d); }
+function solveArm(a){
+  upper.updateMatrixWorld(true); _S.copy(a.sh); upper.localToWorld(_S);
+  _T.copy(a.pos); a.hand.position.copy(_T); a.hand.position.y -= .004;
+  const v = _d.subVectors(_T, _S); let dist = clamp(v.length(), .12, L1 + L2 - .002); const dir = v.normalize().clone();
+  const ang = Math.acos(clamp((L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist), -1, 1));
+  _pole.set(a.side * .95, -.75, -.35).normalize(); _p.copy(_pole).addScaledVector(dir, -_pole.dot(dir)).normalize();
+  _E.copy(_S).addScaledVector(dir, Math.cos(ang) * L1).addScaledVector(_p, Math.sin(ang) * L1);
+  const T2 = _S.clone().addScaledVector(dir, dist);
+  place(a.up, _S, _E); place(a.low, _E, T2); a.hand.position.copy(T2);
+  a.cuff.position.copy(_E).lerp(T2, .12); a.cuff.quaternion.copy(a.low.quaternion); a.cuff.rotateX(Math.PI / 2);
+  a.hand.quaternion.copy(a.low.quaternion); a.hand.rotateX(-Math.PI / 2 + .4);
+}
+
+/* ---------- what the twin does ---------- */
+const S = {t: 0, bpm: 112, phase: 0, beats: 0, clockAt: -9, ticks: [], energy: .2, sing: 0, voice: 0, low: 0, mix: 0, blink: 0, nextBlink: 2, look: 0, live: false, lastLive: -99, screen: 0};
+function keyIndex(note){ let n = note; while (n < 48) n += 12; while (n > 84) n -= 12; return n - 48; }
+function noteOn(ch, note, vel, src = ''){
+  const drum = ch === 10 || /tr-?8|drum|samples|elektron|909|808/i.test(src);
+  S.energy = Math.min(1, S.energy + .25 + vel * .2); S.screen = 1;
+  if (drum){ const p = PADS[((note - 36) % 16 + 16) % 16]; p.userData.lit = 1; LH.tgt.set(p.position.x, TOP + .07, p.position.z - .01); LH.strike = .6 + vel * .4; LH.busy = .35;
+    if (note === 36 || note === 35) S.low = Math.max(S.low, .5 + vel * .5); }
+  else { const k = KEYS[keyIndex(note)]; k.userData.lit = 1;
+    // a low note while the left hand is free: the left hand plays it
+    const useLeft = note < 55 && LH.busy <= 0;
+    const a = useLeft ? LH : RH; a.tgt.set(k.position.x, TOP + .075, k.position.z - (k.userData.black ? .0 : .02)); a.strike = .5 + vel * .5; a.busy = .6; }
+}
+function noteOff(){}
+function controlChange(ch, cc, val){ const kn = KNOBS[cc % 8]; kn.rotation.y = -val * 4.5; RH.tgt.set(kn.position.x, TOP + .09, kn.position.z - .015); RH.busy = .4; S.energy = Math.min(1, S.energy + .05); }
+function clockTick(){ const now = performance.now(); S.ticks.push(now); if (S.ticks.length > 25) S.ticks.shift(); S.clockAt = S.t; S.tick = (S.tick || 0) + 1;
+  if (S.ticks.length > 12){ const per = (S.ticks[S.ticks.length - 1] - S.ticks[0]) / (S.ticks.length - 1); S.bpm = clamp(60000 / (per * 24), 40, 220); }
+  S.phase = (S.tick % 24) / 24; }
+
+/* ---------- demo: a small loop that plays when she is away ---------- */
+const D = {on: true, sound: false, bpm: 112, step: -1, t0: 0, audioT0: 0, next: 0, nextStep: 0};
+const MEL = [62, 65, 69, 72, 69, 65, 64, 65, 62, 65, 69, 74, 72, 69, 67, 69, 58, 62, 65, 70, 69, 65, 62, 65, 60, 64, 67, 72, 70, 67, 64, 62];
+function demoEvents(step){ // what happens on one 16th step of a 4-bar loop
+  const s = step % 16, bar = (step >> 4) % 4, ev = [];
+  if ([0, 7, 10].includes(s)) ev.push(['d', 36, .95]);
+  if (s === 4 || s === 12) ev.push(['d', 38, .8]);
+  if (s % 2 === 0) ev.push(['d', 42, s % 4 ? .45 : .7]);
+  if (s === 14) ev.push(['d', 46, .55]);
+  if (s % 2 === 0) ev.push(['k', MEL[bar * 8 + (s >> 1)], .55 + ((s >> 1) % 3) * .15]);
+  if (s % 8 === 0) ev.push(['k', [38, 41, 34, 36][bar], .7]);
+  if (bar === 3 && s === 0) ev.push(['v', 74, 1]);
+  if (bar === 3 && s === 8) ev.push(['v', 77, 1]);
+  return ev;
+}
+function demoFire(ev, when){ for (const [k, n, v] of ev){ if (k === 'v'){ S.singUntil = S.t + (60 / D.bpm) * 2 * .95; continue; } noteOn(k === 'd' ? 10 : 1, n, v, 'demo'); } }
+function demoNow(){ return D.sound && AC ? AC.currentTime - D.audioT0 - (AC.outputLatency || AC.baseLatency || 0) : S.t - D.t0; }
+function demoStep(){
+  if (!D.on) return; const spb = 60 / D.bpm / 4, now = demoNow();
+  const step = Math.floor(now / spb);
+  if (step > D.step){ for (let s = Math.max(D.step + 1, step - 2); s <= step; s++) demoFire(demoEvents(s)); D.step = step; }
+  S.bpm = D.bpm; S.phase = ((now / spb) % 4) / 4;
+}
+
+/* ---------- sound: demo synth, inputs, recording bus ---------- */
+let AC = null, master, recBus, verb, mixAn, voiceAn, mixSrc, voiceSrc, mixStream, voiceStream;
+function audio(){
+  if (AC) return AC;
+  AC = new (window.AudioContext || window.webkitAudioContext)();
+  master = AC.createGain(); master.gain.value = .55;
+  const comp2 = AC.createDynamicsCompressor(); comp2.threshold.value = -12; comp2.ratio.value = 4;
+  master.connect(comp2); comp2.connect(AC.destination);
+  recBus = AC.createGain(); comp2.connect(recBus);
+  verb = AC.createConvolver(); const len = AC.sampleRate * 2.6, ir = AC.createBuffer(2, len, AC.sampleRate);
+  for (let c = 0; c < 2; c++){ const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+  verb.buffer = ir; const vg = AC.createGain(); vg.gain.value = .35; verb.connect(vg); vg.connect(master);
+  return AC;
+}
+let noiseBuf = null;
+function noise(){ if (noiseBuf) return noiseBuf; noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return noiseBuf; }
+function env(g, t, a, peak, dec){ g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0008, t + a + dec); }
+function synth(kind, n, v, t){
+  const out = AC.createGain(); out.connect(master);
+  if (kind === 'd' && (n === 36 || n === 35)){ const o = AC.createOscillator(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + .14); o.connect(out); env(out, t, .002, .9 * v, .42); o.start(t); o.stop(t + .5); return; }
+  if (kind === 'd'){ const s = AC.createBufferSource(); s.buffer = noise(); const f = AC.createBiquadFilter();
+    if (n === 38){ f.type = 'bandpass'; f.frequency.value = 1900; f.Q.value = .8; env(out, t, .001, .45 * v, .2); const sv = AC.createGain(); sv.gain.value = .3; out.connect(sv); sv.connect(verb); }
+    else { f.type = 'highpass'; f.frequency.value = 7200; env(out, t, .001, .16 * v, n === 46 ? .28 : .05); }
+    s.connect(f); f.connect(out); s.start(t); s.stop(t + .4); return; }
+  if (kind === 'k'){ const f0 = 440 * Math.pow(2, (n - 69) / 12), lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(n < 50 ? 500 : 2200, t); lp.frequency.exponentialRampToValueAtTime(n < 50 ? 220 : 700, t + .5);
+    for (const [type, det] of [['triangle', 0], ['sawtooth', 7]]){ const o = AC.createOscillator(); o.type = type; o.frequency.value = f0; o.detune.value = det; const og = AC.createGain(); og.gain.value = type === 'sawtooth' ? .25 : .6; o.connect(og); og.connect(lp); o.start(t); o.stop(t + 1.2); }
+    lp.connect(out); env(out, t, .008, (n < 50 ? .4 : .22) * v, n < 50 ? 1 : .7); const sv = AC.createGain(); sv.gain.value = .5; out.connect(sv); sv.connect(verb); return; }
+  if (kind === 'v'){ // a soft opera "aah": a buzz through three vowel formants, with vibrato
+    const f0 = 440 * Math.pow(2, (n - 69) / 12), dur = (60 / D.bpm) * 2 * .95, o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f0;
+    const lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = 5.4; lg.gain.value = f0 * .012; lfo.connect(lg); lg.connect(o.frequency);
+    const vg = AC.createGain(); vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(.2, t + .3); vg.gain.setValueAtTime(.2, t + dur - .5); vg.gain.linearRampToValueAtTime(0, t + dur);
+    for (const [fr, q, gg] of [[800, 9, 1], [1150, 11, .5], [2900, 14, .25]]){ const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = fr; bp.Q.value = q; const bg = AC.createGain(); bg.gain.value = gg * 3; o.connect(bp); bp.connect(bg); bg.connect(vg); }
+    vg.connect(out); const sv = AC.createGain(); sv.gain.value = .9; vg.connect(sv); sv.connect(verb); out.gain.value = 1;
+    o.start(t); lfo.start(t); o.stop(t + dur + .1); lfo.stop(t + dur + .1); }
+}
+function demoSchedule(){
+  if (!D.on || !D.sound || !AC) return; const spb = 60 / D.bpm / 4;
+  while (D.nextStep * spb + D.audioT0 < AC.currentTime + .15){ const t = D.audioT0 + D.nextStep * spb; for (const [k, n, v] of demoEvents(D.nextStep)) synth(k, n, v, t); D.nextStep++; }
+}
+function startDemoSound(){
+  audio(); AC.resume();
+  const spb = 60 / D.bpm / 4, cur = demoNow(), nextStep = Math.floor(cur / spb) + 1;
+  D.audioT0 = AC.currentTime + .08 - nextStep * spb + (AC.outputLatency || AC.baseLatency || 0); D.nextStep = nextStep; D.step = nextStep - 1; D.sound = true;
+}
+const lvl = (an, buf) => { an.getFloatTimeDomainData(buf); let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i]; return Math.sqrt(s / buf.length); };
+let tbuf = null, fbuf = null;
+function readInputs(dt){
+  if (!AC) return;
+  if (mixAn){ tbuf ||= new Float32Array(mixAn.fftSize); fbuf ||= new Uint8Array(mixAn.frequencyBinCount); const r = lvl(mixAn, tbuf); S.mix += (Math.min(1, r * 4) - S.mix) * Math.min(1, dt * 12);
+    mixAn.getByteFrequencyData(fbuf); const hz = AC.sampleRate / mixAn.fftSize; let lo = 0; const a = Math.floor(40 / hz), b = Math.ceil(140 / hz); for (let i = a; i <= b; i++) lo += fbuf[i]; lo /= (b - a + 1) * 255; S.low = Math.max(S.low, clamp((lo - .45) * 2.4, 0, 1));
+    if (S.mix > .08){ S.energy = Math.min(1, S.energy + dt * S.mix * 2); markLive(); } }
+  if (voiceAn){ const vb = new Float32Array(voiceAn.fftSize), r = lvl(voiceAn, vb); S.voice += (clamp((r - .015) * 9, 0, 1) - S.voice) * Math.min(1, dt * 16); if (S.voice > .15) markLive(); }
+}
+async function openInput(id){
+  const s = await navigator.mediaDevices.getUserMedia({audio: Object.assign({echoCancellation: false, noiseSuppression: false, autoGainControl: false}, id ? {deviceId: {exact: id}} : {})});
+  return s;
+}
+function useMix(stream){
+  audio(); mixSrc && mixSrc.disconnect(); mixStream && mixStream !== voiceStream && mixStream.getTracks().forEach(t => t.stop());
+  mixStream = stream; if (!stream){ mixAn = null; return; }
+  mixSrc = AC.createMediaStreamSource(stream); mixAn = AC.createAnalyser(); mixAn.fftSize = 2048; mixSrc.connect(mixAn); mixSrc.connect(recBus);
+}
+function useVoice(stream){
+  audio(); voiceSrc && voiceSrc.disconnect(); voiceStream && voiceStream !== mixStream && voiceStream.getTracks().forEach(t => t.stop());
+  voiceStream = stream; if (!stream){ voiceAn = null; return; }
+  voiceSrc = AC.createMediaStreamSource(stream); voiceAn = AC.createAnalyser(); voiceAn.fftSize = 1024; voiceSrc.connect(voiceAn);
+  if (stream !== mixStream) voiceSrc.connect(recBus);
+}
+
+/* ---------- live state ---------- */
+function markLive(){ if (!S.live){ S.live = true; D.on = false; D.sound = false; $('#playb').setAttribute('aria-pressed', 'false'); gcount('live'); } S.lastLive = S.t; status(); }
+let midiNames = [];
+function status(){
+  const st = $('#state');
+  if (rec){ st.className = 'rec'; st.textContent = 'rec ' + fmt((performance.now() - recAt) / 1000); return; }
+  st.className = S.live ? 'live' : ''; st.textContent = S.live ? 'live from her studio' : 'demo · she is away';
+}
+const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function hud(){
+  const parts = [];
+  if (midiNames.length) parts.push('midi: <b>' + midiNames.join(', ').toLowerCase().replace(/[<>&]/g, '') + '</b>');
+  parts.push('<b>' + Math.round(S.bpm) + '</b> bpm');
+  if (mixAn || voiceAn) parts.push('sound<span id="meter"><i></i></span>');
+  $('#hud').innerHTML = parts.join(' · ');
+}
+function toast(msg, ms = 4200){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, ms); }
+
+/* ---------- buttons ---------- */
+$('#playb').onclick = () => {
+  if (D.sound){ const n = demoNow(); D.sound = false; D.t0 = S.t - n; master && master.gain.setTargetAtTime(0, AC.currentTime, .05); $('#playb').setAttribute('aria-pressed', 'false'); return; }
+  if (S.live){ S.live = false; }
+  if (!D.on){ D.on = true; D.t0 = S.t; D.step = -1; }
+  startDemoSound(); master.gain.setTargetAtTime(.55, AC.currentTime, .05); $('#playb').setAttribute('aria-pressed', 'true'); status(); gcount('demo-sound');
+};
+$('#midib').onclick = async () => {
+  if (!navigator.requestMIDIAccess){ toast("this browser can't read midi. open helleroid.space/studio in chrome on the mac."); return; }
+  try {
+    const acc = await navigator.requestMIDIAccess({sysex: false});
+    const hook = () => { midiNames = []; acc.inputs.forEach(inp => { inp.onmidimessage = e => onMidi(e.data, inp.name || ''); midiNames.push(inp.name || 'midi'); }); hud();
+      toast(midiNames.length ? 'listening to ' + midiNames.join(', ').toLowerCase() + '. play something.' : 'no midi inputs yet. switch on the iac driver, or plug in a machine.'); };
+    hook(); acc.onstatechange = hook; $('#midib').setAttribute('aria-pressed', 'true'); gcount('midi');
+  } catch (e){ toast('midi was not allowed. you can allow it in the address bar.'); }
+};
+function onMidi(d, src){
+  const st = d[0];
+  if (st === 0xF8){ clockTick(); return; }
+  if (st === 0xFA || st === 0xFB){ S.tick = 0; return; }
+  if (st >= 0xF0) return;
+  const type = st & 0xF0, ch = (st & 0x0F) + 1;
+  if (type === 0x90 && d[2] > 0){ markLive(); noteOn(ch, d[1], d[2] / 127, src); }
+  else if (type === 0xB0){ markLive(); controlChange(ch, d[1], d[2] / 127); }
+}
+$('#soundb').onclick = async () => {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast('this browser has no sound input.'); return; }
+  try {
+    const first = await openInput(); useMix(first);
+    const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput');
+    const opt = (sel, none) => { sel.innerHTML = (none ? '<option value="">none</option>' : '') + devs.map(d => `<option value="${d.deviceId}">${(d.label || 'input').toLowerCase().replace(/[<>&]/g, '')}</option>`).join(''); };
+    opt($('#mixs'), true); opt($('#voices'), true);
+    const firstId = first.getAudioTracks()[0].getSettings().deviceId || '';
+    const bh = devs.find(d => /blackhole|loopback|soundflower/i.test(d.label));
+    $('#mixs').value = bh ? bh.deviceId : firstId; $('#voices').value = '';
+    if (bh && bh.deviceId !== firstId) useMix(await openInput(bh.deviceId));
+    $('#soundp').hidden = false; $('#soundb').setAttribute('aria-pressed', 'true'); hud(); gcount('sound');
+  } catch (e){ toast('sound was not allowed. you can allow it in the address bar.'); }
+};
+$('#mixs').onchange = async e => { useMix(e.target.value ? await openInput(e.target.value) : null); hud(); };
+$('#voices').onchange = async e => { const id = e.target.value; if (!id){ useVoice(null); hud(); return; }
+  useVoice(mixStream && mixStream.getAudioTracks()[0].getSettings().deviceId === id ? mixStream : await openInput(id)); hud(); };
+$('#soundok').onclick = () => { $('#soundp').hidden = true; };
+$('#howb').onclick = () => { $('#howp').hidden = false; gcount('how'); };
+$('#howok').onclick = () => { $('#howp').hidden = true; };
+
+/* ---------- recording: a video of the twin with the sound, saved to downloads ---------- */
+let rec = null, recAt = 0, chunks = [];
+$('#recb').onclick = () => {
+  if (rec){ rec.stop(); return; }
+  if (!window.MediaRecorder || !R.domElement.captureStream){ toast("this browser can't record the page."); return; }
+  audio(); AC.resume();
+  const tracks = [...R.domElement.captureStream(30).getVideoTracks()];
+  const dest = AC.createMediaStreamDestination(); recBus.connect(dest); tracks.push(...dest.stream.getAudioTracks());
+  const type = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1,opus', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/mp4', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+  chunks = []; rec = new MediaRecorder(new MediaStream(tracks), type ? {mimeType: type, videoBitsPerSecond: 8e6} : undefined);
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = () => {
+    const ext = (rec.mimeType || type).includes('mp4') ? 'mp4' : 'webm', blob = new Blob(chunks, {type: rec.mimeType || type}), d = new Date();
+    const name = `hvl studio ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}-${String(d.getMinutes()).padStart(2, '0')}.${ext}`;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    recBus.disconnect(dest); rec = null; $('#recb').setAttribute('aria-pressed', 'false'); $('#recb').textContent = '◉ rec'; status(); toast('saved "' + name + '" to your downloads.');
+  };
+  rec.start(1000); recAt = performance.now(); $('#recb').setAttribute('aria-pressed', 'true'); $('#recb').textContent = '■ stop'; status(); gcount('rec');
+};
+
+/* ---------- camera: drag to look around ---------- */
+const C = {az: -.6, el: .28, dist: 3.0, taz: -.6, tel: .28, tdist: 3.0, target: new V3(0, 1.0, -.32)};
+let drag = null;
+R.domElement.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, az: C.taz, el: C.tel}; R.domElement.setPointerCapture(e.pointerId); R.domElement.style.cursor = 'grabbing'; });
+R.domElement.addEventListener('pointermove', e => { if (!drag) return; C.taz = clamp(drag.az - (e.clientX - drag.x) * .005, -1.35, 1.35); C.tel = clamp(drag.el + (e.clientY - drag.y) * .004, .05, .9); });
+const endDrag = () => { drag = null; R.domElement.style.cursor = 'grab'; };
+R.domElement.addEventListener('pointerup', endDrag); R.domElement.addEventListener('pointercancel', endDrag);
+R.domElement.addEventListener('wheel', e => { e.preventDefault(); C.tdist = clamp(C.tdist * (1 + e.deltaY * .001), 1.6, 5.5); }, {passive: false});
+function size(){
+  const w = innerWidth, h = innerHeight; R.setSize(w, h); comp.setSize(w, h); cam.aspect = w / h;
+  cam.fov = w / h < .8 ? 52 : 36; C.tdist = w / h < .8 ? 3.2 : 3.0; cam.updateProjectionMatrix();
+}
+addEventListener('resize', size); size();
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- every frame ---------- */
+function step(dt){
+  S.t += dt;
+  if (D.on) demoStep();
+  else if (S.t - S.clockAt > 1.2){ S.phase = (S.phase + dt * S.bpm / 60) % 1; }
+  demoSchedule(); readInputs(dt);
+  if (S.live && S.t - S.lastLive > 600){ S.live = false; status(); }
+  // energy, voice, low end
+  S.energy = Math.max(S.live || D.on ? .18 : .1, S.energy - dt * .35);
+  const demoSing = S.singUntil && S.t < S.singUntil ? 1 : 0;
+  S.sing += (Math.max(S.voice, demoSing) - S.sing) * Math.min(1, dt * 7);
+  S.low = Math.max(0, S.low - dt * 4);
+  // body: breath, nod on the beat, sway every two beats
+  const beat = S.phase, nod = Math.exp(-beat * 7) * S.energy;
+  upper.position.y = Math.sin(S.t * 1.7) * .004 - nod * .006;
+  upper.rotation.x = .02 + nod * .03;
+  upper.rotation.z = Math.sin((S.t * S.bpm / 60) * Math.PI) * .03 * S.energy;
+  const handX = (RH.busy > 0 ? RH.pos.x : 0) + (LH.busy > 0 ? LH.pos.x : 0);
+  S.look += (clamp(-handX * .6, -.35, .35) * (S.sing > .3 ? .2 : 1) - S.look) * Math.min(1, dt * 3);
+  head.rotation.set(.16 + nod * .16 - S.sing * .28, S.look, Math.sin(S.t * .7) * .03);
+  mouth.scale.y = .18 + S.sing * .85; mouth.scale.x = 1 - S.sing * .3;
+  if (S.t > S.nextBlink){ S.blink = 1; S.nextBlink = S.t + 2.5 + rnd() * 4; }
+  S.blink = Math.max(0, S.blink - dt * 9);
+  const lid = Math.max(S.blink > 0 ? 1 - Math.sin(S.blink * Math.PI) : 1, 0) * (1 - S.sing * .8);
+  for (const e of eyes) e.scale.y = Math.max(.08, lid);
+  legs[1].rotation.x = -nod * .35;
+  // hands: travel to the key, strike, drift home when idle
+  for (const a of [RH, LH]){
+    a.busy -= dt; if (a.busy <= 0) a.tgt.lerp(a.rest, Math.min(1, dt * 1.5));
+    a.strike = Math.max(0, a.strike - dt * 7);
+    const goal = _T.copy(a.tgt); goal.y += .012 - a.strike * .02 + Math.sin(S.t * 2 + a.side) * .002;
+    a.pos.lerp(goal, 1 - Math.exp(-dt * 20)); solveArm(a);
+  }
+  for (const k of KEYS){ const u = k.userData; u.lit = Math.max(0, u.lit - dt * 2.2); k.material.emissiveIntensity = u.lit * 1.6; k.position.y = u.y0 - u.lit * .004; }
+  for (const p of PADS){ p.userData.lit = Math.max(0, p.userData.lit - dt * 4); p.material.emissiveIntensity = .05 + p.userData.lit * 1.3; }
+  for (const m of MON){ const s = 1 + S.low * .05; m.w.scale.set(s, 1, s); m.g.scale.setScalar(1 + S.low * .012); }
+  S.screen = Math.max(0, S.screen - dt * 3);
+  screenL.intensity = .22 + S.screen * .35 + S.mix * .4; screenM.color.setRGB(.72 + S.screen * .3, .66 + S.screen * .2, 1);
+  neonL.intensity = 5.5 + Math.sin(S.t * 31) * .15 + S.low * 2;
+  // snow and steam
+  for (let i = 0; i < SNOW; i++){ let y = snowP[i * 3 + 1] - dt * (.05 + (i % 7) * .01); if (y < WIN.y - WIN.h / 2) y += WIN.h; snowP[i * 3 + 1] = y; snowP[i * 3] += Math.sin(S.t + i) * dt * .004; }
+  snowG.attributes.position.needsUpdate = true;
+  for (let i = 0; i < STEAM; i++){ const a = (stA[i] + S.t * .18) % 1; stP[i * 3] = .66 + Math.sin(a * 9 + i) * .02 * a; stP[i * 3 + 1] = TOP + .05 + a * .28; stP[i * 3 + 2] = -.25 + Math.cos(a * 7 + i) * .015 * a; }
+  stG.attributes.position.needsUpdate = true;
+  // camera
+  if (!drag && !REDUCE) C.taz += Math.sin(S.t * .11) * dt * .01;
+  C.az += (C.taz - C.az) * Math.min(1, dt * 4); C.el += (C.tel - C.el) * Math.min(1, dt * 4); C.dist += (C.tdist - C.dist) * Math.min(1, dt * 4);
+  cam.position.set(C.target.x + Math.sin(C.az) * Math.cos(C.el) * C.dist, C.target.y + Math.sin(C.el) * C.dist, C.target.z + Math.cos(C.az) * Math.cos(C.el) * C.dist);
+  cam.lookAt(C.target);
+  if (rec && performance.now() - (status.at || 0) > 500){ status.at = performance.now(); status(); }
+  if ((mixAn || voiceAn) && $('#meter i')) $('#meter i').style.width = Math.round(Math.max(S.mix, S.voice) * 100) + '%';
+  if (Math.floor(S.t) !== Math.floor(S.t - dt)) hud();
+}
+let last = performance.now();
+function frame(now){ const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); comp.render(); requestAnimationFrame(frame); }
+status(); hud();
+if (!STILL) requestAnimationFrame(frame);
+// for tests: jump to a moment of the demo and draw it
+window.__midi = (bytes, src = 'test') => onMidi(bytes, src);
+window.__render = (t, opts = {}) => { if (opts.az !== undefined){ C.az = C.taz = opts.az; } if (opts.el !== undefined){ C.el = C.tel = opts.el; } if (opts.dist){ C.dist = C.tdist = opts.dist; }
+  while (S.t < t) step(1 / 60); comp.render(); return {t: S.t, sing: S.sing, energy: S.energy}; };
+</script>
+</body>
+</html>
