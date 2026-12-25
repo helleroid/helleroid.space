@@ -1,8 +1,9 @@
 /* sound space lab: keeps the lab and its sounds on the phone, so it opens like an app and works offline.
-   pages and code come from the network first (so updates arrive), sounds and fonts from the cache first. */
-const V = 'ssl-v1';
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+   pages and code come from the network first (so updates arrive), sounds and fonts from the cache first.
+   it only clears its own old caches (ssl-): the world and existenza keep theirs on the same address. */
+const V = 'ssl-v2';
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(['./', 'manifest.webmanifest', 'icon-192.png', '../lang.js', '../inapp.js'])).catch(() => {})); });
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ssl-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return;
   const u = new URL(r.url), font = /fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);

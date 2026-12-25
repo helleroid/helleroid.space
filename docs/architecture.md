@@ -16,6 +16,7 @@
 | `/about/` | `about/index.html` | the living cv: her path as a constellation and in time, releases, mixes, photos, notes, love is viral | webgl pink fluid, svg map |
 | `/about/?edit` | inside `about/index.html` | edit the cv on the page and save it to the site | github contents api |
 | `/lab/` | `lab/index.html` | the sound space lab: draw sounds into a space and hear it shape them; installable as an app | canvas, webgl light, web audio |
+| `/existenza/` | `existenza/index.html` | existenza: a synthesizer drawn as five floating layers, with strings and a rhythm that slides from cold wave to psytrance; installable as an app | webgl points and glow, web audio |
 | `/world/` | `world/index.html` | the walkable world with her artifacts | three.js, web audio, soundcloud widget |
 | `/previous/` | `previous/index.html` | the old front page, kept as it was | |
 
@@ -156,6 +157,21 @@ sound on phones: the three world pages run their audio at 32 khz with a bigger b
 - `world/darkness/` (since 5 dec 2026): the room inside the portal into the darkness (the shadow room in the world links to it). a black stepped pyramid in four layers with white light at the top; climbing it plays rising fourths (108 → 256 hz). at the top a choice: dissolve into the whole (the screen turns white, begin again) or come back with the new self (down the far side, tones falling, to the library of the dark: six books with short research notes, and her statement above them). coming back is remembered in the browser (`hs.newself`), so the statement stays lit on the next visit. the same three.js bundle; `tools/build_three.py` scans this page too.
 
 - `world/feld/` (since 6 dec 2026): mirrorloop · tempelhofer feld, the first listening room for one of her releases. first person on her road bike (hands on the hoods) across the field in fog; a random light each visit (sunset in the fog, sunrise in the fog, blue hour). 'ride' (hold pedal, drag to steer) or 'just listen' (the bike rides a lap along both runways). get off to walk the grass and find flowers, stones and her notes. the ep plays from the bandcamp player. entered from the chrome wheel beside her music table in the world.
+
+## apps on the home screen (since 25 dec 2026)
+the lab and existenza open from their own icon, full screen, and work offline. no app store, no account, no fee: the page itself is the app. it needs https.
+
+**to make another page an app**, give it its own folder and add:
+1. `manifest.webmanifest`: name, short name, colours, `display`, `start_url` and `scope` as `./`, and the icons.
+2. icons: `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (the drawing inside the middle 80%, android cuts the edges) and `apple-touch-icon.png` (180 px).
+3. `sw.js`, copied from `existenza/sw.js`. change the prefix in the first line and the list of files. **every app keeps its own prefix and clears only its own old caches**, because all apps share one address; without that, one app's update erases the others offline.
+4. in the head: the manifest link, `theme-color`, the `apple-mobile-web-app` lines, `viewport-fit=cover`; in the css, padding with `env(safe-area-inset-…)` for the notch and the home bar.
+5. a short how-to on the page: iphone and ipad, safari → share → add to home screen; android, browser menu → install app.
+6. test it: open once with internet, switch to flight mode, open again from the icon.
+
+raise the number in `V` in `sw.js` when icons or other stored pictures change. text and code update by themselves at the next visit with internet.
+
+existenza keeps its font (nyra, a pixel typeface, a placeholder until her own type comes), its logotype and its sounds inside the one html file, so it needs nothing from other servers. a slow device loses the glow by itself after a few seconds; `?q=light` runs it without the glow, `?q=full` never drops it.
 
 ## visits
 
