@@ -85,6 +85,7 @@ button[aria-pressed=true]{background:var(--pink);color:var(--night);border-color
 <div class="panel" id="howp" hidden><div class="card">
   <h2>how it works</h2>
   <p>this is a twin of helleroid at her desk. when she plays in ableton or on her machines, the twin plays along: the keys light up under her hand, the drum pads flash, she nods to the tempo and sings when she sings. nothing is filmed. only notes, tempo and loudness reach this page. when she is away, the twin plays a demo.</p>
+  <p class="small">her body is built on makehuman's open human (cc0), her face is her helleroid character.</p>
   <p><b>for helleroid, on the mac, in chrome</b> (safari can't read midi):</p>
   <ol>
     <li><b>midi from ableton.</b> open audio midi setup, window, show midi studio. double-click iac driver and tick "device is online". in ableton, preferences, link tempo midi: switch on track and sync for the iac driver output. on a midi track you want the twin to play, add a second midi track: midi from your track, monitor in, midi to iac driver.</li>
@@ -100,7 +101,7 @@ button[aria-pressed=true]{background:var(--pink);color:var(--night);border-color
 <!-- visits: a privacy-friendly counter (goatcounter): no cookies, nothing personal, only how many come and when -->
 <script data-goatcounter="https://helleroid.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script type="module">
-import * as THREE from '../world/lib/three.lite.js';
+import * as THREE from './lib/three.studio.js';
 const V3 = THREE.Vector3;
 const $ = s => document.querySelector(s);
 const Q = new URLSearchParams(location.search);
@@ -279,105 +280,18 @@ stG.setAttribute('position', new THREE.BufferAttribute(stP, 3));
 scene.add(new THREE.Points(stG, new THREE.PointsMaterial({color: 0xffffff, map: dotT, size: .06, transparent: true, opacity: .16, depthWrite: false})));
 // chair
 const chairM = mat(0x221a28, {roughness: .6});
-box(.46, .06, .44, chairM, 0, .44, -.66); const cb = box(.44, .5, .05, chairM, 0, .74, -.89); cb.rotation.x = -.08;
-add(new THREE.CylinderGeometry(.03, .03, .4, 12), mat(0x3a3340, {metalness: .6}), 0, .21, -.66);
-add(new THREE.CylinderGeometry(.24, .24, .025, 5), mat(0x3a3340, {metalness: .6}), 0, .03, -.66);
+box(.46, .06, .44, chairM, 0, .44, -.57); const cb = box(.44, .5, .05, chairM, 0, .74, -.8); cb.rotation.x = -.08;
+add(new THREE.CylinderGeometry(.03, .03, .4, 12), mat(0x3a3340, {metalness: .6}), 0, .21, -.57);
+add(new THREE.CylinderGeometry(.24, .24, .025, 5), mat(0x3a3340, {metalness: .6}), 0, .03, -.57);
 
-/* ---------- the twin: her helleroid character, painted like a 2003 game ---------- */
-// face, neck and chest come from her character portrait (img/hvl-skin.jpg): the glasses painted out (they are
-// made in 3d below), the picture softened like an old game texture, and padded with purple latex for the body.
-// a point in the face's own metres lands on the portrait at PX pixels per metre around her face centre (CX, CY).
-const PX = 3260, CX = 490, CY = 470, PADX = 300, TW = 1700, TH = 1964, HEADY = .643;
-const photoUV = (x, y) => [(CX + x * PX + PADX) / TW, 1 - (CY - y * PX) / TH];
-const skinTex = new THREE.TextureLoader().load('img/hvl-skin.jpg'); skinTex.colorSpace = THREE.SRGBColorSpace; skinTex.anisotropy = 4;
-const skinM = new THREE.MeshStandardMaterial({map: skinTex, roughness: .8});
-const pale = mat(0xe6ccd0, {roughness: .7});
-const latex = new THREE.MeshPhysicalMaterial({color: 0x56298a, roughness: .32, clearcoat: .8, clearcoatRoughness: .28});
-const cloth = mat(0x120d17, {roughness: .85});
-const tatT = ctex(256, 256, (g, w, h) => {   // her arm tattoos: thorny lines
-  g.fillStyle = '#e6ccd0'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(34,20,36,.85)'; g.lineWidth = 3; g.lineCap = 'round';
-  for (let k = 0; k < 2; k++){ const x0 = 70 + k * 120; g.beginPath(); for (let y = 0; y <= h; y += 6) g.lineTo(x0 + Math.sin(y * .045 + k * 2) * 16, y); g.stroke();
-    for (let y = 18; y < h; y += 30){ const x = x0 + Math.sin(y * .045 + k * 2) * 16, s = Math.round(y / 30) % 2 ? 1 : -1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + s * 16, y - 12); g.stroke(); } }
-});
-const forearmM = mat(0xffffff, {map: tatT, roughness: .7});
-
-// the head: a sphere pressed into her proportions (jaw, chin, nose, brow, eye sockets, cheekbones)
-const HG = (x, y, cx, cy, sx, sy) => Math.exp(-((x - cx) ** 2 / (2 * sx * sx) + (y - cy) ** 2 / (2 * sy * sy)));
-function headPoint(d, grow = 0){
-  let x = Math.sign(d.x) * Math.pow(Math.abs(d.x), .85) * (.074 + grow), y = .012 + d.y * (.118 + grow), z = d.z * (.097 + grow);
-  if (y < -.01){ const t = clamp((-.01 - y) / .1, 0, 1); x *= 1 - .4 * t * t; z *= z > 0 ? 1 - .1 * t : 1 - .5 * t; }
-  if (z > 0 && !grow){
-    z += .019 * HG(x, y, -.006, -.032, .009, .019) + .006 * HG(x, y, -.003, -.059, .016, .007) + .004 * HG(x, y, 0, .044, .045, .01)
-       - .006 * HG(x, y, -.034, .016, .013, .008) - .006 * HG(x, y, .034, .016, .013, .008)
-       + .004 * HG(x, y, -.046, -.014, .012, .015) + .004 * HG(x, y, .046, -.014, .012, .015) + .005 * HG(x, y, .003, -.099, .02, .01);
-  }
-  return new V3(x, y, z);
-}
-function sculpt(geo, fn){
-  const p = geo.attributes.position, uv = geo.attributes.uv, v = new V3();
-  for (let i = 0; i < p.count; i++){ v.fromBufferAttribute(p, i).normalize(); const q = fn(v); p.setXYZ(i, q.x, q.y, q.z); const [u, w] = q.uv || photoUV(q.x, q.y); uv.setXY(i, u, w); }
-  geo.computeVertexNormals(); return geo;
-}
-const headGeo = sculpt(new THREE.SphereGeometry(1, 72, 56).rotateY(-Math.PI / 2), d => headPoint(d));
-function frontZ(x, y, r = .006){ const p = headGeo.attributes.position; let z = -1; for (let i = 0; i < p.count; i++) if (Math.abs(p.getX(i) - x) < r && Math.abs(p.getY(i) - y) < r) z = Math.max(z, p.getZ(i)); return z; }
-
-const hip = new THREE.Group(); hip.position.set(0, .5, -.64); scene.add(hip);
-const upper = new THREE.Group(); hip.add(upper);
-const head = new THREE.Group(); head.position.set(0, HEADY - .1, .005); upper.add(head);       // turns at the neck
-const face = new THREE.Group(); face.position.y = .1; head.add(face);
-add(headGeo, skinM, 0, 0, 0, face);
-
-// the torso: one shape from the hips to the neck; the front wears the portrait (neck, thorn tattoo, xlr, latex)
-const PROF = [[0, .15, .1], [.15, .133, .092], [.3, .156, .1], [.41, .18, .098], [.465, .178, .09], [.5, .14, .074], [.525, .07, .056], [.54, .053, .05], [.64, .05, .048]];
-function prof(y){ for (let i = 1; i < PROF.length; i++) if (y <= PROF[i][0]){ const a = PROF[i - 1], b = PROF[i], t = (y - a[0]) / (b[0] - a[0]), s = t * t * (3 - 2 * t); return [a[1] + (b[1] - a[1]) * s, a[2] + (b[2] - a[2]) * s]; } return PROF[PROF.length - 1].slice(1); }
-const torsoGeo = new THREE.CylinderGeometry(1, 1, 1, 48, 48, true).rotateY(Math.PI);
-{ const p = torsoGeo.attributes.position, uv = torsoGeo.attributes.uv;
-  for (let i = 0; i < p.count; i++){
-    const Y = (p.getY(i) + .5) * .64, nx = p.getX(i), nz = p.getZ(i), [rx, rz] = prof(Y), sq = Y > .3 && Y < .53 ? .72 : 1;
-    const x = Math.sign(nx) * Math.pow(Math.abs(nx), sq) * rx, z = nz * rz; p.setXYZ(i, x, Y, z);
-    if (z > -.03){ const [u, w] = photoUV(x, Y - HEADY); uv.setXY(i, u, w); } else uv.setXY(i, .04 + (x + .2) * .12, .04 + Y * .1);
-  }
-  torsoGeo.computeVertexNormals(); }
-add(torsoGeo, skinM, 0, 0, 0, upper);
-add(new THREE.CapsuleGeometry(.12, .1, 4, 12), cloth, 0, .02, .03, hip).rotation.z = Math.PI / 2;                  // pelvis
-for (const s of [-1, 1]) add(new THREE.SphereGeometry(.047, 16, 12), latex, s * .168, .466, 0, upper).scale.set(1.1, .85, 1);   // latex on the shoulders
-
-// her glasses: thick black rectangles that follow the face
-const glassM = new THREE.MeshStandardMaterial({color: 0x0c090d, roughness: .3, metalness: .1});
-function roundRect(P, x0, y0, x1, y1, r){ P.moveTo(x0 + r, y0); P.lineTo(x1 - r, y0); P.quadraticCurveTo(x1, y0, x1, y0 + r); P.lineTo(x1, y1 - r); P.quadraticCurveTo(x1, y1, x1 - r, y1); P.lineTo(x0 + r, y1); P.quadraticCurveTo(x0, y1, x0, y1 - r); P.lineTo(x0, y0 + r); P.quadraticCurveTo(x0, y0, x0 + r, y0); }
-const LW = .0635, LHT = .0344, LT = .0047;
-const lensShape = new THREE.Shape(); roundRect(lensShape, -LW / 2, -LHT / 2, LW / 2, LHT / 2, .006);
-const hole = new THREE.Path(); roundRect(hole, -LW / 2 + LT, -LHT / 2 + LT, LW / 2 - LT, LHT / 2 - LT, .004); lensShape.holes.push(hole);
-const lensGeo = new THREE.ExtrudeGeometry(lensShape, {depth: .004, bevelEnabled: false, curveSegments: 4});
-const glasses = new THREE.Group(); face.add(glasses);
-const lensAt = [];
-for (const [cx, cy, s] of [[-.0436, .0089, -1], [.0342, .0098, 1]]){
-  const zc = frontZ(cx, cy + .012, .012) + .004, zo = frontZ(cx + s * .03, cy, .006) + .004, ang = Math.min(.32, Math.atan2(zc - zo, .03));
-  const l = add(lensGeo, glassM, cx, cy, zc, glasses); l.rotation.y = s * ang; lensAt.push(l);
-  const edge = new V3(s * LW / 2, LHT * .3, .002).applyAxisAngle(new V3(0, 1, 0), s * ang).add(l.position), ear = new V3(s * .076, .014, -.025);
-  const tmp = box(.0045, .0045, 1, glassM, 0, 0, 0, glasses); tmp.position.addVectors(edge, ear).multiplyScalar(.5); tmp.scale.z = edge.distanceTo(ear); tmp.quaternion.setFromUnitVectors(new V3(0, 0, 1), ear.clone().sub(edge).normalize());
-}
-box(.013, .0045, .004, glassM, -.0047, .019, frontZ(-.005, .019, .006) + .005, glasses);
-glasses.updateMatrixWorld(true);
-
-// eyelids for blinking and singing, and a mouth that opens when she sings
-const lidT = ctex(96, 48, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#c99a98'); gr.addColorStop(.8, '#b88a88'); g.fillStyle = gr; g.beginPath(); g.ellipse(48, 0, 46, h - 6, 0, 0, Math.PI); g.fill();
-  g.strokeStyle = '#24131a'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.ellipse(48, 0, 44, h - 8, 0, .15, Math.PI - .15); g.stroke(); });
-const lidM = new THREE.MeshStandardMaterial({map: lidT, transparent: true, alphaTest: .2, roughness: .7, polygonOffset: true, polygonOffsetFactor: -2});
-const lids = [];
-for (const [cx, s] of [[-.0344, -1], [.0344, 1]]){ const g = new THREE.PlaneGeometry(.037, .021).translate(0, -.0105, 0); const l = add(g, lidM, cx, .0255, frontZ(cx, .016, .004) + .0018, face); l.rotation.y = s * .25; l.scale.y = .01; l.visible = false; lids.push(l); }
-const mouthT = ctex(64, 40, (g) => { const gr = g.createRadialGradient(32, 20, 2, 32, 20, 30); gr.addColorStop(0, '#120408'); gr.addColorStop(.62, '#3a0f18'); gr.addColorStop(1, 'rgba(150,80,90,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(32, 20, 30, 19, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(236,226,228,.8)'; g.fillRect(21, 4, 22, 4); });
-const mouthD = add(new THREE.PlaneGeometry(.028, .016), new THREE.MeshStandardMaterial({map: mouthT, transparent: true, depthWrite: false, roughness: .6, polygonOffset: true, polygonOffsetFactor: -3}), -.003, -.059, frontZ(-.003, -.059, .004) + .0015, face);
-mouthD.visible = false;
-
-// hair: the top of the portrait on a shell over the skull, and painted locks around it (alpha cards, like the old games)
-const shellGeo = sculpt(new THREE.SphereGeometry(1, 56, 40).rotateY(-Math.PI / 2), d => {
-  const q = headPoint(d, .007);
-  const faceW = d.z > 0 ? clamp((.58 - d.y) / .2, 0, 1) * clamp((.72 - Math.abs(d.x)) / .25, 0, 1) * clamp(d.z * 3, 0, 1) : 0, lowW = clamp((-.1 - d.y) / .15, 0, 1);
-  q.lerp(headPoint(d).multiplyScalar(.95), Math.max(faceW, lowW));
-  q.uv = photoUV(q.x, d.z < -.05 ? Math.max(q.y, .1) : q.y); return q;
-});
-add(shellGeo, skinM, 0, 0, 0, face);
+/* ---------- the twin: a real human body (makehuman, cc0) wearing her helleroid portrait ---------- */
+// twin/hvl-twin.bin + .json come from tools/build_twin.py: the makehuman base mesh shaped female, the game-engine
+// skeleton with its skin weights, morphs that close the eyes and open the mouth, and twin/hvl-twin-skin.jpg, where
+// her portrait is baked onto face, neck and chest, with a latex top and black trousers painted around it.
+const TWIN = {ready: false, bones: {}, rest: {}, body: null, teeth: null, mi: {}, headRest: new V3(), lm: null};
+const twinRoot = new THREE.Group(); scene.add(twinRoot);
+const SEAT = new V3(0, .52, -.55);                       // where her pelvis sits
+const loadTex = src => { const t = new THREE.TextureLoader().load(src); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 const strandT = ctex(128, 512, (g, w, h) => {
   g.clearRect(0, 0, w, h); seed = 515;
   g.fillStyle = '#c9b6d3'; g.fillRect(0, 0, w, h * .5);
@@ -388,63 +302,111 @@ const strandT = ctex(128, 512, (g, w, h) => {
 });
 strandT.wrapS = THREE.RepeatWrapping;
 const hairM = new THREE.MeshStandardMaterial({map: strandT, alphaTest: .45, side: THREE.DoubleSide, roughness: .55});
-function ribbon(pts, w0, w1, segs = 14, across = 5){
-  const curve = new THREE.CatmullRomCurve3(pts), pos = [], uvs = [], idx = [], C = new V3(0, .015, -.005);
+function ribbon(pts, w0, w1, C, segs = 14, across = 5){
+  const curve = new THREE.CatmullRomCurve3(pts), pos = [], uvs = [], idx = [];
   for (let i = 0; i <= segs; i++){
-    const t = i / segs, P = curve.getPoint(t), T = curve.getTangent(t), N = P.clone().sub(C).normalize(), S = new V3().crossVectors(T, N).normalize(), w = w0 + (w1 - w0) * t;
-    for (let j = 0; j <= across; j++){ const s = j / across - .5, Q = P.clone().addScaledVector(S, s * w).addScaledVector(N, -Math.abs(s) * w * .25); pos.push(Q.x, Q.y, Q.z); uvs.push(j / across, 1 - t); }
+    const t = i / segs, P = curve.getPoint(t), T = curve.getTangent(t), N = P.clone().sub(C).normalize(), S2 = new V3().crossVectors(T, N).normalize(), w = w0 + (w1 - w0) * t;
+    for (let j = 0; j <= across; j++){ const s = j / across - .5, Q = P.clone().addScaledVector(S2, s * w).addScaledVector(N, -Math.abs(s) * w * .25); pos.push(Q.x, Q.y, Q.z); uvs.push(j / across, 1 - t); }
   }
   for (let i = 0; i < segs; i++) for (let j = 0; j < across; j++){ const a = i * (across + 1) + j, b = a + across + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
-const v3 = (x, y, z) => new V3(x, y, z);
-for (const s of [-1, 1]){   // locks framing the face from the centre part down to the shoulders
-  add(ribbon([v3(s * .012, .128, .056), v3(s * .058, .106, .068), v3(s * .084, .05, .048), v3(s * .093, -.03, .03), v3(s * .097, -.1, .02), v3(s * .101, -.16, .012)], .042, .05), hairM, 0, 0, 0, face);
-  add(ribbon([v3(s * .02, .13, .03), v3(s * .07, .1, .03), v3(s * .09, .03, .002), v3(s * .096, -.06, -.01), v3(s * .1, -.16, -.012)], .06, .062), hairM, 0, 0, 0, face);
-}
-for (let k = -3; k <= 3; k++){   // the back, falling to the shoulders
-  const a = Math.PI + k * .42, sx = Math.sin(a), cz = Math.cos(a);
-  add(ribbon([v3(sx * .03, .132, cz * .03 - .01), v3(sx * .09, .05, cz * .1), v3(sx * .1, -.05, cz * .106), v3(sx * .105, -.17, cz * .092)], .07, .082), hairM, 0, 0, 0, face);
-}
-// legs
-const legs = [];
-for (const s of [-1, 1]){
-  const th = add(new THREE.CapsuleGeometry(.07, .28, 4, 12), cloth, s * .09, 0, .19, hip); th.rotation.x = Math.PI / 2;
-  add(new THREE.CapsuleGeometry(.055, .34, 4, 12), cloth, s * .09, -.24, .37, hip);
-  const foot = new THREE.Group(); foot.position.set(s * .09, -.46, .37); hip.add(foot);
-  box(.085, .05, .17, mat(0x0d0b10, {roughness: .4}), 0, -.012, .05, foot); legs.push(foot);
-}
-// arms (solved every frame so the hands can reach the keys)
-const UP = new V3(0, 1, 0), L1 = .28, L2 = .28;
-function makeHand(side){
-  const g = new THREE.Group(); scene.add(g);
-  const palm = add(new THREE.SphereGeometry(1, 14, 10), pale, 0, .024, 0, g); palm.scale.set(.034, .04, .013);
-  for (let i = 0; i < 4; i++){ const f = add(new THREE.CapsuleGeometry(.0062, .03, 3, 8), pale, (-.021 + i * .014) * -side, .07 - Math.abs(i - 1.5) * .005, -.004, g); f.rotation.x = -.55; }
-  const th = add(new THREE.CapsuleGeometry(.0068, .024, 3, 8), pale, side * .03, .03, -.008, g); th.rotation.z = side * .75;
-  return g;
-}
-function makeArm(side){
-  const up = add(new THREE.CapsuleGeometry(.043, L1 - .06, 4, 12), latex, 0, 0, 0);
-  const low = add(new THREE.CapsuleGeometry(.034, L2 - .06, 4, 12), forearmM, 0, 0, 0);
-  return {side, up, low, hand: makeHand(side), sh: new V3(side * .17, .465, 0), pos: new V3(), tgt: new V3(), rest: new V3(), strike: 0, busy: 0};
-}
+function roundRect(P, x0, y0, x1, y1, r){ P.moveTo(x0 + r, y0); P.lineTo(x1 - r, y0); P.quadraticCurveTo(x1, y0, x1, y0 + r); P.lineTo(x1, y1 - r); P.quadraticCurveTo(x1, y1, x1 - r, y1); P.lineTo(x0 + r, y1); P.quadraticCurveTo(x0, y1, x0, y1 - r); P.lineTo(x0, y0 + r); P.quadraticCurveTo(x0, y0, x0 + r, y0); }
+
+Promise.all([fetch('twin/hvl-twin.json').then(r => r.json()), fetch('twin/hvl-twin.bin').then(r => r.arrayBuffer())]).then(([J, B]) => {
+  const bones = J.bones.map(b => { const o = new THREE.Bone(); o.name = b.name; return o; });
+  J.bones.forEach((b, i) => {
+    const p = new V3(...b.head); if (b.parent >= 0){ p.sub(new V3(...J.bones[b.parent].head)); bones[b.parent].add(bones[i]); } else twinRoot.add(bones[i]);
+    bones[i].position.copy(p); TWIN.bones[b.name] = bones[i];
+    const h = new V3(...b.head), t = new V3(...b.tail); TWIN.rest[b.name] = {head: h, dir: t.clone().sub(h).normalize(), len: t.distanceTo(h)};
+  });
+  const pel = TWIN.rest.pelvis.head; twinRoot.position.set(SEAT.x - pel.x, SEAT.y - pel.y, SEAT.z - pel.z);
+  twinRoot.updateMatrixWorld(true);
+  const skel = new THREE.Skeleton(bones);
+  const skinT = loadTex('twin/hvl-twin-skin.jpg'), photoT = loadTex('img/hvl-skin.jpg');
+  const mk = (name, material) => {
+    const h = J.prims[name], g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(B, h.pos, h.count * 3), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(B, h.nor, h.count * 3), 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(B, h.uv, h.count * 2), 2));
+    g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(B, h.si, h.count * 4), 4));
+    g.setAttribute('skinWeight', new THREE.BufferAttribute(new Float32Array(B, h.sw, h.count * 4), 4));
+    g.setIndex(new THREE.BufferAttribute(new Uint32Array(B, h.index[0], h.index[1]), 1));
+    const names = Object.keys(h.morph);
+    if (names.length){
+      g.morphTargetsRelative = true;
+      g.morphAttributes.position = names.map(n => { const [io, len, doff] = h.morph[n], ix = new Uint32Array(B, io, len), d = new Float32Array(B, doff, len * 3), a = new Float32Array(h.count * 3);
+        for (let k = 0; k < len; k++){ a[ix[k] * 3] = d[k * 3]; a[ix[k] * 3 + 1] = d[k * 3 + 1]; a[ix[k] * 3 + 2] = d[k * 3 + 2]; } return new THREE.BufferAttribute(a, 3); });
+    }
+    const m = new THREE.SkinnedMesh(g, material); m.frustumCulled = false; twinRoot.add(m); m.bind(skel);
+    m.userData.morphs = Object.fromEntries(names.map((n, i) => [n, i])); return m;
+  };
+  TWIN.body = mk('body', new THREE.MeshStandardMaterial({map: skinT, roughness: .72}));
+  mk('eyes', new THREE.MeshStandardMaterial({map: photoT, roughness: .15}));
+  TWIN.teeth = mk('teeth', mat(0xe8e2df, {roughness: .4}));
+  // the scalp already wears the hair of the portrait (baked into the skin texture); the locks below give it volume
+
+  // glasses and hair ride on the head bone (its rest frame is the world frame, so landmarks only shift)
+  const hb = TWIN.bones.head, H = TWIN.rest.head.head, L = J.landmarks; TWIN.lm = L; TWIN.headRest.copy(H);
+  const eM = new V3((L.eyeL[0] + L.eyeR[0]) / 2, L.eyeL[1], L.eyeL[2]).sub(H);             // eye midpoint in head-bone space
+  const glassM = new THREE.MeshStandardMaterial({color: 0x0c090d, roughness: .3, metalness: .1});
+  const LW = .052, LHT = .028, LT = .0042;
+  const lensShape = new THREE.Shape(); roundRect(lensShape, -LW / 2, -LHT / 2, LW / 2, LHT / 2, .005);
+  const hole = new THREE.Path(); roundRect(hole, -LW / 2 + LT, -LHT / 2 + LT, LW / 2 - LT, LHT / 2 - LT, .0035); lensShape.holes.push(hole);
+  const lensGeo = new THREE.ExtrudeGeometry(lensShape, {depth: .0035, bevelEnabled: false, curveSegments: 4});
+  for (const s of [-1, 1]){
+    const ex = (s > 0 ? L.eyeL[0] : L.eyeR[0]) - H.x;
+    const l = add(lensGeo, glassM, ex + s * .002, eM.y + .002, eM.z + .026, hb); l.rotation.y = s * .22;
+    const edge = new V3(s * LW / 2, LHT * .3, .002).applyAxisAngle(new V3(0, 1, 0), s * .22).add(l.position), ear = new V3(s * (L.headHalfW + .004), eM.y + .004, eM.z - .085);
+    const tmp = box(.004, .004, 1, glassM, 0, 0, 0, hb); tmp.position.addVectors(edge, ear).multiplyScalar(.5); tmp.scale.z = edge.distanceTo(ear); tmp.quaternion.setFromUnitVectors(new V3(0, 0, 1), ear.clone().sub(edge).normalize());
+  }
+  box(.012, .004, .0035, glassM, 0, eM.y + .006, eM.z + .029, hb);
+  // hair: centre part, falling past the jaw to the shoulders
+  const v3 = (x, y, z) => new V3(x, y, z).add(eM), C = v3(0, .01, -.085);
+  if (!Q.has('nohair')) for (const s of [-1, 1]){
+    add(ribbon([v3(s * .012, .1, -.05), v3(s * .058, .085, -.028), v3(s * .086, .025, -.038), v3(s * .09, -.05, -.05), v3(s * .094, -.14, -.06)], .04, .05, C), hairM, 0, 0, 0, hb);
+    add(ribbon([v3(s * .02, .105, -.085), v3(s * .07, .075, -.075), v3(s * .093, 0, -.092), v3(s * .097, -.08, -.1), v3(s * .1, -.15, -.1)], .055, .06, C), hairM, 0, 0, 0, hb);
+  }
+  if (!Q.has('nohair')) for (let k = -3; k <= 3; k++){
+    const a = Math.PI + k * .42, sx = Math.sin(a), cz = Math.cos(a);
+    add(ribbon([v3(sx * .03, .108, -.085 + cz * .03), v3(sx * .085, .04, -.085 + cz * .095), v3(sx * .095, -.05, -.085 + cz * .1), v3(sx * .1, -.15, -.085 + cz * .088)], .068, .08, C), hairM, 0, 0, 0, hb);
+  }
+  TWIN.ready = true;
+});
+
+// hands: where each one is going (side -1 = her right hand on the keys, +1 = her left on the pads)
+function makeArm(side){ return {side, pos: new V3(), tgt: new V3(), rest: new V3(), strike: 0, busy: 0}; }
 const RH = makeArm(-1), LH = makeArm(1);
 RH.rest.set(KB.x + .02, TOP + .085, -.16); LH.rest.set(DM.x - .04, TOP + .08, -.15);
 RH.pos.copy(RH.rest); LH.pos.copy(LH.rest); RH.tgt.copy(RH.rest); LH.tgt.copy(LH.rest);
-const _S = new V3(), _d = new V3(), _p = new V3(), _E = new V3(), _T = new V3(), _pole = new V3(), _hx = new V3(), _hy = new V3(), _hz = new V3(), _hm = new THREE.Matrix4();
-function place(mesh, A, B){ mesh.position.addVectors(A, B).multiplyScalar(.5); _d.subVectors(B, A).normalize(); mesh.quaternion.setFromUnitVectors(UP, _d); }
+const _S = new V3(), _d = new V3(), _p = new V3(), _E = new V3(), _T = new V3(), _pole = new V3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _qp = new THREE.Quaternion();
+// turn a bone so its rest direction points along a world direction (plus a twist around it)
+function aim(name, dir, twist = 0){
+  const b = TWIN.bones[name]; _q.setFromUnitVectors(TWIN.rest[name].dir, dir);
+  if (twist){ _q2.setFromAxisAngle(dir, twist); _q.premultiply(_q2); }
+  b.parent.getWorldQuaternion(_qp); b.quaternion.copy(_qp.invert().multiply(_q)); b.updateMatrixWorld(true);
+}
 function solveArm(a){
-  upper.updateMatrixWorld(true); _S.copy(a.sh); upper.localToWorld(_S);
-  _T.copy(a.pos);
-  const v = _d.subVectors(_T, _S); let dist = clamp(v.length(), .12, L1 + L2 - .002); const dir = v.normalize().clone();
+  if (!TWIN.ready) return;
+  const s = a.side > 0 ? 'l' : 'r', L1 = TWIN.rest['upperarm_' + s].len, L2 = TWIN.rest['lowerarm_' + s].len;
+  TWIN.bones['upperarm_' + s].getWorldPosition(_S); _T.copy(a.pos);
+  const v = _d.subVectors(_T, _S); const dist = clamp(v.length(), .1, L1 + L2 - .002), dir = v.normalize().clone();
   const ang = Math.acos(clamp((L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist), -1, 1));
-  _pole.set(a.side * .95, -.75, -.35).normalize(); _p.copy(_pole).addScaledVector(dir, -_pole.dot(dir)).normalize();
+  _pole.set(a.side * .9, -.7, -.45).normalize(); _p.copy(_pole).addScaledVector(dir, -_pole.dot(dir)).normalize();
   _E.copy(_S).addScaledVector(dir, Math.cos(ang) * L1).addScaledVector(_p, Math.sin(ang) * L1);
   const T2 = _S.clone().addScaledVector(dir, dist);
-  place(a.up, _S, _E); place(a.low, _E, T2); a.hand.position.copy(T2);
-  // the hand goes on along the forearm, palm down to the keys
-  _hy.subVectors(T2, _E).normalize(); _hy.y -= .55; _hy.normalize(); _hz.set(0, 1, 0).addScaledVector(_hy, -_hy.y).normalize(); _hx.crossVectors(_hy, _hz);
-  _hm.makeBasis(_hx, _hy, _hz); a.hand.quaternion.setFromRotationMatrix(_hm);
+  aim('upperarm_' + s, _E.clone().sub(_S).normalize());
+  const fore = T2.clone().sub(_E).normalize(); aim('lowerarm_' + s, fore, -a.side * TWIST.fore);
+  const hd = fore.clone(); hd.y -= TWIST.drop; hd.normalize(); aim('hand_' + s, hd, -a.side * TWIST.hand);
+  for (const f of ['index', 'middle', 'ring', 'pinky']) for (let k = 1; k <= 3; k++){ const b = TWIN.bones[`${f}_0${k}_${s}`]; if (b) b.rotation.set(TWIST.curl, 0, 0); }
+}
+const TWIST = {fore: 1.2, hand: 0, drop: .55, curl: .25};
+function poseTwin(nod, sway){
+  if (!TWIN.ready) return;
+  const B = TWIN.bones;
+  B.spine_01.rotation.set(.1 + nod * .02, 0, sway * .6); B.spine_02.rotation.set(.06, 0, sway * .4); B.spine_03.rotation.set(.03 + nod * .02, 0, 0);
+  for (const s of ['l', 'r']){ const sx = s === 'l' ? 1 : -1;
+    aim('thigh_' + s, new V3(sx * .1, -.08, 1).normalize()); aim('calf_' + s, new V3(sx * .02, -1, .06).normalize()); aim('foot_' + s, new V3(sx * .05, -.25, 1).normalize()); }
 }
 
 /* ---------- what the twin does ---------- */
@@ -674,18 +636,14 @@ function step(dt){
   S.low = Math.max(0, S.low - dt * 4);
   // body: breath, nod on the beat, sway every two beats
   const beat = S.phase, nod = Math.exp(-beat * 7) * S.energy;
-  upper.position.y = Math.sin(S.t * 1.7) * .004 - nod * .006;
-  upper.rotation.x = .02 + nod * .03;
-  upper.rotation.z = Math.sin((S.t * S.bpm / 60) * Math.PI) * .03 * S.energy;
+  poseTwin(nod + Math.sin(S.t * 1.7) * .1, Math.sin((S.t * S.bpm / 60) * Math.PI) * .03 * S.energy);
   const handX = (RH.busy > 0 ? RH.pos.x : 0) + (LH.busy > 0 ? LH.pos.x : 0);
   S.look += (clamp(-handX * .6, -.35, .35) * (S.sing > .3 ? .2 : 1) - S.look) * Math.min(1, dt * 3);
-  head.rotation.set((C.near ? .03 : .2) + nod * .12 - S.sing * .3, C.near ? S.look * .3 - .12 : S.look, Math.sin(S.t * .7) * .025);
-  mouthD.visible = S.sing > .04; mouthD.scale.y = Math.max(.05, S.sing);
+  if (TWIN.ready){ TWIN.bones.neck_01.rotation.set((C.near ? 0 : .12) + nod * .05, S.look * .4, 0); TWIN.bones.head.rotation.set((C.near ? .02 : .16) + nod * .1 - S.sing * .3, C.near ? S.look * .2 - .1 : S.look * .6, Math.sin(S.t * .7) * .025); }
   if (S.t > S.nextBlink){ S.blink = 1; S.nextBlink = S.t + 2.5 + rnd() * 4; }
   S.blink = Math.max(0, S.blink - dt * 9);
   const lid = Math.max(S.blink > 0 ? 1 - Math.sin(S.blink * Math.PI) : 1, 0) * (1 - S.sing * .8);
-  for (const l of lids){ const c = 1 - lid; l.visible = c > .05; l.scale.y = Math.max(.01, c); }
-  legs[1].rotation.x = -nod * .35;
+  if (TWIN.ready){ const mi = TWIN.body.userData.morphs, inf = TWIN.body.morphTargetInfluences; inf[mi.eyeL] = inf[mi.eyeR] = 1 - lid; inf[mi.mouth] = S.sing * .75; TWIN.teeth.morphTargetInfluences[0] = S.sing * .75; TWIN.bones.foot_l.rotation.x -= nod * .25; }
   // hands: travel to the key, strike, drift home when idle
   for (const a of [RH, LH]){
     a.busy -= dt; if (a.busy <= 0) a.tgt.lerp(a.rest, Math.min(1, dt * 1.5));
@@ -707,7 +665,7 @@ function step(dt){
   // camera
   if (!drag && !REDUCE) C.taz += Math.sin(S.t * .11) * dt * .01;
   C.az += (C.taz - C.az) * Math.min(1, dt * 4); C.el += (C.tel - C.el) * Math.min(1, dt * 4); C.dist += (C.tdist - C.dist) * Math.min(1, dt * 4);
-  if (C.near){ face.updateMatrixWorld(true); face.localToWorld(C.ttarget.set(0, -.01, 0)); }
+  if (C.near && TWIN.ready){ TWIN.bones.head.getWorldPosition(C.ttarget); C.ttarget.y += .05; C.ttarget.z += .04; }
   C.target.lerp(C.ttarget, Math.min(1, dt * 4));
   cam.position.set(C.target.x + Math.sin(C.az) * Math.cos(C.el) * C.dist, C.target.y + Math.sin(C.el) * C.dist, C.target.z + Math.cos(C.az) * Math.cos(C.el) * C.dist);
   cam.lookAt(C.target);
