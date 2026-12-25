@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>the loudest night · new year's eve, heard by five bodies</title>
+<meta name="description" content="new year's eve in a city, heard by a bird, a dog, a human, an autistic person and someone who survived war. an interactive sound piece by helleroid, with facts and sources.">
+<meta property="og:title" content="the loudest night"><meta property="og:description" content="the same new year's eve, heard by five bodies. a sound piece by helleroid."><meta property="og:type" content="website"><meta property="og:url" content="https://helleroid.space/loudest-night/"><meta property="og:image" content="https://helleroid.space/loudest-night/share.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#05050b">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400..600;1,400..600&family=Jacquard+24&display=swap">
+<style>
+/* the loudest night. a sound piece by helleroid.
+   IDEA    the same new year's eve, heard through five bodies. we choose what we celebrate, and how.
+   PICTURE a city at midnight: old berlin houses, a bare tree, the sky full of bursts and smoke. each body changes the view and the sound.
+   SAFETY  starts gentle: no sudden peaks, low level, soft and slower flashes, a content note first. the people this is about must be able to use it.
+   SOUND   placeholders made in the browser until her own sound for each body arrives (sounds/<body>.mp3). */
+:root{color-scheme:dark;--ink:#f3efe8;--dim:rgba(243,239,232,.72);--line:rgba(243,239,232,.22);--glass:rgba(8,8,14,.58);--acc:#ffb35a;
+  --goth:"Jacquard 24","Cormorant Garamond",serif;--serif:"Cormorant Garamond",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#05050b;color:var(--ink);font:500 18px/1.45 var(--serif)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;transition:filter 1.2s}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+a{color:var(--ink)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+[hidden]{display:none!important}
+</style>
+<canvas id="c" aria-label="a city at night with fireworks over old houses and a bare tree"></canvas>
+
+<style>
+#top{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;z-index:6;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.pill{min-height:44px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:italic 500 17px var(--serif);display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink)}
+.pill[aria-pressed=true]{border-color:rgba(255,179,90,.6);background:rgba(255,160,70,.18)}
+#top .r{display:flex;gap:8px}
+</style>
+<nav id="top" aria-label="controls"><span class="r"><a class="pill" href="../" aria-label="back to helleroid space">←</a><span class="pill" id="clock" aria-live="off">23:58</span></span><span class="r"><button class="pill" id="gentle" type="button" aria-pressed="true">gentle</button><button class="pill" id="snd" type="button" aria-pressed="true">sound on</button></span></nav>
+
+<style>
+#bodies{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:min(720px,calc(100vw - 16px))}
+#bodies button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:italic 500 17px var(--serif)}
+#bodies button[aria-pressed=true]{background:#f3efe8;color:#111}
+#card{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:5;width:min(560px,calc(100vw - 24px));padding:14px 18px 12px;border-radius:20px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:opacity .6s}
+#card.hide{opacity:0;pointer-events:none}
+#card h2{margin:0 0 4px;font:400 30px/1 var(--goth);color:var(--acc)}
+#card .feel{margin:0 0 8px;font:italic 500 19px/1.35 var(--serif)}
+#card details{margin-top:2px}#card summary{cursor:pointer;font:italic 600 16px var(--serif);color:var(--acc);min-height:32px;display:flex;align-items:center}
+#card ul{margin:4px 0 0;padding:0 0 0 18px;font:500 15.5px/1.4 var(--serif);color:var(--dim)}
+#card li{margin:3px 0}
+#card li a{color:var(--dim);font-style:italic}
+#card .x{position:absolute;top:6px;right:8px;min-width:40px;min-height:40px;font-size:22px;color:var(--dim)}
+@media (min-width:760px){#card{left:auto;right:18px;transform:none;top:72px}}
+</style>
+<div id="card" class="hide" aria-live="polite"><button class="x" id="cardx" type="button" aria-label="hide">×</button><h2 id="ch"></h2><p class="feel" id="cf"></p><details id="cd"><summary id="cs">the facts</summary><ul id="cl"></ul></details></div>
+<div id="bodies" role="group" aria-label="hear the night as">
+  <button type="button" data-b="human" aria-pressed="true">a human</button>
+  <button type="button" data-b="bird" aria-pressed="false">a bird</button>
+  <button type="button" data-b="dog" aria-pressed="false">a dog</button>
+  <button type="button" data-b="autistic" aria-pressed="false">an autistic person</button>
+  <button type="button" data-b="war" aria-pressed="false">someone who survived war</button>
+  <button type="button" data-b="choice" aria-pressed="false">and you?</button>
+</div>
+
+<style>
+.screen{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:26px 22px calc(26px + env(safe-area-inset-bottom));background:rgba(5,5,11,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);overflow:auto;transition:opacity 1.2s}
+.screen.gone{opacity:0;pointer-events:none}
+.screen h1{margin:0;font:400 clamp(52px,14vw,110px)/.95 var(--goth)}
+.screen p{margin:0;max-width:31em}
+.screen .small{font:italic 500 16px/1.4 var(--serif);color:var(--dim)}
+.note{border:1px solid rgba(255,179,90,.45);border-radius:16px;padding:10px 16px;max-width:30em;font:italic 500 16px/1.4 var(--serif);color:#ffe3c2}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.btn{min-height:48px;padding:0 22px;border-radius:999px;background:#f3efe8;color:#111;font:italic 600 19px var(--serif);display:inline-flex;align-items:center}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+</style>
+<div class="screen" id="intro">
+  <h1>the loudest night</h1>
+  <p>at midnight the city explodes for about an hour. most of us hear a celebration. here is the same night, heard by five bodies.</p>
+  <p class="note">this piece has bangs and flashes. it starts in gentle mode: low, with no sudden peaks and softer light. you can turn sound off or leave at any moment.</p>
+  <div class="row"><button class="btn" id="go" type="button">enter, gentle</button><button class="btn ghost" id="goquiet" type="button">enter without sound</button></div>
+  <p class="small">a sound piece by helleroid · the sounds are sketches for now</p>
+</div>
+
+<script src="../inapp.js"></script>
+<!-- visits: a privacy-friendly counter (goatcounter): no cookies, nothing personal, only how many come and when -->
+<script data-goatcounter="https://helleroid.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const STILL = /[?&]still\b/.test(location.search);
+const C = $('#c'), g = C.getContext('2d');
+let W = 0, H = 0, DPR = 1, city = null, tree = null;
+const off = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
+let seed = 5; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const lerp = (a, b, k) => a + (b - a) * k, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+
+// ---------------- the city: a row of old houses with balconies and chimneys, a few lit windows, a bare tree
+function build(){
+  W = innerWidth; H = innerHeight; DPR = Math.min(devicePixelRatio || 1, 1.6); C.width = W * DPR; C.height = H * DPR;
+  city = off(W * DPR, H * DPR); const q = city.getContext('2d'); q.scale(DPR, DPR); seed = 11;
+  const base = H * .98; let x = -10;
+  while (x < W + 10){ const w = 70 + rnd() * 70, h = H * (.28 + rnd() * .12), top = base - h;
+    q.fillStyle = '#0a0a12'; q.fillRect(x, top, w + 1, h);
+    q.beginPath(); q.moveTo(x - 4, top); q.lineTo(x + w / 2, top - 18 - rnd() * 22); q.lineTo(x + w + 4, top); q.fill();   // roof
+    for (let k = 0; k < 2; k++){ q.fillRect(x + w * (.2 + k * .5), top - 30 - rnd() * 14, 6, 26); }   // chimneys
+    const cols = Math.max(2, Math.round(w / 26)), rows = Math.round(h / 44);
+    for (let r = 0; r < rows - 1; r++) for (let cI = 0; cI < cols; cI++){ const wx = x + 8 + cI * (w - 16) / cols, wy = top + 16 + r * 44, ww = (w - 16) / cols - 9, wh = 24;
+      const lit = rnd(); q.fillStyle = lit < .22 ? `rgba(255,${170 + rnd() * 50 | 0},90,${.5 + rnd() * .4})` : lit < .26 ? 'rgba(160,190,255,.5)' : 'rgba(30,32,48,.9)'; q.fillRect(wx, wy, ww, wh);
+      if (rnd() < .3){ q.fillStyle = '#07070d'; q.fillRect(wx - 3, wy + wh, ww + 6, 4); q.fillRect(wx - 3, wy + wh - 10, 2, 10); q.fillRect(wx + ww + 1, wy + wh - 10, 2, 10); } }
+    x += w + 1 + rnd() * 3; }
+  // the street and a bare tree
+  q.fillStyle = '#06060b'; q.fillRect(0, base, W, H - base);
+  tree = off(W * DPR, H * DPR); const t = tree.getContext('2d'); t.scale(DPR, DPR); t.strokeStyle = '#030306'; t.lineCap = 'round'; seed = 3;
+  const br = (x, y, a, l, w, d) => { if (d > 8 || w < .5) return; const x2 = x + Math.cos(a) * l, y2 = y - Math.sin(a) * l; t.lineWidth = w; t.beginPath(); t.moveTo(x, y); t.lineTo(x2, y2); t.stroke(); br(x2, y2, a + .3 + rnd() * .3, l * .74, w * .68, d + 1); br(x2, y2, a - .3 - rnd() * .3, l * .72, w * .68, d + 1); if (rnd() < .4) br(x2, y2, a + (rnd() - .5) * .3, l * .7, w * .6, d + 1); };
+  br(W * .12, base, 1.57, H * .18, 16, 0);
+}
+addEventListener('resize', build); build();
+
+// ---------------- the bodies: how each one sees, hears and feels this night
+const B = {
+  human:    {name: 'a human', feel: 'loud and bright. you can tell yourself it is a party, and that it ends.', view: '', bright: 1, persist: 1, war: 0, src: [
+    ['a firecracker within two metres can reach up to 160 dB. the pain threshold is around 130 dB.', 'https://www.aerztezeitung.de/Panorama/Gefahr-durch-Knaller-und-Raketen-238879.html'],
+    ['in germany about 8,000 people a year damage their inner ear at new year; about a third keep lasting damage.', 'https://www.umweltbundesamt.de/n39741de'],
+    ['the night puts about 2,050 tonnes of fine dust into the air.', 'https://umweltbundesamt.de/sites/default/files/medien/479/publikationen/uba_hg_silvesterfeuerwerk.pdf']]},
+  bird:     {name: 'a bird', feel: 'asleep on a branch. then the sky breaks open. you fly up into the dark, and you do not know where to land.', view: 'saturate(1.2) contrast(1.15)', bright: 1.2, persist: 1, war: 0, src: [
+    ['on new year\'s eve about 1,000 times as many birds are in the air near fireworks as on other nights, with peaks of 10,000 to 100,000 times.', 'https://www.uva.nl/en/news/2023/millions-of-birds-lose-precious-energy-due-to-fireworks-on-new-years-eve'],
+    ['the effect is strongest within 5 km; geese, ducks and gulls fly up hundreds of metres and stay up to an hour.', 'https://www.uva.nl/en/news/2023/millions-of-birds-lose-precious-energy-due-to-fireworks-on-new-years-eve'],
+    ['tracked geese rested two hours less, flew up to 500 km, and never went back to their sleeping places.', 'https://www.mpg.de/19528005/fireworks-have-long-lasting-effects-on-wild-birds'],
+    ['in wild geese the heart rate went from 63 to 124 beats per minute in the first hour of the year.', 'https://theconversation.com/fireworks-growing-evidence-they-distress-animals-builds-case-to-restrict-use-191472']]},
+  dog:      {name: 'a dog', feel: 'the high crackle is everywhere, in every room. you cannot know it will stop. you hide under the table and shake.', view: 'blur(1.6px) brightness(.85)', bright: 1, persist: 1.2, war: 0, src: [
+    ['about half of dogs are afraid of fireworks: 49% in the uk, 52% in one study of 1,225 dogs.', 'https://www.dogstrust.org.uk/about-us/research-expertise/fireworks-research'],
+    ['dogs hear higher pitches than people and can hear sounds from about four times farther away.', 'https://www.dogstrust.org.uk/about-us/research-expertise/fireworks-research'],
+    ['most dogs who fear fireworks develop the fear in their first year of life.', 'https://pubmed.ncbi.nlm.nih.gov/31490926/']]},
+  autistic: {name: 'an autistic person', feel: 'nothing fades into the background. every bang, every flash, the fridge, the voices next door, all at once, all at full size.', view: 'contrast(1.35) saturate(1.5)', bright: 1.35, persist: 2.6, war: 0, src: [
+    ['decreased sound tolerance affects an estimated 38 to 45% of autistic people now, and 50 to 70% at some point in life.', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7855558'],
+    ['autistic people often have a stronger sensitivity to certain sounds, and trouble ignoring background noise.', 'https://discovery.ucl.ac.uk/10205392/1/Poulsen%20et%20al%202024.pdf'],
+    ['sensory distress has been linked to trauma.', 'https://drum.lib.umd.edu/items/e426065d-89c9-41ea-a081-b847753f94a2/full']]},
+  war:      {name: 'someone who survived war', feel: 'the body knows this sound before the mind does. the sky lights up orange. you count the seconds. you look for the nearest wall.', view: 'grayscale(.55) sepia(.35) contrast(1.1)', bright: .9, persist: 1, war: 1, src: [
+    ['for many people who fled war, new year\'s eve brings back what they lived through; near some shelters, people are asked not to set off fireworks, out of care for traumatised children.', 'https://www.desired.de/fit-gesund/auch-angst-vor-feuerwerk-diese-tipps-helfen-mir-jedes-jahr-an-silvester--01HF6QDE1XNXNBSW00X9DQXZS4']]},
+  choice:   {name: 'and you?', feel: 'we choose what we celebrate, and how. light without bangs, music, a fire with people you love, a quiet room for those who need it.', view: 'saturate(.9)', bright: .8, persist: 1, war: 0, src: [
+    ['berlin has three zones without fireworks this year: alexanderplatz, sonnenallee and märkisches viertel, from 6 pm on 31 december to 6 am on 1 january.', 'https://www.berliner-zeitung.de/article/silvester-berlin-drei-boellerverbotszonen-10733271'],
+    ['germany has no general ban on private fireworks for 2026/27; many cities set ban zones again.', 'https://www.bussgeldkatalog.org/news/silvester-erneute-boellerverbotszonen-in-deutschland-10090338/'],
+    ['on 29 november 2026 switzerland voted for a ban on loud fireworks, with 59.8% yes.', 'https://www.uvek.admin.ch/de/feuerwerksinitiative']]}
+};
+let body = 'human';
+function setBody(b){ body = b; document.querySelectorAll('#bodies button').forEach(x => x.setAttribute('aria-pressed', x.dataset.b === b)); const d = B[b];
+  C.style.filter = d.view || 'none'; $('#ch').textContent = d.name; $('#cf').textContent = d.feel; const ul = $('#cl'); ul.innerHTML = '';
+  d.src.forEach(([t, u]) => { const li = document.createElement('li'); li.textContent = t + ' '; const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'source'; li.appendChild(a); ul.appendChild(li); });
+  $('#cs').textContent = 'the facts (' + d.src.length + ')'; $('#cd').open = innerWidth >= 760; $('#card').classList.remove('hide'); A.body(b); }
+document.querySelectorAll('#bodies button').forEach(x => x.addEventListener('click', () => setBody(x.dataset.b)));
+$('#cardx').addEventListener('click', () => $('#card').classList.add('hide'));
+
+// ---------------- sound: rockets, bangs, crackle, the rumble of the whole city; each body hears it through its own filter
+const A = {ctx: null, on: true, gentle: true, files: {}};
+A.start = () => { if (A.ctx){ A.ctx.resume(); return; } try { const c = A.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  A.lim = c.createDynamicsCompressor(); A.lim.threshold.value = -26; A.lim.knee.value = 6; A.lim.ratio.value = 14; A.lim.attack.value = .002; A.lim.release.value = .25;
+  A.out = c.createGain(); A.out.gain.value = 0; A.lim.connect(A.out); A.out.connect(c.destination);
+  A.shape = c.createBiquadFilter(); A.shape.type = 'peaking'; A.shape.frequency.value = 2500; A.shape.Q.value = .7; A.shape.gain.value = 0;
+  A.hi = c.createBiquadFilter(); A.hi.type = 'highshelf'; A.hi.frequency.value = 4500; A.hi.gain.value = 0;
+  A.lp = c.createBiquadFilter(); A.lp.type = 'lowpass'; A.lp.frequency.value = 18000;
+  A.bus = c.createGain(); A.bus.connect(A.shape); A.shape.connect(A.hi); A.hi.connect(A.lp); A.lp.connect(A.lim);
+  const len = c.sampleRate * 3, nb = c.createBuffer(1, len, c.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; A.noise = nb;
+  const bb = c.createBuffer(1, len, c.sampleRate), bd = bb.getChannelData(0); let v = 0; for (let i = 0; i < len; i++){ v = .985 * v + .015 * (Math.random() * 2 - 1); bd[i] = v * 5; }
+  const bed = c.createBufferSource(); bed.buffer = bb; bed.loop = true; const bf = c.createBiquadFilter(); bf.type = 'lowpass'; bf.frequency.value = 220; A.bedG = c.createGain(); A.bedG.gain.value = .25; bed.connect(bf); bf.connect(A.bedG); A.bedG.connect(A.bus); bed.start();
+  // things a nervous system cannot filter out: a fridge, a clock, voices through the wall (only heard as the autistic person)
+  A.room = c.createGain(); A.room.gain.value = 0; A.room.connect(A.lim);
+  const hum = c.createOscillator(); hum.type = 'sawtooth'; hum.frequency.value = 50; const hf = c.createBiquadFilter(); hf.type = 'lowpass'; hf.frequency.value = 400; const hg = c.createGain(); hg.gain.value = .05; hum.connect(hf); hf.connect(hg); hg.connect(A.room); hum.start();
+  const vo = c.createBufferSource(); vo.buffer = nb; vo.loop = true; const vf = c.createBiquadFilter(); vf.type = 'bandpass'; vf.frequency.value = 700; vf.Q.value = 3; const vg = c.createGain(); vg.gain.value = .07; const vm = c.createOscillator(), vmg = c.createGain(); vm.frequency.value = 3.3; vmg.gain.value = .06; vm.connect(vmg); vmg.connect(vg.gain); vo.connect(vf); vf.connect(vg); vg.connect(A.room); vo.start(); vm.start();
+  A.heart = c.createGain(); A.heart.gain.value = 0; A.heart.connect(A.lim);
+  A.level(); A.body(body); } catch (e){ A.ctx = null; } };
+A.level = () => { if (!A.ctx) return; A.out.gain.setTargetAtTime(A.on ? (A.gentle ? .3 : .62) : 0, A.ctx.currentTime, .3); };
+A.body = b => { if (!A.ctx) return; const t = A.ctx.currentTime, set = (p, v) => p.setTargetAtTime(v, t, .4);
+  set(A.shape.gain, b === 'bird' ? 9 : 0); set(A.hi.gain, b === 'dog' ? 12 : b === 'autistic' ? 6 : 0); set(A.lp.frequency, b === 'war' ? 1600 : 18000); set(A.room.gain, b === 'autistic' ? 1 : 0);
+  set(A.bedG.gain, b === 'war' ? .7 : b === 'choice' ? .08 : .25); set(A.heart.gain, b === 'war' || b === 'bird' ? .9 : 0); A.bpm = b === 'bird' ? 124 : 96; };
+A.bang = (pan, big) => { if (!A.ctx || !A.on) return; const c = A.ctx, t = c.currentTime, gen = A.gentle, war = body === 'war';
+  const n = c.createBufferSource(); n.buffer = A.noise; n.playbackRate.value = war ? .5 : .8 + Math.random() * .5; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = war ? 700 : 2500 + Math.random() * 4000;
+  const e = c.createGain(), atk = gen ? .03 : .002, peak = (big ? 1 : .55) * (body === 'choice' ? .25 : 1), dec = war ? 2.4 : .5 + Math.random() * .7;
+  e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(peak, t + atk); e.gain.exponentialRampToValueAtTime(.001, t + dec);
+  const p = c.createStereoPanner ? c.createStereoPanner() : null; n.connect(f); f.connect(e); if (p){ p.pan.value = pan; e.connect(p); p.connect(A.bus); } else e.connect(A.bus); n.start(t); n.stop(t + dec + .1);
+  const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(war ? 48 : 70, t); o.frequency.exponentialRampToValueAtTime(war ? 22 : 32, t + .6); const og = c.createGain(); og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(peak * .8, t + atk); og.gain.exponentialRampToValueAtTime(.001, t + (war ? 2 : .7)); o.connect(og); og.connect(A.bus); o.start(t); o.stop(t + 2.2);
+  if (!war && Math.random() < .6) for (let k = 0; k < 26; k++){ const tk = t + .15 + Math.random() * 1.4, cl = c.createBufferSource(); cl.buffer = A.noise; cl.playbackRate.value = 2; const cf = c.createBiquadFilter(); cf.type = 'highpass'; cf.frequency.value = 3000; const cg = c.createGain(); cg.gain.setValueAtTime(0, tk); cg.gain.linearRampToValueAtTime(peak * .25, tk + .002); cg.gain.exponentialRampToValueAtTime(.001, tk + .04); cl.connect(cf); cf.connect(cg); cg.connect(A.bus); cl.start(tk, Math.random()); cl.stop(tk + .06); } };
+A.whistle = () => { if (!A.ctx || !A.on || body === 'war') return; const c = A.ctx, t = c.currentTime, o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(2600, t + .7); const g2 = c.createGain(); g2.gain.setValueAtTime(0, t); g2.gain.linearRampToValueAtTime(.05, t + .1); g2.gain.linearRampToValueAtTime(0, t + .75); o.connect(g2); g2.connect(A.bus); o.start(t); o.stop(t + .8); };
+A.beat = () => { if (!A.ctx || !A.on) return; const c = A.ctx, t = c.currentTime; [0, .14].forEach((d, i) => { const o = c.createOscillator(); o.frequency.setValueAtTime(i ? 52 : 60, t + d); o.frequency.exponentialRampToValueAtTime(30, t + d + .12); const g2 = c.createGain(); g2.gain.setValueAtTime(0, t + d); g2.gain.linearRampToValueAtTime(.5, t + d + .01); g2.gain.exponentialRampToValueAtTime(.001, t + d + .18); o.connect(g2); g2.connect(A.heart); o.start(t + d); o.stop(t + d + .2); }); };
+$('#snd').addEventListener('click', () => { A.on = !A.on; $('#snd').setAttribute('aria-pressed', A.on); $('#snd').textContent = A.on ? 'sound on' : 'sound off'; if (A.on && !A.ctx) A.start(); A.level(); });
+$('#gentle').addEventListener('click', () => { A.gentle = !A.gentle; $('#gentle').setAttribute('aria-pressed', A.gentle); $('#gentle').textContent = A.gentle ? 'gentle' : 'full'; A.level(); });
+
+// ---------------- the night: rockets go up, burst, fall as sparks; smoke gathers; flashes light the street
+const rockets = [], sparks = [], flashes = [];
+let smoke = 0, T = 0, nextR = 1, minute = 0, lastFlash = -9;
+const calm = () => A.gentle || matchMedia('(prefers-reduced-motion: reduce)').matches;   // gentle also means softer light: a third of the strength, a slow rise, at most two flashes a second
+const COLS = ['#ff5a4a', '#ffd25a', '#7affb0', '#6ab8ff', '#ff7ae0', '#ffffff', '#ffa040'];
+function launch(){ const x = W * (.1 + Math.random() * .8), war = body === 'war'; rockets.push({x, y: H, vx: (Math.random() - .5) * 30, vy: -(H * (.55 + Math.random() * .35)), fuse: .8 + Math.random() * .7, col: war ? '#ff9a3a' : COLS[Math.random() * COLS.length | 0], big: Math.random() < .35}); A.whistle(); }
+function burst(r){ const n = r.big ? 110 : 60, war = body === 'war'; for (let i = 0; i < n; i++){ const a = Math.random() * 6.283, s = (r.big ? 220 : 140) * (.4 + Math.random() * .6); sparks.push({x: r.x, y: r.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.6 + Math.random() * .8, col: war ? (Math.random() < .5 ? '#ff7a2a' : '#ffb35a') : r.col}); }
+  if (!calm() || T - lastFlash > .5){ lastFlash = T; flashes.push({x: r.x, y: r.y, a: (r.big ? 1 : .6) * (calm() ? .34 : 1), up: calm() ? 0 : 1, col: war ? '#ff8a3a' : r.col}); }
+  smoke = Math.min(1, smoke + .02); A.bang((r.x / W) * 2 - 1, r.big); }
+function step(dt){
+  T += dt; minute = Math.min(1, T / 90);
+  const rate = body === 'choice' ? .25 : (.6 + minute * 2.4) * (body === 'autistic' ? 1.3 : 1);
+  nextR -= dt * rate; if (nextR <= 0){ launch(); nextR = .3 + Math.random() * 1.2; }
+  if (A.ctx && (body === 'war' || body === 'bird')){ A.hb = (A.hb || 0) - dt; if (A.hb <= 0){ A.beat(); A.hb = 60 / (A.bpm || 96); } }
+  const d = B[body];
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, body === 'war' ? '#0c0806' : '#05050e'); sky.addColorStop(1, body === 'war' ? '#2a1608' : '#141026'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  // smoke: the sky slowly fills
+  g.fillStyle = `rgba(${body === 'war' ? '90,60,40' : '70,64,90'},${smoke * .35})`; g.fillRect(0, 0, W, H);
+  // bird: we are high in the tree, the city tilts and shakes
+  g.save(); const shake = (body === 'bird' || body === 'dog' ? 3 : body === 'autistic' ? 1.5 : 0) * flashes.reduce((s, f) => s + f.a * f.up, 0);
+  g.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+  if (body === 'bird'){ g.translate(W * .5, H * .62); g.rotate(Math.sin(T * 1.3) * .03); g.scale(1.25, 1.25); g.translate(-W * .5, -H * .62); }
+  if (body === 'dog'){ g.translate(0, H * .12); }
+  for (const r of rockets){ r.fuse -= dt; r.x += r.vx * dt; r.y += r.vy * dt; r.vy += H * .25 * dt; g.fillStyle = 'rgba(255,230,190,.9)'; g.fillRect(r.x, r.y, 2, 6); if (r.fuse <= 0){ burst(r); r.dead = 1; } }
+  for (let i = rockets.length - 1; i >= 0; i--) if (rockets[i].dead) rockets.splice(i, 1);
+  g.globalCompositeOperation = 'lighter';
+  const fade = 1 / d.persist;
+  for (const s of sparks){ s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 60 * dt; s.vx *= 1 - dt * .9; s.vy *= 1 - dt * .5; s.life -= dt * fade; const a = clamp(s.life) * d.bright; g.fillStyle = s.col; g.globalAlpha = a; g.fillRect(s.x, s.y, 2.2, 2.2); }
+  g.globalAlpha = 1; for (let i = sparks.length - 1; i >= 0; i--) if (sparks[i].life <= 0) sparks.splice(i, 1);
+  for (const f of flashes){ f.up = Math.min(1, f.up + dt * 6); const rg = g.createRadialGradient(f.x, f.y, 0, f.x, f.y, H * .7); rg.addColorStop(0, f.col); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = f.a * f.up * .25 * d.bright; g.fillStyle = rg; g.fillRect(0, 0, W, H); if (f.up >= 1) f.a -= dt * (calm() ? .5 : 2.2) * fade; }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; for (let i = flashes.length - 1; i >= 0; i--) if (flashes[i].a <= 0) flashes.splice(i, 1);
+  g.drawImage(city, 0, 0, W, H); g.drawImage(tree, 0, 0, W, H);
+  const fl = flashes.reduce((s, f) => s + f.a * f.up, 0); if (fl > 0){ g.fillStyle = `rgba(255,240,220,${Math.min(.18, fl * .06) * d.bright})`; g.fillRect(0, H * .55, W, H * .45); }
+  g.restore();
+  // the body's own frame: a branch, a table edge
+  if (body === 'bird'){ g.strokeStyle = '#020204'; g.lineCap = 'round'; g.lineWidth = 18; g.beginPath(); g.moveTo(-20, H * .86); g.quadraticCurveTo(W * .4, H * .8, W * .75, H * .9); g.stroke(); g.lineWidth = 6; g.beginPath(); g.moveTo(W * .3, H * .83); g.lineTo(W * .42, H * .7); g.stroke(); }
+  if (body === 'dog'){ g.fillStyle = '#020204'; g.fillRect(0, 0, W, H * .08); g.fillRect(W * .06, 0, 14, H); g.fillRect(W * .9, 0, 14, H); }
+  if (body === 'war'){ g.strokeStyle = 'rgba(230,220,200,.18)'; g.lineWidth = 10; g.beginPath(); g.moveTo(W * .2, H * .1); g.lineTo(W * .8, H * .7); g.moveTo(W * .8, H * .1); g.lineTo(W * .2, H * .7); g.stroke(); }   // tape across the window glass
+  const hh = 23 + Math.floor((58 + T / 30) / 60), mm = Math.floor(58 + T / 30) % 60; $('#clock').textContent = (hh >= 24 ? '00' : hh) + ':' + String(mm).padStart(2, '0');
+}
+let last = performance.now();
+function loop(now){ requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); }
+document.addEventListener('visibilitychange', () => { if (A.ctx){ if (document.hidden) A.ctx.suspend(); else A.ctx.resume(); } });   // nobody gets surprised by bangs from a tab in the background
+const enter = withSound => { $('#intro').classList.add('gone'); setTimeout(() => $('#intro').hidden = true, 1300); if (withSound) A.start(); else { A.on = false; $('#snd').setAttribute('aria-pressed', false); $('#snd').textContent = 'sound off'; } setBody('human'); };
+$('#go').addEventListener('click', () => enter(true)); $('#goquiet').addEventListener('click', () => enter(false));
+if (STILL){ window.__show = (b, t) => { $('#intro').hidden = true; setBody(b); for (let i = 0; i < t * 30; i++) step(1 / 30); return true; }; window.__ready = true; step(0); }
+else requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

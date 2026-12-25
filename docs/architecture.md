@@ -17,6 +17,7 @@
 | `/about/?edit` | inside `about/index.html` | edit the cv on the page and save it to the site | github contents api |
 | `/lab/` | `lab/index.html` | the sound space lab: draw sounds into a space and hear it shape them; installable as an app | canvas, webgl light, web audio |
 | `/existenza/` | `existenza/index.html` | existenza: a synthesizer drawn as five floating layers, with strings and a rhythm that slides from cold wave to psytrance; installable as an app | webgl points and glow, web audio |
+| `/loudest-night/` | `loudest-night/index.html` | the loudest night: new year's eve heard by a bird, a dog, a human, an autistic person and someone who survived war, with sources; starts gentle (low sound, soft light, at most two flashes a second) | canvas, web audio |
 | `/world/` | `world/index.html` | the walkable world with her artifacts | three.js, web audio, soundcloud widget |
 | `/previous/` | `previous/index.html` | the old front page, kept as it was | |
 
