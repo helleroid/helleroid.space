@@ -49,6 +49,9 @@ button i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-righ
 #read{font-size:13px;color:var(--dim);text-align:center;min-height:20px;pointer-events:none}
 #read b{color:var(--ink);font-weight:400}
 #tools{display:flex;gap:6px;width:100%;align-items:center;flex-wrap:wrap}#mats,#cats{flex-basis:100%}
+/* every row gets the full width: on ipad the sliders used to squeeze eraser, undo and clear into a sliver */
+#snd,#acts{flex-basis:100%;min-width:0}
+.chips.more,#snd.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}
 #cats{gap:4px}#cats button{min-height:34px;padding:5px 12px;font-size:12px;border-radius:3px;letter-spacing:.04em}
 #mats button.rec{border-color:#ff5f7e;color:#ffb3c2}#mats button.rec.on{background:#ff5f7e;color:#09080c}
 #read{min-height:40px}
@@ -602,6 +605,13 @@ function size(){
   fit();
 }
 new ResizeObserver(size).observe(document.documentElement); size();
+// fade the right edge of a row while more buttons wait behind it, so people know they can swipe
+function moreHint(el){ el.classList.toggle('more', el.scrollLeft + el.clientWidth < el.scrollWidth - 4); }
+document.querySelectorAll('#bottom .chips, #snd').forEach(el => {
+  el.addEventListener('scroll', () => moreHint(el), {passive:true});
+  new ResizeObserver(() => moreHint(el)).observe(el);
+  new MutationObserver(() => moreHint(el)).observe(el, {childList:true});
+});
 
 /* ---------- sound ---------- */
 const A = {};
