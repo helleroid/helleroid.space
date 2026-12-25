@@ -8,6 +8,7 @@ music is everything. behind the interface, reality is sound.
 - `/about/` a living cv and portfolio
 - `/lab/` the sound space lab: draw sounds into a space and hear it shape them
 - `/existenza/` a synthesizer you can see through, with a rhythm between cold wave and psytrance
+- `/loudest-night/` new year's eve, heard by five bodies
 - `/world/` a world you walk through as a small glowing orb, with her artifacts
 
 ## the documentation
