@@ -17,6 +17,7 @@
 | `/about/?edit` | inside `about/index.html` | edit the cv on the page and save it to the site | github contents api |
 | `/lab/` | `lab/index.html` | the sound space lab: draw sounds into a space and hear it shape them; installable as an app | canvas, webgl light, web audio |
 | `/existenza/` | `existenza/index.html` | existenza: a synthesizer drawn as five floating layers, with strings and a rhythm that slides from cold wave to psytrance; installable as an app | webgl points and glow, web audio |
+| `/map/` | `map/index.html`, words and dates in `map/map.js` | the map: the five layers of her world (inner internet, five doors, the world, rooms, instruments) as points of light; the dots in "the world" stand at the real positions of her artifacts | webgl points and glow |
 | `/world/` | `world/index.html` | the walkable world with her artifacts | three.js, web audio, soundcloud widget |
 | `/previous/` | `previous/index.html` | the old front page, kept as it was | |
 

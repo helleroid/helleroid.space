@@ -38,7 +38,7 @@ window.HELLEROID = {
       links: [{ label: "write to her", url: "mailto:helleroid@gmail.com" }],
       uk: { title: "працювати зі мною", line: "замовлення · сесії · співпраця" } },
     { id: "enter", kind: "door", shape: "oval", draw: "liquid", flip: true, title: "enter", line: "walk her world · play the sound lab",
-      rooms: ["world", "sound-space-lab", "audio-notes"],
+      rooms: ["map", "world", "sound-space-lab", "audio-notes"],
       uk: { title: "увійти", line: "пройтися її світом · грати в звуковій лабораторії" } },
     { id: "see", kind: "door", shape: "quad", draw: "frame", title: "see", line: "visual works · design",
       rooms: ["works", "design"],
@@ -112,6 +112,13 @@ window.HELLEROID = {
       bandcamp: { album: 2290233678, url: "" },
       uk: { when: "травень 2024", line: "фрагментація звуку й психодинаміка", text: ["мультижанрове дослідження фрагментації звуку та психодинаміки."] },
       with: []
+    },
+    {
+      id: "map", kind: "direction", in: "enter", shape: "", draw: "frame", href: "map/",
+      title: "the map", line: "the layers of this world",
+      text: ["five layers of light, from inner internet down to the instruments. touch one to see what is open and what is still being built."],
+      uk: { title: "мапа", line: "шари цього світу", text: ["п’ять шарів світла, від внутрішнього інтернету до інструментів. торкнися шару, щоб побачити, що вже відкрито, а що ще будується."] },
+      tags: {}, soundcloud: "", audio: "", bpm: 0, bandcamp: null, with: []
     },
     {
       id: "sound-space-lab", kind: "direction", in: "enter", shape: "", draw: "arch", flip: true, href: "lab/",
