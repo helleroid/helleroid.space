@@ -38,7 +38,7 @@ window.HELLEROID = {
       links: [{ label: "write to her", url: "mailto:helleroid@gmail.com" }],
       uk: { title: "працювати зі мною", line: "замовлення · сесії · співпраця" } },
     { id: "enter", kind: "door", shape: "oval", draw: "liquid", flip: true, title: "enter", line: "walk her world · play the sound lab",
-      rooms: ["world", "sound-space-lab", "audio-notes"],
+      rooms: ["world", "existenza", "sound-space-lab", "audio-notes"],
       uk: { title: "увійти", line: "пройтися її світом · грати в звуковій лабораторії" } },
     { id: "see", kind: "door", shape: "quad", draw: "frame", title: "see", line: "visual works · design",
       rooms: ["works", "design"],
@@ -111,6 +111,20 @@ window.HELLEROID = {
       soundcloud: "", audio: "", bpm: 0,
       bandcamp: { album: 2290233678, url: "" },
       uk: { when: "травень 2024", line: "фрагментація звуку й психодинаміка", text: ["мультижанрове дослідження фрагментації звуку та психодинаміки."] },
+      with: []
+    },
+    {
+      id: "existenza", kind: "direction", in: "enter", shape: "", href: "existenza/",
+      title: "existenza", by: "helleroid",
+      line: "a synthesizer you can see through · also as an app",
+      text: [
+        "a synthesizer you can see through: play the strings, touch the layers, and slide the rhythm from cold wave to psytrance."
+      ],
+      uk: { title: "existenza", line: "синтезатор, крізь який видно · також як застосунок",
+        text: ["синтезатор, крізь який видно: грай на струнах, торкайся шарів і веди ритм від cold wave до psytrance."] },
+      tags: {},
+      soundcloud: "", audio: "", bpm: 0,
+      bandcamp: null,
       with: []
     },
     {
