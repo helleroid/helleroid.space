@@ -17,6 +17,7 @@
 | `/about/?edit` | inside `about/index.html` | edit the cv on the page and save it to the site | github contents api |
 | `/lab/` | `lab/index.html` | the sound space lab: draw sounds into a space and hear it shape them; installable as an app | canvas, webgl light, web audio |
 | `/existenza/` | `existenza/index.html` | existenza: a synthesizer drawn as five floating layers, with strings and a rhythm that slides from cold wave to psytrance; installable as an app | webgl points and glow, web audio |
+| `/list/` | `list/index.html` | the waiting list for existenza, elementa and everything new from the lab; every entry comes to her email through web3forms (key in `data/contact.js`). it leaves out `inapp.js` on purpose, because people arrive from instagram | html, a short film made with the two synths |
 | `/world/` | `world/index.html` | the walkable world with her artifacts | three.js, web audio, soundcloud widget |
 | `/previous/` | `previous/index.html` | the old front page, kept as it was | |
 
