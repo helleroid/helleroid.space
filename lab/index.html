@@ -211,6 +211,10 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
     <h3>warmth</h3>
     <label class="row"><span>warmth</span><input type="range" id="warm" min="0" max="1" step="0.01" aria-label="warmth"><output id="warmo"></output></label>
     <p class="small">tape-like saturation, and the harsh top gently rolled off.</p>
+    <h3>lo-fi on purpose</h3>
+    <label class="row"><span>grain</span><input type="range" id="lgrain" min="0" max="1" step="0.01" aria-label="grain"><output id="lgraino"></output></label>
+    <label class="row"><span>sludge</span><input type="range" id="sludge" min="0" max="1" step="0.01" aria-label="sludge"><output id="sludgeo"></output></label>
+    <p class="small">grain: coarse steps, dust, and a hiss that breathes with the sound. sludge: tape that drags, thick lows, a dark slow top. at 0% the sound stays clean.</p>
     <h3>eq</h3>
     <canvas id="eqc" aria-label="equaliser: drag the points"></canvas>
     <div id="eqv"></div>
@@ -646,8 +650,19 @@ function verbIR(C, type){
       y = (1 - k) * (Math.random() * 2 - 1) * Math.min(1, tt / P.att) * Math.exp(-6.9 * tt / (P.sec - P.pre)) + k * y; d[i] = y; } }
   return norm(b);
 }
-const FX = {verb:'off', vamt:.35, damt:0, dfb:.45, dtime:.75, warm:.55, eq:[{f:90, g:0}, {f:400, g:0}, {f:2500, g:0}, {f:8000, g:0}]};
+const FX = {verb:'off', vamt:.35, damt:0, dfb:.45, dtime:.75, warm:.3, grain:0, sludge:0, eq:[{f:90, g:0}, {f:400, g:0}, {f:2500, g:0}, {f:8000, g:0}]};
 try { const o = JSON.parse(localStorage.getItem('ssl-fx') || 'null'); if (o && o.eq && o.eq.length === 4) Object.assign(FX, o); } catch (e) {}
+/* lo-fi, only when you ask for it. grain: coarse steps, dust, and a hiss that rises with the sound. sludge: tape that drags, thick lows, a slow dark top */
+function lofi(t){
+  const g = FX.grain || 0, s = FX.sludge || 0, on = g > 0 || s > 0, k = (p, v, c) => p.setTargetAtTime(v, t, c || .06);
+  k(A.lfDry.gain, on ? 0 : 1); k(A.lfWet.gain, on ? 1 : 0);
+  if (A.lfOn !== on){ A.lfOn = on; if (on) A.lfSrc.connect(A.lfWet); else setTimeout(() => { if (!A.lfOn) try { A.lfSrc.disconnect(A.lfWet); } catch (e) {} }, 500); }   // at zero these parts rest, so a phone has less to count
+  if (A.slK !== s){ A.slK = s; const q = 1 + 5.5 * s, bias = .22 * s, n = Math.tanh(q) ; A.slDr.curve = s ? Float32Array.from({length:4097}, (_, i) => { const x = i / 2048 - 1; return (Math.tanh(q * (x + bias)) - Math.tanh(q * bias)) / n * Math.pow(q, -.42); }) : null; }
+  k(A.slDl.delayTime, .0008 + .014 * s, .2); k(A.slWow.gain, .0052 * s * s + .0006 * s, .2); k(A.slFl.gain, .00016 * s, .2);
+  k(A.slLs.gain, 7 * s); k(A.slLp.frequency, 20000 * Math.pow(.075, s)); k(A.slLpM.gain, 900 * s, .2); k(A.slSm.gain, .38 * s);
+  if (A.grK !== g){ A.grK = g; const st = Math.pow(2, 11 - 7.2 * Math.pow(g, .7)); A.grSt.curve = g ? Float32Array.from({length:8193}, (_, i) => { const x = i / 4096 - 1; return Math.round(x * st) / st; }) : null; }
+  k(A.grWet.gain, Math.min(1, g * 1.6)); k(A.grDry.gain, 1 - Math.min(1, g * 1.6) * .75); k(A.grEnv.gain, 1.5 * g * g + .25 * g); k(A.grBed.offset, .010 * g * g + .002 * g); k(A.grDu.gain, .55 * g * g);
+}
 function applyFX(){
   try { localStorage.setItem('ssl-fx', JSON.stringify(FX)); } catch (e) {}
   if (!A.ctx) return; const C = A.ctx, t = C.currentTime;
@@ -655,7 +670,7 @@ function applyFX(){
   A.rvSend.gain.setTargetAtTime(FX.verb === 'off' ? 0 : FX.vamt, t, .05);
   A.dlSend.gain.setTargetAtTime(FX.damt * .8, t, .05); A.dlFb.gain.setTargetAtTime(FX.dfb, t, .05); A.dl.delayTime.setTargetAtTime(Math.min(2.9, BEAT * FX.dtime), t, .08);
   if (A.warmK !== FX.warm){ A.warmK = FX.warm; const k = 1 + 1.6 * FX.warm; A.sat.curve = Float32Array.from({length:2049}, (_, i) => Math.tanh(k * (i / 1024 - 1)) / k * Math.min(1.25, 1 + .25 * FX.warm)); }
-  A.tone.gain.setTargetAtTime(-(1.5 + 7 * FX.warm), t, .05); A.top.frequency.setTargetAtTime(17000 - 8000 * FX.warm, t, .05);
+  A.tone.gain.setTargetAtTime(-5 * FX.warm, t, .05); A.top.frequency.setTargetAtTime(20000 - 9000 * FX.warm, t, .05); lofi(t);
   FX.eq.forEach((b, i) => { A.eq[i].frequency.setTargetAtTime(b.f, t, .012); A.eq[i].gain.setTargetAtTime(b.g, t, .012); });
 }
 function silentWav(){
@@ -693,7 +708,21 @@ function audioStart(){
   // warmth: tape-like saturation and the harsh top gently rolled off
   A.sat = C.createWaveShaper(); A.sat.oversample = '2x'; A.tone = C.createBiquadFilter(); A.tone.type = 'highshelf'; A.tone.frequency.value = 6500;
   A.top = C.createBiquadFilter(); A.top.type = 'lowpass'; A.top.Q.value = 0;
-  en.connect(A.sat); A.sat.connect(A.tone); A.tone.connect(A.top); A.top.connect(comp); comp.connect(C.destination); A.comp = comp;
+  // grain and sludge stand between the eq and the warmth. when both are at zero the sound goes past them untouched
+  const G = v => { const n = C.createGain(); n.gain.value = v; return n; }, osc = (f, to) => { const o = C.createOscillator(); o.frequency.value = f; o.connect(to); o.start(); };
+  A.lfDry = G(1); A.lfWet = G(0); en.connect(A.lfDry); A.lfDry.connect(A.sat); A.lfSrc = en;
+  A.slDl = C.createDelay(.1); A.slWow = G(0); A.slFl = G(0); osc(.41, A.slWow); osc(.13, A.slWow); osc(6.3, A.slFl); A.slWow.connect(A.slDl.delayTime); A.slFl.connect(A.slDl.delayTime);
+  A.slDr = C.createWaveShaper(); A.slDr.oversample = '4x'; A.slLs = C.createBiquadFilter(); A.slLs.type = 'lowshelf'; A.slLs.frequency.value = 150; A.slLp = C.createBiquadFilter(); A.slLp.type = 'lowpass'; A.slLp.frequency.value = 20000; A.slLp.Q.value = 1.5; A.slLpM = G(0); osc(.09, A.slLpM); A.slLpM.connect(A.slLp.detune);
+  const sdc = C.createBiquadFilter(); sdc.type = 'highpass'; sdc.frequency.value = 22; A.slSm = G(0); const sm = C.createDelay(.3), sf = G(.52), sl = C.createBiquadFilter(); sm.delayTime.value = .083; sl.type = 'lowpass'; sl.frequency.value = 900;
+  A.lfWet.connect(A.slDl); A.slDl.connect(A.slLs); A.slLs.connect(A.slDr); A.slDr.connect(sdc); sdc.connect(A.slLp); A.slLp.connect(A.slSm); A.slSm.connect(sm); sm.connect(sl); sl.connect(sf); sf.connect(sm);
+  A.grSt = C.createWaveShaper(); A.grWet = G(0); A.grDry = G(1); [A.slLp, sl].forEach(n => { n.connect(A.grSt); n.connect(A.grDry); }); A.grSt.connect(A.grWet); A.grWet.connect(A.sat); A.grDry.connect(A.sat);
+  { const n = C.sampleRate * 5, hb = C.createBuffer(2, n, C.sampleRate), db = C.createBuffer(2, n, C.sampleRate);   // hiss, and dust with little clicks of every size
+    for (let c = 0; c < 2; c++){ const h = hb.getChannelData(c), d = db.getChannelData(c); let y = 0; for (let i = 0; i < n; i++){ const w = Math.random() * 2 - 1; y += (w - y) * .5; h[i] = w - y * .7; } for (let q = 0; q < 90; q++){ const a = Math.floor(Math.random() * (n - 300)), v = Math.pow(Math.random(), 4) * (Math.random() < .5 ? -1 : 1), l = 3 + Math.random() * 14; for (let i = 0; i < 90; i++) d[a + i] += v * Math.exp(-i / l) * Math.cos(i * .9); } }
+    const play = (b, to) => { const s = C.createBufferSource(); s.buffer = b; s.loop = true; s.connect(to); s.start(); }; A.grG = G(0); A.grDu = G(0); play(hb, A.grG); play(db, A.grDu); A.grG.connect(A.sat); A.grDu.connect(A.sat);
+    const ab = C.createWaveShaper(), sm2 = C.createBiquadFilter(); ab.curve = Float32Array.from({length:1025}, (_, i) => Math.abs(i / 512 - 1)); sm2.type = 'lowpass'; sm2.frequency.value = 9; sm2.Q.value = -6; A.grEnv = G(0); A.slLp.connect(ab); ab.connect(sm2); sm2.connect(A.grEnv); A.grEnv.connect(A.grG.gain); A.grBed = C.createConstantSource ? C.createConstantSource() : {offset:A.grG.gain}; if (A.grBed.start){ A.grBed.offset.value = 0; A.grBed.connect(A.grG.gain); A.grBed.start(); } }
+  // the last stage only catches peaks. before, it pressed everything together
+  comp.threshold.value = -7; comp.knee.value = 7; comp.ratio.value = 12; comp.attack.value = .002; comp.release.value = .12;
+  A.mk = G(1.16); A.sat.connect(A.tone); A.tone.connect(A.top); A.top.connect(A.mk); A.mk.connect(comp); comp.connect(C.destination); A.comp = comp;
   A.an = C.createAnalyser(); A.an.fftSize = 4096; A.an.smoothingTimeConstant = .82; comp.connect(A.an);
   setBody(me); applyFX();
   A.verbIn = C.createGain(); A.verb = C.createConvolver(); A.verbOut = C.createGain(); A.resIn = C.createGain(); A.verbIn.connect(A.verb); A.verb.connect(A.resIn); A.resIn.connect(A.verbOut); A.verbOut.connect(A.out);
@@ -751,7 +780,7 @@ function place(v, x, z, now){
   const C = A.ctx, t = C.currentTime, rx = x - L.x, rz = z - L.z, d = Math.max(.3, Math.hypot(rx, rz));
   const set = (p, val) => now ? p.setValueAtTime(val, t) : p.setTargetAtTime(val, t, .04);
   if (v.pan.positionX){ set(v.pan.positionX, rx); set(v.pan.positionY, 0); set(v.pan.positionZ, -rz); } else v.pan.setPosition(rx, 0, -rz);
-  set(v.delay.delayTime, Math.min(.95, d / (space.c || 343))); set(v.air.frequency, 11000 / (1 + d / 9)); set(v.send.gain, .22 + .5 * clamp(d / 30));
+  set(v.delay.delayTime, Math.min(.95, d / (space.c || 343))); set(v.air.frequency, Math.min(20000, 21000 / (1 + d / 55)));   // real air takes very little of the highs, even across a big hall set(v.send.gain, .22 + .5 * clamp(d / 30));
   return d;
 }
 /* tune: while a sound is struck, every oscillator, sample and filter it makes is moved by the same number of semitones */
@@ -1249,19 +1278,18 @@ const pct = v => Math.round(v * 100) + '%';
 function fxUI(){
   $$('#vtype button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === FX.verb));
   $$('#dtime button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.t === FX.dtime));
-  [['vamt', 'vamt'], ['damt', 'damt'], ['dfb', 'dfb'], ['warm', 'warm']].forEach(([id, k]) => { $('#' + id).value = FX[k]; $('#' + id + 'o').textContent = pct(FX[k]); });
-  if (!FX.damt) $('#damto').textContent = tr('off');
+  [['vamt', 'vamt'], ['damt', 'damt'], ['dfb', 'dfb'], ['warm', 'warm'], ['lgrain', 'grain'], ['sludge', 'sludge']].forEach(([id, k]) => { $('#' + id).value = FX[k]; $('#' + id + 'o').textContent = /^(damt|grain|sludge)$/.test(k) && !FX[k] ? tr('off') : pct(FX[k]); });
   eqVals(); fxBtn();
 }
 function fxBtn(){   // the button says what is on
   const on = [], vn = {space:'deep space', spring:'spring', plate:'plate', ice:'ice'};
-  if (FX.verb !== 'off' && FX.vamt > 0) on.push(tr(vn[FX.verb])); if (FX.damt > 0) on.push(tr('dub delay')); if (FX.eq.some(b => b.g)) on.push('eq');
+  if (FX.verb !== 'off' && FX.vamt > 0) on.push(tr(vn[FX.verb])); if (FX.damt > 0) on.push(tr('dub delay')); if (FX.grain > 0) on.push(tr('grain')); if (FX.sludge > 0) on.push(tr('sludge')); if (FX.eq.some(b => b.g)) on.push('eq');
   $('#fxb span').textContent = on.length ? on.join(' + ') : 'fx · eq'; $('#fxb').classList.toggle('on', on.length > 0);
 }
 $('#fxb').onclick = () => { $('#fxp').hidden = false; fxUI(); eqLoop(); guideDid('more'); };
 $('#vtype').onclick = e => { const b = e.target.closest('button'); if (!b) return; FX.verb = b.dataset.v; if (FX.verb !== 'off' && FX.vamt < .05) FX.vamt = .35; applyFX(); fxUI(); say(b.querySelector('b').textContent + ' · ' + b.querySelector('small').textContent, 3000); };
 $('#dtime').onclick = e => { const b = e.target.closest('button'); if (!b) return; FX.dtime = +b.dataset.t; applyFX(); fxUI(); };
-['vamt', 'damt', 'dfb', 'warm'].forEach(k => { $('#' + k).oninput = () => { FX[k] = +$('#' + k).value; $('#' + k + 'o').textContent = k === 'damt' && !FX[k] ? tr('off') : pct(FX[k]); applyFX(); fxBtn(); }; });
+[['vamt', 'vamt'], ['damt', 'damt'], ['dfb', 'dfb'], ['warm', 'warm'], ['lgrain', 'grain'], ['sludge', 'sludge']].forEach(([id, k]) => { $('#' + id).oninput = () => { FX[k] = +$('#' + id).value; $('#' + id + 'o').textContent = /^(damt|grain|sludge)$/.test(k) && !FX[k] ? tr('off') : pct(FX[k]); applyFX(); fxBtn(); }; });
 /* the eq: points on a curve, over a live spectrum of what you hear, coloured with helleroid's frequency palette */
 const EQB = [{n:'low', lo:30, hi:300}, {n:'low mid', lo:120, hi:2000}, {n:'high mid', lo:700, hi:8000}, {n:'high', lo:2500, hi:16000}];
 const EQC = ['#b6362b', '#d0636c', '#a52670', '#3340d2'];
