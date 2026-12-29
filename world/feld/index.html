@@ -56,6 +56,9 @@ a{color:var(--ink)}
 #player small{flex:1;font:italic 500 14px var(--serif);color:var(--dim)}
 #player #tracks{font:400 15px var(--bast);color:var(--ink,#f4f0ff);background:none;border:1px solid var(--edge);border-radius:999px;padding:4px 12px;min-height:32px;cursor:pointer}
 #player.open #tracks{background:var(--lime);color:#120c16;border-color:var(--lime)}
+/* on a computer the player rests at half its size, so the field stays free. it grows while the mouse is on it, and the music never stops for that */
+@media (min-width:900px) and (hover:hover){#player{transform:translateX(-50%) scale(.5);transform-origin:50% 0;transition:transform .3s ease .25s}#player:hover{transform:translateX(-50%) scale(1);transition-delay:0s}#player:focus-within:has(:focus-visible){transform:translateX(-50%) scale(1)}}
+@media (min-width:900px) and (hover:hover) and (prefers-reduced-motion:reduce){#player{transition:none}}
 #hint{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;font:italic 500 17px var(--serif);color:#fff;text-shadow:0 0 10px rgba(0,0,0,.8);pointer-events:none;transition:opacity 1.2s;text-align:center;width:max-content;max-width:92vw}
 #pocket{position:fixed;right:14px;top:calc(112px + env(safe-area-inset-top));z-index:8;font:italic 500 16px var(--serif);color:var(--ink);text-shadow:0 0 8px #000;opacity:0;transition:opacity .6s}
 #pocket.on{opacity:1}
