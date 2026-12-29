@@ -11,7 +11,7 @@
 
 | address | file | what it is | made with |
 |---|---|---|---|
-| `/` | `index.html` | the portal page: her drawn front page made alive, rooms that open over it, the player bar | webgl fluid, svg, soundcloud widget |
+| `/` | `index.html` | her world first: a film of a walk through it (`assets/front/world-p.mp4` for phones, `world-l.mp4` for wide screens, ten seconds, no seam) and `world/?walk`, which opens the world without its enter screen. under it, at `/#portals`, the portal page: her drawn front page made alive, rooms that open over it, the player bar | video, webgl fluid, svg, soundcloud widget |
 | `/?edit` | `editor.js` | the control panel for the portal page (only loads with `?edit`) | github contents api |
 | `/about/` | `about/index.html` | the living cv: her path as a constellation and in time, releases, mixes, photos, notes, love is viral | webgl pink fluid, svg map |
 | `/about/?edit` | inside `about/index.html` | edit the cv on the page and save it to the site | github contents api |

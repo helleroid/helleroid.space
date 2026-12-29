@@ -89,6 +89,26 @@ html[lang=uk] .lab b{white-space:normal}
 .port #freq{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .port #resonance{text-align:left}
 
+/* her world comes first: a slow walk through it, and one step leads inside. the portals follow under it */
+#wfirst{position:relative;z-index:2;height:100vh;height:100svh;min-height:480px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:max(20px,env(safe-area-inset-top)) max(5vw,20px) calc(104px + env(safe-area-inset-bottom))}
+#wfirst .film{position:absolute;inset:0;z-index:-1;background:#1a1030 url(assets/front/world-p.webp) 50% 40%/cover;-webkit-mask:linear-gradient(#000 74%,transparent);mask:linear-gradient(#000 74%,transparent)}
+#wfirst .film::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(7,6,10,.52),transparent 24%,transparent 46%,rgba(7,6,10,.72) 86%)}
+#wfirst video{width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block;opacity:0;transition:opacity 1.2s}#wfirst video.on{opacity:1}
+#wfirst .wname{width:min(76vw,430px);filter:drop-shadow(0 0 18px rgba(7,6,10,.8))}
+#wfirst .wsay{max-width:480px}
+#wfirst h2{margin:0;font:400 clamp(36px,9.6vw,60px)/.98 var(--goth);color:#fff;text-shadow:0 0 26px rgba(20,8,40,.95),0 0 6px rgba(20,8,40,.8);text-wrap:balance}
+#wfirst p{margin:12px 0 20px;font:16px/1.45 var(--type);color:#ece4f6;text-shadow:0 0 12px #07060a,0 0 4px #07060a}
+#wfirst .wgo{display:flex;flex-wrap:wrap;gap:12px}
+#wfirst a{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:999px;font:400 23px/1 var(--goth);text-decoration:none;white-space:nowrap}
+#wfirst .in{background:#e7f584;color:#120a1e}#wfirst .in:hover{background:#fff}
+#wfirst .dn{color:#f3e9e4;border:1px solid rgba(243,233,228,.5);background:rgba(7,6,10,.35)}#wfirst .dn:hover{border-color:#e7f584}
+#portals{position:relative;z-index:2;scroll-margin-top:0}
+html.wf #title{visibility:hidden}html:not(.wf) #wfirst{display:none}
+html.wf .port #stage{margin-top:-20vw}html.wf body:not(.port) #stage{margin-top:-3vw}
+html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#wfirst video{display:none}}
+@media(min-aspect-ratio:1/1){#wfirst .film{background-image:url(assets/front/world-l.webp);background-position:50% 50%}#wfirst video{object-position:50% 50%}#wfirst{padding-left:3vw;padding-right:3vw}#wfirst .wname{width:min(34vw,520px)}}
+@media(max-height:560px){#wfirst{min-height:360px;padding-bottom:84px}#wfirst p{display:none}#wfirst h2{font-size:32px;margin-bottom:14px}#wfirst .wname{width:240px}}
+
 /* room */
 #room{position:fixed;inset:0;z-index:6;overflow:auto;padding:max(3vw,16px) max(5vw,16px) 150px;background:rgba(7,6,10,.92);opacity:0;transition:opacity .7s}
 #room.on{opacity:1}
@@ -239,6 +259,7 @@ html[lang=uk] .lab b{white-space:normal}
   .portal,.portal.through,#room{transition:none}
 }
 </style>
+<script>if (!/[?&]edit\b/.test(location.search)) document.documentElement.classList.add('wf')</script>   <!-- the control panel moves the portals, so there the world stays out of the way -->
 <script src="lang.js"></script>
 <script src="inapp.js"></script>
 <!-- visits: a privacy-friendly counter (goatcounter): no cookies, nothing personal, only how many come and when -->
@@ -248,6 +269,13 @@ html[lang=uk] .lab b{white-space:normal}
 <canvas id="fluid" aria-hidden="true"></canvas>
 <div id="grain" aria-hidden="true"></div>
 
+<section id="wfirst" aria-labelledby="wft">
+  <div class="film" aria-hidden="true"><video muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture tabindex="-1"></video></div>
+  <div class="wname" aria-hidden="true"><span class="ink"></span></div>
+  <div class="wsay"><h2 id="wft">a world you walk through as a ghost</h2><p id="wfp">artifacts, water, a field, her studio, all from her mind.</p>
+  <div class="wgo"><a class="in" href="world/?walk" id="wfin">enter as a ghost</a><a class="dn" href="#portals" id="wfdn">the portals ↓</a></div></div>
+</section>
+<div id="portals">
 <main id="stage">
   <svg id="currents" aria-hidden="true">
     <filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
@@ -262,6 +290,7 @@ html[lang=uk] .lab b{white-space:normal}
   <p id="resonance" class="type" aria-live="polite"></p>
   <nav id="corner" aria-label="more"></nav>
 </main>
+</div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="liquid" x="-6%" y="-40%" width="112%" height="180%"><feTurbulence type="fractalNoise" baseFrequency=".011 .028" numOctaves="2" seed="7"><animate attributeName="baseFrequency" dur="22s" values=".011 .028;.015 .02;.011 .028" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="9"/></filter></svg>
 <section id="room" hidden role="dialog" aria-modal="true" aria-labelledby="rtitle">
@@ -340,7 +369,19 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sprite = (el, path, ar) => { el.style.setProperty('--ar', ar); el.style.backgroundImage = 'url(assets/' + path + '.webp)'; };
-sprite($('#title .ink'), 'front/title', '1160/190');
+sprite($('#title .ink'), 'front/title', '1160/190'); sprite($('#wfirst .ink'), 'front/title', '1160/190');
+/* ---------- her world, first ---------- */
+{ const T = {'a world you walk through as a ghost': 'світ, крізь який ідеш привидом', 'artifacts, water, a field, her studio, all from her mind.': 'артефакти, вода, поле, її студія, усе з її голови.', 'enter as a ghost': 'увійти привидом', 'the portals ↓': 'портали ↓'};
+  if (UKR) document.querySelectorAll('#wft,#wfp,#wfin,#wfdn').forEach(e => { e.textContent = T[e.textContent] || e.textContent; });
+  const w = $('#wfirst'), v = w.querySelector('video'), c = navigator.connection || {}; let seen = true, side = '';
+  const play = () => { if (!side) return; if (seen && !document.hidden && $('#room').hidden) { const p = v.play(); p && p.catch(() => {}); } else v.pause(); };
+  const pick = () => { const s = innerWidth >= innerHeight ? 'l' : 'p'; if (s === side) return; side = s; v.classList.remove('on'); v.src = 'assets/front/world-' + s + '.mp4'; play(); };
+  v.addEventListener('playing', () => v.classList.add('on'));
+  if (!reduce && !c.saveData && !/2g/.test(c.effectiveType || '') && document.documentElement.classList.contains('wf')) addEventListener('load', () => { pick(); addEventListener('resize', pick); });   // the still picture stands first, the film comes when the page is ready
+  if (window.IntersectionObserver) new IntersectionObserver(e => { seen = e[0].isIntersecting; HS.under = e[0].intersectionRatio > .97; play(); }, {threshold: [0, .5, .98, 1]}).observe(w);
+  document.addEventListener('visibilitychange', play); new MutationObserver(play).observe($('#room'), {attributes: true, attributeFilter: ['hidden']});
+  if (location.hash === '#portals') addEventListener('load', () => { const s = document.documentElement.style; s.scrollBehavior = 'auto'; $('#portals').scrollIntoView(); s.scrollBehavior = ''; });
+}
 applyCfg();
 
 /* ---------- portals on the stage ---------- */
@@ -839,6 +880,7 @@ function frame(now){
   requestAnimationFrame(frame);
   if (document.hidden) return;
   const dt = now - last; if (dt < 31) return;
+  if (HS.under && $('#room').hidden) return;   // her world covers everything, so nothing is drawn under it
   if (CoverSpace.on && document.body.classList.contains('inroom')) return;   // the cover space is drawing instead
   if (last){ slow = slow * .95 + (dt > 50 ? 1 : 0) * .05; if (slow > .5 && quality > .5){ quality *= .8; slow = 0; size(); } }
   last = now;

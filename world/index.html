@@ -270,7 +270,7 @@ a{color:var(--ink)}
   <div class="bgp" aria-hidden="true"></div>
   <h1>helleroid space</h1>
   <p>a world you walk through as a ghost. artifacts, water, a field, her studio, all from her mind.</p>
-  <div class="row"><button class="btn" id="go">enter as a ghost</button><a class="btn ghost" href="../">back to the portals</a></div>
+  <div class="row"><button class="btn" id="go">enter as a ghost</button><a class="btn ghost" href="../#portals">back to the portals</a></div>
   <div class="upd glass"><span><b>latest update</b> <span id="lastUp">7 dec 2026 · 13:31 berlin</span></span><span><b>next update</b> <span id="nextUp">after the weekend</span></span><small id="upMsg"></small></div>
   <span class="fn" style="font:italic 500 17px/1.4 var(--serif);color:var(--dim)">a growing space · sound on · tap the ground to walk</span>
 </div>
@@ -739,7 +739,7 @@ add(altar, ALTAR.x, ALTAR.z, {name: 'books & journals', lh: 3.9, act: 'open the 
 const far = new THREE.Group(), farDisc = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 8.2), portalMat()); farDisc.material.uniforms.uC.value.set('#c7b4ff'); farDisc.position.y = 4.4;
 far.add(farDisc); far.userData.disc = farDisc;
 far.position.y = HILL(0, -32);
-add(far, 0, -32, {y0: HILL(0, -32), name: 'the far portal', lh: 8.9, front: 3, act: 'go back to the portals', open: () => { location.href = '../'; }, portal: far, r: 4});
+add(far, 0, -32, {y0: HILL(0, -32), name: 'the far portal', lh: 8.9, front: 3, act: 'go back to the portals', open: () => { location.href = '../#portals'; }, portal: far, r: 4});
 // behind the far portal: a door into the first space outside, the harbour (beta), a separate light page
 // mirrorloop: a solid chrome disc wheel turning slowly in blue light beside her music table, the door to tempelhofer feld
 function wheelDoor(){ const feldG = new THREE.Group(); { const chromeM = new THREE.MeshStandardMaterial({color: '#cfe6f5', metalness: 1, roughness: .16}), tyreM = new THREE.MeshStandardMaterial({color: '#141418', roughness: .8});
@@ -2327,6 +2327,8 @@ if ('serviceWorker' in navigator && isSecureContext && !Q.has('nocache')) addEve
 if (UP.next && $('#nextUp')) $('#nextUp').textContent = UP.next; if (UP.updated && $('#lastUp')) $('#lastUp').textContent = UP.updated; if (UP.message && $('#upMsg')) $('#upMsg').textContent = UP.message;
 $('#coachOk').onclick = () => { $('#coach').hidden = true; try { localStorage.setItem('hs_world_coach', '1'); } catch (e){} };
 $('#go').onclick = () => { entered = true; gcount('enter-world', 'entered the world'); if (window.HS_REST) HS_REST.enter(); setTimeout(() => { if (S.ctx){ S.forkT = time; strikeFork(0, .45); setTimeout(() => strikeFork(1, .45), 750); } }, 2600); let seen = false; try { seen = !!localStorage.getItem('hs_world_coach'); } catch (e){} if (!seen && !Q.has('hq')) setTimeout(() => { $('#coach').hidden = false; }, 1400); audio(); whisper(); $('#enter').classList.add('gone'); setTimeout(() => { $('#enter').style.display = 'none'; }, 1300); };
+if (Q.has('walk')){ let n = 0; const on = () => { if (++n < 4) return requestAnimationFrame(on); if (!entered) $('#go').onclick(); }; requestAnimationFrame(on);   // you already said yes on the first page: a few pictures to get ready, then the door opens by itself
+  const wakeUp = () => { if (!S.ctx) return; if (S.ctx.state === 'running') return ['pointerup', 'touchend', 'click', 'keydown'].forEach(e => removeEventListener(e, wakeUp, true)); S.ctx.resume().catch(() => {}); }; ['pointerup', 'touchend', 'click', 'keydown'].forEach(e => addEventListener(e, wakeUp, true)); }   // the sound wakes with the first touch
 if (window.HS_REST) HS_REST.keep = () => CLIMB.on ? 2 : (RP.playing || OWN.playing || G.on || DJ.decks.some(d => d.playing) || document.querySelector('#panel iframe[src*="youtube"]')) ? 1 : 0;   // a climb keeps the picture moving, music keeps the world awake
 cam.position.set(0, 9, 16); look.copy(spirit.position);
 const BEACON = (() => { const pos = [], c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
