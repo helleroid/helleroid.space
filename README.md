@@ -4,7 +4,7 @@ music is everything. behind the interface, reality is sound.
 
 ## the pages
 
-- `/` the portal page: her drawn front page made alive, with rooms and the player bar
+- `/` the first page: a slow walk through her world with a door into it, and under it the portal page, her drawn front page made alive, with rooms and the player bar
 - `/about/` a living cv and portfolio
 - `/lab/` the sound space lab: draw sounds into a space and hear it shape them
 - `/existenza/` a synthesizer you can see through, with a rhythm between cold wave and psytrance
