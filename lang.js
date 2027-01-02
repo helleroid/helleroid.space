@@ -1,5 +1,8 @@
-/* helleroid.space · english and ukrainian
+/* helleroid.space · english and ukrainian (and, on pages that carry them, more languages)
    visitors switch with en · uk (on the front page at the bottom, in the lab on the opening screen).
+   a page can bring more languages by loading a file before this one that sets window.HS_MORE = {de: {...}, zh: {...}}
+   (the sound space lab does: lab/lab-lang.js, deutsch, русский, español, italiano, 中文, 한국어).
+   on pages without it, any other choice falls back to english.
    everyone starts in english. ukrainian opens when chosen (or with ?lang=uk in the link); the choice is remembered.
    to change a ukrainian text, edit it below. the ukrainian for the portals lives next to the english
    in data/portals.js, in each portal's uk: { ... }. */
@@ -8,10 +11,13 @@
   try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
   try { saved = localStorage.getItem('helleroid-lang'); } catch (e) {}
   if (q === 'ua') q = 'uk';   // ua is how people say it, uk is the language code
-  var lang = q || saved || 'en';   // english first; ukrainian when chosen
-  if (lang !== 'uk') lang = 'en';
-  if (q) try { localStorage.setItem('helleroid-lang', lang); } catch (e) {}
-  document.documentElement.lang = lang;
+  if (q === 'kr') q = 'ko'; if (q === 'cn') q = 'zh';
+  var MORE = window.HS_MORE || {};
+  var known = function(l){ return l === 'uk' || Object.prototype.hasOwnProperty.call(MORE, l); };
+  var lang = q || saved || 'en';   // english first; another language when chosen
+  if (!known(lang)) lang = 'en';
+  if (q && known(q)) try { localStorage.setItem('helleroid-lang', lang); } catch (e) {}
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang;
 
   var UK = {
     /* ---------- front page ---------- */
@@ -232,9 +238,10 @@
     'tap to place a sound, draw to make it travel, drag the ear to walk': 'торкнись, щоб поставити звук, малюй, щоб він рухався, тягни вухо, щоб іти'
   };
 
-  var has = function(k){ return Object.prototype.hasOwnProperty.call(UK, k); };
+  var D = lang === 'uk' ? UK : (MORE[lang] || {});
+  var has = function(k){ return Object.prototype.hasOwnProperty.call(D, k); };
   window.LANG = lang;
-  window.tr = function(s){ return lang === 'uk' && has(s) ? UK[s] : s; };
+  window.tr = function(s){ return lang !== 'en' && has(s) ? D[s] : s; };
   window.setLang = function(l){
     try { localStorage.setItem('helleroid-lang', l); } catch (e) {}
     var u = new URL(location.href); u.searchParams.set('lang', l); location.replace(u.href);
@@ -248,15 +255,15 @@
       ['links', 'episodes'].forEach(function(k){ if (u[k] && p[k]) u[k].forEach(function(x, i){ if (p[k][i]) for (var f in x) p[k][i][f] = x[f]; }); });
     });
   };
-  if (lang !== 'uk') return;
+  if (lang === 'en') return;
 
-  // every text and label on the page whose english is in the list above turns ukrainian, also when it appears later
+  // every text and label on the page whose english is in the list above turns into the chosen language, also when it appears later
   var ATTR = ['title', 'aria-label', 'alt', 'placeholder'];
   function el(n){
-    for (var i = 0; i < ATTR.length; i++){ var v = n.getAttribute(ATTR[i]); if (v && has(v.trim()) && UK[v.trim()] !== v) n.setAttribute(ATTR[i], UK[v.trim()]); }
+    for (var i = 0; i < ATTR.length; i++){ var v = n.getAttribute(ATTR[i]); if (v && has(v.trim()) && D[v.trim()] !== v) n.setAttribute(ATTR[i], D[v.trim()]); }
   }
   function walk(n){
-    if (n.nodeType === 3){ var v = n.nodeValue, k = v.trim(); if (k && has(k)){ var nv = v.replace(k, UK[k]); if (nv !== v) n.nodeValue = nv; } return; }   // writing the same text again would wake the observer forever
+    if (n.nodeType === 3){ var v = n.nodeValue, k = v.trim(); if (k && has(k)){ var nv = v.replace(k, D[k]); if (nv !== v) n.nodeValue = nv; } return; }   // writing the same text again would wake the observer forever
     if (n.nodeType !== 1 || n.tagName === 'SCRIPT' || n.tagName === 'STYLE') return;
     el(n); for (var c = n.firstChild; c; c = c.nextSibling) walk(c);
   }
