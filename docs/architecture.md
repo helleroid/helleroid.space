@@ -16,7 +16,9 @@
 | `/about/` | `about/index.html` | the living cv: her path as a constellation and in time, releases, mixes, photos, notes, love is viral | webgl pink fluid, svg map |
 | `/about/?edit` | inside `about/index.html` | edit the cv on the page and save it to the site | github contents api |
 | `/lab/` | `lab/index.html` | the sound space lab: draw sounds into a space and hear it shape them; installable as an app | canvas, webgl light, web audio |
-| `/existenza/` | `existenza/index.html` | existenza: a synthesizer drawn as five floating layers, with strings and a rhythm that slides from cold wave to psytrance; installable as an app | webgl points and glow, web audio |
+| `/existenza/` | `existenza/index.html` | existenza: a synthesizer drawn as five floating layers, with strings and a rhythm that slides from cold wave to psytrance; records a film and a wav; installable as an app. built from her claude artifact by `tools/make_synth_app.py` | webgl points and glow, web audio |
+| `/elementa/` | `elementa/index.html` | elementa: the synthesizer of the elements (fire, water, earth, air, aether), each with its creature, room and breath; records a film and a wav; installable as an app. built the same way | webgl, web audio |
+| `/synths/` | `synths/index.html` | the test space to send people: both doors, four steps, the developer view, a feedback form to her email (web3forms). written by `tools/make_synths_page.py` | html, the waiting list's film |
 | `/list/` | `list/index.html` | the waiting list for existenza, elementa and everything new from the lab; every entry comes to her email through web3forms (key in `data/contact.js`). it leaves out `inapp.js` on purpose, because people arrive from instagram | html, a short film made with the two synths |
 | `/world/` | `world/index.html` | the walkable world with her artifacts | three.js, web audio, soundcloud widget |
 | `/previous/` | `previous/index.html` | the old front page, kept as it was | |
@@ -171,6 +173,15 @@ the lab and existenza open from their own icon, full screen, and work offline. n
 6. test it: open once with internet, switch to flight mode, open again from the icon.
 
 raise the number in `V` in `sw.js` when icons or other stored pictures change. text and code update by themselves at the next visit with internet.
+
+### the two synthesizers: from artifact to app
+
+existenza and elementa are made as claude artifacts first (one html file each). to bring a new version onto the site, save the artifact's html and run
+`python3 tools/make_synth_app.py existenza existenza.html <artifact version>` (or `elementa`). the script adds the app parts (manifest, offline, icons, install how-to, the way back, visit counter), the eight languages and the developer view, and leaves the instrument itself untouched. `manifest.webmanifest`, `sw.js` and the icons sit next to each `index.html`.
+
+**languages.** `assets/synth-lang.js` holds english, deutsch, русский, українська, español, italiano, 中文 and 한국어 for both synths and for `/synths/`, one row per phrase. it swaps the words in place as the page writes them, so the instrument's code stays english. sound and room names stay as they are. a link can choose: `?lang=de`, `?lang=ua`, `?lang=zh`, `?lang=ko`… the choice is remembered (same key as the rest of the site). the translations were first written by claude on 2 jan 2027: native speakers should check them.
+
+**developer view.** add `?dev` to a synth's address (e.g. `/elementa/?dev`): a small panel shows frames per second, the slowest frame, the graphics chip, the sound state, sample rate, latency and engine, offline status and kept files, screen, memory, language, errors, and the build stamp. "more" opens every line, "copy report" puts it all on the clipboard for a message or the form. it stays on in that browser until `?dev=0`. it only reads, it never changes the instrument.
 
 existenza keeps its font (nyra, a pixel typeface, a placeholder until her own type comes), its logotype and its sounds inside the one html file, so it needs nothing from other servers. a slow device loses the glow by itself after a few seconds; `?q=light` runs it without the glow, `?q=full` never drops it.
 
