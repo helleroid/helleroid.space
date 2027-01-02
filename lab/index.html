@@ -54,6 +54,8 @@ button i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-righ
 /* on phones and tablets the drawing tools and rec come first in their strip, so eraser, undo, clear and rec are always in view */
 @media (max-width:1100px){#erase{order:-4}#undo{order:-3}#clear{order:-2}#recb{order:-1}}
 .chips.more,#snd.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}
+/* the row of languages on the opening screen and in about */
+.langs{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px}.langs button{min-height:36px;padding:4px 8px;border:0;background:none;color:var(--dim);font-size:13px;letter-spacing:.04em}.langs button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 #cats{gap:4px}#cats button{min-height:34px;padding:5px 12px;font-size:12px;border-radius:3px;letter-spacing:.04em}
 #mats button.rec{border-color:#ff5f7e;color:#ffb3c2}#mats button.rec.on{background:#ff5f7e;color:#09080c}
 #read{min-height:40px}
@@ -161,6 +163,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
 @keyframes grain{20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-4%)}60%{transform:translate(-4%,-2%)}80%{transform:translate(3%,3%)}}
 @media(prefers-reduced-motion:reduce){#grain{display:none}}
 </style>
+<script src="lab-lang.js"></script>
 <script src="../lang.js"></script>
 <script src="../inapp.js"></script>
 <!-- visits: a privacy-friendly counter (goatcounter): no cookies, nothing personal, only how many come and when -->
@@ -187,7 +190,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
     <p class="small">headphones make the space real: left, right, near and far. no sound? turn the volume up.</p>
     <p class="small"><a href="../" style="color:var(--dim)">← back to helleroid space</a></p>
     <p class="small" id="appw"><a href="#app" id="appb" style="color:var(--dim)">put it on your phone</a></p>
-    <p class="small"><a href="?lang=uk" class="langb" lang="uk" style="color:var(--dim)">українською</a></p>
+    <p class="small langs" role="group" aria-label="language"></p>
   </div>
 </section>
 <section class="panel" id="tablet" hidden>
@@ -205,7 +208,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
     <ul><li>performances where the audience plays the space</li><li>classes and workshops where people play their way into sound, alone and together</li><li>partnerships with studios, music and tech companies who build the tools</li></ul>
     <p class="small">a test version, still growing. everything here is made live in your browser.</p>
     <p class="small">helleroid is adding new sounds right now · which of her tracks would you love to play with? tell her on <a href="https://www.instagram.com/_helleroid/" target="_blank" rel="noopener">instagram</a></p>
-    <p class="small"><a href="?lang=uk" class="langb" lang="uk" style="color:var(--dim)">українською</a></p>
+    <p class="small langs" role="group" aria-label="language"></p>
     <div class="btns"><button class="guideb">show me how it works</button><button class="main" data-close>back to the space</button></div>
   </div>
 </section>
@@ -318,7 +321,7 @@ const $$ = s => [...document.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const tr = window.tr || (t => t), UKR = window.LANG === 'uk', num = v => UKR ? String(v).replace('.', ',') : String(v);
+const tr = window.tr || (t => t), UKR = window.LANG === 'uk', COMMA = /^(uk|ru|de|es|it)$/.test(window.LANG), num = v => COMMA ? String(v).replace('.', ',') : String(v);
 const rgb = h => { const v = parseInt(h.slice(1), 16); return [(v >> 16 & 255) / 255, (v >> 8 & 255) / 255, (v & 255) / 255]; };
 
 /* ---------- spaces: size in metres, echo tail, walls ---------- */
@@ -525,13 +528,13 @@ function drawScene(now){
   if (SC.measure){ const [x0, y0] = toScr(-space.w / 2, space.d), [x1, y1] = toScr(space.w / 2, 0); cx.globalAlpha = .55; cx.strokeStyle = '#efe6dc'; cx.fillStyle = '#efe6dc'; cx.lineWidth = 1; cx.font = '10px "Anonymous Pro", monospace';
     const xr = Math.min(x1 + 10, W - 4);
     cx.beginPath(); cx.moveTo(x0, y0 - 10); cx.lineTo(x1, y0 - 10); cx.moveTo(x0, y0 - 14); cx.lineTo(x0, y0 - 6); cx.moveTo(x1, y0 - 14); cx.lineTo(x1, y0 - 6); cx.moveTo(xr, y0); cx.lineTo(xr, y1); cx.moveTo(xr - 4, y0); cx.lineTo(xr + 4, y0); cx.moveTo(xr - 4, y1); cx.lineTo(xr + 4, y1); cx.stroke();
-    const mm = v => (UKR ? String(v.toFixed(1)).replace('.', ',') + ' м' : v.toFixed(1) + ' m'), top = mm(space.w) + (space.h ? (UKR ? ' · висота ' : ' · height ') + mm(space.h) : '');
+    const mm = v => (UKR ? String(v.toFixed(1)).replace('.', ',') + ' м' : v.toFixed(1) + ' m'), top = mm(space.w) + (space.h ? (UKR ? ' · висота ' : tr(' · height ')) + mm(space.h) : '');
     cx.fillStyle = 'rgba(6,5,9,.7)'; const tw = cx.measureText(top).width; cx.fillRect((x0 + x1) / 2 - tw / 2 - 4, y0 - 22, tw + 8, 14); cx.fillStyle = '#efe6dc'; cx.fillText(top, (x0 + x1) / 2 - tw / 2, y0 - 12);
     cx.save(); cx.translate(xr - 4, (y0 + y1) / 2 + 14); cx.rotate(-Math.PI / 2); cx.fillText(mm(space.d), 0, 0); cx.restore(); }
   // deep water: darker the deeper you go
   if (space.deep){ const [cx0, cy0] = toScr(0, space.d / 2), rr = space.w / 2 * view.s, gr = cx.createLinearGradient(0, cy0 + rr, 0, cy0 - rr); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,6,.55)');
     cx.globalAlpha = 1; cx.fillStyle = gr; cx.beginPath(); cx.arc(cx0, cy0, rr, 0, 6.283); cx.fill();
-    cx.fillStyle = 'rgba(207,211,240,.55)'; cx.font = '10px "Anonymous Pro", monospace'; [0, .25, .5, .75, 1].forEach(k => { const [, py] = toScr(0, space.d * k), lab = k ? Math.round(space.d * k) + (UKR ? ' м' : ' m') : (UKR ? 'поверхня' : 'surface'), hw = Math.sqrt(Math.max(0, rr * rr - (py - cy0) ** 2)); cx.fillText(lab, cx0 - hw + 10, py + (k === 1 ? 14 : k === 0 ? -6 : 3)); }); }
+    cx.fillStyle = 'rgba(207,211,240,.55)'; cx.font = '10px "Anonymous Pro", monospace'; [0, .25, .5, .75, 1].forEach(k => { const [, py] = toScr(0, space.d * k), lab = k ? Math.round(space.d * k) + (UKR ? ' м' : tr(' m')) : (UKR ? 'поверхня' : tr('surface')), hw = Math.sqrt(Math.max(0, rr * rr - (py - cy0) ** 2)); cx.fillText(lab, cx0 - hw + 10, py + (k === 1 ? 14 : k === 0 ? -6 : 3)); }); }
   // field notes in boxes, joined by thin lines
   if (SC.boxes.length){ cx.globalAlpha = .38; cx.strokeStyle = '#f1f4e8'; cx.lineWidth = 1; cx.font = 'italic 10px "Anonymous Pro", monospace'; cx.fillStyle = '#f1f4e8';
     let prev = null; SC.boxes.forEach(b => { const [px, py] = toScr(b.x, b.z), bw = b.w * s, bh = b.h * s; cx.strokeRect(px, py - bh, bw, bh); if (b.cube){ cx.strokeRect(px + 5, py - bh - 5, bw, bh); } cx.fillText(b.t, px + 3, py - bh - 3); if (prev){ cx.beginPath(); cx.moveTo(prev[0], prev[1]); cx.lineTo(px, py - bh); cx.stroke(); } prev = [px + bw, py]; }); }
@@ -976,7 +979,7 @@ function path(pts){
     v.node.start(C.currentTime + .02, mat.off || 0); mat.off = ((mat.off || 0) + 7.3) % mat.buf.duration;   // the next copy starts elsewhere in the track
     rings.push({x: v.x, z: v.z, t: performance.now(), col: mat.col});
   } else { guideDid('draw'); if (gi < 0 && (told = (told || 0) + 1) <= 3 && voices.filter(x => x.mat === mat).length >= 2)
-    say(UKR ? 'дві лінії одного звуку: торкнись світла на лінії, щоб дати їй власний ритм, і вийде поліритм' : 'two lines of one sound: tap the light on a line to give it its own rhythm, and they play a polyrhythm', 6000); }
+    say(UKR ? 'дві лінії одного звуку: торкнись світла на лінії, щоб дати їй власний ритм, і вийде поліритм' : tr('two lines of one sound: tap the light on a line to give it its own rhythm, and they play a polyrhythm'), 6000); }
 }
 let told = 0;
 function gridNext(m, from){ const g = BEAT * m.div; return A.t0 + (Math.ceil((from - A.t0) / g - m.off) + m.off) * g; }
@@ -990,7 +993,7 @@ $('#clear').onclick = () => { while (voices.length) drop(voices[0]); rings.lengt
 
 /* ---------- controls ---------- */
 $('#spaces').innerHTML = SPACES.map(s => `<button data-id="${s.id}" aria-pressed="${s === space}">${s.id}</button>`).join('');
-$('#spaces').onclick = e => { const b = e.target.closest('button'); if (b){ setSpace(SPACES.find(s => s.id === b.dataset.id)); guideDid('space'); if (SPACES.find(s => s.id === b.dataset.id).deep) say(UKR ? 'тягни себе вгору, щоб пірнути глибше: стає темніше й тихіше' : 'drag yourself up to dive deeper: it gets darker and quieter', 6000); } };
+$('#spaces').onclick = e => { const b = e.target.closest('button'); if (b){ setSpace(SPACES.find(s => s.id === b.dataset.id)); guideDid('space'); if (SPACES.find(s => s.id === b.dataset.id).deep) say(UKR ? 'тягни себе вгору, щоб пірнути глибше: стає темніше й тихіше' : tr('drag yourself up to dive deeper: it gets darker and quieter'), 6000); } };
 const OWN = ['#ff6fa0', '#ffc6d6', '#e2688f', '#c06aa8'];
 const byId = id => shown().find(m => m.id === id);
 const CATS = [
@@ -1007,7 +1010,7 @@ function chips(){
   $('#cats').innerHTML = CATS.map(c => `<button role="tab" data-cat="${c.id}" aria-pressed="${c.id === cat}">${esc(tr(c.id))}</button>`).join('');
   const C = CATS.find(c => c.id === cat);
   $('#mats').innerHTML = C.g().filter(([, ms]) => ms.filter(Boolean).length).map(([n, ms]) => (n ? `<span class="grp">${esc(tr(n))}</span>` : '') + ms.filter(Boolean).map(chip).join('')).join('') +
-    (C.rec ? `<button data-rec="1" class="rec${recording ? ' on' : ''}" title="record your voice with the microphone">${recording ? '■ ' + (UKR ? 'стоп' : 'stop') + ' · ' + recSec + ' s' : '● ' + tr('record your voice')}</button>` : '') +
+    (C.rec ? `<button data-rec="1" class="rec${recording ? ' on' : ''}" title="record your voice with the microphone">${recording ? '■ ' + (UKR ? 'стоп' : tr('stop')) + ' · ' + recSec + ' s' : '● ' + tr('record your voice')}</button>` : '') +
     (C.add ? '<button data-add="1" title="use a track or your voice from this device">+ your sound</button><input type="file" id="ownfile" accept="audio/*" hidden>' : '');
 }
 chips();
@@ -1020,13 +1023,13 @@ $('#mats').onclick = e => {
 };
 $('#mats').addEventListener('change', async e => {
   const f = e.target.files && e.target.files[0]; if (!f || !A.ctx) return;
-  $('#read').textContent = (UKR ? 'відкриваю ' : 'opening ') + f.name + '…';
+  $('#read').textContent = (UKR ? 'відкриваю ' : tr('opening ')) + f.name + '…';
   try {
     const buf = await A.ctx.decodeAudioData(await f.arrayBuffer());
     const n = OWNS.length, label = f.name.replace(/\.[^.]+$/, '').toLowerCase().slice(0, 16);
     const m = {id: 'own' + Date.now(), label, col: OWN[n % OWN.length], buf, vol: 1};
     OWNS.push(m); mat = m; chips(); sndUI();
-    say(label + (UKR ? ': готово. торкнись, щоб поставити його в просторі, малюй, щоб він рухався.' : ' is ready: tap to place it in the space, draw to make it travel.'));
+    say(label + (UKR ? ': готово. торкнись, щоб поставити його в просторі, малюй, щоб він рухався.' : tr(' is ready: tap to place it in the space, draw to make it travel.')));
   } catch (err) { $('#read').textContent = 'this file could not be opened. try an mp3, m4a or wav.'; }
 });
 /* record your voice: it becomes a sound like the others, with rhythm, pulse and steps */
@@ -1038,22 +1041,22 @@ async function recordVoice(){
   if (!window.isSecureContext && location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostname)){   // the microphone only opens on the secure address
     const sec = 'https:' + location.href.slice(5);   // go to the secure address only if it answers
     let up = false; try { await Promise.race([fetch('https://' + location.host + '/lab/manifest.webmanifest', {mode:'no-cors', cache:'no-store'}).then(() => { up = true; }), new Promise(r => setTimeout(r, 3500))]); } catch (e) {}
-    if (up){ say(UKR ? 'мікрофон працює лише за захищеною адресою. відкриваю https://… торкнись запису ще раз там.' : 'the microphone only works on the secure address. opening https://… tap record again there.', 4000); setTimeout(() => location.replace(sec), 1600); }
-    else say(UKR ? 'мікрофон працює лише за захищеною адресою (https), а вона ще не готова. запис голосу запрацює, щойно її ввімкнуть.' : 'the microphone only works on the secure address (https), and it is not ready yet. voice recording will work as soon as it is switched on.', 8000);
+    if (up){ say(UKR ? 'мікрофон працює лише за захищеною адресою. відкриваю https://… торкнись запису ще раз там.' : tr('the microphone only works on the secure address. opening https://… tap record again there.'), 4000); setTimeout(() => location.replace(sec), 1600); }
+    else say(UKR ? 'мікрофон працює лише за захищеною адресою (https), а вона ще не готова. запис голосу запрацює, щойно її ввімкнуть.' : tr('the microphone only works on the secure address (https), and it is not ready yet. voice recording will work as soon as it is switched on.'), 8000);
     return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
-    say(inapp ? (UKR ? 'цей вбудований браузер не дає мікрофон. відкрий лабораторію в safari чи chrome: ··· → відкрити в браузері.' : 'this in-app browser keeps the microphone closed. open the lab in safari or chrome: ··· → open in browser.')
-      : (UKR ? 'цей браузер не вміє записувати голос. спробуй safari чи chrome.' : 'this browser cannot record a voice. try safari or chrome.'), 8000); return; }
+    say(inapp ? (UKR ? 'цей вбудований браузер не дає мікрофон. відкрий лабораторію в safari чи chrome: ··· → відкрити в браузері.' : tr('this in-app browser keeps the microphone closed. open the lab in safari or chrome: ··· → open in browser.'))
+      : (UKR ? 'цей браузер не вміє записувати голос. спробуй safari чи chrome.' : tr('this browser cannot record a voice. try safari or chrome.')), 8000); return; }
   let st;
   try { st = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); }
   catch (e){
     const no = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError'), none = e && (e.name === 'NotFoundError' || e.name === 'OverconstrainedError');
     if (none){ try { st = await navigator.mediaDevices.getUserMedia({audio:true}); } catch (e2) {} }   // some phones refuse the raw settings, so ask again plainly
     if (!st){
-      say(inapp ? (UKR ? 'цей вбудований браузер не дає мікрофон. відкрий лабораторію в safari чи chrome: ··· → відкрити в браузері.' : 'this in-app browser keeps the microphone closed. open the lab in safari or chrome: ··· → open in browser.')
-        : no && ios ? (UKR ? 'мікрофон заблоковано. у safari: торкнись «аА» в адресному рядку → налаштування вебсайту → мікрофон → дозволити. потім спробуй ще раз.' : 'the microphone is blocked. in safari: tap “aA” in the address bar → website settings → microphone → allow. then try again.')
-        : no ? (UKR ? 'мікрофон заблоковано. торкнись замочка біля адреси → мікрофон → дозволити. потім спробуй ще раз.' : 'the microphone is blocked. tap the lock next to the address → microphone → allow. then try again.')
-        : (UKR ? 'мікрофон не знайдено або він зайнятий іншим застосунком.' : 'no microphone found, or another app is using it.'), 10000);
+      say(inapp ? (UKR ? 'цей вбудований браузер не дає мікрофон. відкрий лабораторію в safari чи chrome: ··· → відкрити в браузері.' : tr('this in-app browser keeps the microphone closed. open the lab in safari or chrome: ··· → open in browser.'))
+        : no && ios ? (UKR ? 'мікрофон заблоковано. у safari: торкнись «аА» в адресному рядку → налаштування вебсайту → мікрофон → дозволити. потім спробуй ще раз.' : tr('the microphone is blocked. in safari: tap “aA” in the address bar → website settings → microphone → allow. then try again.'))
+        : no ? (UKR ? 'мікрофон заблоковано. торкнись замочка біля адреси → мікрофон → дозволити. потім спробуй ще раз.' : tr('the microphone is blocked. tap the lock next to the address → microphone → allow. then try again.'))
+        : (UKR ? 'мікрофон не знайдено або він зайнятий іншим застосунком.' : tr('no microphone found, or another app is using it.')), 10000);
       return; }
   }
   const chunks = [], r = new MediaRecorder(st); recording = r; recSec = 0;
@@ -1067,13 +1070,13 @@ async function recordVoice(){
       a = Math.max(0, a - Math.floor(.02 * sr)); b = Math.min(d.length, b + Math.floor(.15 * sr));
       const n = Math.max(1, b - a), buf = A.ctx.createBuffer(1, n, sr), o = buf.getChannelData(0), fi = Math.floor(.005 * sr), fo = Math.floor(.05 * sr), g = pk ? .7 / pk : 1;
       for (let i = 0; i < n; i++) o[i] = d[a + i] * g * Math.min(1, i / fi, (n - i) / fo);
-      const k = RECS.length + 1, m = {id:'rec' + Date.now(), label:(UKR ? 'голос ' : 'voice ') + k, col:['#ff9ecf', '#ffcf9a', '#8fe3ff', '#e7f584'][k % 4], bufs:[buf], vol:1, rhy:'grid', div:4, off:0, gain:1};
+      const k = RECS.length + 1, m = {id:'rec' + Date.now(), label:(UKR ? 'голос ' : tr('voice ')) + k, col:['#ff9ecf', '#ffcf9a', '#8fe3ff', '#e7f584'][k % 4], bufs:[buf], vol:1, rhy:'grid', div:4, off:0, gain:1};
       m.steps = stepsFrom(4, 0); RECS.push(m); mat = m; cat = 'vocals'; chips(); sndUI();
       say(UKR ? `голос ${k} готовий: торкнись, щоб поставити його, або малюй лінію` : `voice ${k} is ready: tap to place it, or draw a line`, 5000);
-    } catch (e){ say(UKR ? 'не вдалося прочитати запис.' : 'the recording could not be read.', 5000); }
+    } catch (e){ say(UKR ? 'не вдалося прочитати запис.' : tr('the recording could not be read.'), 5000); }
   };
   r.start(); chips(); recTimer = setInterval(() => { recSec++; if (recSec >= 12) r.stop(); else chips(); }, 1000);
-  say(UKR ? 'запис… говори чи співай, до 12 секунд. торкнись «стоп», коли закінчиш.' : 'recording… speak or sing, up to 12 seconds. tap stop when you are done.', 4000);
+  say(UKR ? 'запис… говори чи співай, до 12 секунд. торкнись «стоп», коли закінчиш.' : tr('recording… speak or sing, up to 12 seconds. tap stop when you are done.'), 4000);
 }
 /* record the space: a video of the plan and the light, with everything you hear */
 let take = null;
@@ -1092,7 +1095,7 @@ function camOpen(){
 }
 function recordSpace(){
   if (take){ take.rec.stop(); return; }
-  if (!A.ctx || !window.MediaRecorder){ say(UKR ? 'цей браузер не вміє записувати.' : 'this browser cannot record.', 5000); return; }
+  if (!A.ctx || !window.MediaRecorder){ say(UKR ? 'цей браузер не вміє записувати.' : tr('this browser cannot record.'), 5000); return; }
   const dest = A.ctx.createMediaStreamDestination(); A.comp.connect(dest);
   const C = CAMS[camLook] && CAMS[camLook].s ? CAMS[camLook] : null, cv = document.createElement('canvas'); let lo = null;
   if (C){ const sh = Math.min(W, H); lo = document.createElement('canvas'); lo.width = Math.round(W / sh * C.s / 2) * 2; lo.height = Math.round(H / sh * C.s / 2) * 2; cv.width = lo.width * C.up; cv.height = lo.height * C.up; }
@@ -1100,7 +1103,7 @@ function recordSpace(){
   const vs = cv.captureStream ? cv.captureStream(30) : null, tracks = (vs ? vs.getVideoTracks() : []).concat(dest.stream.getAudioTracks());
   const kinds = vs ? ['video/mp4;codecs="avc1.42E01E,mp4a.40.2"', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'] : ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'];
   const type = kinds.find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
-  let rec; try { rec = new MediaRecorder(new MediaStream(tracks), type ? {mimeType:type, videoBitsPerSecond:5e6, audioBitsPerSecond:192e3} : {}); } catch (e){ say(UKR ? 'не вдалося почати запис.' : 'recording could not start.', 5000); return; }
+  let rec; try { rec = new MediaRecorder(new MediaStream(tracks), type ? {mimeType:type, videoBitsPerSecond:5e6, audioBitsPerSecond:192e3} : {}); } catch (e){ say(UKR ? 'не вдалося почати запис.' : tr('recording could not start.'), 5000); return; }
   const chunks = []; take = {rec, cv, g:cv.getContext('2d'), t0:performance.now(), dest, look: C ? camLook : 'plan', lo, lg: lo && lo.getContext('2d', {willReadFrequently:true}), last:0};
   rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
   rec.onstop = () => {
@@ -1176,7 +1179,7 @@ const pulseName = d => tr((PULSES.find(p => p[0] === d) || PULSES[2])[1]);
 const rhyName = S => tr(RHYTXT[S.rhy]) + (S.rhy === 'steps' ? '' : ' · ' + pulseName(S.div));
 function sndUI(){
   const own = !!mat.buf;
-  $('#vol').value = mat.vol; $('#tune').value = mat.tune || 0; $('#tuneo').textContent = stTxt(mat.tune || 0); $('#vol').setAttribute('aria-label', (UKR ? 'гучність: ' : 'volume of ') + nm(mat));
+  $('#vol').value = mat.vol; $('#tune').value = mat.tune || 0; $('#tuneo').textContent = stTxt(mat.tune || 0); $('#vol').setAttribute('aria-label', (UKR ? 'гучність: ' : tr('volume of ')) + nm(mat));
   $('#rhy').hidden = own; if (!own) $('#rhy').textContent = rhyName(mat);
 }
 sndUI();
@@ -1202,23 +1205,23 @@ function edTarget(){ return ed.v ? ed.v.o : ed.m; }
 function edUI(){
   const S = edTarget(), m = ed.v ? ed.v.mat : ed.m;
   $('#edh').textContent = nm(m);
-  $('#edsub').textContent = ed.v ? (UKR ? 'лише ця лінія, окремо від інших' : 'just this line, on its own')
-    : (UKR ? 'усі лінії цього звуку, крім тих, що ти змінила окремо' : 'every line of this sound, except the ones you changed on their own');
+  $('#edsub').textContent = ed.v ? (UKR ? 'лише ця лінія, окремо від інших' : tr('just this line, on its own'))
+    : (UKR ? 'усі лінії цього звуку, крім тих, що ти змінила окремо' : tr('every line of this sound, except the ones you changed on their own'));
   $('#evol').value = S.vol; $('#evolo').textContent = Math.round(S.vol * 100) + '%';
   $('#etune').value = S.tune || 0; $('#etuneo').textContent = stTxt(S.tune || 0);
   $$('#erhy button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === S.rhy));
-  $('#erhytxt').textContent = RHYSAY[S.rhy][UKR ? 1 : 0];
+  $('#erhytxt').textContent = (UKR ? RHYSAY[S.rhy][1] : tr(RHYSAY[S.rhy][0]));
   $('#epulsew').hidden = S.rhy === 'steps'; $('#estepw').hidden = S.rhy !== 'steps';
   $('#epulse').innerHTML = PULSES.map(p => `<button data-d="${p[0]}" aria-pressed="${p[0] === S.div}">${esc(tr(p[1]))}</button>`).join('');
   const n = S.steps.length;
   $('#en').innerHTML = NSTEPS.map(k => `<button data-n="${k}" aria-pressed="${k === n}">${k}</button>`).join('');
   $('#esteps').style.gridTemplateColumns = `repeat(${n <= 8 ? n : n === 12 ? 12 : 16}, 1fr)`;
-  $('#esteps').innerHTML = S.steps.map((on, i) => `<button data-i="${i}" aria-pressed="${!!on}" aria-label="${UKR ? 'крок' : 'step'} ${i + 1}"></button>`).join('');
+  $('#esteps').innerHTML = S.steps.map((on, i) => `<button data-i="${i}" aria-pressed="${!!on}" aria-label="${UKR ? 'крок' : tr('step')} ${i + 1}"></button>`).join('');
   $('#entxt').textContent = UKR ? `${n} кроків складають один такт. торкнись кроку, щоб увімкнути чи вимкнути.` : `${n} steps make one bar. tap a step to switch it on or off.`;
   // every line of this sound gets a tab, so you can give each its own rhythm
   const mine = voices.filter(v => v.mat === m);
-  $('#elines').innerHTML = `<button data-l="-1" aria-pressed="${!ed.v}">${UKR ? 'усі лінії' : 'all lines'}</button>` +
-    mine.map((v, i) => `<button data-l="${voices.indexOf(v)}" aria-pressed="${ed.v === v}"><i style="background:${v.mat.col}"></i>${UKR ? 'лінія' : 'line'} ${i + 1}${v.o ? ' ◆' : ''}</button>`).join('');
+  $('#elines').innerHTML = `<button data-l="-1" aria-pressed="${!ed.v}">${UKR ? 'усі лінії' : tr('all lines')}</button>` +
+    mine.map((v, i) => `<button data-l="${voices.indexOf(v)}" aria-pressed="${ed.v === v}"><i style="background:${v.mat.col}"></i>${UKR ? 'лінія' : tr('line')} ${i + 1}${v.o ? ' ◆' : ''}</button>`).join('');
   $('#elines').hidden = !mine.length;
   $('#efollow').hidden = $('#eremove').hidden = !ed.v;
   sndUI();
@@ -1247,7 +1250,14 @@ $('#elines').onclick = e => { const b = e.target.closest('button'); if (!b) retu
 $('#esteps').onclick = e => { const b = e.target.closest('button'); if (!b) return; const S = edTarget(), i = +b.dataset.i; S.steps[i] = S.steps[i] ? 0 : 1; b.setAttribute('aria-pressed', !!S.steps[i]); if (ed.v){ ed.v.nextT = undefined; } else resync(ed.m); };
 $('#efollow').onclick = () => { const v = ed.v; v.o = null; v.nextT = undefined; v.px = undefined; if (A.ctx) v.src.in.gain.setTargetAtTime(v.mat.vol, A.ctx.currentTime, .03); ed = {m:v.mat}; sel = null; edUI(); };
 $('#eremove').onclick = () => { const v = ed.v; drop(v); sel = null; $('#edit').hidden = true; };
-$$('.langb').forEach(a => { if (UKR){ a.textContent = 'english'; a.lang = 'en'; a.href = '?lang=en'; } a.onclick = e => { e.preventDefault(); if (window.setLang) setLang(UKR ? 'en' : 'uk'); }; });
+// the languages: english and ukrainian from lang.js, six more from lab-lang.js. a tap reloads the lab in that language
+{
+  const LANGS = [['en', 'en', 'english'], ['de', 'de', 'deutsch'], ['ru', 'ru', 'русский'], ['uk', 'ua', 'українська'], ['es', 'es', 'español'], ['it', 'it', 'italiano'], ['zh', '中文', '中文'], ['ko', '한국어', '한국어']];
+  $$('.langs').forEach(box => LANGS.forEach(([l, label, name]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.lang = l; b.title = name; b.setAttribute('aria-pressed', (window.LANG || 'en') === l);
+    b.onclick = () => { if (window.setLang && (window.LANG || 'en') !== l) setLang(l); }; box.appendChild(b);
+  }));
+}
 /* ---------- the phone: no zooming, full screen, and an app on the home screen ---------- */
 {
   const standalone = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true;
@@ -1372,11 +1382,11 @@ function meUI(){
   const c = CH[me], b = c.body || {};
   $('#meb span').textContent = tr(c.name); const ib = $('#meb canvas').getContext('2d'); ib.clearRect(0, 0, 20, 20); ib.drawImage(c.cv[0], 0, 0); $('#subj').textContent = tr(c.name);
   const big = $('#mebig'), bg = big.getContext('2d'); bg.clearRect(0, 0, 20, 20); bg.drawImage(c.cv[0], 0, 0);
-  $('#fmat').textContent = MAT[me][UKR ? 1 : 0];
+  $('#fmat').textContent = (UKR ? MAT[me][1] : tr(MAT[me][0]));
   const pk = (b.f || []).filter(f => f[0] === 'peaking' && f[3] > 0).sort((p, q) => q[3] - p[3])[0];
   $('#fres').textContent = pk ? hz(pk[1]) + ' Hz' : (b.comb ? hz(1 / b.comb[0]) + ' Hz' : '—');
-  $('#ftex').textContent = b.crush ? (UKR ? 'сходинки' : 'stepped') : b.comb ? (UKR ? 'дзвінка' : 'ringing') : (b.f || []).some(f => f[0] === 'lowpass' || (f[0] === 'highshelf' && f[3] < -3)) ? (UKR ? 'мʼяка' : 'soft') : (UKR ? 'відкрита' : 'open');
-  $('#bodytxt').textContent = c.txt[UKR ? 1 : 0]; $('#story').textContent = (STORY[me] || ['', ''])[UKR ? 1 : 0];
+  $('#ftex').textContent = b.crush ? (UKR ? 'сходинки' : tr('stepped')) : b.comb ? (UKR ? 'дзвінка' : tr('ringing')) : (b.f || []).some(f => f[0] === 'lowpass' || (f[0] === 'highshelf' && f[3] < -3)) ? (UKR ? 'мʼяка' : tr('soft')) : (UKR ? 'відкрита' : tr('open'));
+  $('#bodytxt').textContent = (UKR ? c.txt[1] : tr(c.txt[0])); $('#story').textContent = (UKR ? (STORY[me] || ['', ''])[1] : tr((STORY[me] || ['', ''])[0]));
   $$('#chars button').forEach(x => x.setAttribute('aria-pressed', x.dataset.c === me));
   // how this body colours sound, low to high
   const cv = $('#bodyc'), r = cv.getBoundingClientRect(); if (!r.width || !A.ctx) return;
@@ -1417,8 +1427,8 @@ let gi = -1, pendingGuide = false;
 function guideShow(i){
   gi = i;
   if (i < 0 || i >= GUIDE.length){ gi = -1; $('#guide').hidden = $('#gline').hidden = true; try { localStorage.setItem('ssl-guided', '1'); } catch (e) {} return; }
-  $('#gtxt').textContent = GUIDE[i][UKR ? 'uk' : 'en']; $('#gnum').textContent = (i + 1) + ' / ' + GUIDE.length;
-  $('#gnext').textContent = i === GUIDE.length - 1 ? (UKR ? 'почати' : 'start playing') : (UKR ? 'далі' : 'next');
+  $('#gtxt').textContent = (UKR ? GUIDE[i].uk : tr(GUIDE[i].en)); $('#gnum').textContent = (i + 1) + ' / ' + GUIDE.length;
+  $('#gnext').textContent = i === GUIDE.length - 1 ? (UKR ? 'почати' : tr('start playing')) : (UKR ? 'далі' : tr('next'));
   $('#guide').style.top = ($('#top').getBoundingClientRect().bottom + 8) + 'px'; $('#guide').hidden = $('#gline').hidden = false; guideLine();
 }
 function guideDid(id){ if (gi >= 0 && GUIDE[gi].id === id){ const k = gi; setTimeout(() => { if (gi === k) guideShow(k + 1); }, 650); } }
@@ -1560,7 +1570,7 @@ function draw(now, sec){
   const sb = step * view.s; cx.strokeStyle = 'rgba(239,230,220,.6)'; cx.lineWidth = 1;
   const sx0 = Math.max(x0 + 10, 12), sy0 = Math.max(y0 + 16, view.oy - space.d * view.s + 16);   // inside the plan, top left, clear of the text below
   cx.beginPath(); cx.moveTo(sx0, sy0); cx.lineTo(sx0 + sb, sy0); cx.moveTo(sx0, sy0 - 4); cx.lineTo(sx0, sy0 + 4); cx.moveTo(sx0 + sb, sy0 - 4); cx.lineTo(sx0 + sb, sy0 + 4); cx.stroke();
-  cx.fillStyle = 'rgba(239,230,220,.6)'; cx.font = '11px "Anonymous Pro", monospace'; cx.fillText(step + (UKR ? ' м' : ' m'), sx0 + sb + 6, sy0 + 4);
+  cx.fillStyle = 'rgba(239,230,220,.6)'; cx.font = '11px "Anonymous Pro", monospace'; cx.fillText(step + (UKR ? ' м' : tr(' m')), sx0 + sb + 6, sy0 + 4);
   drawScene(now);
   // sound spreading: rings at a slowed-down speed of sound
   for (let j = rings.length - 1; j >= 0; j--){
@@ -1582,7 +1592,7 @@ function draw(now, sec){
   // field notes: every travelling sound is tagged like an object in a scan
   cx.font = '10px "Anonymous Pro", monospace';
   voices.forEach((v, i) => { if (!v.src) return; const [px, py] = toScr(v.x, v.z), S = v.o || v.mat, left = px > W - 130, sx = left ? -1 : 1;
-    const name = (v.mat.label || v.mat.id).replace(/\s+/g, '_') + (v.node ? '.track' : '.wav'), sub = (v.o ? '◆ ' : '') + (S.rhy === 'steps' ? (S.steps || []).length + (UKR ? ' кроків' : ' steps') : S.rhy === 'grid' ? tr((PULSES.find(p => p[0] === S.div) || PULSES[5])[1]) : tr(S.rhy === 'drawn' ? 'line' : S.rhy === 'random' ? 'random' : 'loop'));
+    const name = (v.mat.label || v.mat.id).replace(/\s+/g, '_') + (v.node ? '.track' : '.wav'), sub = (v.o ? '◆ ' : '') + (S.rhy === 'steps' ? (S.steps || []).length + (UKR ? ' кроків' : tr(' steps')) : S.rhy === 'grid' ? tr((PULSES.find(p => p[0] === S.div) || PULSES[5])[1]) : tr(S.rhy === 'drawn' ? 'line' : S.rhy === 'random' ? 'random' : 'loop'));
     const bx = px + sx * 24, by = py - 24, lx2 = bx + sx * 16;
     cx.globalAlpha = .55; cx.strokeStyle = '#efe6dc'; cx.lineWidth = 1; cx.strokeRect(px - 7, py - 7, 14, 14);
     cx.beginPath(); cx.moveTo(px + sx * 7, py - 7); cx.lineTo(bx, by); cx.lineTo(lx2, by); cx.stroke();
