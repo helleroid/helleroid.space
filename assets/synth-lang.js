@@ -242,6 +242,32 @@
     'tunnel': ['tunnel', 'туннель', 'тунель', 'túnel', 'tunnel', '隧道', '터널'],
 
     /* ---------- the test page (/synths/) ---------- */
+    'three instruments to test': ['drei instrumente zum testen', 'три инструмента на пробу', 'три інструменти на пробу', 'tres instrumentos para probar', 'tre strumenti da provare', '三件待测试的乐器', '테스트할 세 가지 악기'],
+    'the sound space lab, existenza and elementa are still growing. play them, record something if you like, and tell me what happened. everything you notice helps, also what felt wrong.': [
+      'das sound space lab, existenza und elementa wachsen noch. spiel sie, nimm etwas auf, wenn du magst, und erzähl mir, was passiert ist. alles, was dir auffällt, hilft, auch was sich falsch angefühlt hat.',
+      'sound space lab, existenza и elementa ещё растут. поиграй на них, запиши что-нибудь, если хочешь, и расскажи мне, что произошло. помогает всё, что ты заметишь, и то, что показалось неправильным.',
+      'sound space lab, existenza і elementa ще ростуть. пограй на них, запиши щось, якщо хочеш, і розкажи мені, що сталося. допомагає все, що ти помітиш, і те, що здалося неправильним.',
+      'el sound space lab, existenza y elementa todavía están creciendo. tócalos, graba algo si quieres, y cuéntame qué pasó. todo lo que notes ayuda, también lo que se sintió mal.',
+      'il sound space lab, existenza ed elementa stanno ancora crescendo. suonali, registra qualcosa se ti va, e raccontami cosa è successo. tutto quello che noti aiuta, anche quello che ti è sembrato sbagliato.',
+      'sound space lab、existenza 和 elementa 还在生长。弹一弹，想的话录点什么，然后告诉我发生了什么。你注意到的一切都有帮助，包括感觉不对的地方。',
+      'sound space lab, existenza, elementa는 아직 자라는 중이에요. 연주해 보고, 원하면 녹화도 해 보고, 어땠는지 알려 주세요. 눈에 띈 모든 것이 도움이 돼요. 이상하게 느껴진 것도요.'],
+    'a space where you tap and draw sounds, and hear how architecture shapes them. made for phones for now.': [
+      'ein raum, in dem du klänge tippst und zeichnest und hörst, wie architektur sie formt. vorerst fürs handy gemacht.',
+      'пространство, где ты ставишь и рисуешь звуки и слышишь, как архитектура их меняет. пока сделано для телефонов.',
+      'простір, де ти ставиш і малюєш звуки та чуєш, як архітектура їх змінює. поки що зроблено для телефонів.',
+      'un espacio donde tocas y dibujas sonidos y oyes cómo la arquitectura les da forma. hecho para teléfonos, por ahora.',
+      "uno spazio dove tocchi e disegni suoni e senti come l'architettura li plasma. per ora fatto per i telefoni.",
+      '一个空间：你在里面点下、画出声音，听建筑如何塑造它们。目前为手机而做。',
+      '소리를 탭하고 그리면서 건축이 소리를 어떻게 바꾸는지 듣는 공간. 지금은 휴대폰용이에요.'],
+    'open the sound space lab': ['sound space lab öffnen', 'открыть sound space lab', 'відкрити sound space lab', 'abrir el sound space lab', 'apri il sound space lab', '打开 sound space lab', 'sound space lab 열기'],
+    'open one and start the sound. in the synths, play the strings at the bottom; in the lab, tap and draw in the space.': [
+      'öffne eins und starte den klang. in den synths spielst du die saiten unten, im lab tippst und zeichnest du im raum.',
+      'открой один и включи звук. в синтезаторах играй на струнах внизу, в лаборатории ставь и рисуй звуки в пространстве.',
+      'відкрий один і увімкни звук. у синтезаторах грай на струнах унизу, у лабораторії став і малюй звуки в просторі.',
+      'abre uno y empieza el sonido. en los sintetizadores, toca las cuerdas de abajo; en el lab, toca y dibuja en el espacio.',
+      'aprine uno e avvia il suono. nei sintetizzatori suona le corde in basso; nel lab tocca e disegna nello spazio.',
+      '打开一个，开始发声。在合成器里弹下方的琴弦；在 lab 里，在空间中点按和绘画。',
+      '하나를 열고 소리를 시작하세요. 신시사이저에서는 아래의 현을 연주하고, lab에서는 공간에 탭하고 그려 보세요.'],
     'two synthesizers to test': ['zwei synthesizer zum testen', 'два синтезатора на пробу', 'два синтезатори на пробу', 'dos sintetizadores para probar', 'due sintetizzatori da provare', '两台待测试的合成器', '테스트할 두 신시사이저'],
     'existenza and elementa are still growing. play them on your phone, tablet or computer, record something if you like, and tell me what happened. everything you notice helps, also what felt wrong.': [
       'existenza und elementa wachsen noch. spiel sie auf deinem handy, tablet oder computer, nimm etwas auf, wenn du magst, und erzähl mir, was passiert ist. alles, was dir auffällt, hilft, auch was sich falsch angefühlt hat.',

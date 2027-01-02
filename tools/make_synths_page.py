@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""make_synths_page.py: writes synths/index.html, the test space for existenza and elementa.
+"""make_synths_page.py: writes synths/index.html, the test space for the sound space lab, existenza and elementa.
 
     python3 tools/make_synths_page.py
 
@@ -29,9 +29,9 @@ PAGE = f'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0414">
-<title>two synthesizers to test · helleroid</title>
-<meta name="description" content="existenza and elementa, two synthesizers by helleroid, in a test version. play them in your browser and tell her what happened.">
-<meta property="og:title" content="two synthesizers to test · helleroid"><meta property="og:description" content="existenza and elementa, in a test version. play them in your browser."><meta property="og:type" content="website"><meta property="og:url" content="https://helleroid.space/synths/"><meta property="og:image" content="https://helleroid.space/list/card.jpg"><meta name="twitter:card" content="summary_large_image">
+<title>three instruments to test · helleroid</title>
+<meta name="description" content="the sound space lab, existenza and elementa by helleroid, in a test version. play them in your browser and tell her what happened.">
+<meta property="og:title" content="three instruments to test · helleroid"><meta property="og:description" content="the sound space lab, existenza and elementa, in a test version. play them in your browser."><meta property="og:type" content="website"><meta property="og:url" content="https://helleroid.space/synths/"><meta property="og:image" content="https://helleroid.space/list/card.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="../existenza/icon-192.png">
 <style>
 /* the test space. the waiting list's film and letters, two doors, four steps, one form.
@@ -60,7 +60,7 @@ p{{margin:0}}
 .door img{{width:64px;height:64px;display:block}}
 .door p{{color:var(--dim);font-size:15px;line-height:1.4}}
 .door b{{display:block;margin-top:6px;font-weight:400;color:var(--lila)}}
-.door.el b{{color:var(--ember)}}
+.door.el b{{color:var(--ember)}}.door.lab b{{color:#e8f07a}}
 .door:hover{{border-color:var(--lila)}}
 ol{{margin:0;padding:0 0 0 1.6em;color:var(--dim)}}ol li{{margin:0 0 6px}}
 .dev{{margin-top:16px;padding:10px 12px;border:1px dashed var(--line);color:var(--dim);font-size:15px}}
@@ -94,12 +94,13 @@ details{{margin-top:18px;font-size:15px;line-height:1.5;color:var(--dim)}}summar
 <div class="langs" role="group" aria-label="language"></div>
 <main>
   {NAMES}
-  <h1>two synthesizers to test</h1>
-  <p>existenza and elementa are still growing. play them on your phone, tablet or computer, record something if you like, and tell me what happened. everything you notice helps, also what felt wrong.</p>
+  <h1>three instruments to test</h1>
+  <p>the sound space lab, existenza and elementa are still growing. play them, record something if you like, and tell me what happened. everything you notice helps, also what felt wrong.</p>
   <p class="from">from the inner internet sound space lab</p>
   <p class="test">a test version. things may break, and that is what it is for.</p>
 
   <div class="doors">
+    <a class="door lab" href="../lab/"><img src="../lab/icon-192.png" alt="" width="64" height="64"><span><p>a space where you tap and draw sounds, and hear how architecture shapes them. made for phones for now.</p><b>open the sound space lab</b></span></a>
     <a class="door" href="../existenza/"><img src="../existenza/icon-192.png" alt="" width="64" height="64"><span><p>a synthesizer you can see through. the sound falls through five layers, and the rhythm slides from cold wave to psytrance.</p><b>open existenza</b></span></a>
     <a class="door el" href="../elementa/"><img src="../elementa/icon-192.png" alt="" width="64" height="64"><span><p>a synthesizer of the elements. fire, water, earth, air and aether, each with its own creature, room and breath.</p><b>open elementa</b></span></a>
   </div>
@@ -107,7 +108,7 @@ details{{margin-top:18px;font-size:15px;line-height:1.5;color:var(--dim)}}summar
   <h2>how to test</h2>
   <ol>
     <li>put on headphones, or play through good speakers.</li>
-    <li>open one, tap start the sound, and play the strings at the bottom.</li>
+    <li>open one and start the sound. in the synths, play the strings at the bottom; in the lab, tap and draw in the space.</li>
     <li>try the rhythm, the knobs, your own sound, and record.</li>
     <li>come back here and tell me how it was.</li>
   </ol>
@@ -116,7 +117,7 @@ details{{margin-top:18px;font-size:15px;line-height:1.5;color:var(--dim)}}summar
 
   <h2>tell me</h2>
   <form id="f">
-    <fieldset><legend>what did you play?</legend>{pick('played', 'existenza', 'existenza')}{pick('played', 'elementa', 'elementa')}</fieldset>
+    <fieldset><legend>what did you play?</legend>{pick('played', 'sound space lab', 'sound space lab')}{pick('played', 'existenza', 'existenza')}{pick('played', 'elementa', 'elementa')}</fieldset>
     <fieldset><legend>on what?</legend>{pick('on', 'phone', 'phone')}{pick('on', 'tablet', 'tablet')}{pick('on', 'computer', 'computer')}</fieldset>
     <label class="f"><span>which device and browser? (if you know)</span><input type="text" name="device" maxlength="120" autocomplete="off"></label>
     <label class="f"><span>what did you feel? what did you like?</span><textarea name="liked" maxlength="3000"></textarea></label>
