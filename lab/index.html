@@ -51,6 +51,8 @@ button i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-righ
 #tools{display:flex;gap:6px;width:100%;align-items:center;flex-wrap:wrap}#mats,#cats{flex-basis:100%}
 /* every row gets the full width: on ipad the sliders used to squeeze eraser, undo and clear into a sliver */
 #snd,#acts{flex-basis:100%;min-width:0}
+/* on phones and tablets the drawing tools and rec come first in their strip, so eraser, undo, clear and rec are always in view */
+@media (max-width:1100px){#erase{order:-4}#undo{order:-3}#clear{order:-2}#recb{order:-1}}
 .chips.more,#snd.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}
 #cats{gap:4px}#cats button{min-height:34px;padding:5px 12px;font-size:12px;border-radius:3px;letter-spacing:.04em}
 #mats button.rec{border-color:#ff5f7e;color:#ffb3c2}#mats button.rec.on{background:#ff5f7e;color:#09080c}
@@ -184,7 +186,15 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
     <div class="btns"><button class="main" id="go">enter with headphones</button><button id="gospk">enter with speakers</button></div>
     <p class="small">headphones make the space real: left, right, near and far. no sound? turn the volume up.</p>
     <p class="small"><a href="../" style="color:var(--dim)">← back to helleroid space</a></p>
+    <p class="small" id="appw"><a href="#app" id="appb" style="color:var(--dim)">put it on your phone</a></p>
     <p class="small"><a href="?lang=uk" class="langb" lang="uk" style="color:var(--dim)">українською</a></p>
+  </div>
+</section>
+<section class="panel" id="tablet" hidden>
+  <div class="sheet">
+    <h2>made for phones, for now</h2>
+    <p>the sound space lab is ready on phones. helleroid is still drawing the ipad version, with new graphics and sounds.</p>
+    <div class="btns"><button class="main" id="tabok">try it anyway</button><a href="../" style="display:inline-grid;place-items:center;min-height:44px;padding:9px 16px;color:var(--dim)">← back to helleroid space</a></div>
   </div>
 </section>
 <section class="panel" id="about" hidden>
@@ -275,7 +285,7 @@ h1{margin:0;font:400 clamp(52px,min(12vw,12vh),120px)/.88 "Jacquard 24",serif}
     <p><b>iphone and ipad</b>: tap the share button, then "add to home screen".</p>
     <p><b>android</b>: open the browser menu, then "install app" or "add to home screen".</p>
     <p>the lab then opens from your home screen in full screen, without the browser bars, and keeps working offline.</p>
-    <div class="btns"><button class="main" data-close>back to the space</button></div>
+    <div class="btns"><button class="main" id="inst" hidden>install now</button><button class="main" data-close>back to the space</button></div>
   </div>
 </section>
 <svg id="gline" hidden aria-hidden="true"><polyline id="gpl" fill="none" stroke="#9fd3ff" stroke-width="1"/><rect id="gend" width="8" height="8" fill="none" stroke="#9fd3ff"/></svg>
@@ -1239,6 +1249,19 @@ $('#efollow').onclick = () => { const v = ed.v; v.o = null; v.nextT = undefined;
 $('#eremove').onclick = () => { const v = ed.v; drop(v); sel = null; $('#edit').hidden = true; };
 $$('.langb').forEach(a => { if (UKR){ a.textContent = 'english'; a.lang = 'en'; a.href = '?lang=en'; } a.onclick = e => { e.preventDefault(); if (window.setLang) setLang(UKR ? 'en' : 'uk'); }; });
 /* ---------- the phone: no zooming, full screen, and an app on the home screen ---------- */
+{
+  const standalone = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true;
+  let offer = null;
+  if (standalone) $('#appw').hidden = true;
+  $('#appb').onclick = e => { e.preventDefault(); $('#app').hidden = false; };
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; $('#inst').hidden = false; });
+  $('#inst').onclick = () => { if (offer){ offer.prompt(); offer = null; $('#inst').hidden = true; } };
+  // tablets (ipad, big android tablets) get a note first: the lab is drawn for phones for now. "try it anyway" is remembered
+  const tablet = /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) >= 600);
+  let ok = false; try { ok = localStorage.getItem('lab-tablet-ok') === '1'; } catch (e) {}
+  if (tablet && !ok) $('#tablet').hidden = false;
+  $('#tabok').onclick = () => { try { localStorage.setItem('lab-tablet-ok', '1'); } catch (e) {} $('#tablet').hidden = true; };
+}
 ['gesturestart', 'gesturechange'].forEach(ty => document.addEventListener(ty, e => e.preventDefault(), {passive:false}));
 document.addEventListener('dblclick', e => e.preventDefault(), {passive:false});
 let lastEnd = 0;
